@@ -1,0 +1,16 @@
+{
+    "name": "ProjectEXO.Save",
+    "rootNamespace": "ProjectEXO.Save",
+    "references": [
+        "ProjectEXO.Combat.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

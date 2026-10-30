@@ -1,0 +1,29 @@
+---
+paths:
+  - "Assets/Scripts/**"
+---
+
+# Unity C# 규칙 (Assets/Scripts)
+
+## 네이밍 (승인됨, DEC-008 · `Docs/AI/NAMING_CONVENTION.md`)
+- 클래스·메서드·프로퍼티·변수·상수: PascalCase (지역변수·매개변수도 PascalCase)
+- bool: `b` + PascalCase (`bIsAttacking`)
+- enum: `E` + PascalCase (`ECombatState`), struct: `F` + PascalCase (`FCombatStats`), interface: `I` + PascalCase
+- 루트 네임스페이스: `ProjectEXO`. asmdef 이름은 네임스페이스와 같다 (`ProjectEXO.Combat.Core`)
+- 에셋 접두사: `PF_` 프리팹, `M_` 머티리얼, `T_` 텍스처, `A_` 애니메이션, `AC_` 애니메이터 컨트롤러, `LV_` 씬, `DA_` ScriptableObject
+
+## 어셈블리 의존 방향 (승인됨, `Docs/AI/Design/Architecture/InitialSetup_Handoff.md` §5)
+- `Combat/Core`는 아무것도 참조하지 않는다. `UnityEngine`·NGO·UGS 사용 금지 (`noEngineReferences=true`). 순수 C#만.
+- `Combat/Data` → Core. `Gameplay` → Core, Data, InputSystem. `Save` → Core. `Session` → NGO·UGS만(프로젝트 asmdef 참조 없음). `Networking` → Core, Gameplay, Session, NGO.
+- Gameplay 컴포넌트(PlayerMotor 등)는 네트워크를 모른다. 소유자 판정·동기화는 `Networking`의 NetworkBehaviour가 맡고 Gameplay를 Tick한다.
+- 역방향 참조 금지. Core가 MonoBehaviour나 네트워크 타입을 알게 하지 않는다.
+- 새 폴더·asmdef 추가는 개발자 승인 후.
+
+## 구현 원칙
+- 입력은 `UnityEngine.InputSystem`만 쓴다. `UnityEngine.Input` 호출은 런타임 예외 (`activeInputHandler=1`).
+- 시간은 `Time.time` 대신 매개변수로 받은 시각(초)으로 계산한다. 코루틴·개별 타이머 대신 타임스탬프 비교.
+- 이벤트·네트워크 메시지는 `struct`로 정의해 GC를 피한다. 핫패스에서 문자열·배열·LINQ 할당 금지.
+- 전투 수치를 코드 상수로 넣지 않는다. 모두 `[임시]` 설정 구조체/ScriptableObject로 주입.
+- 직렬화 필드 이름 변경 시 `FormerlySerializedAs`를 검토하고 씬·프리팹 참조를 확인한다.
+- `Assets/_Test/`의 스크립트·에셋을 참조하지 않는다 (폐기 예정).
+- 스크립트 추가·변경 후 Unity 콘솔을 `Error`만 필터링해 확인한다.

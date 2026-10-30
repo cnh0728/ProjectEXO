@@ -1,0 +1,20 @@
+{
+    "name": "ProjectEXO.Networking",
+    "rootNamespace": "ProjectEXO.Networking",
+    "references": [
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem",
+        "ProjectEXO.Combat.Core",
+        "ProjectEXO.Gameplay",
+        "ProjectEXO.Session"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

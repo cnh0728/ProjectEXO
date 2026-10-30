@@ -1,4 +1,11 @@
 ﻿<Solution>
+  <Project Path="ProjectEXO.Networking.csproj" />
+  <Project Path="ProjectEXO.Gameplay.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="ProjectEXO.Session.csproj" />
+  <Project Path="ProjectEXO.Combat.Data.csproj" />
+  <Project Path="ProjectEXO.Combat.Core.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="ProjectEXO.Tests.EditMode.csproj" />
+  <Project Path="ProjectEXO.Save.csproj" />
 </Solution>

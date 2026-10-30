@@ -5,16 +5,26 @@
 | 문서 | 영역 | 상태 | 읽어야 하는 경우 |
 |---|---|---|---|
 | `PROJECT_CONTEXT.md` | 프로젝트 개요 | 초기 초안 | 프로젝트 환경 조사, 작업 범위 파악 |
-| `NAMING_CONVENTION.md` | 네이밍 | 제안 | 새 코드·에셋 작성 또는 이름 변경 |
+| `NAMING_CONVENTION.md` | 네이밍 | approved (DEC-008) | 새 코드·에셋 작성 또는 이름 변경 |
 | `UVCS_WORKFLOW.md` | 형상관리 | 제안 | Pending Changes, 충돌, Checkin 관련 작업 |
 | `QA_STRATEGY.md` | 검증 | 제안 | 테스트 계획·실행·결과 기록 |
 | `DOCUMENTATION_GUIDE.md` | 문서화 | 제안 | 설계 문서 작성·갱신 |
 | `REPORT_TEMPLATE.md` | 보고 | 템플릿 | 복잡하거나 위험한 작업의 상세 보고 |
-| `DECISIONS.md` | 승인 결정 | 초기화 | 설계 결정 확인·기록 |
+| `DECISIONS.md` | 승인 결정 | DEC-001~008 | 설계 결정 확인·기록 |
 | `RISKS.md` | 위험·개선 | 초기화 | 알려진 위험 확인·새 위험 제안 |
 | `HARNESS_BOOTSTRAP_PLAN.md` | 초기 구축 | 계획 | 하네스 초기 세팅만 수행할 때 |
-| `Design/Networking/README.md` | 네트워크 | 미확정 | 네트워크 구조 조사·설계 시 |
+| `Design/Networking/README.md` | 네트워크 | 구조(DEC-001)·라이브러리(DEC-008) 확정, 판정 세부 미확정 | 네트워크 구조 조사·설계 시 |
 | `Design/Gameplay/README.md` | 게임플레이 | 미확정 | 전투 규칙·게임플레이 설계 시 |
+| `Design/Gameplay/Combat_Player.md` | 플레이어 전투 | proposed | 스킬·협동 표식·태세/그로기·피해 계산·사주 특화 코드를 추가하거나 변경할 때 |
+| `Design/Networking/NetSpike_SessionMovement.md` | 네트워크 스파이크 | verified (1인·2인 Play Mode PASS) | 세션 생성·참가, 플레이어 스폰, 이동·애니메이션 동기화, `LV_NetSpike` 2인 테스트, Steam용 세션 구현 교체 |
+| `Design/Architecture/InitialSetup_Handoff.md` | 코드 구조·세팅 인계 | approved, Phase A 구현 완료 | 폴더·asmdef 추가, 테스트 세팅, 규칙 코어, 네트워크 스파이크를 시작할 때 |
+
+## 경로별 규칙 (`.claude/rules/`)
+| 파일 | paths |
+|---|---|
+| `unity-csharp.md` | `Assets/Scripts/**` |
+| `tests.md` | `Assets/Tests/**` |
+| `networking.md` | `Assets/Scripts/Networking/**`, `Assets/Scripts/Session/**` |
 
 ## 운영 규칙
 - 문서 상태는 `proposed`, `approved`, `implemented`, `deprecated`를 사용한다.

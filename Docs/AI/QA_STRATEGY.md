@@ -20,6 +20,18 @@
 
 상태는 `PASS / FAIL / BLOCKED / NOT RUN`으로 기록한다. Game View를 실제로 확인하지 않았다면 시각 검증은 `NOT RUN`으로 기록한다.
 
+## EditMode 테스트 실행 수단 (2026-10-30 확인됨)
+Unity MCP로 AI가 직접 실행한다. 첫 실행(Phase A, `ProjectEXO.Tests.EditMode` 2개)에서 동작을 확인했다.
+1. `run_tests(mode="EditMode", assembly_names=["ProjectEXO.Tests.EditMode"], include_details=true)` → `job_id` 반환 (비동기).
+2. `get_test_job(job_id, include_details=true, wait_timeout=60)` → `data.status`가 `succeeded`이면 `data.result.summary.{total,passed,failed,skipped,resultState}`와 테스트별 `state`를 읽는다.
+3. 실행 전 `refresh_unity(compile="request")` 후 `read_console(types=["error"])`로 컴파일 에러 0을 먼저 확인한다.
+4. 도메인 리로드로 잡이 유실되면 `run_tests(clear_stuck=true)`로 정리한 뒤 재실행한다.
+
+기록 예 (Phase A): `EditMode | AssemblyLayoutTests | 컴파일 성공 | run_tests → get_test_job | 2 PASS | 2 passed, 0 failed, 0.35s | PASS | get_test_job 결과 JSON`
+
+## 네트워크 스파이크 2인 테스트 절차
+Multiplayer Play Mode(가상 플레이어)로 한 PC에서 수행한다. 절차와 기대 결과는 `Design/Networking/NetSpike_SessionMovement.md` §6. 개발자 승인 전에는 `NOT RUN`.
+
 ## 네트워크 기능에서 확인할 항목
 - 호스트·참가자 스폰
 - 위치·회전 및 게임 상태 동기화

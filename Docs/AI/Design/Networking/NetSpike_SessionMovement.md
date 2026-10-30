@@ -1,0 +1,106 @@
+---
+id: DESIGN-NET-002
+area: networking
+type: feature
+status: verified (1인 스모크 PASS, 2인 Multiplayer Play Mode PASS — 개발자 수행)
+owner: unassigned
+related_code:
+  - Assets/Scripts/Session/ISessionService.cs
+  - Assets/Scripts/Session/DirectSessionService.cs
+  - Assets/Scripts/Session/UgsSessionService.cs
+  - Assets/Scripts/Networking/NetworkSessionGate.cs
+  - Assets/Scripts/Networking/NetworkPlayer.cs
+  - Assets/Scripts/Networking/NetworkSpikeBootstrap.cs
+  - Assets/Scripts/Gameplay/Player/PlayerMotor.cs
+  - Assets/Scripts/Gameplay/Player/PlayerInputReader.cs
+  - Assets/Scripts/Gameplay/Player/PlayerAnimatorDriver.cs
+  - Assets/Scripts/Gameplay/Camera/ThirdPersonFollowCamera.cs
+  - Assets/Prefabs/PF_Player.prefab
+  - Assets/Scenes/LV_NetSpike.unity
+  - Assets/Animation/Player/AC_Player.controller
+related_decisions: [DEC-001, DEC-005, DEC-008]
+last_verified: 2026-10-30
+read_when:
+  - "세션 생성·참가, 플레이어 스폰, 이동·애니메이션 동기화 코드를 수정할 때"
+  - "스파이크 씬(LV_NetSpike)으로 2인 테스트를 할 때"
+  - "Steam 전환을 위해 세션 구현을 바꿀 때"
+---
+
+# 네트워크 스파이크: 2인 세션 + 이동·애니메이션 동기화
+
+## 1. 목적
+개발자 첫 목표 "구조 → 2인 세션 → 두 플레이어가 서로 움직이고 애니메이션이 보이며 동기화되는 것"의 최소 경로를 구현한다. 전투는 포함하지 않는다. 리깅 모델은 없으므로 캡슐 + 절차적 클립으로 애니메이션 동기화를 눈으로 확인한다(DEC-008 ⑥).
+
+## 2. 구조와 책임
+```
+Session (ProjectEXO.Session)            Networking (ProjectEXO.Networking)       Gameplay (ProjectEXO.Gameplay)
+ ISessionService ─┬─ DirectSessionService   NetworkSpikeBootstrap (IMGUI, 서비스 선택)   PlayerMotor (CharacterController 이동)
+                  └─ UgsSessionService      NetworkSessionGate (2명 모였는가, 호스트 소유)  PlayerInputReader (Input System, 소유자만)
+                                            NetworkPlayer (소유자 Tick, 원격은 보간만)      PlayerAnimatorDriver (Speed/bIsGrounded)
+                                                                                           ThirdPersonFollowCamera
+```
+의존 방향: Networking → Session, Gameplay, Core. Session·Gameplay는 서로를 모르고 Networking도 모른다 (EditMode 테스트 `AssemblyLayoutTests`가 강제).
+
+| 책임 | 구현 | 근거 |
+|---|---|---|
+| 방 생성→초대코드, 코드로 참가, 나가기 | `ISessionService` (`CreateAsync`, `JoinAsync`, `LeaveAsync`, `State`, `JoinCode`) | DEC-001, DEC-005 (Steam 전환 시 구현만 교체) |
+| 출시 경로 | `UgsSessionService`: `SessionOptions{MaxPlayers=2, IsPrivate=true}.WithRelayNetwork()` → `MultiplayerService.Instance.CreateSessionAsync` / `JoinSessionByCodeAsync`. NGO가 있으면 패키지가 NetworkManager를 자동으로 호스트/클라이언트로 시작한다 | 설치 패키지 소스 `GameObjectsNetcodeNetworkHandler` 확인 |
+| 로컬 검증 경로 | `DirectSessionService`: UnityTransport `127.0.0.1:7777`, `StartHost`/`StartClient`. 코드는 `LOCAL` 고정 | UGS 프로젝트 연결 없이 Multiplayer Play Mode로 검증하기 위함 |
+| 2명일 때만 시작 | `NetworkSessionGate`(씬 배치 NetworkObject): 호스트가 `NetworkManager.ConnectedClientsIds.Count`를 NetworkVariable로 알림. `bIsStarted = Count >= 2`. 디버그용 `bAllowSoloForDebug`(기본 꺼짐) | DEC-001. 세션 인원 대신 NGO 연결 수를 쓰는 이유는 §4 |
+| 이동 권한 | NetworkTransform `AuthorityMode = Owner`, Interpolate on, Scale·RotX/Z 동기화 끔 | Networking/README §4 #2 (소유자 권한). NGO 2.13.3 필드명 리플렉션으로 확인 |
+| 애니메이션 권한 | NetworkAnimator `AuthorityMode = Owner`. 파라미터 `Speed`(0..1 정규화), `bIsGrounded`만 사용, 트리거 없음 | 트리거는 `NetworkAnimator.SetTrigger`로만 동기화되어 Gameplay가 NGO를 알아야 하므로 피함 |
+| 입력 | 템플릿 `InputSystem_Actions` Player 맵(Move/Look/Jump/Sprint). 인스턴스별 복제, 소유자만 Enable | DEC-008 ⑥, `activeInputHandler=1` |
+| 스폰 위치 | 소유자가 `OwnerClientId × 2.5m`로 Teleport (`PlayerMotor.Teleport` + `NetworkTransform.Teleport`) | 임시. 스폰 포인트 시스템은 추후 |
+| 식별 | 호스트 파랑 / 접속자 주황 (MaterialPropertyBlock, OwnerClientId 기반이라 동기화 불필요) | 스파이크 가시성 |
+
+## 3. 에셋
+| 에셋 | 내용 |
+|---|---|
+| `Assets/Prefabs/PF_Player.prefab` | CharacterController(h2 r0.4) · Animator(AC_Player) · NetworkObject · NetworkTransform(Owner) · NetworkAnimator(Owner) · PlayerMotor · PlayerInputReader · PlayerAnimatorDriver · NetworkPlayer. 자식 `Visual`(캡슐, 콜라이더 제거) + `FacingMarker`(전방 큐브) |
+| `Assets/Animation/Player/AC_Player.controller` | 상태 Idle / Run / Airborne. Idle→Run `Speed>0.1`, Run→Idle `Speed<0.1`, Any→Airborne `!bIsGrounded`, Airborne→Idle/Run `bIsGrounded` |
+| `Assets/Animation/Player/A_Player_{Idle,Run,Airborne}.anim` | `Visual` 트랜스폼 커브(호흡 스케일 / 0.4s 바운스+12° 기울임 / 세로 스트레치). 리깅 모델이 오면 클립만 교체 |
+| `Assets/Scenes/LV_NetSpike.unity` | Main Camera(+ThirdPersonFollowCamera), Directional Light, Ground(60×60), ReferenceBlocks, NetworkManager(UnityTransport, PlayerPrefab=PF_Player), NetworkSessionGate, NetSpikeBootstrap(Backend=Direct). 빌드 설정 index 0에 추가(기존 SampleScene은 index 1) |
+
+생성 방식: Unity MCP `execute_code`로 에디터 안에서 만들었다. 에디터 스크립트는 저장소에 넣지 않았다. 활성 씬 `_Test/SwordTest`에 저장되지 않은 변경이 있어 새 씬은 Additive로 만들고 저장 후 닫았다(SwordTest는 그대로).
+
+## 4. 설계 근거·주의
+- **인원 수의 출처는 NGO 연결 수다.** UGS 세션 참가와 NGO 접속 완료 사이에 시차가 있고, Direct 모드에는 세션 인원 개념이 없다. 따라서 `ISessionService`에는 인원 수를 두지 않고 `NetworkSessionGate`가 단일 출처다 (인계 문서 §5 "인원 수 조회"의 위치 변경).
+- **소유자 권한의 비용:** 접속자 이동은 즉시 반응하지만 호스트가 접속자 위치를 검증하지 않는다. 협동 PvE라 수용 (Networking/README §4).
+- **이탈 시:** 한 명이 나가면 `bIsStarted`가 false가 되어 둘 다 이동이 멈춘다. 접속자 이탈 정책(일시 정지 vs 방 종료)은 미확정이므로 결정 후 바꾼다.
+- **세 번째 접속:** UGS는 `MaxPlayers=2`로 막힌다. Direct 모드는 막지 않는다(검증 전용).
+- **커서:** 우클릭 잠금(카메라 회전), Esc 해제. IMGUI 디버그 패널과 충돌을 피하기 위한 임시 처리.
+- **GlobalObjectIdHash:** 스크립트로 새 씬을 만들면 첫 저장 때 해시가 0이다. 다시 열어 저장해 해시를 채웠다. 프리팹은 재임포트 시 NGO 포스트프로세서가 최종 해시를 만든다.
+
+## 5. 검증
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| 컴파일 (Session·Networking·Gameplay 추가 후) | PASS | 콘솔 Error 0, `Library/ScriptAssemblies`에 7개 ProjectEXO dll |
+| EditMode `AssemblyLayoutTests` 6개 (의존 방향 가드 포함) | PASS 6/6 | `run_tests` → `get_test_job` |
+| 프리팹 직렬화 참조 (Motor/InputReader/AnimatorDriver/TargetAnimator/ActionsTemplate/TintRenderers, AuthorityMode=1) | PASS | `PF_Player.prefab` YAML 확인 |
+| 씬 직렬화 참조 (PlayerPrefab, NetworkTransport, Bootstrap.Manager) | PASS | `LV_NetSpike.unity` YAML 확인 |
+| Play Mode 1인 호스트 스모크 (2026-10-30, 개발자 승인 후 Unity MCP로 실행) | PASS | `LV_NetSpike`에서 `DirectSessionService.CreateAsync` → `Hosting`, NetworkManager `IsHost`, `PF_Player` 1개가 (0, 0.05, 0)에 소유자로 스폰, 입력 Enable, AC_Player Idle, NetworkTransform/NetworkAnimator `AuthorityMode=Owner`, 카메라 타깃 설정. 게이트 `1/2, Started=False`(런타임에서 `bAllowSoloForDebug` 토글 시 True↔False 전환 확인, 씬에는 저장 안 함). 모터 직접 Tick: 걷기 4.0 m/s·달리기 7.0 m/s·yaw 90° 회전·점프 상승·`Speed` 파라미터 0→0.97 상승, 게이트 닫힘 상태에서 0으로 감쇠. `LeaveAsync` → `None`, NetworkManager 종료, 플레이어·게이트 디스폰, 카메라 해제, 커서 해제. 같은 Play 세션에서 재호스트 → 재스폰 PASS. 전 구간 콘솔 Error 0, 종료 후 씬 더티 없음 |
+| Multiplayer Play Mode 2인 (Direct) | PASS (개발자 수행, 2026-10-30) | 개발자 보고: Host·Join 정상, 한쪽이 움직이면 반대편 화면에서도 정상 동작 확인. 애니메이션 상태별 세부 확인과 Leave/재접속(§6 5~6번)은 별도 보고 없음 |
+| UGS Relay 경로 | BLOCKED | UGS 프로젝트 미연결 |
+
+## 6. 개발자 테스트 체크리스트 (Multiplayer Play Mode, Direct)
+1. `Window → Multiplayer → Multiplayer Play Mode`에서 **Player 2** 활성화 (첫 활성화는 가상 프로젝트 생성으로 1~3분 소요).
+2. `Assets/Scenes/LV_NetSpike.unity`를 열고 Play. 메인 에디터 좌상단 패널에서 **Host** 클릭 → `State: Hosting`, `Players: 1/2  Started: False`, 파란 캡슐이 보이고 **움직이지 않아야 함**(2명 규칙).
+3. Player 2 창에서 **Join** 클릭(코드 무시) → 양쪽 `Players: 2/2  Started: True`. 주황 캡슐이 x=2.5m에 스폰.
+4. 각 창에서 WASD/Shift/Space, 우클릭 후 마우스로 카메라 회전. 확인할 것: 상대 캡슐의 위치·회전이 따라오는가, 달릴 때 바운스·기울임(Run), 점프 시 세로 스트레치(Airborne)가 **상대 화면에서도** 보이는가, 멈추면 Idle 호흡으로 돌아오는가.
+5. Player 2에서 **Leave** → 호스트 화면 `Players: 1/2  Started: False`, 호스트 이동 정지. 다시 Join → 재개.
+6. 호스트에서 Leave → Player 2가 `State: None`으로 돌아오는가.
+7. 이상 시 콘솔 Error를 알려 주면 된다. 혼자 테스트하려면 `NetworkSessionGate`의 `bAllowSoloForDebug`를 켠다(커밋 금지).
+
+UGS 경로 테스트: Project Settings → Services에서 프로젝트 연결 후 `NetSpikeBootstrap.Backend = UnityGamingServices`로 바꾸고 같은 절차. Host 시 6자리 코드가 표시되며 Player 2는 코드로 Join.
+
+## 7. 미해결·다음 단계
+- UGS 프로젝트 연결 (개발자 계정 작업) → Relay 경로 실측.
+- 접속자/호스트 이탈 정책 확정 (Networking/README §6).
+- 리깅 모델·실제 클립으로 교체 (프리팹 `Visual` 자식 교체 + AC_Player 클립 교체).
+- 정식 UI로 IMGUI 패널 대체, 스폰 포인트, 이름표.
+- Look 입력의 게임패드 스틱은 시간 보정이 없다(마우스 델타 기준).
+
+## 변경 이력
+- 2026-10-30 (3차): 개발자가 Multiplayer Play Mode 2인 테스트 수행, PASS 보고. 상태를 verified로 변경. UVCS Checkin.
+- 2026-10-30 (2차): 개발자 승인 후 Play Mode 1인 호스트 스모크 실행·기록(§5). 2인 MPPM·UGS는 여전히 NOT RUN/BLOCKED.
+- 2026-10-30: 초기 작성. Session/Networking asmdef, 세션 추상화 2구현, 게이트, 소유자 권한 이동·애니메이션, 프리팹·씬·클립 생성, 검증 기록.
