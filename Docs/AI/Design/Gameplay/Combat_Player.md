@@ -2,11 +2,30 @@
 id: DESIGN-GAMEPLAY-001
 area: gameplay
 type: design-rationale
-status: proposed
+status: implemented (규칙 코어 Phase B, EditMode 검증), Play·2인 NOT RUN
 owner: unassigned
-related_code: []
-related_decisions: [DEC-002, DEC-003, DEC-004]
-last_verified: null
+related_code:
+  - Assets/Scripts/Combat/Core/DamageFormula.cs
+  - Assets/Scripts/Combat/Core/PostureFormula.cs
+  - Assets/Scripts/Combat/Core/CoopMarkRules.cs
+  - Assets/Scripts/Combat/Core/EnemyRuleState.cs
+  - Assets/Scripts/Combat/Core/MarkCooldownTracker.cs
+  - Assets/Scripts/Combat/Core/EmberTracker.cs
+  - Assets/Scripts/Combat/Core/ParryRules.cs
+  - Assets/Scripts/Combat/Core/SajuRules.cs
+  - Assets/Scripts/Combat/Core/EHeavenlyStem.cs
+  - Assets/Scripts/Combat/Core/FCoopRuleConfig.cs
+  - Assets/Scripts/Gameplay/Enemy/FEnemyCombatConfig.cs
+  - Assets/Scripts/Gameplay/Player/PlayerCombatController.cs
+  - Assets/Scripts/Gameplay/Combat/FPlayerCombatConfig.cs
+  - Assets/Scripts/Networking/NetworkEnemy.cs
+  - Assets/Scripts/Networking/NetworkPlayer.cs
+  - Assets/Tests/EditMode/CoopMarkRulesTests.cs
+  - Assets/Tests/EditMode/SajuRulesTests.cs
+  - Assets/Tests/EditMode/ParryRulesTests.cs
+  - Assets/Tests/EditMode/EmberTrackerTests.cs
+related_decisions: [DEC-002, DEC-003, DEC-004, DEC-007, DEC-013, DEC-015]
+last_verified: 2026-10-31
 read_when:
   - "플레이어 전투(스킬·협동 표식·태세/그로기·피해 계산) 코드를 추가하거나 변경할 때"
   - "사주 특화 효과를 구현할 때"
@@ -233,14 +252,14 @@ HP 피해 = 공격력 × 공격 동작별 기본 배율 × 해당 스킬 피해 
 
 | # | 항목 | 내용 | 제안 |
 |---|---|---|---|
-| 1 | 일간 계산 세부 | 양력 임시 적용 중. 음력 입력, 날짜 경계 시각은 확정 필요 | 기획자 확정 전까지 양력·날짜 기준 유지 |
+| 1 | 일간 계산 세부 | 양력 임시 적용 중. 음력 입력, 날짜 경계 시각은 확정 필요 | **결정(DEC-013): 기획자 확정 전까지 양력·날짜 기준 유지** |
 | 2 | 협동 특화 중복 | 두 협동 특화가 동시에 발동할 때 합산/상한 (수치와 함께 추후) | 수치 결정 때 같이 정함 |
-| 3 | 일반 패링 실패의 패널티 | 타이밍을 놓친 일반 패링 실패에도 패링 불가 공격과 같은 기력 소모·후딜을 적용하는지 | 같은 규칙 적용 |
+| 3 | 일반 패링 실패의 패널티 | 타이밍을 놓친 일반 패링 실패에도 패링 불가 공격과 같은 기력 소모·후딜을 적용하는지 | **결정(DEC-013): 같은 규칙 적용** (현재 구현과 일치) |
 
 네트워크 판정 Authority 관련 사항은 `Design/Networking/README.md`를 따른다.
 
-## 11. 구현 가이드라인 (제안 — 승인 전까지 확정 아님)
-CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이다.
+## 11. 구현 가이드라인 (승인됨 — 2026-10-31 개발자 지시 "Phase B 실행"으로 착수, DEC-015)
+CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이었고, 아래 10항목대로 구현했다. 구현 위치: 1·3·5·6·7·8·9·10 → `Combat.Core` (`CoopMarkRules`, `EnemyRuleState`, `MarkCooldownTracker`, `EmberTracker`, `ParryRules`, `SajuRules`, `PostureFormula`), 2 → `FCoopRuleConfig`([Serializable], `FEnemyCombatConfig.Rules`에 중첩, SO는 Phase C), 4 → `NetworkEnemy`(호스트)·`NetworkPlayer.ElementValue`(오행만 동기화).
 
 1. **규칙 코어 분리.** 피해·태세 계산, 표식 판정, 적 상태 전이를 `MonoBehaviour`와 분리한 순수 C# 로직으로 두면 EditMode 단위 테스트로 §7 계산식과 §4 규칙을 AI가 직접 검증할 수 있다.
 2. **수치 데이터 분리.** §9 값은 `ScriptableObject`(접두사 `DA_`)로 분리한다. 기획자가 씬·프리팹 수정 없이 값을 넣을 수 있다.
@@ -253,7 +272,7 @@ CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이다.
 9. **적 공격 데이터에 패링 가능 여부와 공격 인스턴스 ID를 둔다.** 패링 판정은 `Parryable` 값을 확인하고, 같은 공격이 두 번 처리되지 않도록 인스턴스 ID로 중복을 막는다. 회피는 모든 공격에 가능하므로 회피 가능 여부 플래그는 두지 않는다.
 10. **판정 시간은 초 단위.** 패링·회피 판정 창은 프레임 수가 아니라 시간(초)으로 측정해 프레임레이트에 영향을 받지 않게 한다.
 
-### 제안 EditMode 테스트 항목
+### EditMode 테스트 항목 (2026-10-31 전부 PASS — `CoopMarkRulesTests`·`SajuRulesTests`·`ParryRulesTests`·`EmberTrackerTests`·`WeaponStrategyTests`·`DamageFormulaTests`)
 - 반격 예시: 공격력 100, 배율 1.2, 보정 +20% → 144
 - 주스킬 보너스 조합 3가지(0명/1명/2명) 태세 감소량
 - 표식이 없을 때 조건 충족 적중 → 표식이 새겨지고 태세는 그대로
@@ -275,11 +294,14 @@ CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이다.
 ## 12. 검증 상태
 | 항목 | 상태 |
 |---|---|
-| 구현 | NOT RUN (코드 없음) |
-| 테스트 | NOT RUN |
-| 일간 계산식 | 알려진 날짜 2개로 계산 확인 (손계산). 코드 테스트는 NOT RUN |
+| 구현 | **완료 (2026-10-31, Phase B)**: §4 표식(적당 1개·쿨타임·리셋) → `CoopMarkRules`/`EnemyRuleState`/`MarkCooldownTracker`, §2 그로기 전이·태세 복구 → `CoopMarkRules.EnterGroggy/ExitGroggy/Tick`, §7.2 태세 감소 → `PostureFormula`, §5 사주(일간·오행·주스킬·피해 보정) → `SajuRules`, §3 원거리 불씨·발화 → `EmberTracker`, §3 패링·회피 판정 → `ParryRules`(컨트롤러 `JudgeIncoming`이 호출), §9 수치 → `FCoopRuleConfig`(PF_Enemy `Config.Rules`). 호스트 연결: `NetworkEnemy.ServerApplyMeleeHit`(피해·보정·표식·태세·그로기)·`ServerTickRules`(만료·그로기 종료·발화 틱), `NetworkPlayer.ElementValue`(소유자가 생년월일로 계산, 오행만 동기화; 생년월일은 인스펙터 임시값 2000-01-01, 디버그로 클라이언트마다 +2일 → 호스트 토, 게스트 금). §5.2 협동 특화 효과는 수치 미정이라 미구현 |
+| 테스트 | §11 항목 17개 전부 EditMode PASS (전체 78/78). 그로기 중 표식 무시·쿨타임 미소모(구현 선택, DEC-015), 발화 틱 수, 완성자 쿨타임 비소모도 추가 검증 |
+| 일간 계산식 | 코드 테스트 PASS: 2000-01-01 → 무/토, 1900-01-01·2024-02-10 → 갑/목 (JDN 값까지 확인) |
+| Play | 1인 호스트 스모크 PASS(부분, 2026-10-31): 표식 새김·쿨타임·만료, 협동 완성(가짜 표식)·태세 감소·그로기 진입/종료·상태 배율, 발화·틱, 활 회피공격. 상세는 `Combat_Spike.md` §6 |
+| 2인 협동 | PASS (2026-10-31, MPPM 클론 2인): 시작자만/완성자만/둘 다 주스킬 보너스(31.25/31.25/37.5), 완성자 쿨타임 비소모, 쿨타임 중 완성, 태세 0 → 그로기 → 복구, 그로기 중 보고 무시, 게스트 오행 복제. 게스트 화면 표시는 NOT RUN. 상세 `Combat_Spike.md` §6 |
 | 기획 일치 | 2026-10-30 개발자 답변 반영 완료. §10 항목은 미결정 |
 
 ## 변경 이력
 - 2026-10-30: 기획 문서를 구현 규칙 위주로 정리해 작성.
+- 2026-10-31: Phase B 규칙 코어 구현·EditMode 17항목 PASS. §11 승인 반영, §12 갱신. 구현 선택(DEC-015): 그로기 중에는 표식을 새기지도 완성하지도 않고 쿨타임도 쓰지 않음; 원거리 장비 중 회피공격 허용(§3 확인됨 항목에 맞춤, 이전 구현은 근거리 전용이었음); 디버그 리셋은 쿨타임도 지움.
 - 2026-10-30: 개발자 답변 반영 — 표식 모델 확정(플레이어별 표식 동시 존재 → **적당 표식 1개, 완성 시 제거**로 대체, DEC-004), 쿨타임·리셋, 장비 교체, 패링 전용 반격과 패링 불가 공격, 방어력 제외, 생년월일 입력(양력 임시), 임시 수치 추가, 기획서 예시 오타(토→화) 수정.

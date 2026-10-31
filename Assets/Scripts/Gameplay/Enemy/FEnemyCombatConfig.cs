@@ -1,0 +1,67 @@
+using System;
+using ProjectEXO.Combat.Core;
+using UnityEngine;
+
+namespace ProjectEXO.Gameplay
+{
+    /// <summary>적 공격 한 종류 (Combat_Player.md §11-9: 패링 가능 여부와 인스턴스 ID를 둔다). 수치는 [임시].</summary>
+    [Serializable]
+    public sealed class FEnemyAttackDefinition
+    {
+        public string Name = "Slash";
+        /// <summary>AC_Enemy의 트리거 이름.</summary>
+        public string AnimatorTrigger = "Attack0";
+        public string ClipName = "A_Hero_SwordSlash";
+        public bool bParryable = true;
+        public float Windup = 0.8f;
+        public float Active = 0.25f;
+        public float Recovery = 0.8f;
+        public float Damage = 20f;
+        public float Range = 2.2f;
+
+        public float TotalDuration => Windup + Active + Recovery;
+    }
+
+    /// <summary>적(훈련용 미니보스) 전투 수치. 전부 [임시]. Phase C에서 ScriptableObject로 옮긴다.</summary>
+    [Serializable]
+    public sealed class FEnemyCombatConfig
+    {
+        [Header("게이지 [임시]")]
+        public float MaxHealth = 300f;
+        public float MaxPosture = 100f;
+        /// <summary>[2026-10-31 추가] 미니·최종 보스 true. 일반 잡몹은 false (태세 게이지 없음, Combat_Player.md §2).</summary>
+        public bool bUsesPosture = true;
+
+        [Header("협동 표식·태세·그로기·발화 [임시] — Phase B 규칙 코어 (Combat.Core)")]
+        /// <summary>[2026-10-31 추가] 그로기 시간·상태 배율은 여기로 옮겼다 (이전 GroggyDuration/StateMultiplier* 필드 제거).</summary>
+        public FCoopRuleConfig Rules = new FCoopRuleConfig();
+
+        [Header("이동 [임시]")]
+        public float MoveSpeed = 2.5f;
+        public float RotationSpeedDegrees = 360f;
+        public float AggroRange = 15f;
+        public float StopDistance = 1.8f;
+
+        [Header("공격 [임시]")]
+        public float AttackCooldown = 2.0f;
+        public float ParriedStaggerDuration = 1.2f;
+        public float BladeLength = 1.1f;
+        public float BladeRadius = 0.18f;
+
+        public FEnemyAttackDefinition[] Attacks =
+        {
+            new FEnemyAttackDefinition { Name = "Slash", AnimatorTrigger = "Attack0", ClipName = "A_Hero_SwordSlash", bParryable = true, Windup = 0.8f, Active = 0.25f, Recovery = 0.8f, Damage = 20f, Range = 2.2f },
+            new FEnemyAttackDefinition { Name = "Grab", AnimatorTrigger = "Attack1", ClipName = "A_Hero_TwoHandAttack", bParryable = false, Windup = 1.1f, Active = 0.3f, Recovery = 1.0f, Damage = 35f, Range = 2.0f },
+        };
+
+        public FEnemyAttackDefinition GetAttack(int Index)
+        {
+            if (Attacks == null || Attacks.Length == 0)
+            {
+                return null;
+            }
+
+            return Attacks[Mathf.Clamp(Index, 0, Attacks.Length - 1)];
+        }
+    }
+}

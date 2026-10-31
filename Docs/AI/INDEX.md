@@ -15,8 +15,11 @@
 | `HARNESS_BOOTSTRAP_PLAN.md` | 초기 구축 | 계획 | 하네스 초기 세팅만 수행할 때 |
 | `Design/Networking/README.md` | 네트워크 | 구조(DEC-001)·라이브러리(DEC-008) 확정, 판정 세부 미확정 | 네트워크 구조 조사·설계 시 |
 | `Design/Gameplay/README.md` | 게임플레이 | 미확정 | 전투 규칙·게임플레이 설계 시 |
-| `Design/Gameplay/Combat_Player.md` | 플레이어 전투 | proposed | 스킬·협동 표식·태세/그로기·피해 계산·사주 특화 코드를 추가하거나 변경할 때 |
+| `Design/Gameplay/Combat_Player.md` | 플레이어 전투 | implemented (규칙 코어, EditMode PASS), Play NOT RUN | 스킬·협동 표식·태세/그로기·피해 계산·사주 특화 코드를 추가하거나 변경할 때 |
 | `Design/Networking/NetSpike_SessionMovement.md` | 네트워크 스파이크 | verified (1인·2인 Play Mode PASS) | 세션 생성·참가, 플레이어 스폰, 이동·애니메이션 동기화, `LV_NetSpike` 2인 테스트, Steam용 세션 구현 교체 |
+| `.claude/skills/combat-smoke/SKILL.md` | 자동 스모크 명령 | implemented | `/combat-smoke solo|coop|all` 실행·기대값 확인·보고할 때. 스크립트는 `scripts/` |
+| `.claude/skills/hero-asset-swap/SKILL.md` | 에셋 교체 명령 | procedure | VARCO 비무장 캐릭터·검 FBX가 도착해 `/hero-asset-swap`을 실행할 때 |
+| `Design/Gameplay/Combat_Spike.md` | 전투 스파이크 | implemented, 1인 PASS, 2인 NOT RUN | 플레이어 전투 상태기계(공격·강공격·회피·패링), **무기 전략 패턴(WeaponDefinition/IWeaponStrategy, DEC-014)**, 검 판정, 락온, 적 AI·공격 재생, 적중·피격 보고 RPC, 애니메이션 클립 임포트 절차 |
 | `Design/Architecture/InitialSetup_Handoff.md` | 코드 구조·세팅 인계 | approved, Phase A 구현 완료 | 폴더·asmdef 추가, 테스트 세팅, 규칙 코어, 네트워크 스파이크를 시작할 때 |
 
 ## 경로별 규칙 (`.claude/rules/`)

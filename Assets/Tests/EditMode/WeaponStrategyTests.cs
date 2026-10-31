@@ -1,0 +1,335 @@
+using NUnit.Framework;
+using ProjectEXO.Combat.Core;
+using ProjectEXO.Gameplay;
+using UnityEngine;
+
+namespace ProjectEXO.Tests.EditMode
+{
+    /// <summary>
+    /// [2026-10-30 추가] 무기 전략(DEC-014) 단위 테스트. 전략은 순수 C#이라 가짜 호스트로 Play Mode 없이 검증한다.
+    /// 조작 규칙 출처: DEC-010 (탭/홀드), DEC-012 (연타 유예·원거리 락온 불가).
+    /// </summary>
+    public sealed class WeaponStrategyTests
+    {
+        private sealed class FakeHost : IWeaponHost
+        {
+            public FPlayerCombatConfig Config { get; } = new FPlayerCombatConfig();
+            public Transform Root { get; }
+            public float Stamina { get; set; } = 100f;
+            public Transform MuzzleOrigin => null;
+            public int LaunchCount;
+            public Vector3 LastVelocity;
+            public byte LastChargePercent;
+            public uint LastInstanceId;
+            public bool bDrained;
+            private uint NextId = 1;
+
+            public FakeHost(Transform InRoot)
+            {
+                Root = InRoot;
+            }
+
+            public bool TrySpendStamina(float Cost, float Time)
+            {
+                if (Stamina < Cost) return false;
+                Stamina -= Cost;
+                return true;
+            }
+
+            public void DrainStamina(float Time)
+            {
+                Stamina = 0f;
+                bDrained = true;
+            }
+
+            public uint AllocateAttackInstanceId() => NextId++;
+
+            public Vector3 ResolveAimDirection(Vector3 InputAim) => InputAim.sqrMagnitude > 0.0001f ? InputAim.normalized : Vector3.forward;
+
+            public void LaunchProjectile(Projectile Prefab, Vector3 Origin, Vector3 Velocity, float Gravity, float Radius, float Lifetime, uint InstanceId, byte ChargePercent)
+            {
+                LaunchCount++;
+                LastVelocity = Velocity;
+                LastChargePercent = ChargePercent;
+                LastInstanceId = InstanceId;
+            }
+        }
+
+        private GameObject RootObject;
+        private FakeHost Host;
+
+        [SetUp]
+        public void SetUp()
+        {
+            RootObject = new GameObject("WeaponStrategyTests_Root");
+            Host = new FakeHost(RootObject.transform);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(RootObject);
+        }
+
+        private static FCombatInput Press() => new FCombatInput { bAttack = true, bAttackHeld = true };
+        private static FCombatInput Hold() => new FCombatInput { bAttackHeld = true };
+        private static FCombatInput Release() => new FCombatInput { bAttackReleased = true };
+        private static FCombatInput Nothing() => new FCombatInput();
+
+        // ---- 근거리 ----
+
+        [Test]
+        public void Melee_TapReleasedBeforeThreshold_StartsLightComboOne()
+        {
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(new FMeleeWeaponConfig());
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            Assert.That(Strategy.TickIdle(0f, in In0).Kind, Is.EqualTo(EWeaponRequestKind.None));
+            FCombatInput In1 = Release();
+            FWeaponRequest Request = Strategy.TickIdle(0.1f, in In1);
+
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.BeginAction));
+            Assert.That(Request.Action.Skill, Is.EqualTo(EPlayerSkill.LightAttack));
+            Assert.That(Request.Action.ComboIndex, Is.EqualTo(1));
+            Assert.That(Request.Action.bMarkCondition, Is.False);
+            Assert.That(Host.Stamina, Is.EqualTo(92f));
+        }
+
+        [Test]
+        public void Melee_HeldPastThreshold_RequestsChargeWithoutSpendingStamina()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            Strategy.TickIdle(0f, in In0);
+            FCombatInput In1 = Hold();
+            FWeaponRequest Request = Strategy.TickIdle(Config.HeavyTapThreshold, in In1);
+
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.BeginCharge));
+            Assert.That(Host.Stamina, Is.EqualTo(100f));
+            Assert.That(Strategy.bHasPendingInput, Is.False);
+        }
+
+        [Test]
+        public void Melee_ReleaseAfterFullCharge_IsChargedHeavyWithMarkCondition()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            Strategy.TickIdle(0f, in In0);
+            FCombatInput In1 = Hold();
+            Strategy.TickIdle(Config.HeavyTapThreshold, in In1);
+            Strategy.TickCharge(Config.HeavyChargeTime + 0.1f, in In1);
+            Assert.That(Strategy.ChargeRatio, Is.EqualTo(1f));
+
+            FCombatInput In2 = Release();
+            FWeaponRequest Request = Strategy.TickCharge(Config.HeavyChargeTime + 0.2f, in In2);
+
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.BeginAction));
+            Assert.That(Request.Action.Skill, Is.EqualTo(EPlayerSkill.HeavyAttack));
+            Assert.That(Request.Action.bMarkCondition, Is.True);
+            Assert.That(Request.Action.ChargePercent, Is.EqualTo(100));
+            Assert.That(Host.Stamina, Is.EqualTo(100f - Config.HeavyChargedStaminaCost));
+        }
+
+        [Test]
+        public void Melee_ReleaseBeforeFullCharge_IsUnchargedHeavy()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            Strategy.TickIdle(0f, in In0);
+            FCombatInput In1 = Hold();
+            Strategy.TickIdle(Config.HeavyTapThreshold, in In1);
+            FCombatInput In2 = Release();
+            FWeaponRequest Request = Strategy.TickCharge(0.5f, in In2);
+
+            Assert.That(Request.Action.bMarkCondition, Is.False);
+            Assert.That(Request.Action.ChargePercent, Is.EqualTo(0));
+            Assert.That(Host.Stamina, Is.EqualTo(100f - Config.HeavyStaminaCost));
+        }
+
+        [Test]
+        public void Melee_RepressWithinGrace_AdvancesCombo_AndAfterGraceResets()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FWeaponRequest First = Tap(Strategy, 0f);
+            Assert.That(First.Action.ComboIndex, Is.EqualTo(1));
+            Strategy.OnActionFinished(1f, in First.Action);
+
+            FWeaponRequest Second = Tap(Strategy, 1f + Config.LightComboGrace * 0.5f);
+            Assert.That(Second.Action.ComboIndex, Is.EqualTo(2));
+            Strategy.OnActionFinished(2f, in Second.Action);
+
+            FWeaponRequest Third = Tap(Strategy, 2f + Config.LightComboGrace + 0.1f);
+            Assert.That(Third.Action.ComboIndex, Is.EqualTo(1), "유예가 지나면 1타로 돌아온다");
+        }
+
+        [Test]
+        public void Melee_ThirdHit_IsFinalWithMarkCondition_AndNoGraceAfter()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FWeaponRequest First = Tap(Strategy, 0f);
+            Strategy.OnActionFinished(1f, in First.Action);
+            FWeaponRequest Second = Tap(Strategy, 1.1f);
+            Strategy.OnActionFinished(2f, in Second.Action);
+            FWeaponRequest Third = Tap(Strategy, 2.1f);
+
+            Assert.That(Third.Action.ComboIndex, Is.EqualTo(3));
+            Assert.That(Third.Action.bMarkCondition, Is.True);
+            Assert.That(Third.Action.Recovery, Is.EqualTo(Config.LightFinalRecovery));
+
+            Strategy.OnActionFinished(3f, in Third.Action);
+            FWeaponRequest Fourth = Tap(Strategy, 3.1f);
+            Assert.That(Fourth.Action.ComboIndex, Is.EqualTo(1), "3타 뒤에는 유예 없이 1타");
+        }
+
+        [Test]
+        public void Melee_InsufficientStamina_NoRequest()
+        {
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(new FMeleeWeaponConfig());
+            Strategy.OnEquip(Host);
+            Host.Stamina = 5f;
+
+            FWeaponRequest Request = Tap(Strategy, 0f);
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.None));
+        }
+
+        [Test]
+        public void Melee_CancelPending_DropsPressAndCharge()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            Strategy.TickIdle(0f, in In0);
+            Assert.That(Strategy.bHasPendingInput, Is.True);
+            Strategy.CancelPending();
+            Assert.That(Strategy.bHasPendingInput, Is.False);
+
+            FCombatInput In1 = Release();
+            Assert.That(Strategy.TickIdle(0.1f, in In1).Kind, Is.EqualTo(EWeaponRequestKind.None));
+        }
+
+        [Test]
+        public void Melee_Policy_AllowsLockOnAndDodgeAttack()
+        {
+            IWeaponStrategy Strategy = new MeleeWeaponStrategy(new FMeleeWeaponConfig());
+            Assert.That(Strategy.Type, Is.EqualTo(EWeaponType.Melee));
+            Assert.That(Strategy.bAllowsLockOn, Is.True);
+            Assert.That(Strategy.bAllowsDodgeAttack, Is.True);
+            Assert.That(Strategy.bCanMoveWhileCharging, Is.False);
+        }
+
+        // ---- 원거리 ----
+
+        [Test]
+        public void Ranged_Press_RequestsChargeAndSpendsStaminaUpFront()
+        {
+            FRangedWeaponConfig Config = new FRangedWeaponConfig();
+            RangedWeaponStrategy Strategy = new RangedWeaponStrategy(Config, null);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            FWeaponRequest Request = Strategy.TickIdle(0f, in In0);
+
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.BeginCharge));
+            Assert.That(Host.Stamina, Is.EqualTo(100f - Config.StaminaCost));
+        }
+
+        [Test]
+        public void Ranged_ImmediateRelease_UsesMinimumChargeRatio()
+        {
+            FRangedWeaponConfig Config = new FRangedWeaponConfig();
+            RangedWeaponStrategy Strategy = new RangedWeaponStrategy(Config, null);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            In0.AimDirection = Vector3.forward;
+            Strategy.TickIdle(0f, in In0);
+            FCombatInput In1 = Release();
+            In1.AimDirection = Vector3.forward;
+            FWeaponRequest Request = Strategy.TickCharge(0.01f, in In1);
+
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.BeginAction));
+            Assert.That(Request.Action.Skill, Is.EqualTo(EPlayerSkill.Ranged));
+            Assert.That(Request.Action.bUsesWeaponTrace, Is.False);
+            Assert.That(Host.LaunchCount, Is.EqualTo(1));
+            Assert.That(Host.LastChargePercent, Is.EqualTo(Mathf.RoundToInt(Config.MinChargeRatio * 100f)));
+            float ExpectedSpeed = Mathf.Lerp(Config.MinSpeed, Config.MaxSpeed, Config.MinChargeRatio);
+            Assert.That(Host.LastVelocity.magnitude, Is.EqualTo(ExpectedSpeed).Within(0.001f));
+        }
+
+        [Test]
+        public void Ranged_FullHold_UsesMaxSpeedAndHundredPercent()
+        {
+            FRangedWeaponConfig Config = new FRangedWeaponConfig();
+            RangedWeaponStrategy Strategy = new RangedWeaponStrategy(Config, null);
+            Strategy.OnEquip(Host);
+
+            FCombatInput In0 = Press();
+            In0.AimDirection = Vector3.forward;
+            Strategy.TickIdle(0f, in In0);
+            FCombatInput Held = Hold();
+            Held.AimDirection = Vector3.forward;
+            Strategy.TickCharge(Config.FullChargeTime, in Held);
+            Assert.That(Strategy.ChargeRatio, Is.EqualTo(1f));
+
+            FCombatInput In1 = Release();
+            In1.AimDirection = Vector3.forward;
+            FWeaponRequest Request = Strategy.TickCharge(Config.FullChargeTime + 0.5f, in In1);
+
+            Assert.That(Request.Action.ChargePercent, Is.EqualTo(100));
+            Assert.That(Host.LastVelocity.magnitude, Is.EqualTo(Config.MaxSpeed).Within(0.001f));
+            Assert.That(Strategy.ChargeRatio, Is.EqualTo(0f), "발사 후에는 충전 비율 0");
+        }
+
+        [Test]
+        public void Ranged_Policy_DisallowsLockOn_AllowsDodgeAttackAndMoveWhileCharging()
+        {
+            // Combat_Player.md §3 (확인됨): 반격·회피공격은 원거리 장비 중에도 사용 가능. 반격은 컨트롤러가 무기와 무관하게 처리한다.
+            IWeaponStrategy Strategy = new RangedWeaponStrategy(new FRangedWeaponConfig(), null);
+            Assert.That(Strategy.Type, Is.EqualTo(EWeaponType.Ranged));
+            Assert.That(Strategy.bAllowsLockOn, Is.False);
+            Assert.That(Strategy.bAllowsDodgeAttack, Is.True);
+            Assert.That(Strategy.bCanMoveWhileCharging, Is.True);
+            Assert.That(Strategy.bFacesAimWhileCharging, Is.True);
+        }
+
+        [Test]
+        public void Ranged_InsufficientStamina_NoCharge()
+        {
+            RangedWeaponStrategy Strategy = new RangedWeaponStrategy(new FRangedWeaponConfig(), null);
+            Strategy.OnEquip(Host);
+            Host.Stamina = 1f;
+
+            FCombatInput In0 = Press();
+            Assert.That(Strategy.TickIdle(0f, in In0).Kind, Is.EqualTo(EWeaponRequestKind.None));
+            Assert.That(Host.LaunchCount, Is.EqualTo(0));
+        }
+
+        // ---- 공통 ----
+
+        private static FWeaponRequest Tap(MeleeWeaponStrategy Strategy, float Time)
+        {
+            FCombatInput In0 = Press();
+            Strategy.TickIdle(Time, in In0);
+            FCombatInput In1 = Release();
+            return Strategy.TickIdle(Time + 0.05f, in In1);
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -6,14 +7,17 @@ using UnityEngine;
 namespace ProjectEXO.Networking
 {
     /// <summary>
-    /// 플레이어 프리팹의 네트워크 진입점. 소유자 권한(owner authority) 이동 (Networking/README §4 #2):
-    /// 소유자만 입력을 읽어 PlayerMotor/PlayerAnimatorDriver를 Tick하고, 위치·회전은 NetworkTransform(AuthorityMode=Owner),
-    /// 애니메이션 파라미터는 NetworkAnimator(AuthorityMode=Owner)가 동기화한다. 원격 인스턴스는 입력을 끄고 보간만 한다.
+    /// 플레이어 프리팹의 네트워크 진입점. 소유자 권한(owner authority) 이동·애니메이션 (Networking/README §4 #2):
+    /// 소유자만 입력을 읽어 <see cref="PlayerCombatController"/>를 Tick하고, 위치·회전은 NetworkTransform(Owner),
+    /// 애니메이션 파라미터·트리거는 NetworkAnimator(Owner)가 동기화한다. 원격 인스턴스는 입력을 끄고 보간만 한다.
+    /// 전투 판정 분리(README §3): 내 공격 적중과 내가 받은 공격의 판정은 소유자가 내리고 결과만 호스트에 보고한다. HP는 호스트가 소유한다.
+    /// 장비 슬롯은 소유자가 쓰는 NetworkVariable로 동기화하고, 투사체 발사는 다른 피어에 연출용으로만 전파한다.
+    /// [2026-10-30 추가] 인벤토리(재화·소모품·해금 무기)는 호스트가 소유한다 (DEC-011). E 줍기 → 월드 아이템에 요청, R 사용 → 호스트가 회복.
     /// Gameplay 컴포넌트들은 네트워크를 모른다. 이 클래스만 NGO에 의존한다.
     /// </summary>
     [RequireComponent(typeof(PlayerMotor))]
     [RequireComponent(typeof(PlayerInputReader))]
-    [RequireComponent(typeof(PlayerAnimatorDriver))]
+    [RequireComponent(typeof(PlayerCombatController))]
     public sealed class NetworkPlayer : NetworkBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -21,7 +25,10 @@ namespace ProjectEXO.Networking
 
         [SerializeField] private PlayerMotor Motor;
         [SerializeField] private PlayerInputReader InputReader;
+        [SerializeField] private PlayerCombatController Combat;
         [SerializeField] private PlayerAnimatorDriver AnimatorDriver;
+        [SerializeField] private NetworkAnimator NetAnimator;
+        [SerializeField] private PlayerEquipment Equipment;
 
         [Header("스파이크 표시")]
         [SerializeField] private Renderer[] TintRenderers;
@@ -29,25 +36,83 @@ namespace ProjectEXO.Networking
         [SerializeField] private Color GuestColor = new Color(1f, 0.45f, 0.3f);
         [SerializeField] private float SpawnSpacing = 2.5f;
 
+        [Header("인벤토리 [임시]")]
+        /// <summary>시작 시 해금된 무기 슬롯 비트마스크 (bit0 = 슬롯 0 검). 활은 월드에서 주워 해금한다.</summary>
+        [SerializeField] private byte InitialUnlockedWeaponMask = 1;
+        [SerializeField] private byte ConsumableSlotCapacity = 5;
+
+        [Header("사주 [임시 개발용] — 생년월일은 로컬에서만 쓰고 오행만 동기화 (DEC-004)")]
+        // [2026-10-31 추가] Phase B. 실제 입력 UI가 생기기 전까지 인스펙터 값으로 대신한다.
+        [SerializeField] private int BirthYear = 2000;
+        [SerializeField] private int BirthMonth = 1;
+        [SerializeField] private int BirthDay = 1;
+        /// <summary>디버그: 클라이언트마다 일수를 2씩 더해 두 플레이어의 오행이 달라지게 한다 (2000-01-01: 호스트 무/토, 게스트 경/금).</summary>
+        [SerializeField] private bool bDebugVaryBirthDayByClient = true;
+
+        public readonly NetworkVariable<float> Health = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        /// <summary>[2026-10-31 추가] 소유자가 로컬 생년월일로 계산해 쓰는 오행. 호스트는 이 값으로 주스킬 보정·태세 보너스를 계산한다.</summary>
+        public readonly NetworkVariable<byte> ElementValue = new NetworkVariable<byte>((byte)EFiveElement.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>장착 슬롯. 소유자가 쓰고 모든 피어가 같은 무기 프리팹을 붙인다.</summary>
+        public readonly NetworkVariable<byte> EquippedSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        // [2026-10-30 추가] 호스트 소유 인벤토리 (DEC-011)
+        public readonly NetworkVariable<int> Currency = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> ConsumableCount = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<float> ConsumableHealAmount = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> UnlockedWeaponMask = new NetworkVariable<byte>(1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
         private ThirdPersonFollowCamera FollowCamera;
         private MaterialPropertyBlock PropertyBlock;
+
+        public PlayerCombatController CombatController => Combat;
+        public bool bIsDead => Health.Value <= 0f && IsSpawned;
+        /// <summary>[2026-10-31 추가] 이 플레이어의 오행 (모든 피어에서 읽기 가능).</summary>
+        public EFiveElement Element => (EFiveElement)ElementValue.Value;
+        public EPlayerSkill PrimarySkill => SajuRules.GetPrimarySkill(Element);
+        /// <summary>[2026-10-31 추가] 호스트가 배율을 구할 때 쓰는 복제된 장비 정의 (DEC-014).</summary>
+        public WeaponDefinition CurrentWeaponDefinition => Equipment != null ? Equipment.CurrentDefinition : null;
+        /// <summary>HUD용: 지금 E로 주울 수 있는 가장 가까운 아이템 (소유자만 갱신).</summary>
+        public WorldItem NearbyPickup { get; private set; }
 
         private void Reset()
         {
             Motor = GetComponent<PlayerMotor>();
             InputReader = GetComponent<PlayerInputReader>();
+            Combat = GetComponent<PlayerCombatController>();
             AnimatorDriver = GetComponent<PlayerAnimatorDriver>();
-            TintRenderers = GetComponentsInChildren<Renderer>();
+            NetAnimator = GetComponent<NetworkAnimator>();
+            Equipment = GetComponent<PlayerEquipment>();
         }
 
         public override void OnNetworkSpawn()
         {
             ApplyOwnerTint();
 
+            if (IsServer)
+            {
+                Health.Value = Combat.CombatConfig.MaxHealth;
+                UnlockedWeaponMask.Value = InitialUnlockedWeaponMask;
+            }
+
+            // 장비는 모든 피어에서 같은 슬롯을 붙인다
+            EquippedSlot.OnValueChanged += OnEquippedSlotChanged;
+            if (Equipment != null)
+            {
+                Equipment.Equip(EquippedSlot.Value);
+            }
+
             if (!IsOwner)
             {
                 InputReader.DisableInput();
                 return;
+            }
+
+            // [2026-10-31 추가] 생년월일 → 오행은 로컬에서 한 번만 계산하고 결과만 동기화한다 (Combat_Player.md §5.1, §11-8)
+            int DayOffset = bDebugVaryBirthDayByClient ? (int)(OwnerClientId * 2) : 0;
+            ElementValue.Value = (byte)SajuRules.ComputeElement(BirthYear, BirthMonth, BirthDay + DayOffset);
+
+            if (NetAnimator != null)
+            {
+                AnimatorDriver.SetTriggerSink(new NetworkAnimatorTriggerSink(NetAnimator));
             }
 
             Vector3 SpawnPosition = GetSpawnPosition(OwnerClientId);
@@ -68,16 +133,30 @@ namespace ProjectEXO.Networking
             {
                 Debug.LogWarning($"{nameof(NetworkPlayer)}: no {nameof(ThirdPersonFollowCamera)} in scene; movement will be world-relative.", this);
             }
+
+            Combat.AttackHit += OnAttackHit;
+            Combat.IncomingAttackJudged += OnIncomingAttackJudged;
+            Combat.ProjectileFired += OnProjectileFired;
+            Health.OnValueChanged += OnHealthChanged;
+            Combat.SetHealth(Health.Value, Time.time);
         }
 
         public override void OnNetworkDespawn()
         {
+            EquippedSlot.OnValueChanged -= OnEquippedSlotChanged;
             if (!IsOwner)
             {
                 return;
             }
 
+            Combat.AttackHit -= OnAttackHit;
+            Combat.IncomingAttackJudged -= OnIncomingAttackJudged;
+            Combat.ProjectileFired -= OnProjectileFired;
+            Health.OnValueChanged -= OnHealthChanged;
+
             InputReader.DisableInput();
+            AnimatorDriver.SetTriggerSink(null);
+            NearbyPickup = null;
             if (FollowCamera != null)
             {
                 FollowCamera.ClearTarget();
@@ -93,17 +172,231 @@ namespace ProjectEXO.Networking
             }
 
             NetworkSessionGate Gate = NetworkSessionGate.Instance;
-            bool bCanMove = Gate != null && Gate.bIsStarted;
-
-            Vector2 Move = bCanMove ? InputReader.Move : Vector2.zero;
-            bool bSprint = bCanMove && InputReader.bSprint;
-            bool bJump = bCanMove && InputReader.bJumpPressed;
+            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead;
             float CameraYaw = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.YawDegrees : transform.eulerAngles.y;
+            Vector3 AimDirection = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.Forward : transform.forward;
 
-            float DeltaTime = Time.deltaTime;
-            Motor.Tick(Move, bSprint, bJump, CameraYaw, DeltaTime);
-            AnimatorDriver.Tick(DeltaTime);
+            FCombatInput Input = bCanAct
+                ? InputReader.ReadCombatInput(CameraYaw, AimDirection)
+                : new FCombatInput { CameraYawDegrees = CameraYaw, AimDirection = AimDirection };
+
+            NearbyPickup = bCanAct ? WorldItem.FindNearestPickup(transform.position) : null;
+
+            if (bCanAct)
+            {
+                // T: 시야각 안 가장 가까운 적에게 캐릭터 방향 고정 / 해제 (DEC-010·011)
+                // [2026-10-30 변경] 원거리 장비 중에는 T를 무시한다 (DEC-012)
+                if (InputReader.bLockOnPressed && Combat.LockOn != null && Combat.bCanLockOn)
+                {
+                    Combat.LockOn.Toggle(transform.position, AimDirection);
+                }
+
+                // 1/2: 무기 슬롯 전환 (해금된 슬롯만, 행동 중이 아닐 때만)
+                if (Equipment != null && Combat.bCanSwapWeapon)
+                {
+                    if (InputReader.bEquipSlot1Pressed) TryEquipSlot(0);
+                    else if (InputReader.bEquipSlot2Pressed) TryEquipSlot(1);
+                }
+
+                // E: 줍기 (근처 소모품·장비). 재화는 호스트가 자동 흡수한다
+                if (InputReader.bInteractPressed && NearbyPickup != null && NearbyPickup.TryGetComponent(out NetworkWorldItem Pickup))
+                {
+                    Pickup.RequestPickupRpc();
+                }
+
+                // R: 소모품 사용
+                if (InputReader.bUseItemPressed && ConsumableCount.Value > 0 && Combat.bCanSwapWeapon)
+                {
+                    UseConsumableRpc();
+                }
+            }
+
+            Combat.Tick(Time.time, Time.deltaTime, in Input);
         }
+
+        private void TryEquipSlot(int Slot)
+        {
+            if (Equipment == null || Slot < 0 || Slot >= Equipment.SlotCount)
+            {
+                return;
+            }
+
+            if ((UnlockedWeaponMask.Value & (1 << Slot)) == 0)
+            {
+                return; // 아직 줍지 않은 장비
+            }
+
+            EquippedSlot.Value = (byte)Slot;
+        }
+
+        private void OnEquippedSlotChanged(byte Previous, byte Current)
+        {
+            Equipment?.Equip(Current);
+        }
+
+        // ---- 보고 (소유자 → 호스트) ----
+
+        private void OnAttackHit(FAttackHitEvent Hit)
+        {
+            if (Hit.Target == null || !Hit.Target.Owner.TryGetComponent(out NetworkObject TargetObject))
+            {
+                return;
+            }
+
+            ReportMeleeHitRpc(new FMeleeHitReportMessage
+            {
+                TargetNetworkObjectId = TargetObject.NetworkObjectId,
+                AttackInstanceId = Hit.AttackInstanceId,
+                Skill = (byte)Hit.Skill,
+                ComboIndex = Hit.ComboIndex,
+                bMarkCondition = Hit.bMarkCondition,
+                ChargePercent = Hit.ChargePercent,
+                Point = Hit.Point
+            });
+        }
+
+        private void OnIncomingAttackJudged(FIncomingAttackJudgement Judgement)
+        {
+            if (Judgement.AttackerRoot == null || !Judgement.AttackerRoot.TryGetComponent(out NetworkObject AttackerObject))
+            {
+                return;
+            }
+
+            ReportIncomingAttackRpc(new FIncomingAttackReportMessage
+            {
+                AttackerNetworkObjectId = AttackerObject.NetworkObjectId,
+                AttackInstanceId = Judgement.AttackInstanceId,
+                Result = (byte)Judgement.Result,
+                bPreciseDodge = Judgement.bPreciseDodge
+            });
+        }
+
+        private void OnProjectileFired(FProjectileLaunch Launch)
+        {
+            FireProjectileRpc(new FProjectileLaunchMessage
+            {
+                AttackInstanceId = Launch.AttackInstanceId,
+                Origin = Launch.Origin,
+                Velocity = Launch.Velocity
+            });
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ReportMeleeHitRpc(FMeleeHitReportMessage Msg)
+        {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(Msg.TargetNetworkObjectId, out NetworkObject Target)
+                && Target.TryGetComponent(out NetworkEnemy Enemy))
+            {
+                // [2026-10-31 변경] 호스트가 이 플레이어의 설정·복제 장비 정의·오행을 직접 읽는다 (DEC-014, Phase B)
+                Enemy.ServerApplyMeleeHit(this, in Msg);
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ReportIncomingAttackRpc(FIncomingAttackReportMessage Msg)
+        {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(Msg.AttackerNetworkObjectId, out NetworkObject Attacker)
+                && Attacker.TryGetComponent(out NetworkEnemy Enemy))
+            {
+                Enemy.ServerResolveIncomingAttack(this, in Msg);
+            }
+        }
+
+        /// <summary>다른 피어는 같은 궤적의 연출용 투사체만 만든다. 판정은 발사자가 했다.</summary>
+        [Rpc(SendTo.NotMe)]
+        private void FireProjectileRpc(FProjectileLaunchMessage Msg)
+        {
+            Combat.SpawnCosmeticProjectile(Msg.Origin, Msg.Velocity);
+        }
+
+        // ---- 호스트 소유 상태 ----
+
+        public void ServerApplyDamage(float Damage)
+        {
+            if (!IsServer || Damage <= 0f)
+            {
+                return;
+            }
+
+            Health.Value = Mathf.Max(0f, Health.Value - Damage);
+        }
+
+        /// <summary>[2026-10-30 추가] 월드 아이템이 호스트에서 검증을 마치고 넘겨 준다 (DEC-011).</summary>
+        public void ServerReceiveItem(FItemDefinition Item)
+        {
+            if (!IsServer || Item == null)
+            {
+                return;
+            }
+
+            switch (Item.Kind)
+            {
+                case EItemKind.Currency:
+                    Currency.Value += Mathf.Max(0, Item.Amount);
+                    break;
+                case EItemKind.Consumable:
+                    // 소모품 슬롯은 한 종류만 둔다 [임시]. 회복량은 마지막에 주운 아이템 기준
+                    ConsumableHealAmount.Value = Item.HealAmount;
+                    ConsumableCount.Value = (byte)Mathf.Min(ConsumableSlotCapacity, ConsumableCount.Value + Mathf.Max(1, Item.Amount));
+                    break;
+                case EItemKind.Equipment:
+                    if (Item.Amount >= 0 && Item.Amount < 8)
+                    {
+                        UnlockedWeaponMask.Value = (byte)(UnlockedWeaponMask.Value | (1 << Item.Amount));
+                    }
+                    break;
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void UseConsumableRpc()
+        {
+            if (ConsumableCount.Value == 0 || Health.Value <= 0f)
+            {
+                return;
+            }
+
+            ConsumableCount.Value--;
+            Health.Value = Mathf.Min(Combat.CombatConfig.MaxHealth, Health.Value + Mathf.Max(0f, ConsumableHealAmount.Value));
+        }
+
+        /// <summary>스파이크 디버그용 부활. 소유자가 요청하고 호스트가 HP를 채운다. 정식 사망·부활 규칙은 미정.</summary>
+        public void RequestRespawn()
+        {
+            if (IsOwner)
+            {
+                RequestRespawnRpc();
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestRespawnRpc()
+        {
+            Health.Value = Combat.CombatConfig.MaxHealth;
+        }
+
+        private void OnHealthChanged(float Previous, float Current)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            if (Previous <= 0f && Current > 0f && Combat.bIsDead)
+            {
+                Combat.ResetForRespawn(Time.time);
+                Vector3 SpawnPosition = GetSpawnPosition(OwnerClientId);
+                Motor.Teleport(SpawnPosition);
+                if (TryGetComponent(out NetworkTransform Transform))
+                {
+                    Transform.Teleport(SpawnPosition, transform.rotation, transform.localScale);
+                }
+            }
+
+            Combat.SetHealth(Current, Time.time);
+        }
+
+        // ---- 스파이크 보조 ----
 
         /// <summary>NGO는 모든 플레이어를 프리팹 위치에 스폰하므로 클라이언트 ID로 간격을 둔다. 스파이크용 임시 규칙.</summary>
         private Vector3 GetSpawnPosition(ulong InClientId)
@@ -111,7 +404,7 @@ namespace ProjectEXO.Networking
             return new Vector3(InClientId * SpawnSpacing, 0.05f, 0f);
         }
 
-        /// <summary>호스트/접속자를 색으로 구분한다. OwnerClientId는 모든 피어가 알고 있어 동기화가 필요 없다.</summary>
+        /// <summary>호스트/접속자를 머리 위 표식 색으로 구분한다. OwnerClientId는 모든 피어가 알고 있어 동기화가 필요 없다.</summary>
         private void ApplyOwnerTint()
         {
             if (TintRenderers == null || TintRenderers.Length == 0)

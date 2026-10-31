@@ -27,11 +27,20 @@ namespace ProjectEXO.Networking
         [SerializeField] private string DirectAddress = "127.0.0.1";
         [SerializeField] private ushort DirectPort = 7777;
 
+        [Header("Multiplayer Play Mode 자동 접속 [개발용]")]
+        // [2026-10-31 추가] MPPM 플레이어 태그로 자동 Host/Join (AI 2인 스모크·반복 테스트용). 태그가 없으면 기존 버튼 조작 그대로.
+        [SerializeField] private string AutoHostTag = "AutoHost";
+        [SerializeField] private string AutoJoinTag = "AutoJoin";
+        [SerializeField] private float AutoJoinRetryInterval = 2f;
+        [SerializeField] private int AutoJoinMaxAttempts = 20;
+
         private ISessionService Service;
         private string JoinCodeInput = string.Empty;
         private bool bBusy;
 
         public ISessionService SessionService => Service;
+        /// <summary>디버그 표시용: 이 인스턴스에 적용된 MPPM 태그.</summary>
+        public string AutoRoleLabel { get; private set; } = string.Empty;
 
         private void Awake()
         {
@@ -45,6 +54,60 @@ namespace ProjectEXO.Networking
                 : new UgsSessionService();
         }
 
+        private void Start()
+        {
+            // [2026-10-31 추가] MPPM 태그 읽기 (Unity.Multiplayer.PlayMode.CurrentPlayer, 빌드에서는 빈 배열)
+            System.Collections.Generic.IReadOnlyList<string> Tags = Unity.Multiplayer.PlayMode.CurrentPlayer.ReadOnlyTags();
+            if (Tags == null || Service == null)
+            {
+                return;
+            }
+
+            for (int I = 0; I < Tags.Count; I++)
+            {
+                if (Tags[I] == AutoHostTag)
+                {
+                    AutoRoleLabel = AutoHostTag;
+                    RunCreate();
+                    return;
+                }
+
+                if (Tags[I] == AutoJoinTag)
+                {
+                    AutoRoleLabel = AutoJoinTag;
+                    bAutoJoinPending = true;
+                    NextAutoJoinTime = Time.time + AutoJoinRetryInterval;
+                    return;
+                }
+            }
+        }
+
+        private bool bAutoJoinPending;
+        private float NextAutoJoinTime;
+        private int AutoJoinAttempts;
+
+        /// <summary>호스트가 아직 안 떠 있을 수 있으므로 세션에 들어갈 때까지 간격을 두고 Join을 재시도한다 (타임스탬프 비교, 코루틴 없음).</summary>
+        private void TickAutoJoin()
+        {
+            if (!bAutoJoinPending || Service == null)
+            {
+                return;
+            }
+
+            if (Service.bIsInSession || AutoJoinAttempts >= AutoJoinMaxAttempts)
+            {
+                bAutoJoinPending = false;
+                return;
+            }
+
+            if (!bBusy && Time.time >= NextAutoJoinTime)
+            {
+                AutoJoinAttempts++;
+                NextAutoJoinTime = Time.time + AutoJoinRetryInterval;
+                RunJoin();
+            }
+        }
+
         private void OnDestroy()
         {
             Service?.Dispose();
@@ -53,16 +116,25 @@ namespace ProjectEXO.Networking
 
         private void Update()
         {
+            TickAutoJoin();
+
             Keyboard CurrentKeyboard = Keyboard.current;
             if (CurrentKeyboard != null && CurrentKeyboard.escapeKey.wasPressedThisFrame)
             {
                 SetCursorLocked(false);
             }
 
+            // 좌·우클릭이 공격 입력이므로, 세션 중 커서가 풀려 있을 때 클릭하면 다시 잠근다 (패널 영역 밖).
             Mouse CurrentMouse = Mouse.current;
-            if (CurrentMouse != null && CurrentMouse.rightButton.wasPressedThisFrame && Service != null && Service.bIsInSession)
+            if (CurrentMouse != null && Service != null && Service.bIsInSession && Cursor.lockState != CursorLockMode.Locked
+                && (CurrentMouse.leftButton.wasPressedThisFrame || CurrentMouse.rightButton.wasPressedThisFrame))
             {
-                SetCursorLocked(true);
+                Vector2 Pointer = CurrentMouse.position.ReadValue();
+                bool bOverPanel = Pointer.x <= 350f && Screen.height - Pointer.y <= 310f;
+                if (!bOverPanel)
+                {
+                    SetCursorLocked(true);
+                }
             }
         }
 
@@ -136,7 +208,7 @@ namespace ProjectEXO.Networking
             }
             GUI.enabled = true;
 
-            GUILayout.Label("RMB: lock cursor / Esc: unlock");
+            GUILayout.Label("클릭: 커서 잠금 / Esc: 해제");
             GUILayout.EndArea();
         }
 

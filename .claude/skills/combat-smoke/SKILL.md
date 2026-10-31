@@ -1,0 +1,54 @@
+---
+name: combat-smoke
+description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1인 호스트 또는 MPPM 2인). 검·활·락온·회피공격(DEC-014), Phase B 표식·태세·그로기·발화 규칙을 입력 주입으로 검증하고 기대값과 대조해 PASS/FAIL을 보고한다. 개발자가 /combat-smoke 를 호출한 것 자체가 그 1회 Play Mode 진입 승인이다.
+---
+
+# /combat-smoke — 전투 스모크 (AI 자동 실행)
+
+인자: `solo`(기본) | `coop` | `all`
+- `solo`: 1인 호스트. 검·활 기본 전투(시나리오 10·11) + Phase B 규칙 1인 범위(시나리오 20).
+- `coop`: MPPM Player 2를 띄워 2인 세션. Phase B 협동(시나리오 30·31).
+- `all`: solo → coop 순서.
+
+## 승인 규칙
+개발자가 이 명령을 호출한 것이 **이번 실행 1회**에 한한 Play Mode 진입 승인이다 (CLAUDE.md §5). 실행이 끝나면 승인은 소멸한다. 명령 없이 재진입하지 않는다.
+
+## 사전 조건
+1. Unity 에디터가 열려 있고 MCP가 연결돼 있다. 씬 `Assets/Scenes/LV_NetSpike.unity`가 활성 씬이어야 한다 (아니면 `manage_scene`으로 열고 개발자에게 알린다).
+2. 콘솔 Error 0 (`read_console types=["error"]`). Error가 있으면 스모크를 시작하지 않고 보고한다.
+3. 도구 로드: `ToolSearch select:mcp__unityMCP__manage_editor,mcp__unityMCP__execute_code,mcp__unityMCP__read_console,mcp__unityMCP__refresh_unity`
+4. `execute_code`는 반드시 `action:"execute"`. 컴파일러는 CodeDom(C# 6): `out var` 금지, `in` 매개변수는 호출 시 `ref`, `UnityEngine.Object`는 전체 이름.
+
+## 실행 절차 (solo)
+1. `manage_editor play`.
+2. [scripts/00_host_start_solo.cs](scripts/00_host_start_solo.cs) 실행 → 게이트 solo 허용 + Host 시작. 2초 뒤 [scripts/90_check_status.cs](scripts/90_check_status.cs)로 `host=True started=True`, 플레이어·적 존재, 전략 `MeleeWeaponStrategy` 확인.
+3. [scripts/10_melee_scenario.cs](scripts/10_melee_scenario.cs) 실행 → 11초 대기(`python -c "import time; time.sleep(11)"`) → [scripts/91_read_log.cs](scripts/91_read_log.cs)에서 키 `exo_t5`로 로그 읽기 → 아래 기대값과 대조.
+4. [scripts/11_bow_scenario.cs](scripts/11_bow_scenario.cs) 실행 → 11초 대기 → 키 `exo_t6` 읽기 → 대조.
+5. [scripts/20_phaseb_solo.cs](scripts/20_phaseb_solo.cs) 실행 → 45초 대기 → 키 `exo_t7` 읽기 → 대조.
+6. `read_console types=["error"]` 0건 확인 → `manage_editor stop` → [scripts/92_after_stop.cs](scripts/92_after_stop.cs)로 씬 더티 없음 확인.
+
+## 실행 절차 (coop)
+1. `manage_editor play` 전에 [scripts/01_two_player_prepare.cs](scripts/01_two_player_prepare.cs) 실행 → MPPM 태그 `AutoHost`(메인)·`AutoJoin`(Player 2) 보장 + Player 2 활성화. `state=Launching`이면 60초 대기 후 [scripts/02_two_player_state.cs](scripts/02_two_player_state.cs)로 `Launched` 확인.
+2. `manage_editor play` → 25초 대기 → [scripts/90_check_status.cs](scripts/90_check_status.cs)로 `clients=2 gateStarted=True`, client 1의 `element=Metal primary=Counter` 확인 (부트스트랩이 태그로 자동 Host/Join 한다: `NetworkSpikeBootstrap.Start`).
+3. [scripts/30_phaseb_coop_pass1.cs](scripts/30_phaseb_coop_pass1.cs) 실행 → 27초 대기 → 키 `exo_t8` 읽기 → 대조.
+4. [scripts/31_phaseb_coop_pass2.cs](scripts/31_phaseb_coop_pass2.cs) 실행 → 24초 대기 → 키 `exo_t9` 읽기 → 대조.
+5. Error 0 확인 → `manage_editor stop` → [scripts/92_after_stop.cs](scripts/92_after_stop.cs) (Player 2 비활성화 포함).
+
+게스트의 입력은 원격 조종이 안 되므로, 게스트 적중은 호스트 수신 경로 `NetworkEnemy.ServerApplyMeleeHit(게스트 NetworkPlayer, 메시지)`를 직접 호출해 넣는다 (RPC 핸들러가 하는 일과 같음). 게스트 화면의 표시는 AI가 볼 수 없으므로 `NOT RUN`으로 남긴다.
+
+## 기대값 (임시 수치 기준: 공격력 100, 일반 0.8/0.9/1.3, 완충 강공격 2.5, 반격 1.2, 주스킬 +20%, 태세 25 +0.25/인, 그로기 8s ×1.5, 활 20% = 속도 23.4·배율 0.32, 발화 3발·틱 0.2/1s)
+| 시나리오 | 확인 항목 | 기대 |
+|---|---|---|
+| 10 검 | 1타 중 클릭 무시, 유예 안 재클릭 → 2타·3타(`m=True`), 3타 뒤 클릭 → 1타 | 적 HP 300→220→130→0 (80/90/130) |
+| 10 검 | 홀드 0.25s → `[Charging]`, 완충 release → `HeavyAttack m=True ch=100`, 회피 중 클릭 → `[DodgeAttack]` | 로그에 상태 전이 |
+| 11 활 | 검 락온 → 걸림, 완충 강공격 피해 250, 활 교체 → `RangedWeaponStrategy canLock=False lock=False`, 0.5s 당김 → `FIRE v≈31.5`, 적중 `ch=50` → 피해 42.5, 검 복귀 → `canLock=True` | 로그 |
+| 20 Phase B 1인 | 3타 → `MarkPlaced mark=0 post=100 cd≈7.6`; 쿨타임 중 3타 → `IgnoredCooldown`; 6초 뒤 `mark=-1`; 가짜 표식+완충 ×4 → `CoopCompleted` 75→50→25→0 → `Groggy`; 그로기 중 1타 120; 8초 뒤 `Normal post=100`; 활 3발 → `ign=True MarkPlaced`, 피해 38.4, 틱 24×5; 활 회피 중 클릭 → `[DodgeAttack]` | 로그 |
+| 30 2인 1차 | 게스트 반격 → `dmg=144 MarkPlaced mark=1 cdG≈7.5`; 호스트 3타 완성 → `post=68.75 cdH=0`; 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 → `post` −37.5, `ign=True`, 틱 24 | 로그 |
+| 31 2인 2차 | 게스트 표식 → 호스트 완성 → `post=0 Groggy brain=Groggy`; 그로기 중 게스트 보고 → `IgnoredGroggy`, `cdG` 계속 감소; 종료 → `post=100 Normal`; 호스트 표식(`cdH≈7.4`) → 게스트가 `cdG` 남은 채 완성 → `CoopCompleted` −31.25 | 로그 |
+
+판정: 항목별 PASS/FAIL. 같은 FAIL 2회면 중단하고 보고 (CLAUDE.md §5). 주입 타이밍이 후딜과 겹쳐 입력이 무시된 경우(예: 3타 후딜 0.6s 안의 클릭)는 코드 결함이 아니므로 타이밍을 0.3s 늦춰 1회 재시도한다.
+
+## 보고
+- 표: 항목 / 로그 근거 / 판정. 콘솔 Error 수, 씬 더티 여부, Player 2 상태.
+- `Docs/AI/Design/Gameplay/Combat_Spike.md` §6에 행 추가 + 변경 이력. 코드 변경이 없었으면 "코드 변경 없음" 명시.
+- 에셋 교체(`/hero-asset-swap`) 뒤 실행했다면 `ForwardAssistLength`가 0인지, 적중이 보조 캡슐 없이 나는지를 함께 적는다.

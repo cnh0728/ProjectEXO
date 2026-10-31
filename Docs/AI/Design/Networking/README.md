@@ -1,6 +1,6 @@
 # 네트워크 설계
 
-상태: `proposed` (세션 구조·Steam 대비·라이브러리 채택(DEC-008)·패키지 설치(2026-10-30)는 완료, 전투 판정 세부는 승인 전)
+상태: `approved/implemented` (세션 구조·라이브러리(DEC-008)·패키지 설치 완료. §3 판정 분리안은 DEC-009로 채택되어 `Design/Gameplay/Combat_Spike.md`에 구현됨: 공격자/피해자 클라이언트 판정 → 호스트 피해·중복·지연 보고 처리. 표식·태세·그로기·발화는 Phase B(2026-10-31)로 호스트 `NetworkEnemy`에 연결됨, `Combat_Player.md` §12)
 
 설치 상태(2026-10-30): `com.unity.netcode.gameobjects` 2.13.3, `com.unity.services.multiplayer` 2.4.1, `com.unity.multiplayer.playmode` 2.0.2 설치됨(종속: `com.unity.transport` 2.7.4, `com.unity.services.core` 1.18.0, `com.unity.services.authentication` 3.8.0). Photon·Mirror·FishNet은 없다. Unity 버전은 `6000.3.27f1`이다.
 

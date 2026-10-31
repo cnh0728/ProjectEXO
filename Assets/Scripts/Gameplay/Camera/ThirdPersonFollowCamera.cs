@@ -3,8 +3,9 @@ using UnityEngine;
 namespace ProjectEXO.Gameplay
 {
     /// <summary>
-    /// 스파이크용 3인칭 추적 카메라. 로컬 플레이어만 대상으로 삼는다. Cinemachine 미설치 상태라 직접 구현했다.
-    /// Look 입력은 커서가 잠겨 있을 때만 적용한다 (디버그 IMGUI와 충돌 방지).
+    /// 3인칭 추적 카메라. 로컬 플레이어만 대상으로 삼는다. Cinemachine 미설치 상태라 직접 구현했다.
+    /// Look 입력(커서 잠금 중)으로 회전한다.
+    /// [2026-10-30 변경] 락온은 캐릭터 방향만 고정하고 카메라는 항상 자유 시점이다 (DEC-010: 피치·롤 자동 이동으로 인한 멀미 방지, 주변 확인 가능).
     /// </summary>
     public sealed class ThirdPersonFollowCamera : MonoBehaviour
     {
@@ -23,6 +24,8 @@ namespace ProjectEXO.Gameplay
         /// <summary>이동 방향 기준으로 쓰는 카메라 Y 회전.</summary>
         public float YawDegrees => Yaw;
         public bool bHasTarget => Target != null;
+        /// <summary>조준 방향 (피치 포함). 원거리 발사 방향의 기본값이다.</summary>
+        public Vector3 Forward => transform.forward;
 
         public void SetTarget(Transform InTarget, PlayerInputReader InInputReader)
         {

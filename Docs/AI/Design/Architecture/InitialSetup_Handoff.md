@@ -128,7 +128,8 @@ Assets/
 |---|---|
 | A | **완료** (2026-10-30). 컴파일 에러 0, EditMode 테스트 2/2 PASS |
 | D | **완료** (2026-10-30). 패키지 설치(NGO 2.13.3, Multiplayer Services 2.4.1, Multiplayer Play Mode 2.0.2) → Session/Networking asmdef, 세션 추상화(UGS Relay + Direct), 2명 게이트, 소유자 권한 이동·애니메이션 동기화, `PF_Player`·`LV_NetSpike` 생성. 컴파일 에러 0, EditMode 6/6 PASS, 1인 호스트 Play Mode 스모크 PASS, 2인 Multiplayer Play Mode PASS(개발자 수행). 상세: `Design/Networking/NetSpike_SessionMovement.md` |
-| B, C, E, F | 대기. 다음은 B(규칙 코어) |
+| E(일부) | **전투 기반 완료** (2026-10-30, DEC-009로 B 앞에 삽입): 플레이어 전투 상태기계, 검 판정, 락온, 적 허수아비, 적중·피격 보고 RPC(판정 분리안). 1인 스모크 PASS, 2인 NOT RUN. 상세: `Design/Gameplay/Combat_Spike.md` |
+| B, C, F | 대기. 다음은 B(규칙 코어: 표식·태세·그로기·사주, `DamageFormula`는 완료) |
 
 | 단계 | 내용 | 네트워크 필요 | 완료 조건 |
 |---|---|---|---|
@@ -199,6 +200,7 @@ Assets/
 - `.meta`는 Unity가 생성했고 UVCS에는 아직 Checkin하지 않았다(승인 필요).
 
 ## 변경 이력
+- 2026-10-30 (오후, 6차): 전투 기반(Combat_Spike) 구현·1인 스모크 PASS. 순서 조정 기록(DEC-009). 다음 B.
 - 2026-10-30 (오후, 5차): 개발자 2인 테스트 PASS 보고 → Phase D 완료. UVCS Checkin(Phase A+D). 다음 단계 B.
 - 2026-10-30 (오후, 4차): 개발자 승인으로 1인 호스트 Play Mode 스모크 실행, PASS. 2인 테스트는 개발자 체크리스트로 위임.
 - 2026-10-30 (오후, 3차): Phase D 스파이크 구현 완료(코드·프리팹·씬). §5 트리 Networking/Session [생성됨], §6 D 상태 갱신. 인원 수 출처는 세션이 아니라 `NetworkSessionGate`(NGO 연결 수)로 조정.

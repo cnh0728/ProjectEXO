@@ -1,0 +1,446 @@
+using System.Collections.Generic;
+using ProjectEXO.Combat.Core;
+using ProjectEXO.Gameplay;
+using Unity.Netcode;
+using Unity.Netcode.Components;
+using UnityEngine;
+
+namespace ProjectEXO.Networking
+{
+    /// <summary>
+    /// 호스트 소유 적. HP·태세·상태는 NetworkVariable로 호스트만 쓴다 (Networking/README §3 역할 분담).
+    /// 공격 결정은 호스트의 <see cref="EnemyBrain"/>, 재생은 모든 피어의 <see cref="EnemyAttackPlayback"/>(RPC 수신 시점부터).
+    /// 플레이어 적중 보고와 피격 판정 보고를 받아 피해를 계산·반영하고, 같은 공격 인스턴스의 중복 보고는 한 번만 처리한다.
+    /// [2026-10-31 변경] Phase B: 표식·태세·그로기·발화 규칙을 <see cref="CoopMarkRules"/>/<see cref="EmberTracker"/>(Combat.Core, 순수 C#)로 처리한다.
+    /// 규칙 상태는 호스트의 <see cref="EnemyRuleState"/>가 들고, 표시용으로 태세·상태·표식 소유자만 NetworkVariable로 내보낸다.
+    /// </summary>
+    [RequireComponent(typeof(EnemyBrain))]
+    [RequireComponent(typeof(EnemyAttackPlayback))]
+    [RequireComponent(typeof(EnemyAnimatorDriver))]
+    public sealed class NetworkEnemy : NetworkBehaviour
+    {
+        private const int RecentAttackCapacity = 16;
+        public const long NoMarkOwner = -1;
+
+        /// <summary>[2026-10-31 추가] 표식 쿨타임은 플레이어별이라 세션의 모든 적이 공유한다 (호스트 전용, Combat_Player.md §4.4).</summary>
+        public static readonly MarkCooldownTracker SharedMarkCooldowns = new MarkCooldownTracker();
+
+        [SerializeField] private EnemyBrain Brain;
+        [SerializeField] private EnemyAttackPlayback Playback;
+        [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
+        [SerializeField] private NetworkAnimator NetAnimator;
+        [SerializeField] private LockOnTarget LockTarget;
+        [SerializeField] private Collider HurtCollider;
+        [SerializeField] private CharacterController Controller;
+
+        public readonly NetworkVariable<float> Health = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<float> Posture = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> StateValue = new NetworkVariable<byte>((byte)EEnemyState.Normal, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        /// <summary>[2026-10-31 추가] 표식 소유 클라이언트 ID (표시용). 없으면 -1.</summary>
+        public readonly NetworkVariable<long> MarkOwner = new NetworkVariable<long>(NoMarkOwner, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        private readonly HashSet<ulong> ProcessedMeleeHits = new HashSet<ulong>();
+        private readonly HashSet<ulong> ProcessedIncoming = new HashSet<ulong>();
+        private readonly Dictionary<uint, int> RecentAttacks = new Dictionary<uint, int>(RecentAttackCapacity);
+        private readonly Queue<uint> RecentAttackOrder = new Queue<uint>(RecentAttackCapacity);
+        private readonly List<NetworkPlayer> PlayerCache = new List<NetworkPlayer>(2);
+
+        // [2026-10-31 추가] 호스트 규칙 상태 (Phase B)
+        private EnemyRuleState Rules;
+        private readonly EmberTracker Embers = new EmberTracker();
+
+        private uint NextInstanceId = 1;
+
+        public FEnemyCombatConfig Config => Brain != null ? Brain.CombatConfig : null;
+        public EEnemyState State => (EEnemyState)StateValue.Value;
+        /// <summary>디버그 HUD용: 마지막으로 처리한 피해.</summary>
+        public float LastDamageApplied { get; private set; }
+        /// <summary>디버그 HUD용 (호스트): 마지막 표식 처리 결과.</summary>
+        public EMarkOutcome LastMarkOutcome { get; private set; }
+        /// <summary>호스트 전용 규칙 상태 (디버그·테스트). 클라이언트에서는 null.</summary>
+        public EnemyRuleState HostRules => Rules;
+        public EmberTracker HostEmbers => Embers;
+
+        private void Reset()
+        {
+            Brain = GetComponent<EnemyBrain>();
+            Playback = GetComponent<EnemyAttackPlayback>();
+            AnimatorDriver = GetComponent<EnemyAnimatorDriver>();
+            NetAnimator = GetComponent<NetworkAnimator>();
+            LockTarget = GetComponent<LockOnTarget>();
+            Controller = GetComponent<CharacterController>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (NetAnimator != null)
+            {
+                AnimatorDriver.SetTriggerSink(new NetworkAnimatorTriggerSink(NetAnimator));
+            }
+
+            StateValue.OnValueChanged += OnStateChanged;
+            ApplyStateVisuals((EEnemyState)StateValue.Value);
+
+            if (IsServer)
+            {
+                FEnemyCombatConfig Cfg = Config;
+                Rules = new EnemyRuleState(Cfg.MaxPosture, Cfg.bUsesPosture);
+                Embers.Reset();
+                Health.Value = Cfg.MaxHealth;
+                Posture.Value = Rules.Posture;
+                StateValue.Value = (byte)EEnemyState.Normal;
+                MarkOwner.Value = NoMarkOwner;
+                Brain.AttackRequested += OnAttackRequested;
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            StateValue.OnValueChanged -= OnStateChanged;
+            if (IsServer && Brain != null)
+            {
+                Brain.AttackRequested -= OnAttackRequested;
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned)
+            {
+                return;
+            }
+
+            float Now = Time.time;
+            Playback.Tick(Now);
+
+            if (IsServer && State != EEnemyState.Dead)
+            {
+                ServerTickRules(Now);
+
+                NetworkSessionGate Gate = NetworkSessionGate.Instance;
+                bool bCanAct = Gate != null && Gate.bIsStarted;
+                Brain.Tick(Now, Time.deltaTime, bCanAct ? FindNearestAlivePlayer() : null);
+            }
+        }
+
+        /// <summary>[2026-10-31 추가] 표식 만료·그로기 종료·발화 틱 (호스트, 매 프레임).</summary>
+        private void ServerTickRules(float Now)
+        {
+            if (Rules == null)
+            {
+                return;
+            }
+
+            FCoopRuleConfig RuleCfg = Config.Rules;
+            FRuleTickEvents Events = CoopMarkRules.Tick(Rules, RuleCfg, Now);
+            if (Events.bMarkExpired)
+            {
+                MarkOwner.Value = NoMarkOwner;
+            }
+
+            if (Events.bGroggyEnded)
+            {
+                // 그로기 종료: 평상시로, 태세 완전 복구 (Combat_Player.md §2)
+                StateValue.Value = (byte)EEnemyState.Normal;
+                Posture.Value = Rules.Posture;
+                Brain.SetState(EEnemyState.Normal);
+                MarkOwner.Value = NoMarkOwner;
+            }
+
+            int Ticks = Embers.Tick(Now, RuleCfg);
+            for (int I = 0; I < Ticks && State != EEnemyState.Dead; I++)
+            {
+                float TickDamage = Embers.ComputeTickDamage(RuleCfg, CoopMarkRules.GetStateMultiplier(Rules, RuleCfg));
+                ServerApplyHpDamage(TickDamage);
+            }
+        }
+
+        // ---- 공격 전파 ----
+
+        private void OnAttackRequested(int AttackIndex)
+        {
+            uint InstanceId = NextInstanceId++;
+            RememberAttack(InstanceId, AttackIndex);
+            PlayAttackRpc(AttackIndex, InstanceId);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void PlayAttackRpc(int AttackIndex, uint InstanceId)
+        {
+            Playback.Play(Config.GetAttack(AttackIndex), InstanceId, Time.time);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void StaggerRpc()
+        {
+            Playback.Cancel();
+            AnimatorDriver.PlayHit();
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void DeathRpc()
+        {
+            Playback.Cancel();
+            AnimatorDriver.PlayDeath();
+        }
+
+        // ---- 호스트 처리 ----
+
+        /// <summary>
+        /// 공격자 클라이언트의 적중 보고. 피해·배율·보정·표식 판정은 전부 호스트 데이터로만 한다 (Combat_Player.md §7.1·§4, DamageFormula).
+        /// [2026-10-31 변경] 공격자 <see cref="NetworkPlayer"/>에서 설정·장비 정의·오행을 읽고, 규칙 코어(<see cref="CoopMarkRules"/>)로 표식·태세를 처리한다.
+        /// 원거리의 표식 조건(발화·갱신)은 클라이언트 보고가 아니라 호스트의 <see cref="EmberTracker"/>가 판정한다.
+        /// </summary>
+        public void ServerApplyMeleeHit(NetworkPlayer Attacker, in FMeleeHitReportMessage Msg)
+        {
+            if (!IsServer || State == EEnemyState.Dead || Attacker == null || Attacker.CombatController == null || Rules == null)
+            {
+                return;
+            }
+
+            ulong AttackerId = Attacker.OwnerClientId;
+            ulong Key = (AttackerId << 32) | Msg.AttackInstanceId;
+            if (!ProcessedMeleeHits.Add(Key))
+            {
+                return;
+            }
+
+            FPlayerCombatConfig AttackerConfig = Attacker.CombatController.CombatConfig;
+            FCoopRuleConfig RuleCfg = Config.Rules;
+            EPlayerSkill Skill = (EPlayerSkill)Msg.Skill;
+            EFiveElement Element = Attacker.Element;
+            float Now = Time.time;
+
+            float Multiplier = ResolveMotionMultiplier(AttackerConfig, Attacker.CurrentWeaponDefinition, Skill, Msg.ComboIndex, Msg.bMarkCondition, Msg.ChargePercent);
+            float BonusRateSum = SajuRules.GetSkillDamageBonus(Element, Skill, RuleCfg.PrimarySkillDamageBonus);
+            float StateMultiplier = CoopMarkRules.GetStateMultiplier(Rules, RuleCfg);
+            float Damage = DamageFormula.ComputeHpDamage(AttackerConfig.AttackPower, Multiplier, BonusRateSum, StateMultiplier);
+
+            // 원거리: 불씨 누적 → 발화/갱신만 표식 조건 (§4.2). 틱 피해의 보정은 EmberTracker가 한 번만 적용한다 (§7.1).
+            bool bMarkCondition = Msg.bMarkCondition;
+            if (Skill == EPlayerSkill.Ranged)
+            {
+                EEmberOutcome Ember = Embers.RegisterRangedHit(AttackerId, AttackerConfig.AttackPower, BonusRateSum, Now, RuleCfg);
+                bMarkCondition = Ember != EEmberOutcome.EmberAdded;
+            }
+
+            LastDamageApplied = Damage;
+            ServerApplyHpDamage(Damage);
+            if (State == EEnemyState.Dead)
+            {
+                return;
+            }
+
+            FQualifiedHit Hit = new FQualifiedHit(AttackerId, Skill, bMarkCondition, SajuRules.IsPrimarySkill(Element, Skill));
+            FMarkResult Result = CoopMarkRules.ProcessHit(Rules, SharedMarkCooldowns, in Hit, RuleCfg, Now);
+            LastMarkOutcome = Result.Outcome;
+
+            switch (Result.Outcome)
+            {
+                case EMarkOutcome.MarkPlaced:
+                case EMarkOutcome.MarkRefreshed:
+                    MarkOwner.Value = (long)AttackerId;
+                    break;
+                case EMarkOutcome.CoopCompleted:
+                    MarkOwner.Value = NoMarkOwner;
+                    Posture.Value = Rules.Posture;
+                    if (Result.bEnteredGroggy)
+                    {
+                        ServerEnterGroggy();
+                    }
+                    break;
+            }
+        }
+
+        private void ServerApplyHpDamage(float Damage)
+        {
+            if (Damage <= 0f || State == EEnemyState.Dead)
+            {
+                return;
+            }
+
+            Health.Value = Mathf.Max(0f, Health.Value - Damage);
+            if (Health.Value <= 0f)
+            {
+                ServerDie();
+            }
+        }
+
+        /// <summary>[2026-10-31 추가] 그로기 진입: 행동 불가, 진행 중 공격 취소. 규칙 상태는 CoopMarkRules가 이미 바꿨다.</summary>
+        private void ServerEnterGroggy()
+        {
+            StateValue.Value = (byte)EEnemyState.Groggy;
+            Brain.SetState(EEnemyState.Groggy);
+            StaggerRpc();
+        }
+
+        /// <summary>피해자 클라이언트의 판정 보고. 같은 (피해자, 공격 인스턴스)는 한 번만 처리한다.</summary>
+        public void ServerResolveIncomingAttack(NetworkPlayer Victim, in FIncomingAttackReportMessage Msg)
+        {
+            if (!IsServer || Victim == null)
+            {
+                return;
+            }
+
+            ulong Key = ((ulong)Victim.OwnerClientId << 32) | Msg.AttackInstanceId;
+            if (!ProcessedIncoming.Add(Key))
+            {
+                return;
+            }
+
+            if (!RecentAttacks.TryGetValue(Msg.AttackInstanceId, out int AttackIndex))
+            {
+                return; // 너무 늦게 도착한 보고는 폐기 (README §3 "늦은 보고")
+            }
+
+            FEnemyAttackDefinition Attack = Config.GetAttack(AttackIndex);
+            EIncomingAttackResult Result = (EIncomingAttackResult)Msg.Result;
+            if (Result == EIncomingAttackResult.Parried && !Attack.bParryable)
+            {
+                Result = EIncomingAttackResult.Hit; // 호스트도 패링 불가를 확인한다 (§11-9)
+            }
+
+            switch (Result)
+            {
+                case EIncomingAttackResult.Hit:
+                    // [2026-10-31 변경] 피해 무효 규칙은 ParryRules 한 곳에서 (방어력 훅 §11-7)
+                    Victim.ServerApplyDamage(ParryRules.ResolveIncomingDamage(Result, Attack.Damage));
+                    break;
+                case EIncomingAttackResult.Parried:
+                    if (State == EEnemyState.Normal)
+                    {
+                        Brain.Stagger(Time.time, Config.ParriedStaggerDuration);
+                        StaggerRpc();
+                    }
+                    break;
+                case EIncomingAttackResult.Dodged:
+                    break;
+            }
+        }
+
+        private void ServerDie()
+        {
+            CoopMarkRules.ApplyDeath(Rules);
+            Embers.Reset();
+            MarkOwner.Value = NoMarkOwner;
+            StateValue.Value = (byte)EEnemyState.Dead;
+            Brain.SetState(EEnemyState.Dead);
+            DeathRpc();
+        }
+
+        /// <summary>스파이크 디버그용 리셋. 어느 클라이언트든 요청할 수 있고 호스트가 HP·태세·표식·쿨타임을 되돌린다.</summary>
+        [Rpc(SendTo.Server, RequireOwnership = false)]
+        public void RequestResetRpc()
+        {
+            Rules.Reset(Config.MaxPosture, Config.bUsesPosture);
+            Embers.Reset();
+            SharedMarkCooldowns.Clear(); // 디버그 리셋에서는 쿨타임도 지운다 (규칙상 리셋은 쿨타임을 건드리지 않지만 테스트 편의)
+            Health.Value = Config.MaxHealth;
+            Posture.Value = Rules.Posture;
+            StateValue.Value = (byte)EEnemyState.Normal;
+            MarkOwner.Value = NoMarkOwner;
+            Brain.SetState(EEnemyState.Normal);
+            ProcessedMeleeHits.Clear();
+            ProcessedIncoming.Clear();
+            ResetVisualsRpc();
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void ResetVisualsRpc()
+        {
+            Playback.Cancel();
+            if (Controller != null)
+            {
+                Controller.enabled = true;
+            }
+
+            ApplyStateVisuals(EEnemyState.Normal);
+            AnimatorDriver.PlayHit();
+        }
+
+        /// <summary>
+        /// 공격 동작별 기본 배율 (Combat_Player.md §7.1). 값은 호스트가 가진 설정·장비 정의에서만 가져온다.
+        /// 무기 무관 스킬(반격·회피공격)은 플레이어 설정, 그 외(일반·강·원거리)는 장비의 <see cref="WeaponDefinition"/>이 답한다 (DEC-014).
+        /// </summary>
+        private static float ResolveMotionMultiplier(FPlayerCombatConfig Cfg, WeaponDefinition Weapon, EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent)
+        {
+            switch (Skill)
+            {
+                case EPlayerSkill.Counter: return Cfg.CounterMultiplier;
+                case EPlayerSkill.DodgeAttack: return Cfg.DodgeAttackMultiplier;
+            }
+
+            if (Weapon != null && Weapon.TryResolveMotionMultiplier(Skill, ComboIndex, bMarkCondition, ChargePercent, out float Multiplier))
+            {
+                return Multiplier;
+            }
+
+            return 1f;
+        }
+
+        private void RememberAttack(uint InstanceId, int AttackIndex)
+        {
+            if (RecentAttackOrder.Count >= RecentAttackCapacity)
+            {
+                RecentAttacks.Remove(RecentAttackOrder.Dequeue());
+            }
+
+            RecentAttacks[InstanceId] = AttackIndex;
+            RecentAttackOrder.Enqueue(InstanceId);
+        }
+
+        private Transform FindNearestAlivePlayer()
+        {
+            PlayerCache.Clear();
+            foreach (KeyValuePair<ulong, NetworkClient> Pair in NetworkManager.ConnectedClients)
+            {
+                NetworkObject PlayerObject = Pair.Value.PlayerObject;
+                if (PlayerObject != null && PlayerObject.TryGetComponent(out NetworkPlayer Player) && !Player.bIsDead)
+                {
+                    PlayerCache.Add(Player);
+                }
+            }
+
+            Transform Best = null;
+            float BestSqr = float.MaxValue;
+            for (int I = 0; I < PlayerCache.Count; I++)
+            {
+                float Sqr = (PlayerCache[I].transform.position - transform.position).sqrMagnitude;
+                if (Sqr < BestSqr)
+                {
+                    BestSqr = Sqr;
+                    Best = PlayerCache[I].transform;
+                }
+            }
+
+            return Best;
+        }
+
+        // ---- 모든 피어: 상태 연출 ----
+
+        private void OnStateChanged(byte Previous, byte Current)
+        {
+            ApplyStateVisuals((EEnemyState)Current);
+        }
+
+        private void ApplyStateVisuals(EEnemyState NewState)
+        {
+            if (LockTarget != null)
+            {
+                LockTarget.bIsTargetable = NewState != EEnemyState.Dead;
+            }
+
+            if (HurtCollider != null)
+            {
+                HurtCollider.enabled = NewState != EEnemyState.Dead;
+            }
+
+            if (Controller != null && NewState == EEnemyState.Dead)
+            {
+                Controller.enabled = false;
+            }
+
+            AnimatorDriver?.SetGroggy(NewState == EEnemyState.Groggy);
+        }
+    }
+}

@@ -1,0 +1,700 @@
+using System;
+using ProjectEXO.Combat.Core;
+using UnityEngine;
+
+namespace ProjectEXO.Gameplay
+{
+    public enum EPlayerActionState : byte
+    {
+        Idle = 0,
+        LightAttack = 1,
+        /// <summary>[2026-10-30 변경] 무기 종류와 무관한 충전 상태 (이전 HeavyCharge·RangedCharge 통합, DEC-014). 내용은 전략이 안다.</summary>
+        Charging = 2,
+        HeavyAttack = 3,
+        Dodge = 4,
+        Parry = 5,
+        Counter = 6,
+        DodgeAttack = 7,
+        HitStun = 8,
+        Dead = 9,
+        /// <summary>발사 직후 짧은 후딜.</summary>
+        RangedRelease = 10
+    }
+
+    /// <summary>한 프레임의 전투 입력. <see cref="PlayerInputReader.ReadCombatInput"/>가 채운다.</summary>
+    public struct FCombatInput
+    {
+        public Vector2 Move;
+        public bool bJump;
+        /// <summary>좌클릭 누른 프레임.</summary>
+        public bool bAttack;
+        /// <summary>좌클릭 유지/뗀 프레임. 해석(탭/홀드)은 장비한 무기 전략이 한다.</summary>
+        public bool bAttackHeld;
+        public bool bAttackReleased;
+        public bool bParry;
+        public bool bDodge;
+        public float CameraYawDegrees;
+        /// <summary>조준 방향 (카메라 전방, 피치 포함). 호출자가 채운다.</summary>
+        public Vector3 AimDirection;
+    }
+
+    /// <summary>내 공격(근거리 궤적 또는 투사체)이 적 피격 영역에 닿았다. 공격자 클라이언트가 호스트에 보고할 내용이다 (피해량은 없다).</summary>
+    public readonly struct FAttackHitEvent
+    {
+        public readonly uint AttackInstanceId;
+        public readonly EPlayerSkill Skill;
+        /// <summary>일반공격의 타 번호(1부터). 다른 스킬은 0.</summary>
+        public readonly byte ComboIndex;
+        /// <summary>표식 조건 충족 여부 (Combat_Player.md §4.2). 공격자 화면 기준.</summary>
+        public readonly bool bMarkCondition;
+        /// <summary>홀드 충전 비율 0~100 (강공격·원거리). 호스트가 배율 보간에 쓴다.</summary>
+        public readonly byte ChargePercent;
+        public readonly Hurtbox Target;
+        public readonly Vector3 Point;
+
+        public FAttackHitEvent(uint InAttackInstanceId, EPlayerSkill InSkill, byte InComboIndex, bool bInMarkCondition, byte InChargePercent, Hurtbox InTarget, Vector3 InPoint)
+        {
+            AttackInstanceId = InAttackInstanceId;
+            Skill = InSkill;
+            ComboIndex = InComboIndex;
+            bMarkCondition = bInMarkCondition;
+            ChargePercent = InChargePercent;
+            Target = InTarget;
+            Point = InPoint;
+        }
+    }
+
+    /// <summary>적 공격이 나에게 닿았을 때 내 화면 기준으로 내린 판정. 피해자 클라이언트가 호스트에 보고한다.</summary>
+    public readonly struct FIncomingAttackJudgement
+    {
+        public readonly uint AttackInstanceId;
+        public readonly Transform AttackerRoot;
+        public readonly EIncomingAttackResult Result;
+        public readonly bool bPreciseDodge;
+
+        public FIncomingAttackJudgement(uint InAttackInstanceId, Transform InAttackerRoot, EIncomingAttackResult InResult, bool bInPreciseDodge)
+        {
+            AttackInstanceId = InAttackInstanceId;
+            AttackerRoot = InAttackerRoot;
+            Result = InResult;
+            bPreciseDodge = bInPreciseDodge;
+        }
+    }
+
+    /// <summary>투사체를 발사했다. 소유자가 다른 피어에 연출용 복제를 알리는 데 쓴다.</summary>
+    public readonly struct FProjectileLaunch
+    {
+        public readonly uint AttackInstanceId;
+        public readonly Vector3 Origin;
+        public readonly Vector3 Velocity;
+
+        public FProjectileLaunch(uint InAttackInstanceId, Vector3 InOrigin, Vector3 InVelocity)
+        {
+            AttackInstanceId = InAttackInstanceId;
+            Origin = InOrigin;
+            Velocity = InVelocity;
+        }
+    }
+
+    /// <summary>
+    /// 플레이어 전투 상태기계. 네트워크를 모른다. 소유자가 매 프레임 <see cref="Tick"/>을 호출하고 시간은 매개변수로 받는다 (Time.time 직접 사용 금지).
+    /// [2026-10-30 변경] 무기별 공격 해석을 <see cref="IWeaponStrategy"/>로 위임한다 (전략 패턴, DEC-014).
+    /// 컨트롤러는 공통 상태(Idle·Charging·공격 동작·회피·패링·반격·피격·사망)와 공통 액션 실행기(<see cref="FActionSpec"/> 윈드업→활성→후딜)만 가진다.
+    /// 좌클릭이 무엇을 하는지(탭/홀드, 연타, 충전, 발사)는 장비한 무기의 <see cref="WeaponDefinition"/>이 만든 전략이 결정한다.
+    /// 우클릭 = 패링, Shift = 회피, T = 락온(캐릭터 방향 고정)은 무기와 무관하므로 여기서 처리한다.
+    /// HP는 호스트가 소유하므로 외부에서 넣어 준 값만 가진다. 기력은 소유자 로컬이다.
+    /// </summary>
+    [RequireComponent(typeof(PlayerMotor))]
+    public sealed class PlayerCombatController : MonoBehaviour, IWeaponHost
+    {
+        [SerializeField] private FPlayerCombatConfig Config = new FPlayerCombatConfig();
+        [SerializeField] private PlayerMotor Motor;
+        [SerializeField] private PlayerAnimatorDriver AnimatorDriver;
+        [SerializeField] private WeaponTrace Weapon;
+        [SerializeField] private Hurtbox OwnHurtbox;
+        [SerializeField] private LockOnTargeting Targeting;
+        [SerializeField] private PlayerEquipment Equipment;
+
+        private EPlayerActionState State;
+        private float StateStartTime;
+
+        // [2026-10-30 추가] 장비가 준 전략과 현재 재생 중인 액션 사양 (DEC-014)
+        private IWeaponStrategy Strategy;
+        private FActionSpec CurrentAction;
+        private bool bWindowOpened;
+        private bool bWindowClosed;
+        private uint NextInstanceId = 1;
+
+        private Vector3 DodgeDirection;
+        private bool bPreciseDodgeHappened;
+        private bool bDodgeAttackQueued;
+
+        private float HitStunUntil;
+        private float LastStaminaSpendTime = float.NegativeInfinity;
+        private uint LastJudgedIncomingId;
+        private float LastTickTime;
+
+        public FPlayerCombatConfig CombatConfig => Config;
+        public EPlayerActionState CurrentState => State;
+        public float Stamina { get; private set; }
+        public float Health { get; private set; }
+        public bool bIsDead => State == EPlayerActionState.Dead;
+        public bool bIsAttacking => State == EPlayerActionState.LightAttack || State == EPlayerActionState.HeavyAttack
+                                     || State == EPlayerActionState.Counter || State == EPlayerActionState.DodgeAttack;
+        /// <summary>충전 비율 0~1 (HUD용). 전략이 계산한다.</summary>
+        public float ChargeRatio => Strategy != null ? Strategy.ChargeRatio : 0f;
+        public LockOnTargeting LockOn => Targeting;
+        public PlayerEquipment EquipmentRef => Equipment;
+        /// <summary>[2026-10-30 추가] 현재 장비의 전략 (HUD·테스트용). 장비가 없으면 null.</summary>
+        public IWeaponStrategy ActiveWeapon => Strategy;
+        public EWeaponType WeaponType => Strategy != null ? Strategy.Type : (Equipment != null ? Equipment.CurrentType : EWeaponType.Melee);
+        /// <summary>무기 교체는 행동 중이 아니고 전략에 대기 입력이 없을 때만.</summary>
+        public bool bCanSwapWeapon => State == EPlayerActionState.Idle && !(Strategy != null && Strategy.bHasPendingInput);
+        /// <summary>[2026-10-30 변경] 락온 가능 여부는 전략이 결정한다 (원거리 = 불가, DEC-012).</summary>
+        public bool bCanLockOn => Strategy == null || Strategy.bAllowsLockOn;
+
+        public event Action<FAttackHitEvent> AttackHit;
+        public event Action<FIncomingAttackJudgement> IncomingAttackJudged;
+        public event Action<FProjectileLaunch> ProjectileFired;
+        public event Action<EPlayerActionState> StateChanged;
+
+        private void Awake()
+        {
+            if (Motor == null) Motor = GetComponent<PlayerMotor>();
+            if (AnimatorDriver == null) AnimatorDriver = GetComponent<PlayerAnimatorDriver>();
+            if (Weapon == null) Weapon = GetComponentInChildren<WeaponTrace>();
+            if (OwnHurtbox == null) OwnHurtbox = GetComponentInChildren<Hurtbox>();
+            if (Targeting == null) Targeting = GetComponent<LockOnTargeting>();
+            if (Equipment == null) Equipment = GetComponent<PlayerEquipment>();
+
+            Stamina = Config.MaxStamina;
+            Health = Config.MaxHealth;
+        }
+
+        private void OnEnable()
+        {
+            if (Weapon != null) Weapon.Hit += OnWeaponHit;
+            if (OwnHurtbox != null) OwnHurtbox.Struck += OnStruck;
+            // [2026-10-30 추가] 장비가 바뀌면 전략을 갈아 끼운다 (DEC-014)
+            if (Equipment != null) Equipment.Equipped += OnEquipped;
+            SyncStrategy();
+        }
+
+        private void OnDisable()
+        {
+            if (Weapon != null) Weapon.Hit -= OnWeaponHit;
+            if (OwnHurtbox != null) OwnHurtbox.Struck -= OnStruck;
+            if (Equipment != null) Equipment.Equipped -= OnEquipped;
+        }
+
+        private void OnEquipped(int SlotIndex)
+        {
+            SyncStrategy();
+        }
+
+        /// <summary>[2026-10-30 추가] 장비의 <see cref="WeaponDefinition"/>에서 전략을 받아 교체한다. 충전 중이었다면 Idle로 돌린다.</summary>
+        private void SyncStrategy()
+        {
+            WeaponDefinition Definition = Equipment != null ? Equipment.CurrentDefinition : null;
+            Strategy?.OnUnequip();
+            Strategy = Definition != null ? Definition.CreateStrategy() : null;
+            Strategy?.OnEquip(this);
+
+            if (State == EPlayerActionState.Charging)
+            {
+                ChangeState(EPlayerActionState.Idle, LastTickTime);
+            }
+        }
+
+        /// <summary>호스트가 소유한 HP를 소유자가 넣어 준다. 0 이하면 사망 처리.</summary>
+        public void SetHealth(float InHealth, float Time)
+        {
+            Health = InHealth;
+            if (Health <= 0f && State != EPlayerActionState.Dead)
+            {
+                EnterDead(Time);
+            }
+        }
+
+        public void ResetForRespawn(float Time)
+        {
+            Stamina = Config.MaxStamina;
+            Health = Config.MaxHealth;
+            Weapon?.EndWindow();
+            Strategy?.CancelPending();
+            ChangeState(EPlayerActionState.Idle, Time);
+        }
+
+        public void Tick(float Time, float DeltaTime, in FCombatInput Input)
+        {
+            LastTickTime = Time;
+            RegenerateStamina(Time, DeltaTime);
+
+            switch (State)
+            {
+                case EPlayerActionState.Idle:
+                    TickIdle(Time, Input);
+                    break;
+                // 공격 진행 중에는 다른 스킬 입력을 받지 않는다 (DEC-012). 패링·회피 캔슬만 설정 플래그로 길을 열어 둔다.
+                case EPlayerActionState.LightAttack:
+                case EPlayerActionState.HeavyAttack:
+                case EPlayerActionState.Counter:
+                case EPlayerActionState.DodgeAttack:
+                case EPlayerActionState.RangedRelease:
+                    TickAction(Time, Input);
+                    break;
+                case EPlayerActionState.Charging:
+                    TickCharge(Time, Input);
+                    break;
+                case EPlayerActionState.Dodge:
+                    if (Input.bAttack) bDodgeAttackQueued = true;
+                    if (Time - StateStartTime >= Config.DodgeDuration) OnDodgeFinished(Time);
+                    break;
+                case EPlayerActionState.Parry:
+                    if (Time - StateStartTime >= Config.ParryWindow + Config.ParryRecovery) ChangeState(EPlayerActionState.Idle, Time);
+                    break;
+                case EPlayerActionState.HitStun:
+                    if (Time >= HitStunUntil) ChangeState(EPlayerActionState.Idle, Time);
+                    break;
+                case EPlayerActionState.Dead:
+                    break;
+            }
+
+            TickMotor(Time, DeltaTime, Input);
+
+            if (Weapon != null && Weapon.bIsWindowOpen)
+            {
+                Weapon.Tick();
+            }
+
+            if (Targeting != null)
+            {
+                // 락온을 허용하지 않는 무기(원거리)를 들면 해제한다 (DEC-012: 직접 조준)
+                if (!bCanLockOn && Targeting.bHasTarget)
+                {
+                    Targeting.Clear();
+                }
+
+                // 시야각·자동 전환 판단에 카메라 전방(AimDirection)을 넘긴다 (DEC-011)
+                Targeting.Tick(transform.position, Input.AimDirection);
+            }
+
+            if (AnimatorDriver != null && Motor != null)
+            {
+                float Normalized = Motor.MaxSpeed > 0f ? Motor.PlanarSpeed / Motor.MaxSpeed : 0f;
+                AnimatorDriver.SetLocomotion(Normalized, Motor.bIsGrounded, DeltaTime);
+            }
+        }
+
+        // ---- 상태별 처리 ----
+
+        private void TickIdle(float Time, in FCombatInput Input)
+        {
+            if (!Motor.bIsGrounded)
+            {
+                Strategy?.CancelPending();
+                return; // 공중에서는 행동 입력을 받지 않는다
+            }
+
+            if (Input.bDodge && TrySpendStamina(Config.DodgeStaminaCost, Time))
+            {
+                Strategy?.CancelPending();
+                EnterDodge(Time, Input);
+                return;
+            }
+
+            if (Input.bParry && TrySpendStamina(Config.ParryStaminaCost, Time))
+            {
+                Strategy?.CancelPending();
+                EnterParry(Time);
+                return;
+            }
+
+            // [2026-10-30 변경] 공격 입력 해석은 장비 전략에 위임 (DEC-014). 장비가 없으면 공격 불가.
+            if (Strategy != null)
+            {
+                ApplyRequest(Strategy.TickIdle(Time, in Input), Time);
+            }
+        }
+
+        private void TickCharge(float Time, in FCombatInput Input)
+        {
+            if (Strategy == null)
+            {
+                ChangeState(EPlayerActionState.Idle, Time);
+                return;
+            }
+
+            ApplyRequest(Strategy.TickCharge(Time, in Input), Time);
+        }
+
+        /// <summary>[2026-10-30 추가] 전략의 요청을 상태기계에 반영한다.</summary>
+        private void ApplyRequest(in FWeaponRequest Request, float Time)
+        {
+            switch (Request.Kind)
+            {
+                case EWeaponRequestKind.BeginCharge:
+                    ChangeState(EPlayerActionState.Charging, Time);
+                    break;
+                case EWeaponRequestKind.BeginAction:
+                    BeginAction(in Request.Action, Time);
+                    break;
+            }
+        }
+
+        /// <summary>다른 피어가 보낸 발사를 연출만 한다 (판정 없음). 투사체 종류는 그 피어와 같은 장비 정의가 안다.</summary>
+        public void SpawnCosmeticProjectile(Vector3 Origin, Vector3 Velocity)
+        {
+            WeaponDefinition Definition = Equipment != null ? Equipment.CurrentDefinition : null;
+            Definition?.SpawnCosmeticProjectile(transform, Origin, Velocity);
+        }
+
+        private Vector3 ResolveAimDirection(Vector3 InputAim)
+        {
+            // 락온 중이면 대상 조준점으로, 아니면 카메라 전방으로
+            if (Targeting != null && Targeting.bHasTarget)
+            {
+                Vector3 ToTarget = Targeting.Current.AimPosition - (transform.position + Vector3.up * Config.AimOriginHeight);
+                if (ToTarget.sqrMagnitude > 0.0001f)
+                {
+                    return ToTarget.normalized;
+                }
+            }
+
+            return InputAim.sqrMagnitude > 0.0001f ? InputAim.normalized : transform.forward;
+        }
+
+        /// <summary>[2026-10-30 변경] 공통 액션 실행기 진입. 무기 전략·반격·회피공격이 모두 <see cref="FActionSpec"/>으로 들어온다.</summary>
+        private void BeginAction(in FActionSpec Spec, float Time)
+        {
+            CurrentAction = Spec;
+            bWindowOpened = false;
+            bWindowClosed = false;
+            ChangeState(Spec.State, Time);
+            AnimatorDriver?.PlayAction(Spec.Anim, Spec.TotalDuration);
+        }
+
+        private void TickAction(float Time, in FCombatInput Input)
+        {
+            float Elapsed = Time - StateStartTime;
+            float ActiveEnd = CurrentAction.Windup + CurrentAction.Active;
+
+            // 후딜 구간 캔슬 (DEC-012: 패링·회피만 허용 후보, 기본 꺼짐)
+            if (Elapsed >= ActiveEnd)
+            {
+                if (Config.bAllowDodgeCancelInRecovery && Input.bDodge && TrySpendStamina(Config.DodgeStaminaCost, Time))
+                {
+                    Weapon?.EndWindow();
+                    EnterDodge(Time, Input);
+                    return;
+                }
+
+                if (Config.bAllowParryCancelInRecovery && Input.bParry && TrySpendStamina(Config.ParryStaminaCost, Time))
+                {
+                    Weapon?.EndWindow();
+                    EnterParry(Time);
+                    return;
+                }
+            }
+
+            if (CurrentAction.bUsesWeaponTrace)
+            {
+                if (!bWindowOpened && Elapsed >= CurrentAction.Windup)
+                {
+                    bWindowOpened = true;
+                    Weapon?.BeginWindow(NextInstanceId++, false);
+                }
+
+                if (bWindowOpened && !bWindowClosed && Elapsed >= ActiveEnd)
+                {
+                    bWindowClosed = true;
+                    Weapon?.EndWindow();
+                }
+            }
+
+            if (Elapsed >= CurrentAction.TotalDuration)
+            {
+                OnActionFinished(Time);
+            }
+        }
+
+        private void OnActionFinished(float Time)
+        {
+            Weapon?.EndWindow();
+            // [2026-10-30 변경] 연타 유예 등 무기별 후처리는 전략이 한다 (DEC-014)
+            Strategy?.OnActionFinished(Time, in CurrentAction);
+            ChangeState(EPlayerActionState.Idle, Time);
+        }
+
+        private void EnterParry(float Time)
+        {
+            ChangeState(EPlayerActionState.Parry, Time);
+            AnimatorDriver?.PlayAction(EPlayerAnimAction.Parry, Config.ParryWindow + Config.ParryRecovery);
+        }
+
+        private void EnterDodge(float Time, in FCombatInput Input)
+        {
+            Quaternion CameraYaw = Quaternion.Euler(0f, Input.CameraYawDegrees, 0f);
+            Vector3 Direction = CameraYaw * new Vector3(Input.Move.x, 0f, Input.Move.y);
+            if (Direction.sqrMagnitude < 0.01f)
+            {
+                Direction = -transform.forward; // 입력 없으면 뒤로 물러난다
+            }
+
+            DodgeDirection = Direction.normalized;
+            bPreciseDodgeHappened = false;
+            bDodgeAttackQueued = false;
+            ChangeState(EPlayerActionState.Dodge, Time);
+            AnimatorDriver?.PlayAction(EPlayerAnimAction.Dodge, Config.DodgeDuration);
+        }
+
+        private void OnDodgeFinished(float Time)
+        {
+            // [2026-10-30 변경] 회피공격 가능 여부는 전략이 정한다 (근거리만, DEC-014)
+            if (bDodgeAttackQueued && Strategy != null && Strategy.bAllowsDodgeAttack)
+            {
+                BeginAction(new FActionSpec
+                {
+                    State = EPlayerActionState.DodgeAttack,
+                    Windup = Config.DodgeAttackWindup,
+                    Active = Config.DodgeAttackActive,
+                    Recovery = Config.DodgeAttackRecovery,
+                    Anim = EPlayerAnimAction.Attack1,
+                    Skill = EPlayerSkill.DodgeAttack,
+                    bMarkCondition = bPreciseDodgeHappened,
+                    ComboIndex = 0,
+                    ChargePercent = 0,
+                    bUsesWeaponTrace = true,
+                }, Time);
+                return;
+            }
+
+            ChangeState(EPlayerActionState.Idle, Time);
+        }
+
+        private void EnterCounter(float Time)
+        {
+            // 반격은 원거리 장비 중에도 사용 가능 (DEC-004). 무기 궤적은 현재 장비 마커를 쓴다.
+            BeginAction(new FActionSpec
+            {
+                State = EPlayerActionState.Counter,
+                Windup = Config.CounterWindup,
+                Active = Config.CounterActive,
+                Recovery = Config.CounterRecovery,
+                Anim = EPlayerAnimAction.Attack3,
+                Skill = EPlayerSkill.Counter,
+                bMarkCondition = true,
+                ComboIndex = 0,
+                ChargePercent = 0,
+                bUsesWeaponTrace = true,
+            }, Time);
+        }
+
+        private void EnterHitStun(float Time)
+        {
+            Weapon?.EndWindow();
+            Strategy?.CancelPending();
+            HitStunUntil = Time + Config.HitStunDuration;
+            ChangeState(EPlayerActionState.HitStun, Time);
+            AnimatorDriver?.PlayAction(EPlayerAnimAction.Hit, Config.HitStunDuration);
+        }
+
+        private void EnterDead(float Time)
+        {
+            Weapon?.EndWindow();
+            Strategy?.CancelPending();
+            Targeting?.Clear();
+            ChangeState(EPlayerActionState.Dead, Time);
+            AnimatorDriver?.PlayAction(EPlayerAnimAction.Death, 0f);
+        }
+
+        private void ChangeState(EPlayerActionState NewState, float Time)
+        {
+            State = NewState;
+            StateStartTime = Time;
+            StateChanged?.Invoke(NewState);
+        }
+
+        // ---- 이동 ----
+
+        private void TickMotor(float Time, float DeltaTime, in FCombatInput Input)
+        {
+            // [2026-10-30 변경] 충전 중 이동 가능 여부는 전략이 정한다 (활 = 가능, 강공격 = 불가). 그 외 행동 중에는 이동 잠금.
+            bool bCharging = State == EPlayerActionState.Charging;
+            bool bLock = State != EPlayerActionState.Idle && !(bCharging && Strategy != null && Strategy.bCanMoveWhileCharging);
+            bool bHasPending = Strategy != null && Strategy.bHasPendingInput;
+            FMotorInput MotorInput = new FMotorInput
+            {
+                Move = Input.Move,
+                bJump = Input.bJump && State == EPlayerActionState.Idle && !bHasPending,
+                CameraYawDegrees = Input.CameraYawDegrees,
+                bLockMovement = bLock,
+            };
+
+            if (State == EPlayerActionState.Dodge)
+            {
+                float Elapsed = Time - StateStartTime;
+                float Progress = Config.DodgeDuration > 0f ? Mathf.Clamp01(Elapsed / Config.DodgeDuration) : 1f;
+                // 앞부분에서 빠르고 뒤로 갈수록 느려지는 속도 곡선 (적분하면 DodgeDistance)
+                float Speed = Config.DodgeDuration > 0f ? 2f * Config.DodgeDistance / Config.DodgeDuration * (1f - Progress) : 0f;
+                MotorInput.bUseDash = true;
+                MotorInput.DashVelocity = DodgeDirection * Speed;
+                MotorInput.bHasFacingTarget = true;
+                MotorInput.FacingTargetPosition = transform.position + DodgeDirection;
+            }
+            else if (Targeting != null && Targeting.bHasTarget && State != EPlayerActionState.Dead && State != EPlayerActionState.HitStun)
+            {
+                // 락온: 캐릭터 방향을 대상에 고정 (DEC-010)
+                MotorInput.bHasFacingTarget = true;
+                MotorInput.FacingTargetPosition = Targeting.Current.AimPosition;
+            }
+            else if (bCharging && Strategy != null && Strategy.bFacesAimWhileCharging)
+            {
+                // 활 당기는 동안은 조준 방향을 본다
+                Vector3 Aim = ResolveAimDirection(Input.AimDirection);
+                Aim.y = 0f;
+                if (Aim.sqrMagnitude > 0.0001f)
+                {
+                    MotorInput.bHasFacingTarget = true;
+                    MotorInput.FacingTargetPosition = transform.position + Aim;
+                }
+            }
+
+            Motor.Tick(in MotorInput, DeltaTime);
+        }
+
+        // ---- 적중·피격 ----
+
+        private void OnWeaponHit(FTraceHit Hit)
+        {
+            if (!bIsAttacking)
+            {
+                return;
+            }
+
+            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, CurrentAction.bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point));
+        }
+
+        private void OnProjectileHit(Projectile Source, FProjectileHit Hit)
+        {
+            // 원거리 표식 조건(발화)은 Phase B. 지금은 HP 피해만 보고한다.
+            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, EPlayerSkill.Ranged, 0, false, Hit.ChargePercent, Hit.Target, Hit.Point));
+        }
+
+        private void OnStruck(FTraceHit Hit)
+        {
+            if (Hit.AttackerTeam != ECombatTeam.Enemy || State == EPlayerActionState.Dead)
+            {
+                return;
+            }
+
+            if (Hit.AttackInstanceId == LastJudgedIncomingId)
+            {
+                return;
+            }
+
+            LastJudgedIncomingId = Hit.AttackInstanceId;
+            float Time = LastTickTime;
+            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Time, out bool bPrecise);
+
+            switch (Result)
+            {
+                case EIncomingAttackResult.Parried:
+                    EnterCounter(Time);
+                    break;
+                case EIncomingAttackResult.Hit:
+                    EnterHitStun(Time);
+                    break;
+                case EIncomingAttackResult.Dodged:
+                    if (bPrecise) bPreciseDodgeHappened = true;
+                    break;
+            }
+
+            IncomingAttackJudged?.Invoke(new FIncomingAttackJudgement(Hit.AttackInstanceId, Hit.AttackerRoot, Result, bPrecise));
+        }
+
+        /// <summary>
+        /// 내 화면 기준 판정 (Combat_Player.md §3, §11-10). 패링 불가 공격에 패링 중이면 그대로 맞는다.
+        /// [2026-10-31 변경] 판정 규칙 자체는 Combat.Core의 <see cref="ParryRules"/>가 담당하고, 여기서는 창(시간) 안인지만 계산한다 (Phase B).
+        /// </summary>
+        private EIncomingAttackResult JudgeIncoming(bool bParryable, float Time, out bool bPreciseDodge)
+        {
+            float Elapsed = Time - StateStartTime;
+            bool bDodgeInvulnerable = State == EPlayerActionState.Dodge && Elapsed >= Config.DodgeInvulnerableStart && Elapsed <= Config.DodgeInvulnerableEnd;
+            bool bParryWindow = State == EPlayerActionState.Parry && Elapsed <= Config.ParryWindow;
+
+            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bDodgeInvulnerable, bParryWindow);
+            bPreciseDodge = Result == EIncomingAttackResult.Dodged && Elapsed <= Config.PreciseDodgeWindow;
+            return Result;
+        }
+
+        // ---- 기력 ----
+
+        private bool TrySpendStamina(float Cost, float Time)
+        {
+            if (Stamina < Cost)
+            {
+                return false;
+            }
+
+            Stamina -= Cost;
+            LastStaminaSpendTime = Time;
+            return true;
+        }
+
+        private void RegenerateStamina(float Time, float DeltaTime)
+        {
+            if (Stamina >= Config.MaxStamina || Time - LastStaminaSpendTime < Config.StaminaRegenDelay)
+            {
+                return;
+            }
+
+            if (State == EPlayerActionState.Charging)
+            {
+                return;
+            }
+
+            Stamina = Mathf.Min(Config.MaxStamina, Stamina + Config.StaminaRegenPerSecond * DeltaTime);
+        }
+
+        // ---- IWeaponHost (전략에 빌려주는 서비스) ----
+        // [2026-10-30 추가] DEC-014
+
+        FPlayerCombatConfig IWeaponHost.Config => Config;
+        Transform IWeaponHost.Root => transform;
+        Transform IWeaponHost.MuzzleOrigin => Equipment != null ? Equipment.MuzzleOrigin : null;
+
+        bool IWeaponHost.TrySpendStamina(float Cost, float Time)
+        {
+            return TrySpendStamina(Cost, Time);
+        }
+
+        void IWeaponHost.DrainStamina(float Time)
+        {
+            Stamina = 0f;
+            LastStaminaSpendTime = Time;
+        }
+
+        uint IWeaponHost.AllocateAttackInstanceId()
+        {
+            return NextInstanceId++;
+        }
+
+        Vector3 IWeaponHost.ResolveAimDirection(Vector3 InputAim)
+        {
+            return ResolveAimDirection(InputAim);
+        }
+
+        void IWeaponHost.LaunchProjectile(Projectile Prefab, Vector3 Origin, Vector3 Velocity, float Gravity, float Radius, float Lifetime, uint InstanceId, byte ChargePercent)
+        {
+            if (Prefab != null)
+            {
+                Projectile Spawned = Instantiate(Prefab);
+                Spawned.Hit += OnProjectileHit;
+                Spawned.Launch(Origin, Velocity, Gravity, Radius, Lifetime, ECombatTeam.Player, transform, InstanceId, ChargePercent, true);
+            }
+
+            ProjectileFired?.Invoke(new FProjectileLaunch(InstanceId, Origin, Velocity));
+        }
+    }
+}

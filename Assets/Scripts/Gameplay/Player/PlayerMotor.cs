@@ -2,16 +2,32 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
+    /// <summary>한 프레임의 이동 명령. 전투 컨트롤러가 상태에 맞춰 채운다.</summary>
+    public struct FMotorInput
+    {
+        /// <summary>카메라 기준 이동 입력 (x: 우, y: 전).</summary>
+        public Vector2 Move;
+        public bool bJump;
+        public float CameraYawDegrees;
+        /// <summary>true면 이동 입력을 무시한다 (공격·피격 등). 중력은 계속 적용된다.</summary>
+        public bool bLockMovement;
+        /// <summary>true면 <see cref="DashVelocity"/>를 수평 속도로 강제한다 (회피).</summary>
+        public bool bUseDash;
+        public Vector3 DashVelocity;
+        /// <summary>true면 이동 방향 대신 <see cref="FacingTargetPosition"/>을 바라본다 (락온 스트레이프, 공격 중 조준).</summary>
+        public bool bHasFacingTarget;
+        public Vector3 FacingTargetPosition;
+    }
+
     /// <summary>
     /// CharacterController 기반 이동. 네트워크를 모른다. 소유자가 Tick을 호출하고, 결과 위치·회전은 NetworkTransform이 동기화한다.
-    /// 이동 수치는 스파이크용 [임시] 값이며 전투 수치와 별개다.
+    /// 달리기는 없다(개발자 결정). 이동 수치는 [임시]이며 전투 수치와 별개다.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerMotor : MonoBehaviour
     {
         [Header("이동 [임시]")]
-        [SerializeField] private float WalkSpeed = 4f;
-        [SerializeField] private float SprintSpeed = 7f;
+        [SerializeField] private float MoveSpeed = 4f;
         [SerializeField] private float Acceleration = 24f;
         [SerializeField] private float RotationSpeedDegrees = 720f;
 
@@ -26,7 +42,7 @@ namespace ProjectEXO.Gameplay
 
         /// <summary>수평 속력 (m/s). 애니메이션 파라미터의 입력이다.</summary>
         public float PlanarSpeed => PlanarVelocity.magnitude;
-        public float MaxSpeed => SprintSpeed;
+        public float MaxSpeed => MoveSpeed;
         public bool bIsGrounded { get; private set; }
 
         private void Awake()
@@ -45,9 +61,7 @@ namespace ProjectEXO.Gameplay
             VerticalVelocity = 0f;
         }
 
-        /// <param name="MoveInput">카메라 기준 입력 (x: 우, y: 전).</param>
-        /// <param name="CameraYawDegrees">이동 기준이 되는 카메라 Y 회전.</param>
-        public void Tick(Vector2 MoveInput, bool bSprint, bool bJump, float CameraYawDegrees, float DeltaTime)
+        public void Tick(in FMotorInput Input, float DeltaTime)
         {
             if (!Controller.enabled || DeltaTime <= 0f)
             {
@@ -56,31 +70,48 @@ namespace ProjectEXO.Gameplay
 
             bIsGrounded = Controller.isGrounded;
 
-            Quaternion CameraYaw = Quaternion.Euler(0f, CameraYawDegrees, 0f);
-            Vector3 WishDirection = CameraYaw * new Vector3(MoveInput.x, 0f, MoveInput.y);
+            Quaternion CameraYaw = Quaternion.Euler(0f, Input.CameraYawDegrees, 0f);
+            Vector3 WishDirection = Input.bLockMovement ? Vector3.zero : CameraYaw * new Vector3(Input.Move.x, 0f, Input.Move.y);
             if (WishDirection.sqrMagnitude > 1f)
             {
                 WishDirection.Normalize();
             }
 
-            float TargetSpeed = bSprint ? SprintSpeed : WalkSpeed;
-            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, WishDirection * TargetSpeed, Acceleration * DeltaTime);
+            if (Input.bUseDash)
+            {
+                PlanarVelocity = Input.DashVelocity;
+            }
+            else
+            {
+                PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, WishDirection * MoveSpeed, Acceleration * DeltaTime);
+            }
 
             if (bIsGrounded && VerticalVelocity < 0f)
             {
                 VerticalVelocity = GroundedStickVelocity;
             }
 
-            if (bIsGrounded && bJump)
+            if (bIsGrounded && Input.bJump && !Input.bLockMovement)
             {
                 VerticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
             }
 
             VerticalVelocity += Gravity * DeltaTime;
 
-            if (WishDirection.sqrMagnitude > 0.0001f)
+            Vector3 FacingDirection = Vector3.zero;
+            if (Input.bHasFacingTarget)
             {
-                Quaternion TargetRotation = Quaternion.LookRotation(WishDirection, Vector3.up);
+                FacingDirection = Input.FacingTargetPosition - transform.position;
+                FacingDirection.y = 0f;
+            }
+            else if (!Input.bLockMovement && WishDirection.sqrMagnitude > 0.0001f)
+            {
+                FacingDirection = WishDirection;
+            }
+
+            if (FacingDirection.sqrMagnitude > 0.0001f)
+            {
+                Quaternion TargetRotation = Quaternion.LookRotation(FacingDirection.normalized, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, TargetRotation, RotationSpeedDegrees * DeltaTime);
             }
 

@@ -29,7 +29,8 @@
 | 입력 | Input System `1.20.1`, 새 Input System만 (`activeInputHandler: 1`) | manifest, ProjectSettings |
 | 테스트 | Test Framework `1.6.0`, EditMode 테스트는 Unity MCP `run_tests`로 실행 확인 | `QA_STRATEGY.md` |
 | 네트워크 패키지 | **설치됨 (2026-10-30)**: `com.unity.netcode.gameobjects` 2.13.3, `com.unity.services.multiplayer` 2.4.1, `com.unity.multiplayer.playmode` 2.0.2. 종속으로 `com.unity.transport` 2.7.4, `com.unity.services.core` 1.18.0, `authentication` 3.8.0 등이 함께 설치됨 | `Packages/manifest.json`, `packages-lock.json` |
-| 코드 구조 | `Assets/Scripts/{Combat/Core, Combat/Data, Gameplay, Networking, Session, Save}`, `Assets/Tests/EditMode`, asmdef 접두사 `ProjectEXO` | `Design/Architecture/InitialSetup_Handoff.md` §5 |
+| 코드 구조 | `Assets/Scripts/{Combat/Core, Combat/Data, Gameplay/{Player,Combat,Enemy,Camera}, Networking, Session, Save}`, `Assets/Tests/EditMode`, asmdef 접두사 `ProjectEXO`. 아트는 `Assets/Art/Characters/Hero` | `Design/Architecture/InitialSetup_Handoff.md` §5 |
+| 전투 스파이크 | `PF_Player`(Humanoid SK_Hero) + `PF_Enemy`(호스트 소유). 조작(DEC-010): LMB 탭 일반/홀드 강공격·활, RMB 패링, Shift 회피, T 락온(캐릭터 방향 고정), 1/2 무기, E 줍기, R 사용(재화 자동 흡수, 장비 줍기로 슬롯 해금). 장비 시스템(손 소켓+무기 프리팹), 한조식 투사체, 락온 시야각·사망 시 자동 전환, 검 궤적 판정, 공격자/피해자 클라이언트 판정 → 호스트 피해 반영. 클립은 SwordSlash 1개(VARCO 다운로드 대기). 1차 1인 스모크 PASS, DEC-010 개정분·2인은 NOT RUN | `Design/Gameplay/Combat_Spike.md` |
 | 네트워크 스파이크 | `LV_NetSpike` 씬 + `PF_Player`. 세션(UGS Relay/Direct) → 2명 게이트 → 소유자 권한 이동·애니메이션 동기화. 1인 스모크 PASS, 2인 Multiplayer Play Mode PASS(개발자 수행, 2026-10-30) | `Design/Networking/NetSpike_SessionMovement.md` |
 | 네이밍 | `NAMING_CONVENTION.md` approved (Unreal 스타일) | DEC-008 |
 
