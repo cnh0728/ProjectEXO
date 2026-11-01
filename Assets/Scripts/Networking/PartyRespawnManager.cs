@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
@@ -23,6 +24,8 @@ namespace ProjectEXO.Networking
         public readonly NetworkVariable<int> ActiveCheckpointIndex = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         /// <summary>전멸 재시작 예정 시각 (서버 시간, 초). 없으면 -1.</summary>
         public readonly NetworkVariable<double> WipeRespawnAtServerTime = new NetworkVariable<double>(-1.0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        /// <summary>[2026-11-01 추가] 호스트에서 활성 체크포인트가 올라갔을 때 (새 인덱스). 스냅샷 저장이 듣는다 (Phase F, DEC-019).</summary>
+        public event Action<int> CheckpointActivated;
 
         private static readonly FReviveRuleConfig FallbackConfig = new FReviveRuleConfig();
         private readonly List<NetworkPlayer> Players = new List<NetworkPlayer>(2);
@@ -142,6 +145,7 @@ namespace ProjectEXO.Networking
             if (Index > ActiveCheckpointIndex.Value)
             {
                 ActiveCheckpointIndex.Value = Index;
+                CheckpointActivated?.Invoke(Index); // [2026-11-01 추가] 스냅샷 저장 훅 (Phase F)
             }
         }
 

@@ -51,6 +51,9 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 
 판정: 항목별 PASS/FAIL. 같은 FAIL 2회면 중단하고 보고 (CLAUDE.md §5). 주입 타이밍이 후딜과 겹쳐 입력이 무시된 경우(예: 3타 후딜 0.6s 안의 클릭)는 코드 결함이 아니므로 타이밍을 0.3s 늦춰 1회 재시도한다.
 
+## 부수 효과 (2026-11-01, Phase F)
+게이트가 시작되면 1초 뒤 `CheckpointSaveService`가 `persistentDataPath/Saves/slot0.json`에 체크포인트 0 스냅샷을 쓰고, 보스 처치로 체크포인트가 오르면 다시 쓴다(콘솔 `[CheckpointSaveService] 저장(...)` Info 로그, Error 아님). 스모크는 이어하기 플래그가 꺼진 채 돌므로 매번 새 게임으로 덮어쓴다. 이어하기 검증 절차는 `Docs/AI/Design/Save/Checkpoint_Snapshot.md` §6·§7.
+
 ## 보고
 - 표: 항목 / 로그 근거 / 판정. 콘솔 Error 수, 씬 더티 여부, Player 2 상태.
 - `Docs/AI/Design/Gameplay/Combat_Spike.md` §6에 행 추가 + 변경 이력. 코드 변경이 없었으면 "코드 변경 없음" 명시.

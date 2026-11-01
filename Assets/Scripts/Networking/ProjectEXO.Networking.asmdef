@@ -7,7 +7,8 @@
         "ProjectEXO.Combat.Core",
         "ProjectEXO.Combat.Data",
         "ProjectEXO.Gameplay",
-        "ProjectEXO.Session"
+        "ProjectEXO.Session",
+        "ProjectEXO.Save"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

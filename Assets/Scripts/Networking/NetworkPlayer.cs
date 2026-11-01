@@ -1,5 +1,6 @@
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;
+using ProjectEXO.Save;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -67,6 +68,8 @@ namespace ProjectEXO.Networking
 
         private ThirdPersonFollowCamera FollowCamera;
         private MaterialPropertyBlock PropertyBlock;
+        // [2026-11-01 추가] 이어하기 스냅샷의 오행이 적용됐으면 생년월일 재계산으로 덮어쓰지 않는다 (Phase F, DEC-019 ④)
+        private bool bElementFromSnapshot;
 
         public PlayerCombatController CombatController => Combat;
         public bool bIsDead => Health.Value <= 0f && IsSpawned;
@@ -96,7 +99,9 @@ namespace ProjectEXO.Networking
             {
                 Health.Value = Combat.CombatConfig.MaxHealth;
                 UnlockedWeaponMask.Value = InitialUnlockedWeaponMask;
-                // [2026-11-01 추가] 첫 스폰 위치도 체크포인트 0에서 (없으면 임시 간격 규칙)
+                // [2026-11-01 추가] 이어하기: 저장된 스냅샷이 있으면 체크포인트·인벤토리·오행을 되살린다 (Phase F, DEC-019). 스폰 위치 계산보다 먼저.
+                CheckpointSaveService.Instance?.ServerApplyToPlayer(this);
+                // [2026-11-01 변경] 첫 스폰 위치는 활성 체크포인트에서 (이어하기면 저장된 인덱스, 아니면 0)
                 RespawnPosition.Value = GetSpawnPosition(OwnerClientId);
             }
 
@@ -114,8 +119,11 @@ namespace ProjectEXO.Networking
             }
 
             // [2026-10-31 추가] 생년월일 → 오행은 로컬에서 한 번만 계산하고 결과만 동기화한다 (Combat_Player.md §5.1, §11-8)
-            int DayOffset = bDebugVaryBirthDayByClient ? (int)(OwnerClientId * 2) : 0;
-            ElementValue.Value = (byte)SajuRules.ComputeElement(BirthYear, BirthMonth, BirthDay + DayOffset);
+            if (!bElementFromSnapshot)
+            {
+                int DayOffset = bDebugVaryBirthDayByClient ? (int)(OwnerClientId * 2) : 0;
+                ElementValue.Value = (byte)SajuRules.ComputeElement(BirthYear, BirthMonth, BirthDay + DayOffset);
+            }
 
             if (NetAnimator != null)
             {
@@ -159,6 +167,7 @@ namespace ProjectEXO.Networking
             InputReader.DisableInput();
             AnimatorDriver.SetTriggerSink(null);
             NearbyPickup = null;
+            bElementFromSnapshot = false;
             if (FollowCamera != null)
             {
                 FollowCamera.ClearTarget();
@@ -421,6 +430,36 @@ namespace ProjectEXO.Networking
             ConsumableHealAmount.Value = PartyRules.ResolveConsumableHeal(ConsumableHealAmount.Value, Rules);
         }
 
+        // ---- [2026-11-01 추가] 체크포인트 스냅샷 적용 (호스트 → 이 플레이어, Phase F, DEC-019) ----
+
+        /// <summary>이어하기 스냅샷의 내 슬롯 값을 적용한다. 호스트 소유 값은 바로 쓰고, 소유자 소유 값(오행·장착 슬롯)은 소유자에게 보내 쓰게 한다.</summary>
+        public void ServerApplySnapshot(FPlayerSnapshot Snapshot)
+        {
+            if (!IsServer) return;
+            UnlockedWeaponMask.Value = (byte)((Snapshot.UnlockedWeaponMask | InitialUnlockedWeaponMask) & 0xFF); // 기본 무기는 항상 해금
+            Currency.Value = Mathf.Max(0, Snapshot.Currency);
+            ConsumableHealAmount.Value = Mathf.Max(0f, Snapshot.ConsumableHealAmount);
+            int Slot = Snapshot.EquippedSlot;
+            if (Slot < 0 || Slot >= 8 || (UnlockedWeaponMask.Value & (1 << Slot)) == 0) Slot = 0; // 해금 안 된 슬롯이면 기본 무기
+            byte Element = Snapshot.Element > (int)EFiveElement.None && Snapshot.Element <= (int)EFiveElement.Water ? (byte)Snapshot.Element : (byte)EFiveElement.None;
+            ApplySnapshotOwnerValuesRpc(Element, (byte)Slot);
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void ApplySnapshotOwnerValuesRpc(byte Element, byte Slot)
+        {
+            if (Element != (byte)EFiveElement.None)
+            {
+                ElementValue.Value = Element; // 저장 당시 오행 유지 (DEC-019 ④)
+                bElementFromSnapshot = true;
+            }
+
+            if (Equipment != null && Slot < Equipment.SlotCount)
+            {
+                EquippedSlot.Value = Slot;
+            }
+        }
+
         [Rpc(SendTo.Owner)]
         private void TeleportOwnerRpc(Vector3 Position)
         {
@@ -455,11 +494,14 @@ namespace ProjectEXO.Networking
 
         // ---- 스파이크 보조 ----
 
-        /// <summary>첫 스폰 위치. 씬에 체크포인트 0이 있으면 그 슬롯 위치, 없으면 클라이언트 ID 간격 규칙 [임시].</summary>
+        /// <summary>첫 스폰 위치. 활성 체크포인트(이어하기면 저장된 인덱스, 아니면 0)의 슬롯 위치, 없으면 클라이언트 ID 간격 규칙 [임시].</summary>
         private Vector3 GetSpawnPosition(ulong InClientId)
         {
             int Slot = InClientId == NetworkManager.ServerClientId ? 0 : 1;
-            if (Checkpoint.TryGetSpawnPosition(0, Slot, out Vector3 Position))
+            // [2026-11-01 변경] 이어하기로 활성 체크포인트가 올라가 있으면 거기서 시작 (Phase F, DEC-019)
+            PartyRespawnManager Party = PartyRespawnManager.Instance;
+            int Index = Party != null && Party.IsSpawned ? Party.ActiveCheckpointIndex.Value : 0;
+            if (Checkpoint.TryGetSpawnPosition(Index, Slot, out Vector3 Position) || (Index != 0 && Checkpoint.TryGetSpawnPosition(0, Slot, out Position)))
             {
                 return Position;
             }

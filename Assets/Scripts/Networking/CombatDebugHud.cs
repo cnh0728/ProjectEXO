@@ -91,6 +91,16 @@ namespace ProjectEXO.Networking
                         }
                     }
                     GUILayout.Label($"체크포인트: {Party.ActiveCheckpointIndex.Value}");
+                    // [2026-11-01 추가] 스냅샷 저장 상태 (Phase F, DEC-019)
+                    CheckpointSaveService Save = CheckpointSaveService.Instance;
+                    if (Save != null)
+                    {
+                        GUILayout.Label(Save.StatusLine);
+                        if (Manager.IsServer && GUILayout.Button("지금 저장 (디버그)"))
+                        {
+                            Save.ServerSaveSnapshot("디버그 버튼");
+                        }
+                    }
                 }
 
                 if (Combat.bIsDead && GUILayout.Button("부활 (디버그: 체크포인트)"))

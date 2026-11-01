@@ -110,7 +110,7 @@ Assets/
     Gameplay/      (Player, Enemy MonoBehaviour)  asmdef: ProjectEXO.Gameplay  → Core, Data, Unity.InputSystem [생성됨]
     Networking/    (NGO 의존 코드, RPC)        asmdef: ProjectEXO.Networking    → Core, Data, Gameplay, Session, Unity.Netcode.Runtime, Unity.InputSystem [생성됨, 2026-11-01 Data 추가]
     Session/       (세션 추상화 + 구현)        asmdef: ProjectEXO.Session       → Unity.Netcode.Runtime, Unity.Services.{Multiplayer,Core,Authentication} (프로젝트 asmdef 참조 없음) [생성됨]
-    Save/          (체크포인트 스냅샷)         asmdef: ProjectEXO.Save          → Core                    [생성됨]
+    Save/          (체크포인트 스냅샷)         asmdef: ProjectEXO.Save          → Core                    [생성됨, 2026-11-01 채움: FCheckpointSnapshot·SnapshotSerializer·ISnapshotStore·FileSnapshotStore]
   Tests/
     EditMode/      asmdef: ProjectEXO.Tests.EditMode  → Core, Data (Test Framework, Editor 전용, UNITY_INCLUDE_TESTS) [생성됨]
 ```
@@ -128,8 +128,11 @@ Assets/
 |---|---|
 | A | **완료** (2026-10-30). 컴파일 에러 0, EditMode 테스트 2/2 PASS |
 | D | **완료** (2026-10-30). 패키지 설치(NGO 2.13.3, Multiplayer Services 2.4.1, Multiplayer Play Mode 2.0.2) → Session/Networking asmdef, 세션 추상화(UGS Relay + Direct), 2명 게이트, 소유자 권한 이동·애니메이션 동기화, `PF_Player`·`LV_NetSpike` 생성. 컴파일 에러 0, EditMode 6/6 PASS, 1인 호스트 Play Mode 스모크 PASS, 2인 Multiplayer Play Mode PASS(개발자 수행). 상세: `Design/Networking/NetSpike_SessionMovement.md` |
-| E(일부) | **전투 기반 완료** (2026-10-30, DEC-009로 B 앞에 삽입): 플레이어 전투 상태기계, 검 판정, 락온, 적 허수아비, 적중·피격 보고 RPC(판정 분리안). 1인 스모크 PASS, 2인 NOT RUN. 상세: `Design/Gameplay/Combat_Spike.md` |
-| B, C, F | 대기. 다음은 B(규칙 코어: 표식·태세·그로기·사주, `DamageFormula`는 완료) |
+| B | **완료** (2026-10-31, DEC-015). 규칙 코어(표식·태세·그로기·사주·발화·패링 판정)를 `Combat.Core`에 두고 호스트 `NetworkEnemy`가 호출. EditMode PASS, 1인·2인 스모크 PASS. 상세: `Design/Gameplay/Combat_Player.md` §11·§12 |
+| C | **완료** (2026-11-01, DEC-017). 수치 클래스를 `Combat/Data`로 옮기고 ScriptableObject `DA_*.asset` 5개로 분리(플레이어·적·검·활·부활 규칙). 코드 상수 없음. `/combat-smoke solo` PASS |
+| E | **코드 완료** (2026-10-30 전투 기반 → 2026-10-31 호스트 규칙 연결). 공격자 적중 보고·피해자 피격/패링/회피 보고 RPC, (보고자, 인스턴스) 중복 제거, 최근 16개 공격만 유효(늦은 보고 폐기), 호스트의 패링 가능 재확인(`NetworkEnemy.ServerResolveIncomingAttack`). 2인 검증: **공격자 경로 PASS**(2026-10-31 Phase B 2인), **피해자 경로(게스트가 적 공격에 피격·패링 → 호스트가 HP 감소·적 경직 반영)는 NOT RUN**. 상세: `Design/Gameplay/Combat_Spike.md` §3·§6 |
+| 부활(추가) | **완료** (2026-11-01, DEC-018). 사망·동료 부활 게이지·전멸 재시작·중간보스 처치 체크포인트 활성화. 2인 스모크 PASS. 상세: `Design/Gameplay/Respawn_Checkpoint.md` |
+| F | **완료 (코드·EditMode, 2026-11-01, DEC-019)**. 버전 있는 JSON 스냅샷(`Save`: 데이터·직렬화·파일 저장소) + 호스트 `CheckpointSaveService`(게임 시작·체크포인트마다 저장, 게스트 사본, 이어하기 적용). EditMode 18/18 PASS(직렬화 라운드트립 = F 완료 조건). 1인 Play 저장·이어하기 PASS(2026-11-01, 호스트 플레이어 선스폰 문제 수정 후). 2인 사본 NOT RUN. 상세: `Design/Save/Checkpoint_Snapshot.md` |
 
 | 단계 | 내용 | 네트워크 필요 | 완료 조건 |
 |---|---|---|---|
@@ -200,6 +203,8 @@ Assets/
 - `.meta`는 Unity가 생성했고 UVCS에는 아직 Checkin하지 않았다(승인 필요).
 
 ## 변경 이력
+- 2026-11-01 (2차): Phase F 구현(DEC-019). §5 Save 채움, §6 F 완료(코드·EditMode), Networking → Save 참조 추가.
+- 2026-11-01: §6 상태표 갱신 — B·C·부활 완료, E는 코드 완료(피해자 경로 2인 검증 NOT RUN), 다음 단계 F는 `Design/Save/Checkpoint_Snapshot.md` 제안서로 승인 대기.
 - 2026-10-30 (오후, 6차): 전투 기반(Combat_Spike) 구현·1인 스모크 PASS. 순서 조정 기록(DEC-009). 다음 B.
 - 2026-10-30 (오후, 5차): 개발자 2인 테스트 PASS 보고 → Phase D 완료. UVCS Checkin(Phase A+D). 다음 단계 B.
 - 2026-10-30 (오후, 4차): 개발자 승인으로 1인 호스트 Play Mode 스모크 실행, PASS. 2인 테스트는 개발자 체크리스트로 위임.

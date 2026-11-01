@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "ProjectEXO.Combat.Core",
         "ProjectEXO.Combat.Data",
-        "ProjectEXO.Gameplay"
+        "ProjectEXO.Gameplay",
+        "ProjectEXO.Save"
     ],
     "includePlatforms": [
         "Editor"

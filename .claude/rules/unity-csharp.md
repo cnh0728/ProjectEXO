@@ -14,7 +14,7 @@ paths:
 
 ## 어셈블리 의존 방향 (승인됨, `Docs/AI/Design/Architecture/InitialSetup_Handoff.md` §5)
 - `Combat/Core`는 아무것도 참조하지 않는다. `UnityEngine`·NGO·UGS 사용 금지 (`noEngineReferences=true`). 순수 C#만.
-- `Combat/Data` → Core. `Gameplay` → Core, Data, InputSystem. `Save` → Core. `Session` → NGO·UGS만(프로젝트 asmdef 참조 없음). `Networking` → Core, Data, Gameplay, Session, NGO.
+- `Combat/Data` → Core. `Gameplay` → Core, Data, InputSystem. `Save` → Core. `Session` → NGO·UGS만(프로젝트 asmdef 참조 없음). `Networking` → Core, Data, Gameplay, Session, Save, NGO.
 - Gameplay 컴포넌트(PlayerMotor 등)는 네트워크를 모른다. 소유자 판정·동기화는 `Networking`의 NetworkBehaviour가 맡고 Gameplay를 Tick한다.
 - 역방향 참조 금지. Core가 MonoBehaviour나 네트워크 타입을 알게 하지 않는다.
 - 새 폴더·asmdef 추가는 개발자 승인 후.

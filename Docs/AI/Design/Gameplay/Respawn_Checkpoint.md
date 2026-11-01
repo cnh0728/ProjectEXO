@@ -84,7 +84,7 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 ## 8. 미해결·다음 단계
 - 수치 확정(반경·시간·체력 비율·대기) — 기획자.
 - 쓰러진 플레이어의 카메라(관전 모드), 부활 중 동료의 행동 제한(지금은 자유롭게 싸우면서 근처에만 있으면 됨) — 결정 필요.
-- 체크포인트 도달 연출·저장(세이브 시스템은 `Save` 어셈블리 미구현).
+- 체크포인트 도달 연출. 저장은 2026-11-01 구현됨(DEC-019, `Design/Save/Checkpoint_Snapshot.md`): `ServerActivateCheckpoint`가 올린 인덱스를 `CheckpointActivated` 이벤트로 알리고 `CheckpointSaveService`가 파일에 쓴다.
 - 적 리셋 시 월드 아이템 복구 여부(지금은 주운 아이템은 그대로, 디스폰된 아이템은 돌아오지 않음).
 
 ## 변경 이력
