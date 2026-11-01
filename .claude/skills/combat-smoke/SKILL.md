@@ -30,6 +30,9 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 ## 실행 절차 (coop)
 1. `manage_editor play` 전에 [scripts/01_two_player_prepare.cs](scripts/01_two_player_prepare.cs) 실행 → MPPM 태그 `AutoHost`(메인)·`AutoJoin`(Player 2) 보장 + Player 2 활성화. `state=Launching`이면 60초 대기 후 [scripts/02_two_player_state.cs](scripts/02_two_player_state.cs)로 `Launched` 확인.
 2. `manage_editor play` → 25초 대기 → [scripts/90_check_status.cs](scripts/90_check_status.cs)로 `clients=2 gateStarted=True`, client 1의 `element=Metal primary=Counter` 확인 (부트스트랩이 태그로 자동 Host/Join 한다: `NetworkSpikeBootstrap.Start`).
+   - **`clients=1`이면** 클론이 메인의 Play에 동기화되지 않은 것이다(2026-11-01 관찰). MCP에 두 인스턴스가 연결돼 있으므로 `set_active_instance`로 클론(`mppm…` 해시)을 고른 뒤 `execute_code`로 `Application.isPlaying`·`CurrentPlayer.ReadOnlyTags()`를 확인하고, Play가 아니면 그 인스턴스에서 `manage_editor play` → 15초 대기 → `set_active_instance`로 메인(`ProjectEXO@…`)으로 복귀해 다시 확인한다. 태그가 비어 있으면 01 스크립트로 `AutoJoin`을 다시 붙인다(비활성화 시 풀릴 수 있음).
+   - 메인 에디터에서 도메인 리로드가 일어나면 활성 인스턴스가 풀린다. `Multiple Unity instances are connected` 오류가 나면 `set_active_instance 1c932660`(메인)로 다시 고정한다.
+   - 사망·부활 2인 시나리오(DEC-018)는 `Docs/AI/Design/Gameplay/Respawn_Checkpoint.md` §6의 절차(호스트 HP 0 → 시신 위치 이동 → 게이지 → 전멸 → 보스 처치 → 체크포인트)를 같은 방식으로 주입한다.
 3. [scripts/30_phaseb_coop_pass1.cs](scripts/30_phaseb_coop_pass1.cs) 실행 → 27초 대기 → 키 `exo_t8` 읽기 → 대조.
 4. [scripts/31_phaseb_coop_pass2.cs](scripts/31_phaseb_coop_pass2.cs) 실행 → 24초 대기 → 키 `exo_t9` 읽기 → 대조.
 5. Error 0 확인 → `manage_editor stop` → [scripts/92_after_stop.cs](scripts/92_after_stop.cs) (Player 2 비활성화 포함).

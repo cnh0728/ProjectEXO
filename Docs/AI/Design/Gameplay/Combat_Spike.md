@@ -195,6 +195,7 @@ VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE �
 8. 이상 시 콘솔 Error를 알려 주면 된다. 1인 테스트는 `NetworkSessionGate.bAllowSoloForDebug`(커밋 금지).
 
 10-0. **자동 스모크:** `/combat-smoke solo|coop|all` — 절차·스크립트·기대값은 `.claude/skills/combat-smoke/`. 2인은 MPPM Player 2를 띄우고 부트스트랩 태그 `AutoHost`(메인)/`AutoJoin`(Player 2)으로 자동 접속한다 (`NetworkSpikeBootstrap.Start`). 에셋 교체는 `/hero-asset-swap`.
+11. **사망·부활·체크포인트 (2인, DEC-018):** `Respawn_Checkpoint.md` §7 참고 — 한 명 사망 → 동료가 3m 안 4초 → 제자리 부활(HP 50, 물약 5). 둘 다 사망 → 3초 뒤 체크포인트 재시작(적 초기화). 훈련용 보스 처치 → `체크포인트: 1`.
 10. **Phase B 규칙 (2인 필요):** 호스트(토/원거리)와 게스트(금/반격)로 접속. HUD에 `오행`·`주스킬`이 보이는가. 한 명이 검 3타(마지막 타) 적중 → HUD `표식: P{id}`, 태세 그대로. 다른 한 명이 6초 안에 마지막 타·완충 강공격·패링 후 반격·정밀 회피 공격 중 하나를 적중 → 표식 사라지고 태세 100→75(두 사람 다 주스킬이면 62.5). 같은 사람이 다시 치면 8초 쿨타임(호스트 HUD에 남은 초) 동안 표식이 안 새겨짐. 태세 0 → 적이 그로기(행동 정지, 피해 1.5배) 8초 뒤 태세 100으로 복구. 활로 같은 적에 3발 → HUD `발화 중`, 1초마다 HP 24씩(토 특화) 감소. 활 장비 중 회피 직후 클릭 → 회피공격이 나가는가. 콘솔 Error 0.
 9. **DEC-014 리팩터 동작 동일성:** 검으로 탭 3연타(후딜 뒤 유예 안 재입력), 홀드 강공격(충전 HUD %), 활로 당기기·발사·화살 적중 피해, 활 장착 시 락온 해제·T 무시, 회피 직후 공격(검만 회피공격), 2에서 다른 피어 화면의 화살 연출. 콘솔 Error 0.
 
@@ -207,6 +208,9 @@ VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE �
 - **연출:** 히트스톱·이펙트·사운드 없음. 적 경직 애니메이션은 Hit 자리 표시자.
 
 ## 변경 이력
+- 2026-11-01 (18차): 사망·부활·체크포인트 2인 스모크 PASS (`Respawn_Checkpoint.md` §6). MPPM 클론이 메인의 Play에 동기화되지 않은 경우가 있어 클론 인스턴스에서 직접 Play를 시작하는 절차를 `/combat-smoke`에 추가.
+- 2026-11-01 (17차, DEC-018): 사망·부활·체크포인트 구현(`Respawn_Checkpoint.md`). `NetworkPlayer`에 RespawnPosition·ReviveProgress, `NetworkEnemy.CheckpointIndexOnDeath`, 씬에 `PartyRespawnManager`·체크포인트 2개. 디버그 부활 버튼은 체크포인트 경로로. EditMode 90/90. Play NOT RUN.
+- 2026-11-01 (16차): UVCS cs:7 Checkin "전투 수치를 ScriptableObject 에셋으로 분리" (개발자 승인, 작업 내용을 풀어 쓴 한국어 코멘트, UTF-8 BOM). 제외: `Assets/_Test`, URP 자동 마이그레이션 파일 2개.
 - 2026-11-01 (15차): Phase C 이후 `/combat-smoke solo` PASS. 스킬 기대표(활 피해 51)·스크립트 00(게이트 Refresh) 수정.
 - 2026-11-01 (14차, Phase C): 수치 클래스를 Combat.Data로 이동 + ScriptableObject 래퍼·DA_ 에셋 4개, 프리팹 참조 교체. 컴파일 Error 0, EditMode 78/78. Play 재검증 NOT RUN.
 - 2026-10-31 (13차): UVCS cs:6 Checkin "Add: Combat foundation + Phase B rule core (DEC-009~016)" (개발자 승인). 제외: `Assets/_Test`, URP 자동 마이그레이션 파일(`Mobile_RPAsset.asset`, `URPProjectSettings.asset`).

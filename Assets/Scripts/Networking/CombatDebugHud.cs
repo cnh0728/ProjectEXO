@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
 using Unity.Netcode;
@@ -64,7 +65,35 @@ namespace ProjectEXO.Networking
                 {
                     GUILayout.Label($"[E] 줍기: {Local.NearbyPickup.Item.Name}");
                 }
-                if (Combat.bIsDead && GUILayout.Button("부활 (디버그)"))
+                // [2026-11-01 추가] 사망·부활·체크포인트 표시 (DEC-018)
+                PartyRespawnManager Party = PartyRespawnManager.Instance;
+                if (Party != null)
+                {
+                    FReviveRuleConfig Rules = Party.Config;
+                    if (Combat.bIsDead)
+                    {
+                        if (Party.bIsWipeCountdownRunning)
+                        {
+                            GUILayout.Label($"전멸 — {Party.WipeCountdownRemaining:0.0}초 뒤 체크포인트 {Party.ActiveCheckpointIndex.Value}에서 재시작");
+                        }
+                        else
+                        {
+                            DrawBar($"쓰러짐 — 동료가 {Rules.ReviveRadius:0}m 안에 있으면 부활", Local.ReviveProgress.Value, Rules.ReviveDuration, new Color(0.4f, 0.8f, 1f));
+                        }
+                    }
+                    else
+                    {
+                        foreach (NetworkClient Client in Manager.ConnectedClients.Values)
+                        {
+                            NetworkObject Po = Client.PlayerObject;
+                            if (Po == null || Po == LocalObject || !Po.TryGetComponent(out NetworkPlayer Other) || !Other.bIsDead) continue;
+                            DrawBar($"동료 부활 중 (근처에 머무르세요)", Other.ReviveProgress.Value, Rules.ReviveDuration, new Color(0.4f, 0.8f, 1f));
+                        }
+                    }
+                    GUILayout.Label($"체크포인트: {Party.ActiveCheckpointIndex.Value}");
+                }
+
+                if (Combat.bIsDead && GUILayout.Button("부활 (디버그: 체크포인트)"))
                 {
                     Local.RequestRespawn();
                 }

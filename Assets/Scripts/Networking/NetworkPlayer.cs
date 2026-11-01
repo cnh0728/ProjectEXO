@@ -49,6 +49,11 @@ namespace ProjectEXO.Networking
         /// <summary>디버그: 클라이언트마다 일수를 2씩 더해 두 플레이어의 오행이 달라지게 한다 (2000-01-01: 호스트 무/토, 게스트 경/금).</summary>
         [SerializeField] private bool bDebugVaryBirthDayByClient = true;
 
+        // [2026-11-01 추가] 사망·부활 (DEC-018). RespawnPosition은 Health보다 먼저 선언해 같은 틱에 먼저 반영되게 한다 (소유자가 부활 위치를 읽은 뒤 HP 변화를 처리).
+        /// <summary>호스트가 정한 다음 부활/재시작 위치. 동료 부활은 쓰러진 자리, 전멸 재시작은 체크포인트.</summary>
+        public readonly NetworkVariable<Vector3> RespawnPosition = new NetworkVariable<Vector3>(Vector3.zero, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        /// <summary>동료 부활 게이지(초). 호스트가 올리고 HUD가 읽는다.</summary>
+        public readonly NetworkVariable<float> ReviveProgress = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> Health = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         /// <summary>[2026-10-31 추가] 소유자가 로컬 생년월일로 계산해 쓰는 오행. 호스트는 이 값으로 주스킬 보정·태세 보너스를 계산한다.</summary>
         public readonly NetworkVariable<byte> ElementValue = new NetworkVariable<byte>((byte)EFiveElement.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -91,6 +96,8 @@ namespace ProjectEXO.Networking
             {
                 Health.Value = Combat.CombatConfig.MaxHealth;
                 UnlockedWeaponMask.Value = InitialUnlockedWeaponMask;
+                // [2026-11-01 추가] 첫 스폰 위치도 체크포인트 0에서 (없으면 임시 간격 규칙)
+                RespawnPosition.Value = GetSpawnPosition(OwnerClientId);
             }
 
             // 장비는 모든 피어에서 같은 슬롯을 붙인다
@@ -115,12 +122,7 @@ namespace ProjectEXO.Networking
                 AnimatorDriver.SetTriggerSink(new NetworkAnimatorTriggerSink(NetAnimator));
             }
 
-            Vector3 SpawnPosition = GetSpawnPosition(OwnerClientId);
-            Motor.Teleport(SpawnPosition);
-            if (TryGetComponent(out NetworkTransform Transform))
-            {
-                Transform.Teleport(SpawnPosition, transform.rotation, transform.localScale);
-            }
+            TeleportLocal(GetSpawnPosition(OwnerClientId));
 
             InputReader.EnableInput();
 
@@ -360,7 +362,7 @@ namespace ProjectEXO.Networking
             Health.Value = Mathf.Min(Combat.CombatConfig.MaxHealth, Health.Value + Mathf.Max(0f, ConsumableHealAmount.Value));
         }
 
-        /// <summary>스파이크 디버그용 부활. 소유자가 요청하고 호스트가 HP를 채운다. 정식 사망·부활 규칙은 미정.</summary>
+        /// <summary>디버그 HUD의 부활 버튼. 소유자가 요청하면 호스트가 활성 체크포인트에서 재시작시킨다 (정식 경로는 동료 부활·전멸 재시작).</summary>
         public void RequestRespawn()
         {
             if (IsOwner)
@@ -372,7 +374,66 @@ namespace ProjectEXO.Networking
         [Rpc(SendTo.Server)]
         private void RequestRespawnRpc()
         {
+            // [2026-11-01 변경] 체크포인트 매니저가 있으면 그 규칙으로 (DEC-018)
+            if (PartyRespawnManager.Instance != null)
+            {
+                PartyRespawnManager.Instance.ServerRespawnPlayerAtCheckpoint(this);
+                return;
+            }
+
+            RespawnPosition.Value = GetSpawnPosition(OwnerClientId);
             Health.Value = Combat.CombatConfig.MaxHealth;
+        }
+
+        // ---- [2026-11-01 추가] 사망·부활 (호스트 전용, DEC-018) ----
+
+        /// <summary>동료 부활: 쓰러진 자리에서 일어난다. 체력은 규칙 비율, 물약은 리필.</summary>
+        public void ServerReviveInPlace(float NewHealth, FReviveRuleConfig Rules)
+        {
+            if (!IsServer || Health.Value > 0f) return;
+            ReviveProgress.Value = 0f;
+            RespawnPosition.Value = transform.position;
+            ServerRefillConsumables(Rules);
+            Health.Value = Mathf.Max(1f, NewHealth);
+        }
+
+        /// <summary>전멸 재시작 또는 디버그 부활: 지정 위치에서 체력 전부로.</summary>
+        public void ServerRespawnAt(Vector3 Position, FReviveRuleConfig Rules)
+        {
+            if (!IsServer) return;
+            ReviveProgress.Value = 0f;
+            RespawnPosition.Value = Position;
+            ServerRefillConsumables(Rules);
+            if (Health.Value > 0f)
+            {
+                // 살아 있는 플레이어도 체크포인트로 옮긴다 (전멸 재시작은 전원). HP를 0→max로 흔들지 않고 위치만 보낸다.
+                Health.Value = Combat.CombatConfig.MaxHealth;
+                TeleportOwnerRpc(Position);
+                return;
+            }
+
+            Health.Value = Combat.CombatConfig.MaxHealth;
+        }
+
+        private void ServerRefillConsumables(FReviveRuleConfig Rules)
+        {
+            ConsumableCount.Value = (byte)Mathf.Clamp(PartyRules.ResolveConsumableCount(ConsumableCount.Value, ConsumableSlotCapacity, Rules), 0, 255);
+            ConsumableHealAmount.Value = PartyRules.ResolveConsumableHeal(ConsumableHealAmount.Value, Rules);
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void TeleportOwnerRpc(Vector3 Position)
+        {
+            TeleportLocal(Position);
+        }
+
+        private void TeleportLocal(Vector3 Position)
+        {
+            Motor.Teleport(Position);
+            if (TryGetComponent(out NetworkTransform Transform))
+            {
+                Transform.Teleport(Position, transform.rotation, transform.localScale);
+            }
         }
 
         private void OnHealthChanged(float Previous, float Current)
@@ -384,13 +445,9 @@ namespace ProjectEXO.Networking
 
             if (Previous <= 0f && Current > 0f && Combat.bIsDead)
             {
+                // [2026-11-01 변경] 부활 위치는 호스트가 정한 RespawnPosition (동료 부활 = 제자리, 전멸 = 체크포인트)
                 Combat.ResetForRespawn(Time.time);
-                Vector3 SpawnPosition = GetSpawnPosition(OwnerClientId);
-                Motor.Teleport(SpawnPosition);
-                if (TryGetComponent(out NetworkTransform Transform))
-                {
-                    Transform.Teleport(SpawnPosition, transform.rotation, transform.localScale);
-                }
+                TeleportLocal(RespawnPosition.Value);
             }
 
             Combat.SetHealth(Current, Time.time);
@@ -398,9 +455,15 @@ namespace ProjectEXO.Networking
 
         // ---- 스파이크 보조 ----
 
-        /// <summary>NGO는 모든 플레이어를 프리팹 위치에 스폰하므로 클라이언트 ID로 간격을 둔다. 스파이크용 임시 규칙.</summary>
+        /// <summary>첫 스폰 위치. 씬에 체크포인트 0이 있으면 그 슬롯 위치, 없으면 클라이언트 ID 간격 규칙 [임시].</summary>
         private Vector3 GetSpawnPosition(ulong InClientId)
         {
+            int Slot = InClientId == NetworkManager.ServerClientId ? 0 : 1;
+            if (Checkpoint.TryGetSpawnPosition(0, Slot, out Vector3 Position))
+            {
+                return Position;
+            }
+
             return new Vector3(InClientId * SpawnSpacing, 0.05f, 0f);
         }
 

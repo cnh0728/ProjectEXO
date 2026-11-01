@@ -33,6 +33,8 @@ namespace ProjectEXO.Networking
         [SerializeField] private LockOnTarget LockTarget;
         [SerializeField] private Collider HurtCollider;
         [SerializeField] private CharacterController Controller;
+        /// <summary>[2026-11-01 추가] 이 적이 죽으면 활성화할 체크포인트 인덱스. 중간보스에 설정, 잡몹은 -1 (DEC-018).</summary>
+        [SerializeField] private int CheckpointIndexOnDeath = -1;
 
         public readonly NetworkVariable<float> Health = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> Posture = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -327,11 +329,29 @@ namespace ProjectEXO.Networking
             StateValue.Value = (byte)EEnemyState.Dead;
             Brain.SetState(EEnemyState.Dead);
             DeathRpc();
+
+            // [2026-11-01 추가] 중간보스 처치 → 체크포인트 활성화 (DEC-018)
+            if (CheckpointIndexOnDeath >= 0 && PartyRespawnManager.Instance != null)
+            {
+                PartyRespawnManager.Instance.ServerActivateCheckpoint(CheckpointIndexOnDeath);
+            }
         }
 
         /// <summary>스파이크 디버그용 리셋. 어느 클라이언트든 요청할 수 있고 호스트가 HP·태세·표식·쿨타임을 되돌린다.</summary>
         [Rpc(SendTo.Server, RequireOwnership = false)]
         public void RequestResetRpc()
+        {
+            ServerResetState();
+        }
+
+        /// <summary>[2026-11-01 추가] 전멸 후 체크포인트 재시작 때 호스트가 직접 호출하는 리셋 (DEC-018).</summary>
+        public void ServerResetForCheckpoint()
+        {
+            if (!IsServer || Rules == null) return;
+            ServerResetState();
+        }
+
+        private void ServerResetState()
         {
             Rules.Reset(Config.MaxPosture, Config.bUsesPosture);
             Embers.Reset();
