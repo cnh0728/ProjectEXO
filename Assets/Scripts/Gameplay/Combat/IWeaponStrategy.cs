@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Combat.Core;
 using UnityEngine;
 

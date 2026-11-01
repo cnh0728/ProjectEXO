@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 951be12e2597197478a8467efde496eb, type: 3}
+  m_Name: DA_PlayerCombat
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.PlayerCombatData
+  Values:
+    MaxHealth: 100
+    MaxStamina: 100
+    StaminaRegenPerSecond: 20
+    StaminaRegenDelay: 0.8
+    AttackPower: 100
+    ParryWindow: 0.2
+    ParryRecovery: 0.5
+    ParryStaminaCost: 15
+    CounterMultiplier: 1.2
+    CounterWindup: 0.1
+    CounterActive: 0.2
+    CounterRecovery: 0.5
+    DodgeStaminaCost: 20
+    DodgeDuration: 0.55
+    DodgeDistance: 3
+    DodgeInvulnerableStart: 0.05
+    DodgeInvulnerableEnd: 0.35
+    PreciseDodgeWindow: 0.25
+    DodgeAttackMultiplier: 0.7
+    DodgeAttackWindup: 0.08
+    DodgeAttackActive: 0.18
+    DodgeAttackRecovery: 0.4
+    bAllowDodgeCancelInRecovery: 0
+    bAllowParryCancelInRecovery: 0
+    HitStunDuration: 0.45
+    AimOriginHeight: 1.4

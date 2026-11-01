@@ -318,6 +318,10 @@ MonoBehaviour:
   SpawnSpacing: 2.5
   InitialUnlockedWeaponMask: 1
   ConsumableSlotCapacity: 5
+  BirthYear: 2000
+  BirthMonth: 1
+  BirthDay: 1
+  bDebugVaryBirthDayByClient: 1
 --- !u!114 &5765374776184599622
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -330,73 +334,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb3ec8c9b3e9813479593c3cc2f7a427, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.PlayerCombatController
-  Config:
-    MaxHealth: 100
-    MaxStamina: 100
-    StaminaRegenPerSecond: 20
-    StaminaRegenDelay: 0.8
-    AttackPower: 100
-    LightComboCount: 3
-    LightStaminaCost: 8
-    LightWindup: 0.15
-    LightActive: 0.2
-    LightRecovery: 0.35
-    LightFinalRecovery: 0.6
-    LightComboGrace: 0.4
-    LightMultipliers:
-    - 0.8
-    - 0.9
-    - 1.3
-    HeavyTapThreshold: 0.25
-    HeavyStaminaCost: 15
-    HeavyMultiplier: 1
-    HeavyChargeTime: 1
-    HeavyChargedStaminaCost: 30
-    HeavyChargedMultiplier: 2.5
-    HeavyWindup: 0.2
-    HeavyActive: 0.25
-    HeavyRecovery: 0.7
-    ParryWindow: 0.2
-    ParryRecovery: 0.5
-    ParryStaminaCost: 15
-    CounterMultiplier: 1.2
-    CounterWindup: 0.1
-    CounterActive: 0.2
-    CounterRecovery: 0.5
-    DodgeStaminaCost: 20
-    DodgeDuration: 0.55
-    DodgeDistance: 3
-    DodgeInvulnerableStart: 0.05
-    DodgeInvulnerableEnd: 0.35
-    PreciseDodgeWindow: 0.25
-    DodgeAttackMultiplier: 0.7
-    DodgeAttackWindup: 0.08
-    DodgeAttackActive: 0.18
-    DodgeAttackRecovery: 0.4
-    RangedStaminaCost: 10
-    RangedFullChargeTime: 1
-    RangedMinChargeRatio: 0.2
-    RangedMinSpeed: 18
-    RangedMaxSpeed: 45
-    RangedMinMultiplier: 0.25
-    RangedMaxMultiplier: 0.6
-    RangedEffectiveRange: 15
-    RangedRecovery: 0.25
-    RangedLaunchHeight: 1.4
-    RangedLaunchForwardOffset: 0.4
-    ProjectileGravity: 9.81
-    ProjectileRadius: 0.08
-    ProjectileLifetime: 4
-    HitStunDuration: 0.45
-    BladeLength: 1.1
-    BladeRadius: 0.18
+  Data: {fileID: 11400000, guid: a566d35658e36584188b880e894efe19, type: 2}
   Motor: {fileID: 701416229531427438}
   AnimatorDriver: {fileID: 6324774256955538793}
   Weapon: {fileID: 8544146709347191046}
   OwnHurtbox: {fileID: 297904711858696041}
   Targeting: {fileID: 5290572563507016416}
   Equipment: {fileID: 2905099401612338801}
-  ProjectilePrefab: {fileID: 8205115725718526590, guid: c8b8aa3821a271848ae8a1cc3dbc3a9f, type: 3}
 --- !u!114 &5290572563507016416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -450,14 +394,12 @@ MonoBehaviour:
   Weapon: {fileID: 8544146709347191046}
   Slots:
   - Name: Sword
-    Type: 0
     Prefab: {fileID: 2991961273003972197, guid: 7a07250883d7bad469f049664429c16d, type: 3}
     LocalPositionOffset: {x: 0, y: 0.04, z: 0}
     LocalEulerOffset: {x: 0, y: 0, z: 0}
     BladeRadius: 0.2
     HandLocalBladeAxis: {x: -0.043, y: -0.29, z: -0.956}
   - Name: Bow
-    Type: 1
     Prefab: {fileID: 2539613891524627501, guid: ee5abb7d02b44b64a8fee135f623484a, type: 3}
     LocalPositionOffset: {x: 0, y: 0.02, z: 0}
     LocalEulerOffset: {x: 0, y: 0, z: 0}

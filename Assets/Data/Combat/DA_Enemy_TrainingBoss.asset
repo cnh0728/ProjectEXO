@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e29f2cb124b6c1744b412d5669b9d265, type: 3}
+  m_Name: DA_Enemy_TrainingBoss
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyCombatData
+  Values:
+    MaxHealth: 300
+    MaxPosture: 100
+    bUsesPosture: 1
+    Rules:
+      MarkDuration: 6
+      MarkCooldown: 8
+      BasePostureDamage: 25
+      PrimarySkillPostureBonus: 0.25
+      PrimarySkillDamageBonus: 0.2
+      GroggyDuration: 8
+      StateMultiplierNormal: 1
+      StateMultiplierGroggy: 1.5
+      EmberCountToIgnite: 3
+      EmberWindow: 6
+      IgnitionDuration: 5
+      IgnitionTickInterval: 1
+      IgnitionTickMultiplier: 0.2
+    MoveSpeed: 2.5
+    RotationSpeedDegrees: 360
+    AggroRange: 15
+    StopDistance: 1.3
+    AttackCooldown: 2
+    ParriedStaggerDuration: 1.2
+    BladeLength: 1.1
+    BladeRadius: 0.18
+    Attacks:
+    - Name: Slash
+      AnimatorTrigger: Attack0
+      ClipName: A_Hero_SwordSlash
+      bParryable: 1
+      Windup: 0.8
+      Active: 0.25
+      Recovery: 0.8
+      Damage: 20
+      Range: 2.2
+    - Name: Grab
+      AnimatorTrigger: Attack1
+      ClipName: A_Hero_TwoHandAttack
+      bParryable: 0
+      Windup: 1.1
+      Active: 0.3
+      Recovery: 1
+      Damage: 35
+      Range: 2

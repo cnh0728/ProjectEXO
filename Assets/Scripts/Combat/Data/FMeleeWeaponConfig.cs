@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
 
-namespace ProjectEXO.Gameplay
+// [2026-11-01 변경] Phase C: 수치 클래스를 Combat.Data로 이동 (ScriptableObject 래퍼와 함께 둔다, DEC-017)
+namespace ProjectEXO.Combat.Data
 {
     /// <summary>
     /// [2026-10-30 추가] 근거리 무기 수치 [임시]. <see cref="FPlayerCombatConfig"/>에서 떼어 내 무기 정의(<see cref="MeleeWeaponDefinition"/>)로 옮겼다 (DEC-014).

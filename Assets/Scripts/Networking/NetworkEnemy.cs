@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;

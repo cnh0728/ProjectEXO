@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;

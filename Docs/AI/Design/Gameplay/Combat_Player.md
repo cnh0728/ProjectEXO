@@ -259,7 +259,7 @@ HP 피해 = 공격력 × 공격 동작별 기본 배율 × 해당 스킬 피해 
 네트워크 판정 Authority 관련 사항은 `Design/Networking/README.md`를 따른다.
 
 ## 11. 구현 가이드라인 (승인됨 — 2026-10-31 개발자 지시 "Phase B 실행"으로 착수, DEC-015)
-CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이었고, 아래 10항목대로 구현했다. 구현 위치: 1·3·5·6·7·8·9·10 → `Combat.Core` (`CoopMarkRules`, `EnemyRuleState`, `MarkCooldownTracker`, `EmberTracker`, `ParryRules`, `SajuRules`, `PostureFormula`), 2 → `FCoopRuleConfig`([Serializable], `FEnemyCombatConfig.Rules`에 중첩, SO는 Phase C), 4 → `NetworkEnemy`(호스트)·`NetworkPlayer.ElementValue`(오행만 동기화).
+CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이었고, 아래 10항목대로 구현했다. 구현 위치: 1·3·5·6·7·8·9·10 → `Combat.Core` (`CoopMarkRules`, `EnemyRuleState`, `MarkCooldownTracker`, `EmberTracker`, `ParryRules`, `SajuRules`, `PostureFormula`), 2 → `FCoopRuleConfig`([Serializable], `FEnemyCombatConfig.Rules`에 중첩) → **Phase C(2026-11-01, DEC-017)에서 `EnemyCombatData`(DA_Enemy_*) ScriptableObject로 들어감**, 4 → `NetworkEnemy`(호스트)·`NetworkPlayer.ElementValue`(오행만 동기화).
 
 1. **규칙 코어 분리.** 피해·태세 계산, 표식 판정, 적 상태 전이를 `MonoBehaviour`와 분리한 순수 C# 로직으로 두면 EditMode 단위 테스트로 §7 계산식과 §4 규칙을 AI가 직접 검증할 수 있다.
 2. **수치 데이터 분리.** §9 값은 `ScriptableObject`(접두사 `DA_`)로 분리한다. 기획자가 씬·프리팹 수정 없이 값을 넣을 수 있다.
@@ -297,6 +297,7 @@ CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이었고, 아래 10
 | 구현 | **완료 (2026-10-31, Phase B)**: §4 표식(적당 1개·쿨타임·리셋) → `CoopMarkRules`/`EnemyRuleState`/`MarkCooldownTracker`, §2 그로기 전이·태세 복구 → `CoopMarkRules.EnterGroggy/ExitGroggy/Tick`, §7.2 태세 감소 → `PostureFormula`, §5 사주(일간·오행·주스킬·피해 보정) → `SajuRules`, §3 원거리 불씨·발화 → `EmberTracker`, §3 패링·회피 판정 → `ParryRules`(컨트롤러 `JudgeIncoming`이 호출), §9 수치 → `FCoopRuleConfig`(PF_Enemy `Config.Rules`). 호스트 연결: `NetworkEnemy.ServerApplyMeleeHit`(피해·보정·표식·태세·그로기)·`ServerTickRules`(만료·그로기 종료·발화 틱), `NetworkPlayer.ElementValue`(소유자가 생년월일로 계산, 오행만 동기화; 생년월일은 인스펙터 임시값 2000-01-01, 디버그로 클라이언트마다 +2일 → 호스트 토, 게스트 금). §5.2 협동 특화 효과는 수치 미정이라 미구현 |
 | 테스트 | §11 항목 17개 전부 EditMode PASS (전체 78/78). 그로기 중 표식 무시·쿨타임 미소모(구현 선택, DEC-015), 발화 틱 수, 완성자 쿨타임 비소모도 추가 검증 |
 | 일간 계산식 | 코드 테스트 PASS: 2000-01-01 → 무/토, 1900-01-01·2024-02-10 → 갑/목 (JDN 값까지 확인) |
+| 수치 데이터 | Phase C 완료 (2026-11-01): `Assets/Data/Combat/DA_*.asset` 4개, 코드 상수·인라인 설정 없음. 기획자는 에셋 값만 수정 |
 | Play | 1인 호스트 스모크 PASS(부분, 2026-10-31): 표식 새김·쿨타임·만료, 협동 완성(가짜 표식)·태세 감소·그로기 진입/종료·상태 배율, 발화·틱, 활 회피공격. 상세는 `Combat_Spike.md` §6 |
 | 2인 협동 | PASS (2026-10-31, MPPM 클론 2인): 시작자만/완성자만/둘 다 주스킬 보너스(31.25/31.25/37.5), 완성자 쿨타임 비소모, 쿨타임 중 완성, 태세 0 → 그로기 → 복구, 그로기 중 보고 무시, 게스트 오행 복제. 게스트 화면 표시는 NOT RUN. 상세 `Combat_Spike.md` §6 |
 | 기획 일치 | 2026-10-30 개발자 답변 반영 완료. §10 항목은 미결정 |

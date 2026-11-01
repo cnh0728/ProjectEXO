@@ -139,21 +139,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a6793c681b822343be70a85f099b2bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.RangedWeaponDefinition
-  Config:
-    StaminaCost: 10
-    FullChargeTime: 1
-    MinChargeRatio: 0.2
-    MinSpeed: 18
-    MaxSpeed: 45
-    MinMultiplier: 0.25
-    MaxMultiplier: 0.6
-    EffectiveRange: 15
-    Recovery: 0.25
-    LaunchHeight: 1.4
-    LaunchForwardOffset: 0.4
-    ProjectileGravity: 9.81
-    ProjectileRadius: 0.08
-    ProjectileLifetime: 4
+  Data: {fileID: 11400000, guid: 0574ad3448f5da84eb7117f82aa25fda, type: 2}
   ProjectilePrefab: {fileID: 8205115725718526590, guid: c8b8aa3821a271848ae8a1cc3dbc3a9f, type: 3}
 --- !u!1 &2868497868602804084
 GameObject:

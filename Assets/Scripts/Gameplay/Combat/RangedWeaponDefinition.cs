@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Combat.Core;
 using UnityEngine;
 
@@ -6,8 +7,23 @@ namespace ProjectEXO.Gameplay
     /// <summary>[2026-10-30 추가] 원거리 무기 정의 (PF_Weapon_Bow). 투사체 프리팹도 무기가 든다. 전략은 <see cref="RangedWeaponStrategy"/>.</summary>
     public sealed class RangedWeaponDefinition : WeaponDefinition
     {
-        [SerializeField] private FRangedWeaponConfig Config = new FRangedWeaponConfig();
+        // [2026-11-01 변경] Phase C: 수치는 ScriptableObject(DA_Weapon_*)에서 읽는다 (DEC-017)
+        [SerializeField] private RangedWeaponData Data;
         [SerializeField] private Projectile ProjectilePrefab;
+        private static readonly FRangedWeaponConfig FallbackConfig = new FRangedWeaponConfig();
+        private FRangedWeaponConfig Config
+        {
+            get
+            {
+                if (Data == null)
+                {
+                    Debug.LogError($"[RangedWeaponDefinition] {name}: RangedWeaponData가 비어 있어 코드 기본값으로 동작합니다.", this);
+                    return FallbackConfig;
+                }
+
+                return Data.Config;
+            }
+        }
 
         public FRangedWeaponConfig RangedConfig => Config;
         public override EWeaponType Type => EWeaponType.Ranged;

@@ -21,7 +21,7 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 
 ## 실행 절차 (solo)
 1. `manage_editor play`.
-2. [scripts/00_host_start_solo.cs](scripts/00_host_start_solo.cs) 실행 → 게이트 solo 허용 + Host 시작. 2초 뒤 [scripts/90_check_status.cs](scripts/90_check_status.cs)로 `host=True started=True`, 플레이어·적 존재, 전략 `MeleeWeaponStrategy` 확인.
+2. [scripts/00_host_start_solo.cs](scripts/00_host_start_solo.cs) 실행 → 게이트 solo 허용 + Host 시작(메인 에디터에 `AutoHost` 태그가 있으면 이미 떠 있으므로 게이트 `Refresh()`만 호출됨). 2초 뒤 [scripts/90_check_status.cs](scripts/90_check_status.cs)로 `host=True started=True`, 플레이어·적 존재, 전략 `MeleeWeaponStrategy` 확인.
 3. [scripts/10_melee_scenario.cs](scripts/10_melee_scenario.cs) 실행 → 11초 대기(`python -c "import time; time.sleep(11)"`) → [scripts/91_read_log.cs](scripts/91_read_log.cs)에서 키 `exo_t5`로 로그 읽기 → 아래 기대값과 대조.
 4. [scripts/11_bow_scenario.cs](scripts/11_bow_scenario.cs) 실행 → 11초 대기 → 키 `exo_t6` 읽기 → 대조.
 5. [scripts/20_phaseb_solo.cs](scripts/20_phaseb_solo.cs) 실행 → 45초 대기 → 키 `exo_t7` 읽기 → 대조.
@@ -41,7 +41,7 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 |---|---|---|
 | 10 검 | 1타 중 클릭 무시, 유예 안 재클릭 → 2타·3타(`m=True`), 3타 뒤 클릭 → 1타 | 적 HP 300→220→130→0 (80/90/130) |
 | 10 검 | 홀드 0.25s → `[Charging]`, 완충 release → `HeavyAttack m=True ch=100`, 회피 중 클릭 → `[DodgeAttack]` | 로그에 상태 전이 |
-| 11 활 | 검 락온 → 걸림, 완충 강공격 피해 250, 활 교체 → `RangedWeaponStrategy canLock=False lock=False`, 0.5s 당김 → `FIRE v≈31.5`, 적중 `ch=50` → 피해 42.5, 검 복귀 → `canLock=True` | 로그 |
+| 11 활 | 검 락온 → 걸림, 완충 강공격 피해 250, 활 교체 → `RangedWeaponStrategy canLock=False lock=False`, 0.5s 당김 → `FIRE v≈31.5`, 적중 `ch=50` → 피해 **51**(=100×0.425×1.2, 호스트 오행 토 = 원거리 주스킬 +20%; 적 HP 50이면 0), 활로 회피 중 클릭 → `[DodgeAttack]`, 검 복귀 → `canLock=True` | 로그 |
 | 20 Phase B 1인 | 3타 → `MarkPlaced mark=0 post=100 cd≈7.6`; 쿨타임 중 3타 → `IgnoredCooldown`; 6초 뒤 `mark=-1`; 가짜 표식+완충 ×4 → `CoopCompleted` 75→50→25→0 → `Groggy`; 그로기 중 1타 120; 8초 뒤 `Normal post=100`; 활 3발 → `ign=True MarkPlaced`, 피해 38.4, 틱 24×5; 활 회피 중 클릭 → `[DodgeAttack]` | 로그 |
 | 30 2인 1차 | 게스트 반격 → `dmg=144 MarkPlaced mark=1 cdG≈7.5`; 호스트 3타 완성 → `post=68.75 cdH=0`; 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 → `post` −37.5, `ign=True`, 틱 24 | 로그 |
 | 31 2인 2차 | 게스트 표식 → 호스트 완성 → `post=0 Groggy brain=Groggy`; 그로기 중 게스트 보고 → `IgnoredGroggy`, `cdG` 계속 감소; 종료 → `post=100 Normal`; 호스트 표식(`cdH≈7.4`) → 게스트가 `cdG` 남은 채 완성 → `CoopCompleted` −31.25 | 로그 |

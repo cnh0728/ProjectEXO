@@ -260,27 +260,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1909bac3c01cdb45abb9536a3444cea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.MeleeWeaponDefinition
-  Config:
-    LightComboCount: 3
-    LightStaminaCost: 8
-    LightWindup: 0.15
-    LightActive: 0.2
-    LightRecovery: 0.35
-    LightFinalRecovery: 0.6
-    LightComboGrace: 0.4
-    LightMultipliers:
-    - 0.8
-    - 0.9
-    - 1.3
-    HeavyTapThreshold: 0.25
-    HeavyStaminaCost: 15
-    HeavyMultiplier: 1
-    HeavyChargeTime: 1
-    HeavyChargedStaminaCost: 30
-    HeavyChargedMultiplier: 2.5
-    HeavyWindup: 0.2
-    HeavyActive: 0.25
-    HeavyRecovery: 0.7
+  Data: {fileID: 11400000, guid: af1365f62fd14d144a462e3a4ae15dfd, type: 2}
 --- !u!1 &3509718373311676349
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Combat.Core;
 using UnityEngine;
 
@@ -6,7 +7,22 @@ namespace ProjectEXO.Gameplay
     /// <summary>[2026-10-30 추가] 근거리 무기 정의 (PF_Weapon_Sword). 전략은 <see cref="MeleeWeaponStrategy"/>.</summary>
     public sealed class MeleeWeaponDefinition : WeaponDefinition
     {
-        [SerializeField] private FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+        // [2026-11-01 변경] Phase C: 수치는 ScriptableObject(DA_Weapon_*)에서 읽는다 (DEC-017)
+        [SerializeField] private MeleeWeaponData Data;
+        private static readonly FMeleeWeaponConfig FallbackConfig = new FMeleeWeaponConfig();
+        private FMeleeWeaponConfig Config
+        {
+            get
+            {
+                if (Data == null)
+                {
+                    Debug.LogError($"[MeleeWeaponDefinition] {name}: MeleeWeaponData가 비어 있어 코드 기본값으로 동작합니다.", this);
+                    return FallbackConfig;
+                }
+
+                return Data.Config;
+            }
+        }
 
         public FMeleeWeaponConfig MeleeConfig => Config;
         public override EWeaponType Type => EWeaponType.Melee;

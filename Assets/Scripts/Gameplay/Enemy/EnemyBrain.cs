@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using System;
 using ProjectEXO.Combat.Core;
 using UnityEngine;
@@ -12,7 +13,28 @@ namespace ProjectEXO.Gameplay
     [RequireComponent(typeof(CharacterController))]
     public sealed class EnemyBrain : MonoBehaviour
     {
-        [SerializeField] private FEnemyCombatConfig Config = new FEnemyCombatConfig();
+        // [2026-11-01 변경] Phase C: 수치는 ScriptableObject(DA_Enemy_*)에서 읽는다 (DEC-017)
+        [SerializeField] private EnemyCombatData Data;
+        private static readonly FEnemyCombatConfig FallbackConfig = new FEnemyCombatConfig();
+        private bool bWarnedMissingData;
+        private FEnemyCombatConfig Config
+        {
+            get
+            {
+                if (Data != null)
+                {
+                    return Data.Config;
+                }
+
+                if (!bWarnedMissingData)
+                {
+                    bWarnedMissingData = true;
+                    Debug.LogError($"[EnemyBrain] {name}: EnemyCombatData(DA_Enemy_*)가 비어 있어 코드 기본값으로 동작합니다.", this);
+                }
+
+                return FallbackConfig;
+            }
+        }
         [SerializeField] private EnemyAttackPlayback Playback;
         [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
         [SerializeField] private float Gravity = -25f;

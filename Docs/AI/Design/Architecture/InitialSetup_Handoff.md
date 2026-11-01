@@ -106,9 +106,9 @@ Assets/
   Scripts/
     Combat/
       Core/        (규칙 코어, 순수 C#)      asmdef: ProjectEXO.Combat.Core   noEngineReferences=true   [생성됨]
-      Data/        (수치 ScriptableObject)    asmdef: ProjectEXO.Combat.Data   → Core                    [생성됨]
+      Data/        (수치 클래스 F*Config + SO 래퍼 *Data, Phase C) asmdef: ProjectEXO.Combat.Data → Core [생성됨, 2026-11-01 채움]
     Gameplay/      (Player, Enemy MonoBehaviour)  asmdef: ProjectEXO.Gameplay  → Core, Data, Unity.InputSystem [생성됨]
-    Networking/    (NGO 의존 코드, RPC)        asmdef: ProjectEXO.Networking    → Core, Gameplay, Session, Unity.Netcode.Runtime, Unity.InputSystem [생성됨]
+    Networking/    (NGO 의존 코드, RPC)        asmdef: ProjectEXO.Networking    → Core, Data, Gameplay, Session, Unity.Netcode.Runtime, Unity.InputSystem [생성됨, 2026-11-01 Data 추가]
     Session/       (세션 추상화 + 구현)        asmdef: ProjectEXO.Session       → Unity.Netcode.Runtime, Unity.Services.{Multiplayer,Core,Authentication} (프로젝트 asmdef 참조 없음) [생성됨]
     Save/          (체크포인트 스냅샷)         asmdef: ProjectEXO.Save          → Core                    [생성됨]
   Tests/

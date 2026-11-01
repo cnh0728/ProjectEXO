@@ -5,6 +5,7 @@
         "Unity.Netcode.Runtime",
         "Unity.InputSystem",
         "ProjectEXO.Combat.Core",
+        "ProjectEXO.Combat.Data",
         "ProjectEXO.Gameplay",
         "ProjectEXO.Session"
     ],

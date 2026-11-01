@@ -14,7 +14,7 @@ paths:
 
 ## 어셈블리 의존 방향 (승인됨, `Docs/AI/Design/Architecture/InitialSetup_Handoff.md` §5)
 - `Combat/Core`는 아무것도 참조하지 않는다. `UnityEngine`·NGO·UGS 사용 금지 (`noEngineReferences=true`). 순수 C#만.
-- `Combat/Data` → Core. `Gameplay` → Core, Data, InputSystem. `Save` → Core. `Session` → NGO·UGS만(프로젝트 asmdef 참조 없음). `Networking` → Core, Gameplay, Session, NGO.
+- `Combat/Data` → Core. `Gameplay` → Core, Data, InputSystem. `Save` → Core. `Session` → NGO·UGS만(프로젝트 asmdef 참조 없음). `Networking` → Core, Data, Gameplay, Session, NGO.
 - Gameplay 컴포넌트(PlayerMotor 등)는 네트워크를 모른다. 소유자 판정·동기화는 `Networking`의 NetworkBehaviour가 맡고 Gameplay를 Tick한다.
 - 역방향 참조 금지. Core가 MonoBehaviour나 네트워크 타입을 알게 하지 않는다.
 - 새 폴더·asmdef 추가는 개발자 승인 후.
@@ -23,7 +23,7 @@ paths:
 - 입력은 `UnityEngine.InputSystem`만 쓴다. `UnityEngine.Input` 호출은 런타임 예외 (`activeInputHandler=1`).
 - 시간은 `Time.time` 대신 매개변수로 받은 시각(초)으로 계산한다. 코루틴·개별 타이머 대신 타임스탬프 비교.
 - 이벤트·네트워크 메시지는 `struct`로 정의해 GC를 피한다. 핫패스에서 문자열·배열·LINQ 할당 금지.
-- 전투 수치를 코드 상수로 넣지 않는다. 모두 `[임시]` 설정 구조체/ScriptableObject로 주입.
+- 전투 수치를 코드 상수로 넣지 않는다. 수치 클래스(`F*Config`)와 ScriptableObject 래퍼(`*Data`)는 `Combat/Data`(`ProjectEXO.Combat.Data`)에 두고, 에셋은 `Assets/Data/Combat/DA_*.asset`으로 만들어 프리팹이 참조한다 (Phase C, DEC-017). 컴포넌트에 인라인 설정 필드를 새로 두지 않는다.
 - 직렬화 필드 이름 변경 시 `FormerlySerializedAs`를 검토하고 씬·프리팹 참조를 확인한다.
 - `Assets/_Test/`의 스크립트·에셋을 참조하지 않는다 (폐기 예정). 캐릭터 아트는 `Assets/Art/Characters/Hero/`(DEC-009).
 - 무기별 공격 입력(탭/홀드·충전·발사)은 `PlayerCombatController`에서 무기 종류로 분기하지 않고 `IWeaponStrategy` 구현에 둔다. 새 무기 = `WeaponDefinition` 파생 + 전략 클래스 + 무기 프리팹에 부착 (DEC-014). 무기 수치는 그 정의의 `[임시]` 설정 클래스에.

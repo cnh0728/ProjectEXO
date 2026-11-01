@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cee5a377702086e4682d79810836dee0, type: 3}
+  m_Name: DA_Weapon_Bow
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.RangedWeaponData
+  Values:
+    StaminaCost: 10
+    FullChargeTime: 1
+    MinChargeRatio: 0.2
+    MinSpeed: 18
+    MaxSpeed: 45
+    MinMultiplier: 0.25
+    MaxMultiplier: 0.6
+    EffectiveRange: 15
+    Recovery: 0.25
+    LaunchHeight: 1.4
+    LaunchForwardOffset: 0.4
+    ProjectileGravity: 9.81
+    ProjectileRadius: 0.08
+    ProjectileLifetime: 4

@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
 
-namespace ProjectEXO.Gameplay
+// [2026-11-01 변경] Phase C: 수치 클래스를 Combat.Data로 이동 (ScriptableObject 래퍼와 함께 둔다, DEC-017)
+namespace ProjectEXO.Combat.Data
 {
     /// <summary>
     /// 플레이어 전투 수치 중 무기와 무관한 것. 전부 [임시] (Combat_Player.md §9, 기획자가 추후 기입).

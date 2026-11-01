@@ -2,7 +2,8 @@ using System;
 using ProjectEXO.Combat.Core;
 using UnityEngine;
 
-namespace ProjectEXO.Gameplay
+// [2026-11-01 변경] Phase C: 수치 클래스를 Combat.Data로 이동 (ScriptableObject 래퍼와 함께 둔다, DEC-017)
+namespace ProjectEXO.Combat.Data
 {
     /// <summary>적 공격 한 종류 (Combat_Player.md §11-9: 패링 가능 여부와 인스턴스 ID를 둔다). 수치는 [임시].</summary>
     [Serializable]

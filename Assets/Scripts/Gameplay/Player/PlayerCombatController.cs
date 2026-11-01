@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using System;
 using ProjectEXO.Combat.Core;
 using UnityEngine;
@@ -107,7 +108,8 @@ namespace ProjectEXO.Gameplay
     [RequireComponent(typeof(PlayerMotor))]
     public sealed class PlayerCombatController : MonoBehaviour, IWeaponHost
     {
-        [SerializeField] private FPlayerCombatConfig Config = new FPlayerCombatConfig();
+        // [2026-11-01 변경] Phase C: 수치는 ScriptableObject(DA_PlayerCombat)에서 읽는다. 인라인 설정 필드는 제거 (DEC-017).
+        [SerializeField] private PlayerCombatData Data;
         [SerializeField] private PlayerMotor Motor;
         [SerializeField] private PlayerAnimatorDriver AnimatorDriver;
         [SerializeField] private WeaponTrace Weapon;
@@ -133,6 +135,28 @@ namespace ProjectEXO.Gameplay
         private float LastStaminaSpendTime = float.NegativeInfinity;
         private uint LastJudgedIncomingId;
         private float LastTickTime;
+
+        // [2026-11-01 추가] 에셋이 비어 있으면 기본값으로 동작하되 한 번 경고한다 (수치 출처는 에셋 하나로 유지)
+        private static readonly FPlayerCombatConfig FallbackConfig = new FPlayerCombatConfig();
+        private bool bWarnedMissingData;
+        private FPlayerCombatConfig Config
+        {
+            get
+            {
+                if (Data != null)
+                {
+                    return Data.Config;
+                }
+
+                if (!bWarnedMissingData)
+                {
+                    bWarnedMissingData = true;
+                    Debug.LogError($"[PlayerCombatController] {name}: PlayerCombatData(DA_PlayerCombat)가 비어 있어 코드 기본값으로 동작합니다.", this);
+                }
+
+                return FallbackConfig;
+            }
+        }
 
         public FPlayerCombatConfig CombatConfig => Config;
         public EPlayerActionState CurrentState => State;

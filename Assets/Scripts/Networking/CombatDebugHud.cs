@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
 using Unity.Netcode;
 using UnityEngine;
