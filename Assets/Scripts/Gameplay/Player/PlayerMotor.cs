@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ProjectEXO.Gameplay
@@ -44,6 +45,8 @@ namespace ProjectEXO.Gameplay
         public float PlanarSpeed => PlanarVelocity.magnitude;
         public float MaxSpeed => MoveSpeed;
         public bool bIsGrounded { get; private set; }
+        /// <summary>[2026-11-02 추가] 점프가 실제로 시작된 프레임. 연출(PlayerFeedbackPlayer)이 듣는다.</summary>
+        public event Action Jumped;
 
         private void Awake()
         {
@@ -94,6 +97,7 @@ namespace ProjectEXO.Gameplay
             if (bIsGrounded && Input.bJump && !Input.bLockMovement)
             {
                 VerticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                Jumped?.Invoke(); // [2026-11-02 추가] 점프 연출 훅
             }
 
             VerticalVelocity += Gravity * DeltaTime;

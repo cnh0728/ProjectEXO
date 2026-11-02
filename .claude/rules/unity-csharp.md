@@ -28,5 +28,6 @@ paths:
 - `Assets/_Test/`의 스크립트·에셋을 참조하지 않는다 (폐기 예정). 캐릭터 아트는 `Assets/Art/Characters/Hero/`(DEC-009).
 - 무기별 공격 입력(탭/홀드·충전·발사)은 `PlayerCombatController`에서 무기 종류로 분기하지 않고 `IWeaponStrategy` 구현에 둔다. 새 무기 = `WeaponDefinition` 파생 + 전략 클래스 + 무기 프리팹에 부착 (DEC-014). 무기 수치는 그 정의의 `[임시]` 설정 클래스에.
 - 애니메이션 트리거는 `IAnimatorTriggerSink`를 통해 보낸다 (Networking이 NetworkAnimator 구현을 끼움). 동작 클립 길이는 `ActionSpeed` 파라미터로 전투 타이밍(초)에 맞춘다.
+- 플레이어 사운드·이펙트는 코드에서 AudioSource/Instantiate를 직접 부르지 않고 `EFeedbackCue` + `PlayerFeedbackPlayer.Play/PlayDelayed`(또는 클립의 애니메이션 이벤트 `PlayCue`)로 낸다. 클립·프리팹은 `Assets/Data/Feedback/DA_PlayerFeedbackCues.asset`에 (DEC-020, `Design/Gameplay/Feedback_Cues.md`).
 - 스크립트 추가·변경 후 Unity 콘솔을 `Error`만 필터링해 확인한다.
 - 추가·변경한 코드에는 `// [YYYY-MM-DD 추가|변경] 이유` 주석을 남기고, 보고에서는 `파일 경로:줄 번호`로 지점을 가리킨다 (CLAUDE.md §6).

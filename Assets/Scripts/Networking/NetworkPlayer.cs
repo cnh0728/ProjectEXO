@@ -67,6 +67,8 @@ namespace ProjectEXO.Networking
         public readonly NetworkVariable<byte> UnlockedWeaponMask = new NetworkVariable<byte>(1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private ThirdPersonFollowCamera FollowCamera;
+        // [2026-11-02 추가] 연출 재생기 (사운드·이펙트). 소유자가 일으킨 큐는 다른 피어에 복제한다.
+        private PlayerFeedbackPlayer Feedback;
         private MaterialPropertyBlock PropertyBlock;
         // [2026-11-01 추가] 이어하기 스냅샷의 오행이 적용됐으면 생년월일 재계산으로 덮어쓰지 않는다 (Phase F, DEC-019 ④)
         private bool bElementFromSnapshot;
@@ -107,6 +109,9 @@ namespace ProjectEXO.Networking
 
             // 장비는 모든 피어에서 같은 슬롯을 붙인다
             EquippedSlot.OnValueChanged += OnEquippedSlotChanged;
+            // [2026-11-02 추가] 물약 사용 연출: 개수가 줄어드는 것을 모든 피어가 보므로 RPC 없이 각자 재생
+            Feedback = GetComponent<PlayerFeedbackPlayer>();
+            ConsumableCount.OnValueChanged += OnConsumableCountChanged;
             if (Equipment != null)
             {
                 Equipment.Equip(EquippedSlot.Value);
@@ -148,17 +153,20 @@ namespace ProjectEXO.Networking
             Combat.IncomingAttackJudged += OnIncomingAttackJudged;
             Combat.ProjectileFired += OnProjectileFired;
             Health.OnValueChanged += OnHealthChanged;
+            if (Feedback != null) Feedback.CueTriggered += OnFeedbackCueTriggered; // [2026-11-02 추가]
             Combat.SetHealth(Health.Value, Time.time);
         }
 
         public override void OnNetworkDespawn()
         {
             EquippedSlot.OnValueChanged -= OnEquippedSlotChanged;
+            ConsumableCount.OnValueChanged -= OnConsumableCountChanged;
             if (!IsOwner)
             {
                 return;
             }
 
+            if (Feedback != null) Feedback.CueTriggered -= OnFeedbackCueTriggered;
             Combat.AttackHit -= OnAttackHit;
             Combat.IncomingAttackJudged -= OnIncomingAttackJudged;
             Combat.ProjectileFired -= OnProjectileFired;
@@ -243,6 +251,25 @@ namespace ProjectEXO.Networking
         private void OnEquippedSlotChanged(byte Previous, byte Current)
         {
             Equipment?.Equip(Current);
+        }
+
+        // ---- [2026-11-02 추가] 연출 복제 (소유자 → 다른 피어, 표시용) ----
+
+        private void OnFeedbackCueTriggered(EFeedbackCue Cue, Vector3 Position)
+        {
+            if (!IsSpawned || NetworkManager == null || NetworkManager.ConnectedClientsList.Count <= 1) return;
+            PlayFeedbackCueRpc(new FFeedbackCueMessage { Cue = (byte)Cue, Position = Position });
+        }
+
+        [Rpc(SendTo.NotMe)]
+        private void PlayFeedbackCueRpc(FFeedbackCueMessage Msg)
+        {
+            Feedback?.PlayReplicated((EFeedbackCue)Msg.Cue, Msg.Position);
+        }
+
+        private void OnConsumableCountChanged(byte Previous, byte Current)
+        {
+            if (Current < Previous) Feedback?.PlayReplicated(EFeedbackCue.ItemUse); // 줄어들 때만 = 사용 (줍기·리필은 늘어남)
         }
 
         // ---- 보고 (소유자 → 호스트) ----

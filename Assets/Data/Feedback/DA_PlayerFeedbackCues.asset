@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19cf2eeb568dc87428bc81d31b06dfeb, type: 3}
+  m_Name: DA_PlayerFeedbackCues
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.FeedbackCueData
+  Entries:
+  - Cue: 1
+    Clips:
+    - {fileID: 8300000, guid: 4830cd73b3c280042bb5a2eef5401117, type: 3}
+    - {fileID: 8300000, guid: 9eb8841caf7ffdf41ab5794f76e86348, type: 3}
+    - {fileID: 8300000, guid: 4bdf9b7a105790646856f16c808baccc, type: 3}
+    Volume: 0.6
+    PitchMin: 0.94
+    PitchMax: 1.06
+    VfxPrefab: {fileID: 6991694798868548563, guid: 0e715f6eacda6f6408dcfe19bca0d506, type: 3}
+    VfxLifetime: 0.9
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05
+  - Cue: 2
+    Clips:
+    - {fileID: 8300000, guid: 4f10230f2cc9a9d4792e0f397adbf95d, type: 3}
+    - {fileID: 8300000, guid: f5f8d3889ef15ad49a2b9c429e97840b, type: 3}
+    - {fileID: 8300000, guid: a5f3a2974baaac64283f71108c8a6964, type: 3}
+    Volume: 0.9
+    PitchMin: 0.94
+    PitchMax: 1.06
+    VfxPrefab: {fileID: 4056296203618445701, guid: a74e1a50a7d639847859850038d60a3b, type: 3}
+    VfxLifetime: 0.7
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05
+  - Cue: 3
+    Clips:
+    - {fileID: 8300000, guid: 43e9f6e1ee1b8024395bc259902c5a3d, type: 3}
+    - {fileID: 8300000, guid: 386e16bd072be10489c051a90521f00a, type: 3}
+    - {fileID: 8300000, guid: cb148475d09ad694f83e2742a9ff7ea7, type: 3}
+    Volume: 0.7
+    PitchMin: 0.94
+    PitchMax: 1.06
+    VfxPrefab: {fileID: 7160617228067594744, guid: 17aa91ea37f7c264c9fc040c9f5b6b33, type: 3}
+    VfxLifetime: 0.6
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05
+  - Cue: 4
+    Clips:
+    - {fileID: 8300000, guid: a4c6300f8f4d37b4493cafc8a404e017, type: 3}
+    - {fileID: 8300000, guid: 1e0098d0ebb832241b6af4f543a62a65, type: 3}
+    - {fileID: 8300000, guid: c7613f9db5cd5cf4092cb460360ee564, type: 3}
+    Volume: 0.85
+    PitchMin: 0.94
+    PitchMax: 1.06
+    VfxPrefab: {fileID: 7284701125384556576, guid: 769ff6e407499694b9cd0654efa63ced, type: 3}
+    VfxLifetime: 0.5
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.02
+  - Cue: 5
+    Clips:
+    - {fileID: 8300000, guid: f3d10984599f50347923817a8f0c3ca1, type: 3}
+    - {fileID: 8300000, guid: 83bd1812ae9ebe84c945d6ae51dc8589, type: 3}
+    - {fileID: 8300000, guid: df9aeb91651abdf49bbdbccb42c5c33c, type: 3}
+    Volume: 0.8
+    PitchMin: 0.94
+    PitchMax: 1.06
+    VfxPrefab: {fileID: 2746702504619768934, guid: f2e7e043b27e3bd489cb3678da2b7a02, type: 3}
+    VfxLifetime: 1.4
+    bAttachToPlayer: 1
+    LocalOffset: {x: 0, y: 0.2, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05

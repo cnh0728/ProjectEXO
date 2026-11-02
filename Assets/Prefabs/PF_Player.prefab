@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 5290572563507016416}
   - component: {fileID: 8544146709347191046}
   - component: {fileID: 2905099401612338801}
+  - component: {fileID: 2342587427640556491}
   m_Layer: 0
   m_Name: PF_Player
   m_TagString: Untagged
@@ -405,6 +406,26 @@ MonoBehaviour:
     LocalEulerOffset: {x: 0, y: 0, z: 0}
     BladeRadius: 0.2
     HandLocalBladeAxis: {x: -0.043, y: -0.29, z: -0.956}
+--- !u!114 &2342587427640556491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626000333137157575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 616337a2fd9e352479514429c50dd05a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.PlayerFeedbackPlayer
+  Data: {fileID: 11400000, guid: 5c9e9c39895bc974aa92d9743aae025a, type: 2}
+  Combat: {fileID: 5765374776184599622}
+  Motor: {fileID: 701416229531427438}
+  AudioVoices: 3
+  SpatialBlend: 1
+  MinDistance: 2
+  MaxDistance: 30
+  BodyCenterHeight: 1.1
 --- !u!1 &5727388955966030813
 GameObject:
   m_ObjectHideFlags: 0
@@ -660,13 +681,34 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fe86f1f7b7306dd489b0b911072cb6d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7908619631274138710}
   m_SourcePrefab: {fileID: 100100000, guid: fe86f1f7b7306dd489b0b911072cb6d7, type: 3}
 --- !u!95 &1986239968994159972 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: fe86f1f7b7306dd489b0b911072cb6d7, type: 3}
   m_PrefabInstance: {fileID: 5402664871954534645}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5060769183778336164 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: fe86f1f7b7306dd489b0b911072cb6d7, type: 3}
+  m_PrefabInstance: {fileID: 5402664871954534645}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7908619631274138710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5060769183778336164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bcc7c8f314dd9f4491508a2f4f84fb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.FeedbackAnimEventReceiver
+  Target: {fileID: 2342587427640556491}
 --- !u!4 &5580142933646620446 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: fe86f1f7b7306dd489b0b911072cb6d7, type: 3}

@@ -44,6 +44,19 @@ namespace ProjectEXO.Networking
         }
     }
 
+    /// <summary>[2026-11-02 추가] 소유자 → 다른 피어: 연출 큐(사운드·이펙트) 복제. 판정과 무관한 표시용.</summary>
+    public struct FFeedbackCueMessage : INetworkSerializable
+    {
+        public byte Cue;
+        public Vector3 Position;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> Serializer) where T : IReaderWriter
+        {
+            Serializer.SerializeValue(ref Cue);
+            Serializer.SerializeValue(ref Position);
+        }
+    }
+
     /// <summary>[2026-10-30 추가] 소유자 → 다른 피어: 투사체 발사 연출 (판정은 발사자만).</summary>
     public struct FProjectileLaunchMessage : INetworkSerializable
     {
