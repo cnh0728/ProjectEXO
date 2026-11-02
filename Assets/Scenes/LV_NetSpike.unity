@@ -1895,6 +1895,72 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 037056870012eab469947038f685914a, type: 3}
+--- !u!1 &1762039001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1762039003}
+  - component: {fileID: 1762039002}
+  m_Layer: 0
+  m_Name: CombatHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1762039002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1762039001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37387a3a6c624d0c9b9e7b98bf648893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.CombatHud
+  ReferenceResolution: {x: 1920, y: 1080}
+  TopLeftMargin: {x: 24, y: 24}
+  PlayerBarWidth: 360
+  HealthBarHeight: 22
+  StaminaBarHeight: 12
+  BarSpacing: 6
+  PartnerSpacing: 14
+  PartnerBarWidth: 300
+  PartnerBarHeight: 14
+  PlayerFontSize: 14
+  SmallFontSize: 11
+  HealthColor: {r: 0.72156864, g: 0.2901961, b: 0.2901961, a: 1}
+  StaminaColor: {r: 0.29411766, g: 0.5529412, b: 0.7411765, a: 1}
+  PartnerHealthColor: {r: 0.72156864, g: 0.2901961, b: 0.2901961, a: 0.8509804}
+  BackgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
+  DeadColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  TextColor: {r: 0.95, g: 0.95, b: 0.95, a: 1}
+  EnemyBarSize: {x: 110, y: 8}
+  EnemyHealthColor: {r: 0.76862746, g: 0.26666668, b: 0.22745098, a: 1}
+  EnemyHeadOffset: 2.1
+  EnemyMaxDistance: 40
+  EnemyBarInitialPool: 8
+--- !u!4 &1762039003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1762039001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1917,3 +1983,4 @@ SceneRoots:
   - {fileID: 888354793}
   - {fileID: 1420724328}
   - {fileID: 993360943}
+  - {fileID: 1762039003}

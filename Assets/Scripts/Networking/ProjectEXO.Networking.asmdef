@@ -8,7 +8,10 @@
         "ProjectEXO.Combat.Data",
         "ProjectEXO.Gameplay",
         "ProjectEXO.Session",
-        "ProjectEXO.Save"
+        "ProjectEXO.Save",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.Collections"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

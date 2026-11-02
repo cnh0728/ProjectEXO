@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;
 using ProjectEXO.Save;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -65,6 +67,14 @@ namespace ProjectEXO.Networking
         public readonly NetworkVariable<byte> ConsumableCount = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> ConsumableHealAmount = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<byte> UnlockedWeaponMask = new NetworkVariable<byte>(1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        // [2026-11-02 추가] 플레이어 식별 (DEC-022). 클라이언트 ID와 별개로 호스트가 배정·확정하며 모든 피어가 읽는다.
+        /// <summary>참가 순서 슬롯 (1부터). 0은 미배정. 호스트가 빈 번호 중 가장 작은 값을 준다 (<see cref="PlayerIdentityRules.FindLowestFreeSlot"/>).</summary>
+        public readonly NetworkVariable<byte> PlayerSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        /// <summary>확정 닉네임. 호스트가 <see cref="PlayerIdentityRules.ResolveNickname"/>로 정한다. 지금은 자동 이름 <c>Player {슬롯}</c>, 로비 입력이 생기면 요청값 검증 후 확정.</summary>
+        public readonly NetworkVariable<FixedString64Bytes> Nickname = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        /// <summary>호스트가 슬롯 배정 때 쓰는 재사용 버퍼 (할당 방지).</summary>
+        private static readonly List<int> UsedSlotBuffer = new List<int>(4);
 
         private ThirdPersonFollowCamera FollowCamera;
         // [2026-11-02 추가] 연출 재생기 (사운드·이펙트). 소유자가 일으킨 큐는 다른 피어에 복제한다.
@@ -74,6 +84,8 @@ namespace ProjectEXO.Networking
         private bool bElementFromSnapshot;
 
         public PlayerCombatController CombatController => Combat;
+        /// <summary>[2026-11-02 추가] 참가 순서 슬롯 (1부터, 0 = 미배정).</summary>
+        public int Slot => PlayerSlot.Value;
         public bool bIsDead => Health.Value <= 0f && IsSpawned;
         /// <summary>[2026-10-31 추가] 이 플레이어의 오행 (모든 피어에서 읽기 가능).</summary>
         public EFiveElement Element => (EFiveElement)ElementValue.Value;
@@ -99,6 +111,7 @@ namespace ProjectEXO.Networking
 
             if (IsServer)
             {
+                ServerAssignIdentity(); // [2026-11-02 추가] 슬롯·자동 닉네임 (DEC-022)
                 Health.Value = Combat.CombatConfig.MaxHealth;
                 UnlockedWeaponMask.Value = InitialUnlockedWeaponMask;
                 // [2026-11-01 추가] 이어하기: 저장된 스냅샷이 있으면 체크포인트·인벤토리·오행을 되살린다 (Phase F, DEC-019). 스폰 위치 계산보다 먼저.
@@ -128,6 +141,12 @@ namespace ProjectEXO.Networking
             {
                 int DayOffset = bDebugVaryBirthDayByClient ? (int)(OwnerClientId * 2) : 0;
                 ElementValue.Value = (byte)SajuRules.ComputeElement(BirthYear, BirthMonth, BirthDay + DayOffset);
+            }
+
+            // [2026-11-02 추가] 로비 확장 지점: 로컬 프로필에 요청 닉네임이 있으면 호스트에 보낸다 (지금은 비어 있어 보내지 않음, DEC-022 ③)
+            if (PlayerIdentityRules.TryNormalizeNickname(LocalPlayerProfile.RequestedNickname, out string Requested))
+            {
+                RequestNicknameRpc(new FixedString64Bytes(Requested));
             }
 
             if (NetAnimator != null)
@@ -345,6 +364,42 @@ namespace ProjectEXO.Networking
         private void FireProjectileRpc(FProjectileLaunchMessage Msg)
         {
             Combat.SpawnCosmeticProjectile(Msg.Origin, Msg.Velocity);
+        }
+
+        // ---- [2026-11-02 추가] 플레이어 식별 (호스트 전용, DEC-022) ----
+
+        /// <summary>
+        /// 다른 스폰된 플레이어가 쓰는 슬롯을 빼고 가장 작은 번호를 배정하고 자동 닉네임을 확정한다.
+        /// 별도 상태가 없어 세션 종료 리셋이 필요 없고, 퇴장한 플레이어의 슬롯은 자연히 비어 재접속 시 재사용된다.
+        /// </summary>
+        private void ServerAssignIdentity()
+        {
+            UsedSlotBuffer.Clear();
+            IReadOnlyList<NetworkObject> Players = NetworkManager.SpawnManager.PlayerObjects;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                NetworkObject Po = Players[I];
+                if (Po != null && Po != NetworkObject && Po.TryGetComponent(out NetworkPlayer Other) && Other.PlayerSlot.Value > 0)
+                {
+                    UsedSlotBuffer.Add(Other.PlayerSlot.Value);
+                }
+            }
+
+            int Slot = PlayerIdentityRules.FindLowestFreeSlot(UsedSlotBuffer);
+            PlayerSlot.Value = (byte)Mathf.Clamp(Slot, 1, 255);
+            Nickname.Value = new FixedString64Bytes(PlayerIdentityRules.ResolveNickname(string.Empty, Slot));
+        }
+
+        /// <summary>소유자의 닉네임 요청. 호스트가 규칙으로 검증해 확정한다 (실패 시 자동 이름 유지). 로비 입력 UI가 생기면 이 경로를 그대로 쓴다.</summary>
+        [Rpc(SendTo.Server)]
+        private void RequestNicknameRpc(FixedString64Bytes Requested)
+        {
+            if (PlayerSlot.Value == 0)
+            {
+                return; // 아직 배정 전이면 무시 (OnNetworkSpawn 순서상 발생하지 않음)
+            }
+
+            Nickname.Value = new FixedString64Bytes(PlayerIdentityRules.ResolveNickname(Requested.ToString(), PlayerSlot.Value));
         }
 
         // ---- 호스트 소유 상태 ----

@@ -34,6 +34,11 @@ namespace ProjectEXO.Networking
         [SerializeField] private float AutoJoinRetryInterval = 2f;
         [SerializeField] private int AutoJoinMaxAttempts = 20;
 
+        // [2026-11-02 추가] 세션 중 패널 높이. 세션 전(300px)보다 내용이 적다. 좌상단은 CombatHud(DEC-021 ⑥)가 쓴다.
+        private const float PanelWidth = 340f;
+        private const float LobbyPanelHeight = 300f;
+        private const float InSessionPanelHeight = 180f;
+
         private ISessionService Service;
         private string JoinCodeInput = string.Empty;
         private bool bBusy;
@@ -130,7 +135,10 @@ namespace ProjectEXO.Networking
                 && (CurrentMouse.leftButton.wasPressedThisFrame || CurrentMouse.rightButton.wasPressedThisFrame))
             {
                 Vector2 Pointer = CurrentMouse.position.ReadValue();
-                bool bOverPanel = Pointer.x <= 350f && Screen.height - Pointer.y <= 310f;
+                // [2026-11-02 변경] 패널 위치가 세션 중 좌하단으로 바뀌므로 같은 Rect(GUI 좌표계, 여백 10px)로 판정한다
+                Rect Panel = GetPanelRect();
+                Panel.xMin -= 10f; Panel.xMax += 10f; Panel.yMin -= 10f; Panel.yMax += 10f;
+                bool bOverPanel = Panel.Contains(new Vector2(Pointer.x, Screen.height - Pointer.y));
                 if (!bOverPanel)
                 {
                     SetCursorLocked(true);
@@ -144,6 +152,15 @@ namespace ProjectEXO.Networking
             Cursor.visible = !bLocked;
         }
 
+        /// <summary>[2026-11-02 추가] 세션 전에는 좌상단, 세션 중에는 좌하단 (좌상단 전투 HUD와 겹치지 않게, DEC-021 ⑥).</summary>
+        private Rect GetPanelRect()
+        {
+            bool bInSession = Service != null && Service.bIsInSession;
+            float Height = bInSession ? InSessionPanelHeight : LobbyPanelHeight;
+            float Y = bInSession ? Screen.height - Height - 10f : 10f;
+            return new Rect(10f, Y, PanelWidth, Height);
+        }
+
         private void OnGUI()
         {
             if (Service == null)
@@ -151,7 +168,8 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(10f, 10f, 340f, 300f), GUI.skin.box);
+            // [2026-11-02 변경] 고정 Rect(10,10,340,300) → 세션 상태에 따른 위치
+            GUILayout.BeginArea(GetPanelRect(), GUI.skin.box);
             GUILayout.Label($"ProjectEXO Net Spike  |  Backend: {Backend}");
             GUILayout.Label($"State: {Service.State}");
 

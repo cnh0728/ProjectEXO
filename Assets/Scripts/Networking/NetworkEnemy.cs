@@ -26,6 +26,9 @@ namespace ProjectEXO.Networking
         /// <summary>[2026-10-31 추가] 표식 쿨타임은 플레이어별이라 세션의 모든 적이 공유한다 (호스트 전용, Combat_Player.md §4.4).</summary>
         public static readonly MarkCooldownTracker SharedMarkCooldowns = new MarkCooldownTracker();
 
+        /// <summary>[2026-11-02 추가] HUD 표시 전용 레지스트리 (DEC-021 ⑤). 스폰·디스폰에 맞춰 넣고 빼며, 규칙·판정에는 쓰지 않는다. FindObjectsByType 폴링을 피하기 위함.</summary>
+        public static readonly List<NetworkEnemy> Registry = new List<NetworkEnemy>(16);
+
         [SerializeField] private EnemyBrain Brain;
         [SerializeField] private EnemyAttackPlayback Playback;
         [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
@@ -76,6 +79,12 @@ namespace ProjectEXO.Networking
 
         public override void OnNetworkSpawn()
         {
+            // [2026-11-02 추가] HUD 레지스트리 등록 (표시 전용)
+            if (!Registry.Contains(this))
+            {
+                Registry.Add(this);
+            }
+
             if (NetAnimator != null)
             {
                 AnimatorDriver.SetTriggerSink(new NetworkAnimatorTriggerSink(NetAnimator));
@@ -99,11 +108,19 @@ namespace ProjectEXO.Networking
 
         public override void OnNetworkDespawn()
         {
+            Registry.Remove(this); // [2026-11-02 추가] HUD 레지스트리 해제
             StateValue.OnValueChanged -= OnStateChanged;
             if (IsServer && Brain != null)
             {
                 Brain.AttackRequested -= OnAttackRequested;
             }
+        }
+
+        /// <summary>[2026-11-02 추가] 디스폰 없이 파괴되는 경우(씬 언로드 등)에도 레지스트리에 파괴된 참조가 남지 않게 한다.</summary>
+        public override void OnDestroy()
+        {
+            Registry.Remove(this);
+            base.OnDestroy();
         }
 
         private void Update()
