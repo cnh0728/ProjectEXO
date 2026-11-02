@@ -16,6 +16,7 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 ## 사전 조건
 1. Unity 에디터가 열려 있고 MCP가 연결돼 있다. 씬 `Assets/Scenes/LV_NetSpike.unity`가 활성 씬이어야 한다 (아니면 `manage_scene`으로 열고 개발자에게 알린다).
 2. 콘솔 Error 0 (`read_console types=["error"]`). Error가 있으면 스모크를 시작하지 않고 보고한다.
+   - [2026-11-02 추가] **스크립트·씬을 바꾼 뒤 coop를 돌릴 때는 Player 2를 비활성화 → 재활성화**해야 한다. MPPM 클론은 디스크 변경을 자동으로 가져오지 않아 옛 씬으로 Play할 수 있다(`Docs/AI/Design/UI/Combat_HUD.md` §6.3). 01 스크립트는 활성화만 보장하므로 변경이 있었다면 먼저 비활성화한다.
 3. 도구 로드: `ToolSearch select:mcp__unityMCP__manage_editor,mcp__unityMCP__execute_code,mcp__unityMCP__read_console,mcp__unityMCP__refresh_unity`
 4. `execute_code`는 반드시 `action:"execute"`. 컴파일러는 CodeDom(C# 6): `out var` 금지, `in` 매개변수는 호출 시 `ref`, `UnityEngine.Object`는 전체 이름.
 
