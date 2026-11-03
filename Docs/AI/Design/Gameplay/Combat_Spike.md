@@ -138,12 +138,13 @@ VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE �
 `A_Hero_Idle`, `A_Hero_Run`, `A_Hero_Jump`, `A_Hero_Roll`, `A_Hero_CrossBlock`, `A_Hero_DoubleSlash`, `A_Hero_TwoHandAttack`, `A_Hero_LightHit`, `A_Hero_Death`, `A_Hero_Groggy`.
 그 다음 AC_Player/AC_Enemy의 해당 상태 Motion만 교체하고 Idle/Run의 timeScale을 1로 되돌린다 (`PlayerAnimatorDriver.ActionClips`의 ClipName과 일치해야 ActionSpeed 길이 보정이 동작한다). FBX마다 메시가 포함돼 약 69MB이므로 클립만 `.anim`으로 복제하고 FBX는 저장소에 넣지 않는 쪽을 권한다.
 
-**쌍검 애니메이션 세트 (2026-11-03 추가, 아트 담당 요청, 체크인 전):** 언리얼 `Orientalism Dual Blade Anim Set`을 위 규칙에 맞춰 넣었다. 코드·프리팹·컨트롤러 변경 없음(아직 어느 상태에도 연결 안 함).
+**쌍검 애니메이션 세트 (2026-11-03 추가, 아트 담당 요청, UVCS cs:14):** 언리얼 `Orientalism Dual Blade Anim Set`을 위 규칙에 맞춰 넣었다. 코드·프리팹·컨트롤러 변경 없음(아직 어느 상태에도 연결 안 함).
 - 위치: `Assets/Art/Characters/Hero/Models/DualBlade/{Locomotion,Attack,Defence,ParryCounter,Dodge,HitReact,Down,Death,Equip,Pose}/A_Hero_DualBlade_<동작>` — FBX 119(메시 없는 애니 전용, 개당 약 0.6MB, 합계 약 75MB) + 패링→카운터 합성 `.anim` 9. 클립 이름 = 파일 이름.
 - 임포트: Humanoid, `avatarSetup=CopyFromOther` → 공용 아바타 `DualBlade/AV_DualBlade_Humanoid.asset`(UE4 마네킹 리그 기준). SK_Hero 아바타로 리타겟되어 재생된다.
 - 루트: 루프 이동(Idle·Strafe·Run_Front·LieDown_Idle·Stun·Pose) = 제자리, 그 외 = XZ 루트 모션(회전·높이는 포즈에 굽힘). `PF_Player`는 `applyRootMotion=false`이므로 연결 시 액션 클립의 이동을 쓸지 정해야 한다.
 - 무기: `Assets/Art/Weapons/Sword/SM_Sword_DualBlade.fbx`, `Materials/M_Sword_DualBlade.mat`(URP Lit), `Textures/T_Sword_DualBlade_D.tga`. `PF_Weapon_Sword`에는 연결 안 함.
 - 전체 목록·영상: 노션 "Orientalism Dual Blade 애니메이션 리스트"(파일 이름 동일).
+- 검 없는 테스트 캐릭터 (2026-11-03 추가, 개발팀 요청 — `SK_Hero`는 검이 메시에 붙어 있어 새 검과 겹침): `Assets/Art/Characters/Mannequin/Models/SK_Mannequin.fbx`(UE4 마네킹, Humanoid `CreateFromThisModel` — 쌍검 클립의 원본 리그라 리타겟 오차 없음), `Materials/M_Mannequin_Body`·`M_Mannequin_ChestLogo`(URP Lit), `Textures/T_Mannequin_N`·`_AO`·`_Logo_N`. FBX 루트에 언리얼 축 변환(-90°X)이 있어 인스턴스 루트 회전을 0으로 둬야 선다. **Epic 콘텐츠라 라이선스 미확인**(`RISKS.md` R-001) — 테스트용, 출시 전 교체 전제.
 - 검증(배치 모드, Play 없음): 아바타 valid·human PASS, 클립 128/128 Humanoid·이름 일치 PASS, 무기 머티리얼·텍스처 PASS, SK_Hero에 4개 클립 샘플링(NaN 없음, 손·발 이동 정상) PASS. 리타겟 경고는 본 위치 오차 1~3mm 수준(정상). Game View 재생은 NOT RUN.
 
 ## 5. 설계 근거·주의
