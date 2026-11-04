@@ -320,6 +320,26 @@ MPPM Player 2(`AutoJoin`) 활성화 → 호스트 Play 진입 → `clients=2 gat
 ## 19. TMP 말줄임표 경고 수정 (2026-11-04)
 경고 "The character used for Ellipsis is not available in font asset [KR_Sans SDF]…": 텍스트가 영역을 넘칠 때 TMP가 `…`(U+2026)를 찾는데 두 폰트 에셋 아틀라스에 없었다(미리 채운 글자가 인벤토리 문자열·아이템 이름/설명 342자뿐이었음). `KR_Sans SDF`·`KR_Serif SDF`에 `… · — – ‘ ’ “ ” × • ▶ ◀`를 추가해 저장했다(에셋 YAML에 U+2026 확인). 새 문구를 한글 폰트로 쓸 때 같은 경고가 나면 `TryAddCharacters`로 글자를 더하면 된다.
 
+## 20. Dynamic 폰트 운영과 Static + Dynamic Fallback 전환 계획 (2026-11-04, DEC-024 보강)
+**결정(개발자):** UI·한국어 문구가 계속 바뀌므로 지금은 **Dynamic 폰트를 유지**한다. 에셋을 삭제하거나 버전 관리에서 제외하지 않는다.
+
+### 20.1 문제와 처리
+- Dynamic 아틀라스는 Play 중(또는 에디터에서 새 문구를 미리볼 때) 글리프를 즉석 추가하고 에디터가 약 8MB 에셋 2개(`KR_Sans SDF`, `KR_Serif SDF`)를 다시 저장해 UVCS에 "Checked-out (changed)"로 뜬다. 2026-11-04 확인: 추가된 글자 `긴 명 문 설 입`은 제가 말줄임표를 재현하려 에디터에서 쓴 시험 문장이 원인이었고, 필요한 변경이 아니어서 **`cs:17` 버전으로 되돌렸다**(바이트 동일 확인). `…`(U+2026)를 포함한 필요한 글리프는 `cs:17`에 이미 있다.
+- **재발 방지:** `Assets/Editor/DynamicFontSaveGuard.cs` — 에디터가 에셋을 저장하려 할 때(`AssetModificationProcessor.OnWillSaveAssets`) `Assets/Art/UI/Fonts/` 아래 **Dynamic** TMP 폰트 에셋만 저장 목록에서 뺀다. 파일·프리팹·씬·`.ttf`는 영향 없음. 메모리의 동적 글리프는 에디터를 다시 열면 사라진다.
+  - 의도적으로 글리프를 추가해 저장해야 할 때: 메뉴 `ProjectEXO/UI/Save Dynamic Font Assets (Deliberate)` (가드를 한 번만 통과). 끄기: `ProjectEXO/UI/Dynamic Font Save Guard` 체크 해제(개인 설정).
+  - **쓰지 말 것:** `Resources.UnloadAsset`으로 폰트를 메모리에서 내려 변경을 버리는 방식 — 프리팹·씬의 `font` 참조가 끊긴다(처음 시도했다가 텍스트 15개 중 13개가 `font == null`이 되는 것을 확인하고 폐기, 프리팹 재임포트 + 씬 재오픈으로 복구, 디스크 파일은 영향 없었음).
+- 새 폰트를 만들거나 글리프를 일부러 미리 채울 때(`TryAddCharacters`)는 가드가 저장을 막으므로 위 Deliberate 메뉴를 쓴다.
+
+### 20.2 UI 문구가 안정된 뒤: Static + Dynamic Fallback
+1. `Window > TextMeshPro > Font Asset Creator`(또는 `TMP_FontAsset.CreateFontAsset` + `AtlasPopulationMode.Static`)로 **Static 에셋**을 만든다. 글자 집합은 `InventoryUiStrings`·`ItemData` 이름/설명 등 실제 사용 문자열 + 상용 한글 범위. 한 장 4096² 아틀라스는 샘플링 90에서 약 1,600자 수준이라, 상용 한글(약 2,350자)을 넣으려면 샘플링을 낮추거나(예 60) 멀티 아틀라스를 쓴다.
+2. 기존 `KR_Sans SDF` / `KR_Serif SDF`(Dynamic)를 Static 에셋의 **Fallback Font Assets**에 등록한다 → 목록에 없는 글자만 Dynamic이 런타임에 받는다. Static 에셋은 한 번 체크인하면 바뀌지 않는다.
+3. `InventoryUiPrefabBuilder.LoadFont`의 이름을 Static 에셋으로 바꾸고 프리팹을 다시 만든다(또는 프리팹의 폰트 참조만 교체).
+4. 빌드에서는 TMP Settings의 `Clear Dynamic Data On Build`를 켜 오래된 동적 글리프가 배포에 남지 않게 한다.
+5. 가드(`DynamicFontSaveGuard`)는 Dynamic 에셋에만 적용되므로 코드 변경이 필요 없다.
+
+### 20.3 별건: Play 종료 시 예외 (미조사)
+Play를 끝낼 때 콘솔에 `NullReferenceException`이 쌓이는 것을 확인했다(`CombatHud.SetOnline` → `EnemyLayer` null, `NetworkManager.OnApplicationQuit → OnDestroy → NetworkSceneManager.Dispose`, `NetworkObject.OnDestroy`). 스택에 `PartyInventory` 등 인벤토리 코드는 없고 NGO 종료 순서와 `CombatHud`가 원인으로 보이나, 인벤토리 작업 이전부터 있던 것인지는 **확인하지 못했다**(내 Play 세션에서는 종료 전에 콘솔을 읽었다). 별도 조사가 필요하다.
+
 ## 변경 이력
 - 2026-11-04: 최초 작성(제안). 코드 변경 없음. UVCS Pending에 이 문서만 추가.
 - 2026-11-04: DEC-023으로 구현 (§14). 컴파일·EditMode PASS, Play·2인 NOT RUN.
