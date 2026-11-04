@@ -23,7 +23,7 @@ Unity 버전, 렌더 파이프라인, 패키지, 빌드 타깃, 네트워크 기
 - 네트워크 Authority, 데이터 형식, 공개 API, 아키텍처 또는 게임 규칙 결정
 - 팀원 작업, 씬·프리팹·직렬화 참조에 영향을 줄 수 있는 위험한 변경
 - 패키지 설치·삭제·교체, 네트워크 프레임워크 변경, 대규모 에셋/ProjectSettings 변경
-- UVCS Checkin, 위험한 Merge/Update, Pending Changes 폐기, 타인의 잠금 해제
+- Pending Changes 폐기, 타인의 잠금 해제 (UVCS Update·Merge·Checkin은 승인과 관계없이 AI가 실행하지 않는다 — §7, DEC-038)
 - 데이터 삭제, 테스트 비활성화, 외부 서비스 배포
 
 모호한 요구사항, **구현 방식 간의 갈등(트레이드오프), 기존 설계와의 충돌**, 또는 중요한 설계 선택이 있으면 구현을 보류하고 다음을 보고한다.
@@ -72,7 +72,7 @@ Unity 버전, 렌더 파이프라인, 패키지, 빌드 타깃, 네트워크 기
 작업 완료 시 변경 내역(파일·줄 번호), 설계 문서, 실제 검증 결과, 미검증 항목, 위험, UVCS 상태 및 필요한 개발자 결정을 보고한다. 단순 조사 작업은 변경 없음과 조사 근거를 간결하게 보고한다. 상세 보고가 필요하면 `Docs/AI/REPORT_TEMPLATE.md`를 사용한다. 사용자에게 보고를 할 땐 한국어로 보고를 실시한다.
 
 ## 7. UVCS와 안전
-Git 명령을 UVCS 명령으로 기계적으로 치환하지 않는다. 설치된 `cm` CLI 및 Unity Version Control GUI의 실제 기능과 옵션을 확인한다. 작업 전후 Pending Changes, 팀원 변경, 잠금, 충돌 및 `.meta`/GUID 영향을 살핀다. 승인 없이 Checkin하지 않는다. 자세한 절차는 `Docs/AI/UVCS_WORKFLOW.md`를 따른다. **로컬 전용 변경은 체크인하지 않는다** — 특히 VARCO Sound 플러그인 설치로 바뀐 `Packages/manifest.json`·`packages-lock.json` (2026-11-04, DEC-036, 목록은 `UVCS_WORKFLOW.md` "체크인 제외").
+Git 명령을 UVCS 명령으로 기계적으로 치환하지 않는다. 설치된 `cm` CLI 및 Unity Version Control GUI의 실제 기능과 옵션을 확인한다. 작업 전후 Pending Changes, 팀원 변경, 잠금, 충돌 및 `.meta`/GUID 영향을 살핀다. **Update·충돌 병합·Checkin은 개발자가 직접 한다 (2026-11-04, 개발자 지시, DEC-038).** AI는 저장소·워크스페이스 상태를 바꾸는 `cm` 명령(update, merge, checkin, add, undo, lock 등)을 실행하지 않고, 파일을 손으로 3-way 병합하지도 않는다. AI는 읽기 전용 조회(status, diff, cat, ls, history, find)로 체크인 권장 목록·제외 목록·영문 설명 초안과 충돌 위험을 보고하는 데까지만 한다. 개발자가 명시적으로 특정 명령 실행을 요청한 경우에만 그 1회에 한해 실행한다. 자세한 절차는 `Docs/AI/UVCS_WORKFLOW.md`를 따른다. **로컬 전용 변경은 체크인하지 않는다** — 특히 VARCO Sound 플러그인 설치로 바뀐 `Packages/manifest.json`·`packages-lock.json` (2026-11-04, DEC-036, 목록은 `UVCS_WORKFLOW.md` "체크인 제외").
 
 ## 8. 최초 실행
 최초 실행에서는 읽기 전용으로 프로젝트를 감사한다. Unity 환경, 코드·씬 구조, 테스트, 네트워크 구성, 문서 및 UVCS 상태를 확인하고 사실과 미확정 사항을 나눠 보고한다. 기존 자료를 재사용해 문서 체계와 검증 경로를 제안한다. 네트워크 기술은 개발자 승인을 받은 뒤 진행한다. 초기 목표는 승인된 기술을 이용한 2인 세션 연결과 이동 동기화의 계획 및 검증이다.
