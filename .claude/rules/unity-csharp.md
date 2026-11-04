@@ -39,5 +39,6 @@ paths:
 - 애니메이션 트리거는 `IAnimatorTriggerSink`를 통해 보낸다 (Networking이 NetworkAnimator 구현을 끼움). 동작 클립 길이는 `ActionSpeed` 파라미터로 전투 타이밍(초)에 맞추고, 길이·루트 모션 설정은 장착 무기의 `PlayerAnimationSetData`(`DA_AnimSet_*`)에서 읽는다. AC_Player 트리거·상태 이름 = `EPlayerAnimAction` 이름. 무기별 애니메이션은 AC_Player 기반 AnimatorOverrideController로만 바꾼다 (NetworkAnimator 파라미터 동일, DEC-026).
 - 루트 모션은 동작별 데이터로 켜고, 소유자만 `AnimatorRootMotionRelay` → `PlayerMotor`로 옮긴다. Animator가 transform을 직접 옮기게 두지 않는다 (DEC-025).
 - 플레이어 사운드·이펙트는 코드에서 AudioSource/Instantiate를 직접 부르지 않고 `EFeedbackCue` + `PlayerFeedbackPlayer.Play/PlayDelayed`(또는 클립의 애니메이션 이벤트 `PlayCue`)로 낸다. 클립·프리팹은 `Assets/Data/Feedback/DA_PlayerFeedbackCues.asset`에 (DEC-020, `Design/Gameplay/Feedback_Cues.md`).
+- [2026-11-04, DEC-039] 성능을 이유로 바꾸는 코드(물리 쿼리 → 목록 순회, 캐싱, 자료구조 교체, 할당 제거)는 바꾸기 **전** 수치를 먼저 재고 같은 방법으로 **후** 수치를 재서 비교 표로 보고한다. 측정 코드는 `Assets/Tests/EditMode/`의 벤치마크 테스트(`*BenchmarkTests`, `[Category("Benchmark")]`)로 남겨 다음에 같은 조건으로 다시 잴 수 있게 한다.
 - 스크립트 추가·변경 후 Unity 콘솔을 `Error`만 필터링해 확인한다.
 - 추가·변경한 코드에는 `// [YYYY-MM-DD 추가|변경] 이유` 주석을 남기고, 보고에서는 `파일 경로:줄 번호`로 지점을 가리킨다 (CLAUDE.md §6).

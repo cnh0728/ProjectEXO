@@ -9,8 +9,8 @@
 | `UVCS_WORKFLOW.md` | 형상관리 | 제안 + 체크인 제외 목록(DEC-036) + **역할 분담: Update·병합·체크인은 개발자 직접(DEC-038)** | Pending Changes, 충돌, Checkin 관련 작업 — AI는 조회·권장 목록 보고까지, **"체크인 제외" 목록 확인** |
 | `QA_STRATEGY.md` | 검증 | 제안 | 테스트 계획·실행·결과 기록 |
 | `DOCUMENTATION_GUIDE.md` | 문서화 | 제안 | 설계 문서 작성·갱신 |
-| `REPORT_TEMPLATE.md` | 보고 | 템플릿 | 복잡하거나 위험한 작업의 상세 보고 |
-| `DECISIONS.md` | 승인 결정 색인·기록 절차 | DEC-001~038, [2026-11-04] 카테고리 분리 | 결정을 찾을 때 먼저 열어 카테고리·ID를 확인, 새 결정을 기록할 때 (번호 충돌 규칙 포함) |
+| `REPORT_TEMPLATE.md` | 보고 | 템플릿 | 복잡하거나 위험한 작업의 상세 보고, **최적화 작업의 전·후 비교 표(DEC-039)** |
+| `DECISIONS.md` | 승인 결정 색인·기록 절차 | DEC-001~040, [2026-11-04] 카테고리 분리 | 결정을 찾을 때 먼저 열어 카테고리·ID를 확인, 새 결정을 기록할 때 (번호 충돌 규칙 포함) |
 | `Decisions/Combat.md` · `Inventory.md` · `Progression.md` · `Network.md` · `CharacterAnimation.md` · `UI.md` · `Project.md` | 승인 결정 본문 (카테고리별) | approved | 해당 영역의 결정 내용이 필요할 때 그 카테고리 파일만 연다 |
 | `RISKS.md` | 위험·개선 | 초기화 | 알려진 위험 확인·새 위험 제안 |
 | `HARNESS_BOOTSTRAP_PLAN.md` | 초기 구축 | 계획 | 하네스 초기 세팅만 수행할 때 |

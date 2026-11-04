@@ -583,6 +583,8 @@ namespace ProjectEXO.Gameplay
         /// [2026-11-04 변경] 벽 슬라이드: 적 방향 성분만 덜어 내고 옆 성분은 남겨 사선이면 비껴 지나간다. 앞쪽 원뿔 판정은 없앴다(벽은 모든 방향에서 막는다).
         /// [2026-11-04 변경] DEC-031: 정면(RootMotionHeadOnAngle 이내)이면 그 자리 정지, 사선이면 슬라이드.
         /// 거리·탐색 여유는 DA_PlayerCombat, 적용 여부는 동작 데이터(bStopAtTarget). 여러 적이면 차례로 덜어 낸다.
+        /// [2026-11-04 검토] DEC-040: 피격 영역 레지스트리 순회·균일 격자로 바꾸는 안을 벤치마크(적 3~100개)로 비교했으나,
+        /// 질의자 1명 구조에서는 30~40개부터 이득이 없어 물리 쿼리를 유지하기로 함(수치는 Combat_Spike.md §5).
         /// </summary>
         private Vector3 LimitRootMotionNearTargets(Vector3 Delta)
         {

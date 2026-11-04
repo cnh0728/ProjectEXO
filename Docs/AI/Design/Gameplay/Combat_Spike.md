@@ -173,7 +173,16 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - **활 조준 — 어깨 너머 줌 (DEC-032, 2026-11-04):** 활을 든 채 좌클릭을 누르고 있으면(충전) `PlayerCombatController.bIsAiming`이 켜지고, 소유자 `NetworkPlayer`가 매 프레임 `ThirdPersonFollowCamera.SetAiming`으로 카메라를 조준 시점(거리 1.8m·오른쪽 어깨 0.55m·FOV 40·감도 ×0.6)으로 섞는다. 조준 중에는 피치 범위가 넓어지고(−60~60°) 카메라 추적 지연이 줄어 조준선이 흔들리지 않는다. 발사 방향은 카메라 정면이 아니라 **활 위치 → 조준 지점**(`ThirdPersonFollowCamera.TryGetAimPoint`: 화면 중앙 레이가 처음 닿는 곳, 자기 몸·카메라와 캐릭터 사이 물체·피격 영역이 아닌 트리거는 무시)이라 어깨 너머 시점에서도 조준선과 착탄점이 맞는다(중력 낙하는 그대로, 먼 거리에서는 조준선보다 아래로 떨어짐). 캐릭터는 기존대로 조준 방향(카메라 yaw)을 보고 당기며 이동할 수 있다. 조준 시점·조준선은 로컬 전용이고 발사·적중·복제는 기존 경로 그대로. 카메라 수치는 `Assets/Data/Camera/DA_PlayerCamera.asset`(일반 시점 값은 이전 씬 값과 동일). **알려진 문제:** 활 전용 애니메이션 세트가 없어 발사 뒤 RangedRelease에서 쌍검 1타 동작·루트 이동이 재생된다(활 세트 추가 시 해결).
 - **정면은 정지, 사선만 슬라이드 (DEC-031, 2026-11-04):** DEC-030의 벽 슬라이드만으로는 공격 클립의 작은 옆 성분 때문에 연타 중 적 둘레를 돌았다(시나리오 20 FAIL 2회째). `RootMotionLimiter.LimitTowardTarget`은 이동 방향과 적 방향 사이 각이 `RootMotionHeadOnAngle`(DA_PlayerCombat, 30°) 이내면 이동량 **전체**를 줄여 정지 거리(0.9m)에서 멈추고(옆 성분도 0), 그보다 비스듬하면 적 방향 성분만 덜어 비껴 지나간다. 공격·패링·회피 모두 같은 규칙(동작 데이터 `bStopAtTarget`).
 - **적 앞 정지 → 벽 슬라이드 + 회피 포함 (DEC-030, 2026-11-04):** 개발자 지시로 ① 회피도 적에 막히게(`DA_AnimSet_DualBlade` Dodge `bStopAtTarget=true`), ② 정지 방식을 "이동량 전체 축소(그 자리 정지)"에서 **벽 슬라이드**(`RootMotionLimiter.SlideAroundTarget`: 정지 거리 안으로 들어가는 적 방향 성분만 덜고 옆 성분 유지 → 사선이면 비껴 지나감)로 바꿨다. 원뿔 반각 값(`RootMotionStopHalfAngle`)은 없앴다(벽은 모든 방향에서 막음). 회피는 방향을 `DodgeDirection`으로 바꾼 **뒤** 정지를 적용하도록 순서를 고쳤다(이전 순서는 정지 결과를 덮어써 회피에 효과가 없었다). **알려진 문제(시나리오 20 FAIL 2회째):** 공격 클립 루트 이동에 옆 성분이 조금 섞여 있어, 락온 없이 적에 붙어 연타하면 벽을 따라 적 둘레를 돈다(1타 뒤 적 각도 0°→−20°, 2타 뒤 −103°, 거리 0.90 유지) → 적이 옆·뒤로 가면 이후 공격은 허공으로 전진. 대응은 개발자 결정 대기(§8).
-- **정지 대상 탐색 비용 (2026-11-04 측정, 에디터 Play):** `Physics.OverlapSphereNonAlloc`(반경 1.9m, 주변 콜라이더 5개) + `TryGetComponent` = 호출당 약 1.9µs, 같은 일을 피격 영역 목록(3개) 순회로 하면 약 0.18µs. 호출은 소유자 1명이 루트 모션 동작 중 프레임당 1회뿐이라 둘 다 프레임 예산(16.6ms)의 0.01% 이하. 지금 규모에서는 바꿀 이유가 약하고, 적이 수십 이상으로 늘거나 소프트 타기팅처럼 같은 목록을 여러 곳에서 쓰게 되면 Gameplay 층 `Hurtbox` 등록 목록(OnEnable/OnDisable)으로 바꾸는 것을 제안.
+- **정지 대상 탐색 방식 검토 → 물리 쿼리 유지 (DEC-040, 2026-11-04, 롤백):** `LimitRootMotionNearTargets`의 `Physics.OverlapSphereNonAlloc`(마스크 `~0`, 트리거 포함 → `TryGetComponent<Hurtbox>`로 거름)을 ① 활성 `Hurtbox` 진영별 레지스트리 평면 순회(A안)와 ② 균일 격자(B안, 셀 2m·3×3 질의, 테스트 전용 프로토타입)로 바꾸는 안을 구현·측정한 뒤 **개발자 결정으로 롤백**했다. 코드는 체크인된 상태와 동일(주석 2줄만 추가), 레지스트리·테스트·벤치마크 파일은 삭제(체크인된 적 없음). **측정(EditMode 벤치마크, Ryzen 5 7500F, 호출 2만 회 평균, 반경 1.5m 안 적 3·동료 1·자기 2·비대상 트리거 3·바닥 1, 세 방식 찾은 대상 수 동일 3/3, GC 모두 0B, 단위 µs/호출):**
+  | 적 수 | 현행 OverlapSphere | A 레지스트리 순회 | B 격자 질의만 | B 격자+밀어넣기 갱신 | B 격자+끌어오기 갱신 |
+  |---|---|---|---|---|---|
+  | 3 | 1.87 | 0.33 | 0.40 | 0.59 | 0.76 |
+  | 10 | 2.03 | 0.71 | 0.40 | 0.84 | 1.25 |
+  | 30 | 2.31 | 1.82 | 0.52 | 1.79 | 2.71 |
+  | 40 | 1.89 | 2.51 | 0.47 | 1.99 | 3.37 |
+  | 100 | 1.88 | 5.85 | 0.66 | 4.48 | 7.84 |
+
+  해석: A는 항목당 약 0.057µs(대부분 `Transform.position` 네이티브 호출)가 쌓여 30~40개에서 물리 쿼리와 교차한다. B는 질의만은 수에 무관하지만 움직이는 적의 셀 갱신이 O(N)이라, 질의자가 플레이어 1명뿐인 지금 구조에서는 30개에서 A와 같고 40개에서 0.5µs 앞서는 정도이며 100개에서도 물리 쿼리보다 느리다(끌어오기 갱신은 모든 구간에서 A보다 느림). 호출이 프레임당 1회라 어느 쪽이든 프레임 예산의 0.05% 이하. **다시 검토할 조건:** 질의자가 많아질 때(적마다 주변 탐색, 소프트 타기팅 등 한 프레임에 질의 수십 회) — 그때는 격자 + 엔티티에 셀 인덱스를 직접 저장하는 밀어넣기 갱신으로 구현한다. (이전 기록: 에디터 Play 측정 1.9µs vs 목록 3개 0.18µs.)
 - **루트 모션 적 앞 정지 (DEC-029, 2026-11-04):** 동작 데이터 `FActionAnimation.bStopAtTarget`이 켜진 루트 이동(쌍검: Attack1~3·Heavy·Parry 켬, Dodge 끔 — 회피는 적을 지나 빠져나갈 수 있어야 함)은 매 프레임 `PlayerCombatController.LimitRootMotionNearTargets`가 주변 다른 진영 `Hurtbox`를 `OverlapSphereNonAlloc`(버퍼 16, 할당 없음)으로 찾고, 순수 함수 `RootMotionLimiter.ClampTowardTarget`으로 이동량을 줄인다. 이동 방향 원뿔(반각 60°) 안의 대상과 수평 중심 거리가 `RootMotionStopDistance`(0.9m)보다 가까워지지 않게 **방향은 유지하고 크기만** 줄이므로, 정지 거리에 닿은 뒤에는 옆으로 미끄러져 지나치지 않는다(시나리오 20 FAIL 원인 제거). 수치는 `DA_PlayerCombat`(`RootMotionStopDistance`·`RootMotionStopHalfAngle`·`RootMotionStopSearchMargin`). 거리 0.9m는 양쪽 캡슐 반경 합 0.7m + 여유이며, 칼 길이 0.84m로 이 거리에서 닿는다(10 시나리오는 1.3m에서 적중).
 - **마네킹 장착 축 (2026-11-04, DEC-028):** 손 축을 클립 자세에서 역산하던 방식 대신 **손가락 본으로 계산**한다(리그가 바뀌어도 같은 방법). 손잡이 축 = 새끼 첫마디 → 검지 첫마디(`HumanBodyBones.*LittleProximal → *IndexProximal`, 칼날은 검지 쪽), 날 방향 = 팔뚝 연장(앞), 손잡이 중심 = 손목→손가락 마디 중점의 75%. 결과(바인드 자세 기준): 오른손 `HandLocalBladeAxis=(0.274,0.071,0.959)`, `LocalEulerOffset=(0,17.3,0)`, `LocalPositionOffset=(0.082,0.013,0.018)` / 왼손 `(-0.274,-0.071,-0.959)`, `(0,194.6,0)`, `(0.082,0.013,-0.018)`. 활 슬롯도 같은 값. 옛 SK_Hero 값 `(-0.043,-0.290,-0.956)`은 폐기. `PlayerEquipment.Mount`는 손 로컬 축이 있으면 회전 전체를 손 본 기준으로 고정한다(이전에는 칼날 축 둘레 비틀림이 장착 순간 자세에 따라 달라졌음). **눈으로 쥔 모양은 확인 안 함**(왼손 칼날이 Idle에서 거의 수평으로 바깥을 향함 — 쌍검 역수/정수 파지 의도 확인 필요).
 - **쌍검 메시 재출력 반영 (2026-11-04):** 팀원 cs:16에서 `SM_Sword_DualBlade`가 칼날 +Y·손잡이 중앙 원점·0.84m로 재출력돼, 전날 넣은 `PF_Weapon_DualBlade(_OffHand)`의 Mesh 회전(90°)·오프셋을 0으로 되돌리고 `BladeBase`(0,0.12,0)·`BladeTip`(−0.088,0.774,0, 메시 최상단 정점)을 다시 잡았다.
@@ -199,6 +208,8 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 ## 6. 검증
 | 항목 | 상태 | 근거 |
 |---|---|---|
+| DEC-040 탐색 방식 검토·롤백 (2026-11-04): 컴파일·EditMode | PASS | 롤백 후 콘솔 Error 0, EditMode 164/164 (검토 중 추가했던 `HurtboxRegistryTests` 5·`RootMotionStopQueryBenchmarkTests` 1은 파일과 함께 삭제). `Hurtbox.cs`는 서버 cs와 동일, `PlayerCombatController.cs`는 검토 주석 2줄만 차이 |
+| DEC-040 전·후 벤치마크 (EditMode, 호출 2만 회 평균, 2회차에 40개·B안 격자 열 추가) | PASS (기록 보존) | 표는 §5. 원본 `Temp/RootMotionStopQueryBenchmark.txt`(로컬). 벤치마크 테스트 파일은 롤백과 함께 삭제돼 재측정하려면 §5 조건으로 다시 작성해야 한다 |
 | DEC-037 차징 게이지·활시위 소리 (2026-11-04): 컴파일·EditMode·큐 데이터 | PASS | 콘솔 Error 0, EditMode 164/164, `DA_PlayerFeedbackCues` Cue 6 Clips = `VARCO_Bow_draw_1`(0.81초) |
 | DEC-037 Play (게이지 축소·완충 시 숨김, 당김 시작 시 소리·회피/패링/발사 시 정지) | NOT RUN | Play 진입 승인 필요 |
 | DEC-035 조준점 롤백 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 164/164 (낙차 예측 테스트 1개는 기능과 함께 삭제) |
@@ -284,6 +295,7 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - **연출:** 히트스톱·이펙트·사운드 없음. 적 경직 애니메이션은 Hit 자리 표시자.
 
 ## 변경 이력
+- 2026-11-04 (DEC-040, 롤백): 적 앞 정지 대상 탐색을 피격 영역 레지스트리 순회(A)·균일 격자(B)로 바꾸는 안을 구현·벤치마크(적 3~100개)한 뒤 개발자 결정으로 `Physics.OverlapSphereNonAlloc` 유지. 추가했던 `HurtboxRegistry.cs`·`HurtboxRegistryTests.cs`·`RootMotionStopQueryBenchmarkTests.cs` 삭제, `Hurtbox.cs` 원복. 측정 표는 §5에 보존. EditMode 164/164. 최적화 전·후 보고 규칙 DEC-039는 유지.
 - 2026-11-04: 궁수 애니메이션 세트 67개·`SK_Archer`(활 메시 분리)·공용 아바타·마스크를 §4 규칙대로 추가(`Art/Characters/Hero/Models/Archer/`, `Art/Characters/Archer/`). 모델·애니 모두 블렌더로 Y-up 재출력해 몸 높이 문제 해결. 코드·프리팹·컨트롤러 변경 없음, 체크인 전.
 - 2026-11-04 (DEC-037): 활 조준점에 차징 게이지 원 추가(`Design/UI/Combat_HUD.md`), `BowDraw` 큐에 VARCO Sound 활시위 클립 연결(`Feedback_Cues.md`). EditMode 164/164, Play NOT RUN.
 - 2026-11-04 (DEC-035): 개발자 테스트 피드백으로 조준선을 점 하나로 되돌리고 낙차 예측(마커·낙차선·`ProjectileTrajectory`·`TryGetLaunchPreview`) 삭제. EditMode 164/164.
