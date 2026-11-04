@@ -402,15 +402,17 @@ namespace ProjectEXO.Networking
         /// </summary>
         private static float ResolveMotionMultiplier(FPlayerCombatConfig Cfg, WeaponDefinition Weapon, EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent)
         {
+            // [2026-11-04 변경] 무기 정의가 먼저 답한다 (DEC-033: 활 반격은 활 데이터의 약한 배율). 무기가 모르는 스킬만 플레이어 설정으로.
+            // 근거리 무기는 반격·회피공격에 false를 돌려주므로 검 반격 배율은 이전과 같다.
+            if (Weapon != null && Weapon.TryResolveMotionMultiplier(Skill, ComboIndex, bMarkCondition, ChargePercent, out float Multiplier))
+            {
+                return Multiplier;
+            }
+
             switch (Skill)
             {
                 case EPlayerSkill.Counter: return Cfg.CounterMultiplier;
                 case EPlayerSkill.DodgeAttack: return Cfg.DodgeAttackMultiplier;
-            }
-
-            if (Weapon != null && Weapon.TryResolveMotionMultiplier(Skill, ComboIndex, bMarkCondition, ChargePercent, out float Multiplier))
-            {
-                return Multiplier;
             }
 
             return 1f;

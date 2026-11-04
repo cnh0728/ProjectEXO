@@ -168,6 +168,9 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - 폴더 구조(애니메이션 `Hero/Models/<세트>/<분류>` vs 캐릭터 `Characters/<캐릭터>`)는 아트·개발 협의 후 재정리 예정(2026-11-04). 옮길 때는 에디터 안에서 이동해 GUID 유지.
 
 ## 5. 설계 근거·주의
+- **활 전투 확장 (DEC-033, 2026-11-04):** ① 당기는 중 회피·패링은 `PlayerCombatController.TickCharge`가 전략의 `bCanDodgeWhileCharging`/`bCanParryWhileCharging`(활 데이터 true, 근거리 false)을 보고 받아들이며, `Strategy.CancelPending()`으로 충전을 버린다(다음 공격은 처음부터 당김, 이미 쓴 활 기력은 돌려주지 않음). ② 활 반격 배율은 `RangedWeaponDefinition`이 답한다(0.8). `NetworkEnemy.ResolveMotionMultiplier`는 이제 무기 정의를 먼저 묻고, 근거리 정의는 반격·회피공격에 false라 검 반격(1.2)은 이전과 같다. 활로 때리는 판정은 활 프리팹에 칼날 마커가 없어 기존 손 + 정면 1.1m 근사 캡슐. ③ 흔들림: `RangedWeaponStrategy.TryGetAimSway` → `NetworkPlayer` → `ThirdPersonFollowCamera.SetAiming(aim, 진폭, 주파수)`. 카메라는 진폭을 부드럽게 따라가며 펄린 노이즈를 피치·요에 더하고(입력 각에는 누적하지 않음), 조준 지점 레이가 카메라 정면이므로 실제 발사 방향이 흔들린다. ④ 발사 계산은 `ComputeLaunch` 하나로 묶었다. ~~낙차 예측 조준선(`ProjectileTrajectory`, `TryGetLaunchPreview`)~~은 DEC-035로 제거 — 조준선은 화면 중앙 점 하나. ⑤ 투사체는 원래부터 중력 포물선(즉시 판정 레이 아님). 지형에 맞으면 `Projectile.StickSeconds`(3초) 동안 꽂힌 채 남는다(적에 맞으면 즉시 사라짐). ⑥ 화살 모델: VARCO 플로우 `09c5103c…` 노드 `ed27dd53…`(이미지) → `b15f7b05…`(Generate3D, task `1eada330-9317-4df2-ba93-718d8a38b12b`, 3000tri) → `Assets/Art/Weapons/Bow/SM_Arrow_Hwasal.fbx` + `Textures/base_color·normal` + `Materials/M_Arrow_Hwasal`. `PF_Projectile_Arrow`의 원기둥을 이 메시로 교체(촉 −Y→+Z, 0.8m, 촉 끝 원점). ⑦ 활시위 소리: `EFeedbackCue.BowDraw`, `PlayerFeedbackPlayer`가 충전 진입 시 `Combat.ActiveChargeCue` 재생·충전 이탈 시 `StopCue`(정지는 로컬만, 다른 피어는 짧은 소리를 끝까지). 클립은 비어 있음.
+- **줍기 강조 [임시] (DEC-034, 2026-11-04):** `NetworkPlayer`(소유자)가 `NearbyPickup`이 바뀔 때마다 이전 아이템 강조를 끄고 새 아이템에 `PickupHighlight`를 붙여 켠다. 껍데기 테두리 방식이라 오목한 메시는 테두리가 고르지 않을 수 있다(정식 이펙트로 교체 전제).
+- **활 조준 — 어깨 너머 줌 (DEC-032, 2026-11-04):** 활을 든 채 좌클릭을 누르고 있으면(충전) `PlayerCombatController.bIsAiming`이 켜지고, 소유자 `NetworkPlayer`가 매 프레임 `ThirdPersonFollowCamera.SetAiming`으로 카메라를 조준 시점(거리 1.8m·오른쪽 어깨 0.55m·FOV 40·감도 ×0.6)으로 섞는다. 조준 중에는 피치 범위가 넓어지고(−60~60°) 카메라 추적 지연이 줄어 조준선이 흔들리지 않는다. 발사 방향은 카메라 정면이 아니라 **활 위치 → 조준 지점**(`ThirdPersonFollowCamera.TryGetAimPoint`: 화면 중앙 레이가 처음 닿는 곳, 자기 몸·카메라와 캐릭터 사이 물체·피격 영역이 아닌 트리거는 무시)이라 어깨 너머 시점에서도 조준선과 착탄점이 맞는다(중력 낙하는 그대로, 먼 거리에서는 조준선보다 아래로 떨어짐). 캐릭터는 기존대로 조준 방향(카메라 yaw)을 보고 당기며 이동할 수 있다. 조준 시점·조준선은 로컬 전용이고 발사·적중·복제는 기존 경로 그대로. 카메라 수치는 `Assets/Data/Camera/DA_PlayerCamera.asset`(일반 시점 값은 이전 씬 값과 동일). **알려진 문제:** 활 전용 애니메이션 세트가 없어 발사 뒤 RangedRelease에서 쌍검 1타 동작·루트 이동이 재생된다(활 세트 추가 시 해결).
 - **정면은 정지, 사선만 슬라이드 (DEC-031, 2026-11-04):** DEC-030의 벽 슬라이드만으로는 공격 클립의 작은 옆 성분 때문에 연타 중 적 둘레를 돌았다(시나리오 20 FAIL 2회째). `RootMotionLimiter.LimitTowardTarget`은 이동 방향과 적 방향 사이 각이 `RootMotionHeadOnAngle`(DA_PlayerCombat, 30°) 이내면 이동량 **전체**를 줄여 정지 거리(0.9m)에서 멈추고(옆 성분도 0), 그보다 비스듬하면 적 방향 성분만 덜어 비껴 지나간다. 공격·패링·회피 모두 같은 규칙(동작 데이터 `bStopAtTarget`).
 - **적 앞 정지 → 벽 슬라이드 + 회피 포함 (DEC-030, 2026-11-04):** 개발자 지시로 ① 회피도 적에 막히게(`DA_AnimSet_DualBlade` Dodge `bStopAtTarget=true`), ② 정지 방식을 "이동량 전체 축소(그 자리 정지)"에서 **벽 슬라이드**(`RootMotionLimiter.SlideAroundTarget`: 정지 거리 안으로 들어가는 적 방향 성분만 덜고 옆 성분 유지 → 사선이면 비껴 지나감)로 바꿨다. 원뿔 반각 값(`RootMotionStopHalfAngle`)은 없앴다(벽은 모든 방향에서 막음). 회피는 방향을 `DodgeDirection`으로 바꾼 **뒤** 정지를 적용하도록 순서를 고쳤다(이전 순서는 정지 결과를 덮어써 회피에 효과가 없었다). **알려진 문제(시나리오 20 FAIL 2회째):** 공격 클립 루트 이동에 옆 성분이 조금 섞여 있어, 락온 없이 적에 붙어 연타하면 벽을 따라 적 둘레를 돈다(1타 뒤 적 각도 0°→−20°, 2타 뒤 −103°, 거리 0.90 유지) → 적이 옆·뒤로 가면 이후 공격은 허공으로 전진. 대응은 개발자 결정 대기(§8).
 - **정지 대상 탐색 비용 (2026-11-04 측정, 에디터 Play):** `Physics.OverlapSphereNonAlloc`(반경 1.9m, 주변 콜라이더 5개) + `TryGetComponent` = 호출당 약 1.9µs, 같은 일을 피격 영역 목록(3개) 순회로 하면 약 0.18µs. 호출은 소유자 1명이 루트 모션 동작 중 프레임당 1회뿐이라 둘 다 프레임 예산(16.6ms)의 0.01% 이하. 지금 규모에서는 바꿀 이유가 약하고, 적이 수십 이상으로 늘거나 소프트 타기팅처럼 같은 목록을 여러 곳에서 쓰게 되면 Gameplay 층 `Hurtbox` 등록 목록(OnEnable/OnDisable)으로 바꾸는 것을 제안.
@@ -196,6 +199,13 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 ## 6. 검증
 | 항목 | 상태 | 근거 |
 |---|---|---|
+| DEC-037 차징 게이지·활시위 소리 (2026-11-04): 컴파일·EditMode·큐 데이터 | PASS | 콘솔 Error 0, EditMode 164/164, `DA_PlayerFeedbackCues` Cue 6 Clips = `VARCO_Bow_draw_1`(0.81초) |
+| DEC-037 Play (게이지 축소·완충 시 숨김, 당김 시작 시 소리·회피/패링/발사 시 정지) | NOT RUN | Play 진입 승인 필요 |
+| DEC-035 조준점 롤백 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 164/164 (낙차 예측 테스트 1개는 기능과 함께 삭제) |
+| DEC-033·034 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 165/165 (새 4: 흔들림은 완충+0.3초 전 없음·이후 램프, 낙차 예측 = 실제 발사 속도, 활만 충전 중 방어 허용·충전 큐 BowDraw, 활 반격 0.8 < 검 1.2·검은 플레이어 설정 사용) |
+| DEC-033·034: Play (당기는 중 회피·패링 후 재충전, 활 반격 피해, 흔들림 체감·조준점 이동, 낙차 마커 정확도, 화살 모델·꽂힘, 줍기 테두리) | NOT RUN | Play 진입 승인 대기 |
+| DEC-032 활 조준 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 161/161 (새 `WeaponStrategyTests.Ranged_ReleaseWithAimPoint_FiresFromOriginTowardAimPoint`: 조준 지점이 있으면 카메라 방향이 아니라 발사 위치→조준 지점으로 발사) |
+| DEC-032: Play (조준 시점 전환·조준선 표시·조준선 지점 착탄·이동하며 조준) | NOT RUN | Play 진입 승인 대기 |
 | DEC-031 정면 정지·사선 슬라이드 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 129/129 (`RootMotionLimiterTests` 6: 먼 대상 유지·정면 정지 거리에서 멈춤·**20° 비스듬히 벽에 닿으면 옆 성분까지 0**·45° 사선이면 슬라이드·뒤 대상 무시·높이 무시) |
 | DEC-031 `/combat-smoke solo` (2026-11-04, 개발자 지시 "스모크 ㄱㄱ" = 1회 Play 승인, MPPM Player 2 접속 중 clients=2) — 10 검·11 활·40 연출 | PASS | 10: 80/90/130·충전→강공격·회피공격. 11: 강공격 250·FIRE 31.5·`ch=50` 적중·락온 규칙. 40: 큐 5종. 콘솔 Error 0, 씬 더티 없음 |
 | 〃 20 Phase B 1인 (개발자 지시로 시나리오 수정: 적 HP 5000 고정·시작 시 락온) | **PASS (⑦ 제외)** | ① 3타 `MarkPlaced cd=7.7` ② 쿨타임 중 3타 모두 적중 → `IgnoredCooldown` ③ 6초 뒤 만료 ④ 가짜 표식+완충 ×4 → 250씩, 태세 75→50→25→0 → `Groggy` ⑤ 그로기 1타 120 ⑥ 8초 뒤 100·Normal ⑧ 활 회피공격. 연타 중 적과 거리 0.90~0.98 유지(정면 정지 동작 확인) |
@@ -262,6 +272,7 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - ~~**[2026-11-03] SK_Hero 교체**~~: 2026-11-04 SK_Mannequin으로 교체·삭제 완료(DEC-028).
 - **[2026-11-04] 루트 모션 목표 근처 정지:** DEC-029(정지) → DEC-030(벽 슬라이드·회피 포함) → DEC-031(정면 정지·사선 슬라이드). 시나리오 20 Play 재검증 대기. 남은 선택지: 공격 시작 시 가까운 적으로 회전(소프트 타기팅)은 미채택.
 - **[2026-11-04] 활 애니메이션 세트 없음:** 활은 쌍검 기본 세트를 그대로 써서 발사 때 쌍검 1타 동작·루트 이동이 재생된다(시나리오 20-⑦ FAIL 원인 추정). 제안: `DA_AnimSet_Bow`(AC_Player 그대로, 모든 동작 루트 모션 끔)를 만들어 `PF_Weapon_Bow`에 연결 — 데이터만 추가. 활 전용 클립이 오면 그 세트에 Override 컨트롤러를 붙인다.
+- **[2026-11-04] 활시위 소리 클립 없음 (DEC-033):** VARCO 3D에는 소리 생성이 없다. VARCO Sound 웹에서 생성해 `DA_PlayerFeedbackCues`의 `BowDraw`(Cue 6) 항목 `Clips`에 넣으면 바로 재생된다. 제안 프롬프트: "traditional wooden bow string being slowly drawn, creaking wood and taut string tension, 1 second, close-up, no release, no voice".
 - **[2026-11-04] 쥔 모양 육안 확인:** 손가락 본 기반 장착 축은 수치로만 확인. 왼손 칼날 방향(역수 파지 여부)·손잡이 위치를 Game View로 확인 필요. 적은 무기 메시 없이 손 본 + 정면 근사 판정(맨손으로 보임).
 - **[2026-11-03] 쌍검 Play 검증·조정 (NOT RUN):** 루트 이동 거리·배율(회피 ×0.74), 쌍검 손 위치·방향(`HandLocalBladeAxis`는 옛 SwordSlash 가드 자세 기준), 왼손 칼날 방향, `ForwardAssistLength` 0 가능 여부, 칼 길이 0.28m가 의도인지(원본 축척 1:1).
 - **[2026-11-03] 아직 연결 안 한 쌍검 클립:** 락온 스트레이프(2D 블렌드 트리·이동 방향 파라미터 필요), 방향별 구르기, 반격 전용 트리거(ParryCounter 합성 클립), 다운·기상. 추가 시 `EPlayerAnimAction`·AC_Player 상태·세트 항목을 함께 늘린다(테스트가 어긋남을 잡는다).
@@ -274,6 +285,10 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 
 ## 변경 이력
 - 2026-11-04: 궁수 애니메이션 세트 67개·`SK_Archer`(활 메시 분리)·공용 아바타·마스크를 §4 규칙대로 추가(`Art/Characters/Hero/Models/Archer/`, `Art/Characters/Archer/`). 모델·애니 모두 블렌더로 Y-up 재출력해 몸 높이 문제 해결. 코드·프리팹·컨트롤러 변경 없음, 체크인 전.
+- 2026-11-04 (DEC-037): 활 조준점에 차징 게이지 원 추가(`Design/UI/Combat_HUD.md`), `BowDraw` 큐에 VARCO Sound 활시위 클립 연결(`Feedback_Cues.md`). EditMode 164/164, Play NOT RUN.
+- 2026-11-04 (DEC-035): 개발자 테스트 피드백으로 조준선을 점 하나로 되돌리고 낙차 예측(마커·낙차선·`ProjectileTrajectory`·`TryGetLaunchPreview`) 삭제. EditMode 164/164.
+- 2026-11-04 (DEC-033·034): 활 당기는 중 회피·패링(충전 버림), 활 반격 0.8, 완충 후 장력 흔들림, 낙차 예측 조준선, 화살 지형 꽂힘, VARCO 화살 모델, 활시위 큐 자리, 줍기 테두리 [임시]. EditMode 165/165, Play NOT RUN.
+- 2026-11-04 (DEC-032): 활 어깨 너머 조준(카메라 `PlayerCameraData`/`DA_PlayerCamera`, `SetAiming`·`TryGetAimPoint`, `FCombatInput.AimPoint`, `bIsAiming`), HUD 조준선 `AimCrosshair`. EditMode 161/161, Play NOT RUN.
 - 2026-11-04: `/combat-smoke solo` 재실행 — 시나리오 20 수정(적 HP 5000·시작 시 락온, 개발자 지시), 10·11·20 스크립트가 호스트 자신의 플레이어를 고르도록 수정. 20은 ⑦(활 발화) 외 PASS, ⑦ FAIL(활이 쌍검 루트 이동 사용). 코드 변경 없음.
 - 2026-11-04 (DEC-031): 적 앞 정지를 "정면 정지·사선 슬라이드"로 변경(`RootMotionHeadOnAngle` 30°). 결정 로그를 카테고리 파일(`Docs/AI/Decisions/`)로 분리하면서 로컬 결정 DEC-023~028을 DEC-025~030으로 재번호(서버 cs:17의 DEC-023·024와 충돌 회피). EditMode 129/129, Play NOT RUN.
 - 2026-11-04 (DEC-030): 적 앞 정지를 벽 슬라이드로 변경·회피 포함·원뿔 반각 삭제·회피 정지 적용 순서 수정. `/combat-smoke solo` 10·11·40 PASS, 20 FAIL 2회째(적 둘레 회전) → 결정 대기. 오버랩 비용 측정 기록.

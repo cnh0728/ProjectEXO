@@ -743,12 +743,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e200ac35aee57dc49abec4beb7748c85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ThirdPersonFollowCamera
-  Distance: 5
-  PivotHeight: 1.6
-  LookSensitivityDegreesPerUnit: 0.15
-  MinPitch: -30
-  MaxPitch: 60
-  FollowSharpness: 14
+  Data: {fileID: 11400000, guid: 10abaf9f137ed90439c1b8947f98fdbb, type: 2}
+  ViewCamera: {fileID: 751389435}
 --- !u!81 &751389434
 AudioListener:
   m_ObjectHideFlags: 0
@@ -1882,6 +1878,12 @@ MonoBehaviour:
   PartnerHeadOffset: 2.05
   NameplateMaxDistance: 40
   NameplateBackgroundColor: {r: 0, g: 0, b: 0, a: 0.45}
+  CrosshairDotSize: 4
+  CrosshairColor: {r: 1, g: 1, b: 1, a: 0.9}
+  CrosshairRingDiameter: 40
+  CrosshairRingThickness: 2
+  CrosshairRingColor: {r: 1, g: 1, b: 1, a: 0.75}
+  CrosshairChargeColor: {r: 1, g: 1, b: 1, a: 0.3}
 --- !u!4 &1762039003
 Transform:
   m_ObjectHideFlags: 0

@@ -34,6 +34,9 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private float BodyCenterHeight = 1.1f;
 
         private AudioSource[] Voices;
+        // [2026-11-04 추가] 각 보이스가 지금 어떤 큐를 내는지 (충전 큐를 멈추기 위해, DEC-033)
+        private EFeedbackCue[] VoiceCues = Array.Empty<EFeedbackCue>();
+        private EFeedbackCue PlayingChargeCue;
         private int NextVoice;
         private Transform EffectsRoot;
         private readonly Dictionary<GameObject, Stack<GameObject>> Pools = new Dictionary<GameObject, Stack<GameObject>>();
@@ -78,6 +81,7 @@ namespace ProjectEXO.Gameplay
             {
                 Combat.AttackHit += OnAttackHit;
                 Combat.IncomingAttackJudged += OnIncomingAttackJudged;
+                Combat.StateChanged += OnCombatStateChanged; // [2026-11-04 추가] 충전 연출 (DEC-033)
             }
 
             if (Motor != null)
@@ -92,6 +96,7 @@ namespace ProjectEXO.Gameplay
             {
                 Combat.AttackHit -= OnAttackHit;
                 Combat.IncomingAttackJudged -= OnIncomingAttackJudged;
+                Combat.StateChanged -= OnCombatStateChanged;
             }
 
             if (Motor != null)
@@ -194,6 +199,49 @@ namespace ProjectEXO.Gameplay
             }
         }
 
+        /// <summary>
+        /// [2026-11-04 추가] 충전 연출 (DEC-033): 충전에 들어가면 무기의 충전 큐(활시위 당기기 등)를 재생하고, 충전을 벗어나면(발사·취소·피격) 멈춘다.
+        /// 멈춤은 이 피어에서만 한다 — 다른 피어는 짧은 소리를 끝까지 재생한다.
+        /// </summary>
+        private void OnCombatStateChanged(EPlayerActionState State)
+        {
+            if (State == EPlayerActionState.Charging)
+            {
+                EFeedbackCue Cue = Combat.ActiveChargeCue;
+                if (Cue != EFeedbackCue.None)
+                {
+                    PlayingChargeCue = Cue;
+                    Play(Cue);
+                }
+
+                return;
+            }
+
+            if (PlayingChargeCue != EFeedbackCue.None)
+            {
+                StopCue(PlayingChargeCue);
+                PlayingChargeCue = EFeedbackCue.None;
+            }
+        }
+
+        /// <summary>[2026-11-04 추가] 이 큐로 재생 중인 소리를 멈춘다 (이펙트는 그대로).</summary>
+        public void StopCue(EFeedbackCue Cue)
+        {
+            if (Voices == null)
+            {
+                return;
+            }
+
+            for (int I = 0; I < Voices.Length && I < VoiceCues.Length; I++)
+            {
+                if (VoiceCues[I] == Cue && Voices[I] != null && Voices[I].isPlaying)
+                {
+                    Voices[I].Stop();
+                    VoiceCues[I] = EFeedbackCue.None;
+                }
+            }
+        }
+
         // ---- 재생 ----
 
         private bool PlayInternal(EFeedbackCue Cue, Vector3 WorldPosition)
@@ -236,6 +284,8 @@ namespace ProjectEXO.Gameplay
             }
 
             AudioSource Voice = Voices[NextVoice];
+            if (VoiceCues.Length != Voices.Length) VoiceCues = new EFeedbackCue[Voices.Length];
+            VoiceCues[NextVoice] = Entry.Cue; // [2026-11-04 추가] StopCue용 기록
             NextVoice = (NextVoice + 1) % Voices.Length;
             Voice.transform.position = WorldPosition;
             Voice.pitch = UnityEngine.Random.Range(Mathf.Min(Entry.PitchMin, Entry.PitchMax), Mathf.Max(Entry.PitchMin, Entry.PitchMax));

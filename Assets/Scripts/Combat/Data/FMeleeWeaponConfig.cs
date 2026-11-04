@@ -36,6 +36,12 @@ namespace ProjectEXO.Combat.Data
         public float HeavyActive = 0.25f;
         public float HeavyRecovery = 0.7f;
 
+        // [2026-11-04 추가] DEC-033: 충전(강공격) 중 방어 허용 여부·충전 연출. 근거리는 지금까지처럼 허용하지 않는다.
+        [Header("강공격 충전 중 방어 [임시]")]
+        public bool bCanParryWhileCharging = false;
+        public bool bCanDodgeWhileCharging = false;
+        public ProjectEXO.Combat.Core.EFeedbackCue ChargeCue = ProjectEXO.Combat.Core.EFeedbackCue.None;
+
         public float GetLightMultiplier(int ComboIndex)
         {
             if (LightMultipliers == null || LightMultipliers.Length == 0)

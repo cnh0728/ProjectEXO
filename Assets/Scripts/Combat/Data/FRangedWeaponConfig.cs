@@ -1,4 +1,5 @@
 using System;
+using ProjectEXO.Combat.Core;
 using UnityEngine;
 
 // [2026-11-01 변경] Phase C: 수치 클래스를 Combat.Data로 이동 (ScriptableObject 래퍼와 함께 둔다, DEC-017)
@@ -26,6 +27,25 @@ namespace ProjectEXO.Combat.Data
         /// <summary>발사 마커(Muzzle)가 없을 때의 발사 높이.</summary>
         public float LaunchHeight = 1.4f;
         public float LaunchForwardOffset = 0.4f;
+
+        // [2026-11-04 추가] DEC-033 (개발자 지시): 당기는 중 패링·회피 → 충전 버림, 활 반격, 완충 후 장력 흔들림, 활시위 소리
+        [Header("방어 [임시] — 당기는 중 패링·회피 (하면 처음부터 다시 당김)")]
+        public bool bCanParryWhileCharging = true;
+        public bool bCanDodgeWhileCharging = true;
+
+        [Header("반격 [임시] — 활로 패링한 뒤 활 자체로 때림 (검 반격 1.2보다 약하게)")]
+        public float CounterMultiplier = 0.8f;
+
+        [Header("조준 흔들림 [임시] — 완충 후 장력으로 팔이 떨림. 조준점이 실제로 움직인다")]
+        /// <summary>완충된 뒤 흔들림이 시작되기까지(초).</summary>
+        public float AimSwayDelayAfterFull = 0.3f;
+        /// <summary>흔들림이 최대 세기에 이르기까지(초).</summary>
+        public float AimSwayRampTime = 0.6f;
+        public float AimSwayAmplitudeDegrees = 0.6f;
+        public float AimSwayFrequency = 1.4f;
+
+        [Header("연출")]
+        public EFeedbackCue ChargeCue = EFeedbackCue.BowDraw;
 
         [Header("투사체 [임시]")]
         public float ProjectileGravity = 9.81f;

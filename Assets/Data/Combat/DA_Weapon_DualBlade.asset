@@ -33,3 +33,6 @@ MonoBehaviour:
     HeavyWindup: 0.2
     HeavyActive: 0.25
     HeavyRecovery: 0.7
+    bCanParryWhileCharging: 0
+    bCanDodgeWhileCharging: 0
+    ChargeCue: 0

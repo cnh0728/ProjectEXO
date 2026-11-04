@@ -37,6 +37,9 @@ namespace ProjectEXO.Gameplay
         public float CameraYawDegrees;
         /// <summary>조준 방향 (카메라 전방, 피치 포함). 호출자가 채운다.</summary>
         public Vector3 AimDirection;
+        /// <summary>[2026-11-04 추가] 조준선(화면 중앙)이 가리키는 월드 지점. 있으면 원거리 발사는 발사 위치에서 이 지점을 향한다 (DEC-032).</summary>
+        public bool bHasAimPoint;
+        public Vector3 AimPoint;
     }
 
     /// <summary>내 공격(근거리 궤적 또는 투사체)이 적 피격 영역에 닿았다. 공격자 클라이언트가 호스트에 보고할 내용이다 (피해량은 없다).</summary>
@@ -168,6 +171,23 @@ namespace ProjectEXO.Gameplay
         public bool bIsDead => State == EPlayerActionState.Dead;
         public bool bIsAttacking => State == EPlayerActionState.LightAttack || State == EPlayerActionState.HeavyAttack
                                      || State == EPlayerActionState.Counter || State == EPlayerActionState.DodgeAttack;
+        /// <summary>
+        /// [2026-11-04 추가] 조준 중 (DEC-032): 조준 방향을 보며 당기는 무기(활)로 충전 중이거나 막 쏜 직후.
+        /// 카메라 조준 시점·HUD 조준선이 이 값을 본다. 무기 종류로 분기하지 않고 전략의 bFacesAimWhileCharging을 쓴다.
+        /// </summary>
+        public bool bIsAiming => Strategy != null && Strategy.bFacesAimWhileCharging
+                                 && (State == EPlayerActionState.Charging || State == EPlayerActionState.RangedRelease);
+        /// <summary>[2026-11-04 추가] 지금 충전 중인 무기의 충전 연출 큐 (DEC-033). 충전 중이 아니면 None.</summary>
+        public EFeedbackCue ActiveChargeCue => State == EPlayerActionState.Charging && Strategy != null ? Strategy.ChargeCue : EFeedbackCue.None;
+
+        /// <summary>[2026-11-04 추가] 조준 흔들림(장력, DEC-033). 카메라가 조준 방향에 더한다.</summary>
+        public bool TryGetAimSway(out float AmplitudeDegrees, out float Frequency)
+        {
+            AmplitudeDegrees = 0f;
+            Frequency = 0f;
+            return State == EPlayerActionState.Charging && Strategy != null && Strategy.TryGetAimSway(LastTickTime, out AmplitudeDegrees, out Frequency);
+        }
+
         /// <summary>충전 비율 0~1 (HUD용). 전략이 계산한다.</summary>
         public float ChargeRatio => Strategy != null ? Strategy.ChargeRatio : 0f;
         public LockOnTargeting LockOn => Targeting;
@@ -349,6 +369,21 @@ namespace ProjectEXO.Gameplay
             if (Strategy == null)
             {
                 ChangeState(EPlayerActionState.Idle, Time);
+                return;
+            }
+
+            // [2026-11-04 추가] DEC-033: 무기 데이터가 허용하면 당기는 중 회피·패링. 충전은 버려져 다음에 처음부터 다시 당긴다.
+            if (Strategy.bCanDodgeWhileCharging && Input.bDodge && TrySpendStamina(Config.DodgeStaminaCost, Time))
+            {
+                Strategy.CancelPending();
+                EnterDodge(Time, Input);
+                return;
+            }
+
+            if (Strategy.bCanParryWhileCharging && Input.bParry && TrySpendStamina(Config.ParryStaminaCost, Time))
+            {
+                Strategy.CancelPending();
+                EnterParry(Time);
                 return;
             }
 

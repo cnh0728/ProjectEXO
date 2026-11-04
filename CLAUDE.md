@@ -72,7 +72,7 @@ Unity 버전, 렌더 파이프라인, 패키지, 빌드 타깃, 네트워크 기
 작업 완료 시 변경 내역(파일·줄 번호), 설계 문서, 실제 검증 결과, 미검증 항목, 위험, UVCS 상태 및 필요한 개발자 결정을 보고한다. 단순 조사 작업은 변경 없음과 조사 근거를 간결하게 보고한다. 상세 보고가 필요하면 `Docs/AI/REPORT_TEMPLATE.md`를 사용한다. 사용자에게 보고를 할 땐 한국어로 보고를 실시한다.
 
 ## 7. UVCS와 안전
-Git 명령을 UVCS 명령으로 기계적으로 치환하지 않는다. 설치된 `cm` CLI 및 Unity Version Control GUI의 실제 기능과 옵션을 확인한다. 작업 전후 Pending Changes, 팀원 변경, 잠금, 충돌 및 `.meta`/GUID 영향을 살핀다. 승인 없이 Checkin하지 않는다. 자세한 절차는 `Docs/AI/UVCS_WORKFLOW.md`를 따른다.
+Git 명령을 UVCS 명령으로 기계적으로 치환하지 않는다. 설치된 `cm` CLI 및 Unity Version Control GUI의 실제 기능과 옵션을 확인한다. 작업 전후 Pending Changes, 팀원 변경, 잠금, 충돌 및 `.meta`/GUID 영향을 살핀다. 승인 없이 Checkin하지 않는다. 자세한 절차는 `Docs/AI/UVCS_WORKFLOW.md`를 따른다. **로컬 전용 변경은 체크인하지 않는다** — 특히 VARCO Sound 플러그인 설치로 바뀐 `Packages/manifest.json`·`packages-lock.json` (2026-11-04, DEC-036, 목록은 `UVCS_WORKFLOW.md` "체크인 제외").
 
 ## 8. 최초 실행
 최초 실행에서는 읽기 전용으로 프로젝트를 감사한다. Unity 환경, 코드·씬 구조, 테스트, 네트워크 구성, 문서 및 UVCS 상태를 확인하고 사실과 미확정 사항을 나눠 보고한다. 기존 자료를 재사용해 문서 체계와 검증 경로를 제안한다. 네트워크 기술은 개발자 승인을 받은 뒤 진행한다. 초기 목표는 승인된 기술을 이용한 2인 세션 연결과 이동 동기화의 계획 및 검증이다.

@@ -2,6 +2,7 @@ using ProjectEXO.Combat.Data;
 using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;
+using UnityEditor;
 using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
@@ -297,6 +298,94 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Request.Action.ChargePercent, Is.EqualTo(100));
             Assert.That(Host.LastVelocity.magnitude, Is.EqualTo(Config.MaxSpeed).Within(0.001f));
             Assert.That(Strategy.ChargeRatio, Is.EqualTo(0f), "발사 후에는 충전 비율 0");
+        }
+
+        // [2026-11-04 추가] 조준선 지점이 있으면 카메라 방향이 아니라 발사 위치 → 조준 지점 방향으로 쏜다 (DEC-032)
+        [Test]
+        public void Ranged_ReleaseWithAimPoint_FiresFromOriginTowardAimPoint()
+        {
+            FRangedWeaponConfig Config = new FRangedWeaponConfig();
+            RangedWeaponStrategy Strategy = new RangedWeaponStrategy(Config, null);
+            Strategy.OnEquip(Host);
+            Vector3 AimPoint = new Vector3(3f, 2f, 12f);
+
+            FCombatInput In0 = Press();
+            In0.AimDirection = Vector3.forward;
+            Strategy.TickIdle(0f, in In0);
+            FCombatInput In1 = Release();
+            In1.AimDirection = Vector3.forward; // 카메라 정면 (조준 지점과 다름)
+            In1.bHasAimPoint = true;
+            In1.AimPoint = AimPoint;
+            Strategy.TickCharge(0.5f, in In1);
+
+            // 발사 마커가 없으면 발사 위치 = 루트 + 위로 LaunchHeight
+            Vector3 Origin = RootObject.transform.position + Vector3.up * Config.LaunchHeight;
+            Vector3 Expected = (AimPoint - Origin).normalized;
+            Assert.That(Vector3.Angle(Host.LastVelocity, Expected), Is.LessThan(0.01f));
+        }
+
+        // ---- [2026-11-04 추가] DEC-033 ----
+
+        [Test]
+        public void Ranged_AimSway_NoneUntilFullPlusDelay_ThenRampsToAmplitude()
+        {
+            FRangedWeaponConfig Config = new FRangedWeaponConfig();
+            RangedWeaponStrategy Strategy = new RangedWeaponStrategy(Config, null);
+            Strategy.OnEquip(Host);
+            FCombatInput In0 = Press();
+            Strategy.TickIdle(0f, in In0);
+
+            float SwayStart = Config.FullChargeTime + Config.AimSwayDelayAfterFull;
+            Assert.That(Strategy.TryGetAimSway(Config.FullChargeTime, out float _, out float _), Is.False, "완충 순간에는 흔들리지 않는다");
+            Assert.That(Strategy.TryGetAimSway(SwayStart - 0.01f, out float _, out float _), Is.False, "완충 후 지연 전에는 흔들리지 않는다");
+            Assert.That(Strategy.TryGetAimSway(SwayStart + Config.AimSwayRampTime * 0.5f, out float Half, out float Freq), Is.True);
+            Assert.That(Half, Is.EqualTo(Config.AimSwayAmplitudeDegrees * 0.5f).Within(0.001f));
+            Assert.That(Freq, Is.EqualTo(Config.AimSwayFrequency));
+            Strategy.TryGetAimSway(SwayStart + Config.AimSwayRampTime * 3f, out float Full, out float _);
+            Assert.That(Full, Is.EqualTo(Config.AimSwayAmplitudeDegrees).Within(0.001f));
+        }
+
+        [Test]
+        public void ChargeDefense_RangedAllowsParryDodge_MeleeDoesNot()
+        {
+            RangedWeaponStrategy Ranged = new RangedWeaponStrategy(new FRangedWeaponConfig(), null);
+            MeleeWeaponStrategy Melee = new MeleeWeaponStrategy(new FMeleeWeaponConfig());
+            Assert.That(Ranged.bCanParryWhileCharging && Ranged.bCanDodgeWhileCharging, Is.True);
+            Assert.That(Melee.bCanParryWhileCharging || Melee.bCanDodgeWhileCharging, Is.False);
+            Assert.That(Ranged.ChargeCue, Is.EqualTo(EFeedbackCue.BowDraw));
+        }
+
+        [Test]
+        public void CounterMultiplier_BowAnswersWeakerValue_MeleeDefersToPlayerConfig()
+        {
+            GameObject BowObject = new GameObject("Bow");
+            GameObject SwordObject = new GameObject("Sword");
+            try
+            {
+                RangedWeaponDefinition Bow = BowObject.AddComponent<RangedWeaponDefinition>();
+                RangedWeaponData BowData = ScriptableObject.CreateInstance<RangedWeaponData>();
+                SerializedObject BowSo = new SerializedObject(Bow);
+                BowSo.FindProperty("Data").objectReferenceValue = BowData;
+                BowSo.ApplyModifiedPropertiesWithoutUndo();
+
+                MeleeWeaponDefinition Sword = SwordObject.AddComponent<MeleeWeaponDefinition>();
+                MeleeWeaponData SwordData = ScriptableObject.CreateInstance<MeleeWeaponData>();
+                SerializedObject SwordSo = new SerializedObject(Sword);
+                SwordSo.FindProperty("Data").objectReferenceValue = SwordData;
+                SwordSo.ApplyModifiedPropertiesWithoutUndo();
+
+                Assert.That(Bow.TryResolveMotionMultiplier(EPlayerSkill.Counter, 0, true, 0, out float BowCounter), Is.True);
+                Assert.That(BowCounter, Is.EqualTo(BowData.Config.CounterMultiplier));
+                Assert.That(BowCounter, Is.LessThan(new FPlayerCombatConfig().CounterMultiplier), "활 반격은 검(플레이어 기본) 반격보다 약하다");
+                Assert.That(Sword.TryResolveMotionMultiplier(EPlayerSkill.Counter, 0, true, 0, out float _), Is.False, "검은 플레이어 설정 반격 배율을 그대로 쓴다");
+                Object.DestroyImmediate(BowData);
+                Object.DestroyImmediate(SwordData);
+            }
+            finally
+            {
+                Object.DestroyImmediate(BowObject);
+                Object.DestroyImmediate(SwordObject);
+            }
         }
 
         [Test]

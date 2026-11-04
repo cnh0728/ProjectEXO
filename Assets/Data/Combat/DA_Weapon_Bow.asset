@@ -24,6 +24,14 @@ MonoBehaviour:
     Recovery: 0.25
     LaunchHeight: 1.4
     LaunchForwardOffset: 0.4
+    bCanParryWhileCharging: 1
+    bCanDodgeWhileCharging: 1
+    CounterMultiplier: 0.8
+    AimSwayDelayAfterFull: 0.3
+    AimSwayRampTime: 0.6
+    AimSwayAmplitudeDegrees: 0.6
+    AimSwayFrequency: 1.4
+    ChargeCue: 6
     ProjectileGravity: 9.81
     ProjectileRadius: 0.08
     ProjectileLifetime: 4

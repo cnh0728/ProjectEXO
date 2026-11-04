@@ -164,6 +164,9 @@ CombatHud (MonoBehaviour, 씬 오브젝트 "CombatHud")
 - MPPM 클론은 디스크 변경을 자동으로 가져오지 않을 수 있다(§6.3). 변경 후 Player 2 재활성화가 필요하다.
 
 ## 변경 이력
+- 2026-11-04 (DEC-037): 활 차징 게이지 — 점 + 고정 바깥 원(40px, 두께 2px) + 반투명 연한 원(차징 0에서 바깥 원 크기 → 점 크기로 축소, 완충이면 숨김). `AimCrosshair.Tick(bShow, ChargeRatio)`, `CombatHud`는 `Charging` 상태일 때만 `ChargeRatio`를 넘기고 아니면 1(숨김). 인스펙터 "활 조준점"에 원 지름·두께·원 색·게이지 색 추가. 컴파일 PASS, EditMode 164/164, 개발자 Play 테스트(이상 보고 없음).
+- 2026-11-04 (DEC-035): 활 조준선을 화면 중앙 점 하나로 단순화(`AimCrosshair`, 인스펙터 "활 조준점": 크기 4px·흰색). 네 줄·당김 막대·낙차 표시 제거.
+- 2026-11-04 (DEC-032): 활 조준선 `AimCrosshair` 추가 — 로컬 플레이어가 활을 당기는 동안(`PlayerCombatController.bIsAiming`) 화면 중앙 네 줄+점, 당길수록 간격 16→3px, 아래 당김 막대(완충 시 금색). 레이아웃·색은 `CombatHud` 인스펙터 "활 조준선". 표시 전용, 동기화 없음. Play NOT RUN.
 - 2026-11-02: 최초 구현 (DEC-021). 컴파일 PASS, 에디터·Play 검증 NOT RUN.
 - 2026-11-02: 닉네임 라벨·동료 머리 위 이름표(`WorldNameplate`), `EnsureBuilt`, TMP 확인 방식 변경, 바인딩 로그 (DEC-022). Player 2 미표시 원인 분석(§6.3). 컴파일 PASS, Play NOT RUN.
 - 2026-11-02 (3차): 로컬/동료 바인딩을 소유권(IsOwner)으로 매 프레임 검증, 바인딩·해제 로그 확장, "같은 HP 표시" 보고 분석(§6.4)·확정 절차(§7 D1~D4). 컴파일 PASS, Play NOT RUN.

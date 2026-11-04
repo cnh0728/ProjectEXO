@@ -31,6 +31,9 @@ namespace ProjectEXO.Gameplay
     {
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[16];
 
+        /// <summary>[2026-11-04 추가] 벽·바닥(피격 영역이 아닌 곳)에 맞으면 이 시간 동안 꽂혀 있다가 사라진다 (한조식 연출, DEC-033). 0이면 즉시 사라짐. 투사체 프리팹 데이터.</summary>
+        [SerializeField] private float StickSeconds = 3f;
+
         private Vector3 Velocity;
         private float Gravity;
         private float Radius;
@@ -121,6 +124,16 @@ namespace ProjectEXO.Gameplay
                     {
                         FProjectileHit Result = new FProjectileHit(InstanceId, ChargePercent, Struck, Point);
                         Hit?.Invoke(this, Result);
+                    }
+
+                    if (!bBestIsHurtbox && StickSeconds > 0f)
+                    {
+                        // [2026-11-04 추가] 지형에 꽂힌 채 잠시 남긴다 (판정은 이미 끝, 연출만)
+                        bDone = true;
+                        Hit = null;
+                        transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
+                        Destroy(gameObject, StickSeconds);
+                        return;
                     }
 
                     Finish();

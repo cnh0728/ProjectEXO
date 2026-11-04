@@ -341,5 +341,6 @@ MPPM Player 2(`AutoJoin`) 활성화 → 호스트 Play 진입 → `clients=2 gat
 Play를 끝낼 때 콘솔에 `NullReferenceException`이 쌓이는 것을 확인했다(`CombatHud.SetOnline` → `EnemyLayer` null, `NetworkManager.OnApplicationQuit → OnDestroy → NetworkSceneManager.Dispose`, `NetworkObject.OnDestroy`). 스택에 `PartyInventory` 등 인벤토리 코드는 없고 NGO 종료 순서와 `CombatHud`가 원인으로 보이나, 인벤토리 작업 이전부터 있던 것인지는 **확인하지 못했다**(내 Play 세션에서는 종료 전에 콘솔을 읽었다). 별도 조사가 필요하다.
 
 ## 변경 이력
+- 2026-11-04 (DEC-034, 전투 담당 AI): E로 주울 수 있는 가장 가까운 아이템에 임시 테두리 강조(`PickupHighlight`, `DA_PickupHighlight`). 로컬 표시 전용, 아이템 프리팹·`WorldItem`·인벤토리 규칙 변경 없음.
 - 2026-11-04: 최초 작성(제안). 코드 변경 없음. UVCS Pending에 이 문서만 추가.
 - 2026-11-04: DEC-023으로 구현 (§14). 컴파일·EditMode PASS, Play·2인 NOT RUN.

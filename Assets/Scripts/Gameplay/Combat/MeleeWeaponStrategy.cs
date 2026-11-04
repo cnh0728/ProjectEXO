@@ -32,6 +32,17 @@ namespace ProjectEXO.Gameplay
         public bool bAllowsDodgeAttack => true;
         public bool bCanMoveWhileCharging => false;
         public bool bFacesAimWhileCharging => false;
+        // [2026-11-04 추가] DEC-033: 값은 무기 수치 데이터 (근거리 기본 = 충전 중 방어 불가, 연출 없음, 흔들림 없음)
+        public bool bCanParryWhileCharging => Config.bCanParryWhileCharging;
+        public bool bCanDodgeWhileCharging => Config.bCanDodgeWhileCharging;
+        public EFeedbackCue ChargeCue => Config.ChargeCue;
+
+        public bool TryGetAimSway(float Time, out float AmplitudeDegrees, out float Frequency)
+        {
+            AmplitudeDegrees = 0f;
+            Frequency = 0f;
+            return false;
+        }
         public bool bHasPendingInput => bPressPending;
         public float ChargeRatio => bCharging && Config.HeavyChargeTime > 0f
             ? Mathf.Clamp01((LastTickTime - PressTime) / Config.HeavyChargeTime)

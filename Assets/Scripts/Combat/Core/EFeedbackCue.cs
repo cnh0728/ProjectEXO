@@ -16,6 +16,8 @@ namespace ProjectEXO.Combat.Core
         /// <summary>내 공격(근거리·투사체)이 적에 적중.</summary>
         AttackHit = 4,
         /// <summary>소모품(물약) 사용.</summary>
-        ItemUse = 5
+        ItemUse = 5,
+        /// <summary>[2026-11-04 추가] 활시위 당기기 시작 (충전 연출, DEC-033). 충전이 끝나거나 취소되면 멈춘다.</summary>
+        BowDraw = 6
     }
 }

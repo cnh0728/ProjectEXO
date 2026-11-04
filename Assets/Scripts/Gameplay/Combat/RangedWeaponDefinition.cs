@@ -42,6 +42,13 @@ namespace ProjectEXO.Gameplay
                 return true;
             }
 
+            if (Skill == EPlayerSkill.Counter)
+            {
+                // [2026-11-04 추가] 활로 패링한 뒤 활 자체로 때리는 반격 — 검보다 약하게 (DEC-033)
+                Multiplier = Config.CounterMultiplier;
+                return true;
+            }
+
             Multiplier = 1f;
             return false;
         }

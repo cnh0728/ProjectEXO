@@ -62,6 +62,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 | PerfectDodge | `SFX_Player_PerfectDodge_1~3.wav` ("narrow escape", 0.22/0.16/0.26s) | `PF_FX_PerfectDodge` 청록 확산 + 줄무늬 | 몸 중심 |
 | AttackHit | `SFX_Player_AttackHit_1~3.wav` ("sword hit", 0.70/0.53/0.64s) | `PF_FX_HitSpark` 주황 불꽃 + 플래시 | **적중 지점** |
 | ItemUse | `SFX_Player_ItemUse_1~3.wav` ("heal potion", 1.21/0.47/0.32s) | `PF_FX_HealGlow` 초록 입자 상승 (플레이어에 붙음) | 플레이어 |
+| BowDraw | `SFX_Player_BowDraw_1.wav` ("bow draw", 0.81s, 트림 없음 — 연속음이라 원본 그대로. 원본·미연결 후보 1.32s는 `Raw/VARCO_Bow_draw_1~2.wav`) | 없음 | 플레이어 (충전 진입 재생·이탈 정지) |
 
 - **사운드는 VARCO Sound(sound.varco.ai, 개발자 로그인 세션)에서 텍스트 프롬프트로 생성**했다(2026-11-02, 프로젝트 5개 × 테이크 3개, 음악 Off). 원본은 2~7초로 길고 여러 번 울리는 테이크가 있어, 각 테이크의 **첫 이벤트만 자동 트림**(온셋 −30 dB, 종료 −38 dB 120 ms 유지, 큐별 상한, 페이드아웃, −1 dBFS 정규화)해 넣었다. 트림 전 원본은 `Assets/Audio/Player/Raw/VARCO_*.wav`(48 kHz mono)에 두어 담당자가 다시 자를 수 있다. 청취 검수는 AI가 못 하므로 **개발자가 들어 보고 마음에 안 드는 테이크를 Clips에서 빼면 된다**(테이크가 여러 개면 무작위 재생). VARCO Sound 웹의 다운로드 API는 `?original=true`를 붙여야 WAV 원본이고 기본은 MP3 미리듣기였다.
 - 이펙트는 URP 기본 파티클 머티리얼(`ParticlesUnlit`) 복사본 2개(`M_FX_ParticleSoft` 알파, `M_FX_ParticleAdditive` 가산)로 만든 ParticleSystem 프리팹. 텍스처·메시 없음.
@@ -91,6 +92,8 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 - 수치(볼륨·수명·입자 수)는 전부 `[임시]`.
 
 ## 변경 이력
+- 2026-11-04 (DEC-033): 큐 `BowDraw`(6) 추가 — 무기 데이터의 `ChargeCue`로 충전 진입 시 재생, 충전 이탈 시 `PlayerFeedbackPlayer.StopCue`로 정지(로컬). `DA_PlayerFeedbackCues`에 항목만 추가, 클립은 VARCO Sound에서 받을 예정(비어 있으면 무음).
+- 2026-11-04 (DEC-037): `BowDraw`(6) 클립 연결 — `Assets/Audio/Player/SFX_Player_BowDraw_1.wav`(VARCO Sound 웹 생성, 0.81초·모노·48kHz, 원본 `Raw/VARCO_Bow_draw_1.wav`와 동일). 후보 `Raw/VARCO_Bow_draw_2.wav`(1.32초)는 미연결 보관. 무료 플랜 결과물은 비상업 한정이라 출시 전 교체·플랜 확인 필요. 개발자 직접 Play 테스트(이상 보고 없음).
 - 2026-11-02: 최초 구현 (DEC-020). 컴파일 Error 0, EditMode 112/112. Play NOT RUN. 사운드는 임시 합성음(VARCO 로그인 필요).
 - 2026-11-02 (2차): 개발자 로그인 후 VARCO Sound로 5큐 × 3테이크 생성·트림·적용, 임시 합성음 제거. 청취 검수 NOT RUN.
 - 2026-11-02 (3차): 1인 Play 스모크 PASS(5큐 모두 사운드·이펙트 재생, 적중은 적중 지점). 시나리오 `40_feedback_solo.cs`를 `/combat-smoke`에 추가.

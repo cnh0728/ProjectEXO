@@ -33,6 +33,9 @@ namespace ProjectEXO.Networking
         [SerializeField] private PlayerAnimatorDriver AnimatorDriver;
         [SerializeField] private NetworkAnimator NetAnimator;
         [SerializeField] private PlayerEquipment Equipment;
+        // [2026-11-04 추가] 줍기 가능 아이템 테두리 강조 [임시] (DEC-034). 로컬 플레이어 화면에서만.
+        [SerializeField] private PickupHighlightData PickupHighlightData;
+        private WorldItem HighlightedPickup;
 
         [Header("스파이크 표시")]
         [SerializeField] private Renderer[] TintRenderers;
@@ -186,6 +189,31 @@ namespace ProjectEXO.Networking
             Combat.SetHealth(Health.Value, Time.time);
         }
 
+        /// <summary>[2026-11-04 추가] E로 주울 대상이 바뀌면 이전 강조를 끄고 새 대상을 켠다 (DEC-034, 로컬 전용).</summary>
+        private void SetPickupHighlight(WorldItem Target)
+        {
+            if (Target == HighlightedPickup)
+            {
+                return;
+            }
+
+            if (HighlightedPickup != null && HighlightedPickup.TryGetComponent(out PickupHighlight Old))
+            {
+                Old.SetOn(false, PickupHighlightData);
+            }
+
+            HighlightedPickup = Target;
+            if (Target != null && PickupHighlightData != null)
+            {
+                if (!Target.TryGetComponent(out PickupHighlight Highlight))
+                {
+                    Highlight = Target.gameObject.AddComponent<PickupHighlight>();
+                }
+
+                Highlight.SetOn(true, PickupHighlightData);
+            }
+        }
+
         public override void OnNetworkDespawn()
         {
             EquippedSlot.OnValueChanged -= OnEquippedSlotChanged;
@@ -211,6 +239,7 @@ namespace ProjectEXO.Networking
             InputReader.DisableInput();
             AnimatorDriver.SetTriggerSink(null);
             NearbyPickup = null;
+            SetPickupHighlight(null);
             bElementFromSnapshot = false;
             if (FollowCamera != null)
             {
@@ -250,7 +279,17 @@ namespace ProjectEXO.Networking
                 ? InputReader.ReadCombatInput(CameraYaw, AimDirection)
                 : new FCombatInput { CameraYawDegrees = CameraYaw, AimDirection = AimDirection };
 
+            // [2026-11-04 추가] 활 조준 (DEC-032): 조준 중이면 카메라를 어깨 너머 시점으로, 발사는 조준선 지점을 향하게 한다. 로컬 전용(동기화 없음).
+            if (FollowCamera != null && FollowCamera.bHasTarget)
+            {
+                // [2026-11-04 변경] 완충 후 장력 흔들림 세기도 넘긴다 (DEC-033) — 조준점이 실제로 흔들린다
+                Combat.TryGetAimSway(out float SwayAmplitude, out float SwayFrequency);
+                FollowCamera.SetAiming(bCanAct && Combat.bIsAiming, SwayAmplitude, SwayFrequency);
+                Input.bHasAimPoint = FollowCamera.TryGetAimPoint(transform, out Input.AimPoint);
+            }
+
             NearbyPickup = bCanAct ? WorldItem.FindNearestPickup(transform.position) : null;
+            SetPickupHighlight(NearbyPickup);
 
             if (bCanAct)
             {

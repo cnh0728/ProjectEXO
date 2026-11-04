@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac20c9f85be74a646b49d3946f5008bc, type: 3}
+  m_Name: DA_PlayerCamera
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.PlayerCameraData
+  Values:
+    Normal:
+      Distance: 5
+      PivotHeight: 1.6
+      ShoulderOffset: 0
+      FieldOfView: 60
+      SensitivityScale: 1
+    Aim:
+      Distance: 1.8
+      PivotHeight: 1.55
+      ShoulderOffset: 0.55
+      FieldOfView: 40
+      SensitivityScale: 0.6
+    LookSensitivityDegreesPerUnit: 0.15
+    MinPitch: -30
+    MaxPitch: 60
+    FollowSharpness: 14
+    AimBlendSharpness: 12
+    AimMinPitch: -60
+    AimMaxPitch: 60
+    AimMaxDistance: 80

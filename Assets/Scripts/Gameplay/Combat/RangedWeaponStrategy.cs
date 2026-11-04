@@ -84,15 +84,8 @@ namespace ProjectEXO.Gameplay
                 return FWeaponRequest.None;
             }
 
-            float Ratio = Config.FullChargeTime > 0f ? Mathf.Clamp01((Time - ChargeStartTime) / Config.FullChargeTime) : 1f;
-            Ratio = Mathf.Max(Ratio, Config.MinChargeRatio);
-            byte ChargePercent = (byte)Mathf.RoundToInt(Ratio * 100f);
-
-            Vector3 Aim = Host.ResolveAimDirection(Input.AimDirection);
-            Transform Muzzle = Host.MuzzleOrigin;
-            Vector3 Origin = Muzzle != null ? Muzzle.position : Host.Root.position + Vector3.up * Config.LaunchHeight;
-            Origin += Aim * Config.LaunchForwardOffset;
-            Vector3 Velocity = Aim * Mathf.Lerp(Config.MinSpeed, Config.MaxSpeed, Ratio);
+            // [2026-11-04 변경] 발사 계산을 ComputeLaunch로 묶었다 (DEC-033)
+            ComputeLaunch(Time, in Input, out Vector3 Origin, out Vector3 Velocity, out byte ChargePercent);
             uint InstanceId = Host.AllocateAttackInstanceId();
 
             Host.LaunchProjectile(ProjectilePrefab, Origin, Velocity, Config.ProjectileGravity, Config.ProjectileRadius, Config.ProjectileLifetime, InstanceId, ChargePercent);
@@ -116,6 +109,59 @@ namespace ProjectEXO.Gameplay
 
         public void OnActionFinished(float Time, in FActionSpec Finished)
         {
+        }
+
+        // ---- [2026-11-04 추가] DEC-033 ----
+
+        public bool bCanParryWhileCharging => Config.bCanParryWhileCharging;
+        public bool bCanDodgeWhileCharging => Config.bCanDodgeWhileCharging;
+        public EFeedbackCue ChargeCue => Config.ChargeCue;
+
+        /// <summary>완충 뒤 AimSwayDelayAfterFull초가 지나면 AimSwayRampTime 동안 세기가 0→최대로 오른다 (장력으로 팔이 떨림).</summary>
+        public bool TryGetAimSway(float Time, out float AmplitudeDegrees, out float Frequency)
+        {
+            AmplitudeDegrees = 0f;
+            Frequency = Config.AimSwayFrequency;
+            if (!bCharging || Config.AimSwayAmplitudeDegrees <= 0f)
+            {
+                return false;
+            }
+
+            float SinceSwayStart = Time - ChargeStartTime - Config.FullChargeTime - Config.AimSwayDelayAfterFull;
+            if (SinceSwayStart <= 0f)
+            {
+                return false;
+            }
+
+            float Ramp = Config.AimSwayRampTime > 0f ? Mathf.Clamp01(SinceSwayStart / Config.AimSwayRampTime) : 1f;
+            AmplitudeDegrees = Config.AimSwayAmplitudeDegrees * Ramp;
+            return true;
+        }
+
+        /// <summary>
+        /// 지금 시각에 놓았을 때의 발사 위치·속도.
+        /// [2026-11-04 추가] 조준선 지점이 있으면 활에서 그 지점을 향해 쏜다 (어깨 너머 카메라와 활 위치 차이 보정, DEC-032).
+        /// </summary>
+        private void ComputeLaunch(float Time, in FCombatInput Input, out Vector3 Origin, out Vector3 Velocity, out byte ChargePercent)
+        {
+            float Ratio = Config.FullChargeTime > 0f ? Mathf.Clamp01((Time - ChargeStartTime) / Config.FullChargeTime) : 1f;
+            Ratio = Mathf.Max(Ratio, Config.MinChargeRatio);
+            ChargePercent = (byte)Mathf.RoundToInt(Ratio * 100f);
+
+            Vector3 Aim = Host.ResolveAimDirection(Input.AimDirection);
+            Transform Muzzle = Host.MuzzleOrigin;
+            Origin = Muzzle != null ? Muzzle.position : Host.Root.position + Vector3.up * Config.LaunchHeight;
+            if (Input.bHasAimPoint)
+            {
+                Vector3 ToPoint = Input.AimPoint - Origin;
+                if (ToPoint.sqrMagnitude > 0.01f)
+                {
+                    Aim = ToPoint.normalized;
+                }
+            }
+
+            Origin += Aim * Config.LaunchForwardOffset;
+            Velocity = Aim * Mathf.Lerp(Config.MinSpeed, Config.MaxSpeed, Ratio);
         }
     }
 }

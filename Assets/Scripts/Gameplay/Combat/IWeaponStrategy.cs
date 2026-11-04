@@ -91,6 +91,15 @@ namespace ProjectEXO.Gameplay
         bool bHasPendingInput { get; }
         /// <summary>충전 비율 0~1. 충전 중이 아니면 0.</summary>
         float ChargeRatio { get; }
+        // [2026-11-04 추가] DEC-033: 충전 중 방어 허용·충전 연출 큐·조준 흔들림. 값은 무기 수치 데이터에서 온다. (낙차 예측은 DEC-035로 제거)
+        /// <summary>충전 중 패링 입력을 받는지. 받으면 충전은 버려지고 처음부터 다시 당긴다.</summary>
+        bool bCanParryWhileCharging { get; }
+        /// <summary>충전 중 회피 입력을 받는지. 받으면 충전은 버려지고 처음부터 다시 당긴다.</summary>
+        bool bCanDodgeWhileCharging { get; }
+        /// <summary>충전을 시작할 때 재생할 연출 큐 (활시위 당기는 소리 등). 없으면 None. 충전이 끝나면 멈춘다.</summary>
+        EFeedbackCue ChargeCue { get; }
+        /// <summary>충전 중 조준 흔들림(장력). 흔들리지 않으면 false.</summary>
+        bool TryGetAimSway(float Time, out float AmplitudeDegrees, out float Frequency);
 
         void OnEquip(IWeaponHost Host);
         void OnUnequip();

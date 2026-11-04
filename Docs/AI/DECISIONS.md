@@ -50,6 +50,12 @@
 | DEC-029 | 2026-11-04 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved |
 | DEC-030 | 2026-11-04 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved (구현), 정지 방식은 DEC-031로 일부 대체 |
 | DEC-031 | 2026-11-04 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved |
+| DEC-032 | 2026-11-04 | 활 조준 (어깨 너머) | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(카메라), UI(조준선) | approved (구현), Play NOT RUN |
+| DEC-033 | 2026-11-04 | 활 전투 확장 (한조식) | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(카메라·화살 모델), UI(낙차 조준선) | approved (구현), Play NOT RUN |
+| DEC-034 | 2026-11-04 | 줍기 아이템 테두리 강조 [임시] | [아이템·인벤토리](Decisions/Inventory.md) | 캐릭터·애니메이션·연출 | approved (임시), Play NOT RUN |
+| DEC-035 | 2026-11-04 | 활 조준점 단순화 (롤백) | [전투](Decisions/Combat.md) | UI(조준점) | approved (구현), Play NOT RUN |
+| DEC-036 | 2026-11-04 | VARCO Sound 플러그인 (로컬 전용) | [프로젝트·개발 원칙](Decisions/Project.md) | 캐릭터·애니메이션·연출(효과음) | approved, 플러그인 제거됨(규칙 유지) |
+| DEC-037 | 2026-11-04 | 활 차징 게이지 조준점 + 활시위 소리 | [전투](Decisions/Combat.md) | UI(조준점), 캐릭터·애니메이션·연출(효과음) | approved (구현), 개발자 Play 테스트 |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.

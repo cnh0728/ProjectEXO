@@ -64,7 +64,18 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private float NameplateMaxDistance = 40f;
         [SerializeField] private Color NameplateBackgroundColor = new Color(0f, 0f, 0f, 0.45f);
 
+        // [2026-11-04 추가] 활 조준점 (DEC-032). [2026-11-04 변경] DEC-035: 점 하나만. DEC-037: 점 + 바깥 원 + 줄어드는 차징 원
+        [Header("활 조준점")]
+        [SerializeField] private float CrosshairDotSize = 4f;
+        [SerializeField] private Color CrosshairColor = new Color(1f, 1f, 1f, 0.9f);
+        [SerializeField] private float CrosshairRingDiameter = 40f;
+        [SerializeField] private float CrosshairRingThickness = 2f;
+        [SerializeField] private Color CrosshairRingColor = new Color(1f, 1f, 1f, 0.75f);
+        /// <summary>차징 원: 반투명 연한 원. 차징 0 = 바깥 원 크기 → 1 = 사라짐.</summary>
+        [SerializeField] private Color CrosshairChargeColor = new Color(1f, 1f, 1f, 0.3f);
+
         private Canvas RootCanvas;
+        private AimCrosshair Crosshair;
         private TextMeshProUGUI NicknameLabel;
         private TextMeshProUGUI PartnerNicknameLabel;
         private HudGauge HealthGauge;
@@ -140,6 +151,7 @@ namespace ProjectEXO.Networking.Hud
 
             EnemyLayer = new EnemyHealthBarLayer(CanvasRect, EnemyBarSize, EnemyHealthColor, BackgroundColor, EnemyBarInitialPool);
             PartnerNameplate = new WorldNameplate(CanvasRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
+            Crosshair = new AimCrosshair(CanvasRect, CrosshairDotSize, CrosshairColor, CrosshairRingDiameter, CrosshairRingThickness, CrosshairRingColor, CrosshairChargeColor);
         }
 
         private void Update()
@@ -159,6 +171,11 @@ namespace ProjectEXO.Networking.Hud
             BindPlayers(Manager.SpawnManager);
             UpdatePlayerGauges();
             UpdatePartnerGauge();
+            // [2026-11-04 추가] 로컬 플레이어가 활을 당기는 동안만 조준선 (DEC-032)
+            PlayerCombatController LocalCombat = Local != null ? Local.CombatController : null;
+            // 차징 중이 아니면(발사 직후 등) 차징 원은 숨긴다 → 비율 1로 넘김
+            bool bCharging = LocalCombat != null && LocalCombat.CurrentState == EPlayerActionState.Charging;
+            Crosshair.Tick(LocalCombat != null && LocalCombat.bIsAiming, bCharging ? LocalCombat.ChargeRatio : 1f);
 
             if (ViewCamera == null)
             {
