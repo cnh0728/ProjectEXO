@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94590dfb513679b429dc922a4def10ca, type: 3}
+  m_Name: DA_AnimSet_DualBlade
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.PlayerAnimationSetData
+  AnimatorController: {fileID: 9100000, guid: 286ffea1684b2ef4e8d10e20218d1197, type: 2}
+  Actions:
+  - Action: 1
+    Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 1
+    bStopAtTarget: 1
+  - Action: 2
+    Clip: {fileID: 8993902097722301239, guid: 1a73403ca6af7544d9fc25f3cf4929b0, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 1
+    bStopAtTarget: 1
+  - Action: 3
+    Clip: {fileID: 8993902097722301239, guid: 797d5bb7230807247a63b8406b50263b, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 1
+    bStopAtTarget: 1
+  - Action: 4
+    Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 1
+    bStopAtTarget: 1
+  - Action: 5
+    Clip: {fileID: 8993902097722301239, guid: 481219b178bb8a144ba68c50a2d548cc, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 0.74
+    bStopAtTarget: 1
+  - Action: 6
+    Clip: {fileID: 8993902097722301239, guid: a206834069ec6564a94ada82a857713b, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 1
+    bStopAtTarget: 1
+  - Action: 7
+    Clip: {fileID: 8993902097722301239, guid: 4bed3ac0d40915d4db85061decd8789a, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 8
+    Clip: {fileID: 8993902097722301239, guid: c5500983ab95e6046ac00bff6e38c28c, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0

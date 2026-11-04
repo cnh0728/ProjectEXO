@@ -12,7 +12,10 @@ namespace ProjectEXO.Combat.Data
         public string Name = "Slash";
         /// <summary>AC_Enemy의 트리거 이름.</summary>
         public string AnimatorTrigger = "Attack0";
-        public string ClipName = "A_Hero_SwordSlash";
+        /// <summary>[2026-11-03 추가] 길이 보정용 클립 직접 참조 (DEC-027: 이름 매칭 대신 참조). 비어 있으면 <see cref="ClipName"/>으로 찾는다.</summary>
+        public AnimationClip Clip;
+        /// <summary>[2026-11-03 변경] 이전 데이터 호환용 이름. 새 데이터는 <see cref="Clip"/>을 쓴다.</summary>
+        public string ClipName = "";
         public bool bParryable = true;
         public float Windup = 0.8f;
         public float Active = 0.25f;
@@ -51,8 +54,8 @@ namespace ProjectEXO.Combat.Data
 
         public FEnemyAttackDefinition[] Attacks =
         {
-            new FEnemyAttackDefinition { Name = "Slash", AnimatorTrigger = "Attack0", ClipName = "A_Hero_SwordSlash", bParryable = true, Windup = 0.8f, Active = 0.25f, Recovery = 0.8f, Damage = 20f, Range = 2.2f },
-            new FEnemyAttackDefinition { Name = "Grab", AnimatorTrigger = "Attack1", ClipName = "A_Hero_TwoHandAttack", bParryable = false, Windup = 1.1f, Active = 0.3f, Recovery = 1.0f, Damage = 35f, Range = 2.0f },
+            new FEnemyAttackDefinition { Name = "Slash", AnimatorTrigger = "Attack0", bParryable = true, Windup = 0.8f, Active = 0.25f, Recovery = 0.8f, Damage = 20f, Range = 2.2f },
+            new FEnemyAttackDefinition { Name = "Grab", AnimatorTrigger = "Attack1", bParryable = false, Windup = 1.1f, Active = 0.3f, Recovery = 1.0f, Damage = 35f, Range = 2.0f },
         };
 
         public FEnemyAttackDefinition GetAttack(int Index)

@@ -41,7 +41,8 @@ MonoBehaviour:
     Attacks:
     - Name: Slash
       AnimatorTrigger: Attack0
-      ClipName: A_Hero_SwordSlash
+      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      ClipName: 
       bParryable: 1
       Windup: 0.8
       Active: 0.25
@@ -50,7 +51,8 @@ MonoBehaviour:
       Range: 2.2
     - Name: Grab
       AnimatorTrigger: Attack1
-      ClipName: A_Hero_TwoHandAttack
+      Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
+      ClipName: 
       bParryable: 0
       Windup: 1.1
       Active: 0.3

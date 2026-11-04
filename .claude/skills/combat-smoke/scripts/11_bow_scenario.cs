@@ -1,6 +1,7 @@
 // execute_code action:"execute". 검 락온·완충 강공격 피해 → 활 교체(락온 해제) → 당김·발사·적중 → 검 복귀. 로그 키 exo_t6. 11초 뒤 읽기.
 var Sb = new System.Text.StringBuilder();
-var Player = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkPlayer>();
+// [2026-11-04 변경] MPPM Player 2가 접속해 있으면 첫 NetworkPlayer가 게스트일 수 있어 호스트 자신의 플레이어를 고른다
+var Player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<ProjectEXO.Networking.NetworkPlayer>();
 var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
 var Combat = Player.CombatController;
 var Brain = Enemy.GetComponent<ProjectEXO.Gameplay.EnemyBrain>();

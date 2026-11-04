@@ -1,4 +1,5 @@
 using ProjectEXO.Combat.Core;
+using ProjectEXO.Combat.Data;
 using UnityEngine;
 
 namespace ProjectEXO.Gameplay
@@ -11,6 +12,15 @@ namespace ProjectEXO.Gameplay
     /// </summary>
     public abstract class WeaponDefinition : MonoBehaviour
     {
+        // [2026-11-03 추가] 무기 하나 = 프리팹 + 수치(DA_Weapon_*) + 애니메이션 세트(DA_AnimSet_*) (DEC-026·027).
+        // 쌍검·양손검 등은 이 두 참조와 수치 에셋만 바꿔 붙인다. 비우면 플레이어 기본 세트·한 손 무기.
+        [SerializeField] private PlayerAnimationSetData AnimationSetData;
+        /// <summary>왼손에 함께 드는 무기 프리팹 (쌍검). 양손검·한 손 무기는 비운다. 자식 BladeBase/BladeTip 마커가 있으면 판정에도 쓴다.</summary>
+        [SerializeField] private GameObject OffHandPrefab;
+
+        public PlayerAnimationSetData AnimationSet => AnimationSetData;
+        public GameObject OffHand => OffHandPrefab;
+
         public abstract EWeaponType Type { get; }
 
         /// <summary>장착마다 새 전략 인스턴스를 만든다 (교체 시 1회 할당).</summary>

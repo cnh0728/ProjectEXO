@@ -63,7 +63,8 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            float ClipLength = FindClipLength(Attack.ClipName);
+            // [2026-11-03 변경] 데이터의 클립 참조를 우선한다 (이름 매칭은 이전 데이터 호환용)
+            float ClipLength = Attack.Clip != null ? Attack.Clip.length : FindClipLength(Attack.ClipName);
             float Speed = ClipLength > 0f && Attack.TotalDuration > 0f
                 ? Mathf.Clamp(ClipLength / Attack.TotalDuration, MinActionSpeed, MaxActionSpeed)
                 : 1f;

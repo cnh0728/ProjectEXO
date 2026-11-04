@@ -47,10 +47,12 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 | 10 검 | 1타 중 클릭 무시, 유예 안 재클릭 → 2타·3타(`m=True`), 3타 뒤 클릭 → 1타 | 적 HP 300→220→130→0 (80/90/130) |
 | 10 검 | 홀드 0.25s → `[Charging]`, 완충 release → `HeavyAttack m=True ch=100`, 회피 중 클릭 → `[DodgeAttack]` | 로그에 상태 전이 |
 | 11 활 | 검 락온 → 걸림, 완충 강공격 피해 250, 활 교체 → `RangedWeaponStrategy canLock=False lock=False`, 0.5s 당김 → `FIRE v≈31.5`, 적중 `ch=50` → 피해 **51**(=100×0.425×1.2, 호스트 오행 토 = 원거리 주스킬 +20%; 적 HP 50이면 0), 활로 회피 중 클릭 → `[DodgeAttack]`, 검 복귀 → `canLock=True` | 로그 |
-| 20 Phase B 1인 | 3타 → `MarkPlaced mark=0 post=100 cd≈7.6`; 쿨타임 중 3타 → `IgnoredCooldown`; 6초 뒤 `mark=-1`; 가짜 표식+완충 ×4 → `CoopCompleted` 75→50→25→0 → `Groggy`; 그로기 중 1타 120; 8초 뒤 `Normal post=100`; 활 3발 → `ign=True MarkPlaced`, 피해 38.4, 틱 24×5; 활 회피 중 클릭 → `[DodgeAttack]` | 로그 |
+| 20 Phase B 1인 ([2026-11-04] 적 HP 5000 고정·시작 시 락온 — 6타 600이 기본 HP 300을 넘고, 루트 이동 연타가 빗나가지 않게) | 3타 → `MarkPlaced mark=0 post=100 cd≈7.6`; 쿨타임 중 3타 → `IgnoredCooldown`; 6초 뒤 `mark=-1`; 가짜 표식+완충 ×4 → `CoopCompleted` 75→50→25→0 → `Groggy`; 그로기 중 1타 120; 8초 뒤 `Normal post=100`; 활 3발 → `ign=True MarkPlaced`, 피해 38.4, 틱 24×5; 활 회피 중 클릭 → `[DodgeAttack]` | 로그 |
 | 40 연출 1인 | 점프 → `{CUE Jump}` + 보이스 `SFX_Player_Jump_*` + `PF_FX_JumpDust`; 1타 적중 → `{CUE AttackHit @적중점}` + `HitSpark`, 적 HP −80; 패링 중 가짜 궤적 → `{CUE ParrySuccess}` + state Counter + `ParrySpark`; 회피 0.12s 궤적 → `{CUE PerfectDodge}` + `PF_FX_PerfectDodge`(사운드는 짧아 스냅에 안 잡힐 수 있음); 물약 → `SFX_Player_ItemUse_*` + `PF_FX_HealGlow(attached)`, 개수 −1 | 로그 |
 | 30 2인 1차 | 게스트 반격 → `dmg=144 MarkPlaced mark=1 cdG≈7.5`; 호스트 3타 완성 → `post=68.75 cdH=0`; 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 → `post` −37.5, `ign=True`, 틱 24 | 로그 |
 | 31 2인 2차 | 게스트 표식 → 호스트 완성 → `post=0 Groggy brain=Groggy`; 그로기 중 게스트 보고 → `IgnoredGroggy`, `cdG` 계속 감소; 종료 → `post=100 Normal`; 호스트 표식(`cdH≈7.4`) → 게스트가 `cdG` 남은 채 완성 → `CoopCompleted` −31.25 | 로그 |
+
+[2026-11-04] 10·11·20 스크립트는 `NetworkManager.LocalClient.PlayerObject`로 호스트 자신의 플레이어를 고른다 (MPPM Player 2가 접속해 있으면 첫 `NetworkPlayer`가 게스트일 수 있음). 40은 팀원 cs:17 변경과 병합 후 같은 방식으로 바꾼다.
 
 판정: 항목별 PASS/FAIL. 같은 FAIL 2회면 중단하고 보고 (CLAUDE.md §5). 주입 타이밍이 후딜과 겹쳐 입력이 무시된 경우(예: 3타 후딜 0.6s 안의 클릭)는 코드 결함이 아니므로 타이밍을 0.3s 늦춰 1회 재시도한다.
 

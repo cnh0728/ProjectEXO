@@ -1,7 +1,8 @@
 // execute_code action:"execute". 검: 연타·유예·공격 중 입력 무시·강공격 충전·락온·회피공격. 로그 키 exo_t5. 11초 뒤 읽기.
 // 소유자 NetworkPlayer.Update 를 끄고 Combat.Tick 에 홀드 입력을 직접 준다. 적은 그로기로 멈춘다(규칙 검증 아님).
 var Sb = new System.Text.StringBuilder();
-var Player = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkPlayer>();
+// [2026-11-04 변경] MPPM Player 2가 접속해 있으면 첫 NetworkPlayer가 게스트일 수 있어 호스트 자신의 플레이어를 고른다
+var Player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<ProjectEXO.Networking.NetworkPlayer>();
 var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
 var Combat = Player.CombatController;
 Enemy.RequestResetRpc();

@@ -1,35 +1,59 @@
-# 승인된 설계 결정 로그
+# 승인된 설계 결정 — 색인
 
-승인된 결정만 기록한다. 제안이나 미확정 선택은 이 파일에 승인된 결정처럼 기록하지 않는다.
+승인된 결정만 기록한다. 제안이나 미확정 선택은 승인된 결정처럼 기록하지 않는다.
+[2026-11-04 변경] 결정 본문은 **카테고리 파일**(`Decisions/*.md`)에 있다. 이 파일은 카테고리 안내·전체 ID 색인·기록 절차만 둔다 (개발자 지시).
 
-| ID | 날짜 | 영역 | 결정 | 근거 | 상태 | 영향 문서/코드 |
-|---|---|---|---|---|---|---|
-| DEC-001 | 2026-10-30 | 네트워크 | 2인 협동, 릴레이를 통한 연결, 호스트 중심 구조(전용 서버 없음). 초대코드로 방을 만들고 접속하며, 2명이 모였을 때만 시작할 수 있다 | 개발자 확정 (대화 기록). 라이브러리와 전투 판정 방식은 미확정 | approved | `Design/Networking/README.md` |
-| DEC-002 | 2026-10-30 | 전투 규칙 | 협동 표식은 플레이어별로 새긴다. 두 표식이 동시에 존재하면 태세가 감소한다. 표식 쿨타임이 있다. 그로기 진입·종료·적 사망 시 표식을 리셋한다. 장비 교체로 근거리/원거리 공격 로직이 바뀐다. 반격은 방어 없이 패링만 존재하고, 패링 성공 시 반격 공격이 나가며 닿을 때만 피해를 준다 | 개발자 답변 (대화 기록) | approved (표식 모델은 DEC-004로 대체) | `Design/Gameplay/Combat_Player.md` |
-| DEC-003 | 2026-10-30 | 전투 규칙 | 방어력은 현재 개발에서 제외한다. 사주 일간은 플레이어가 입력한 생년월일로 계산한다. 전투 수치는 `[임시]`로 넣고 기획자가 추후 기입한다 | 개발자 답변 (대화 기록) | approved | `Design/Gameplay/Combat_Player.md` |
-| DEC-004 | 2026-10-30 | 전투 규칙 | **표식은 적당 최대 1개.** 쿨타임이 끝난 플레이어가 표식 조건을 충족하면 표식을 새기고, 다른 플레이어가 표식 조건을 충족한 공격을 적중시키면 새 표식을 새기지 않고 기존 표식을 제거하며 협동이 성공해 태세가 감소한다(DEC-002의 "두 표식 동시 존재" 모델을 대체). 협동 성공 시 표식 제거. 쿨타임이 끝난 뒤 다시 새기면 유지 시간 재시작. 원거리 무기 장비 중에도 반격·회피공격 사용 가능. 패링 성공 시 기본은 적 공격 피해 무효이며 패링 불가 공격을 둘 수 있다. 일간 계산은 임시로 양력 기준, 상대에게는 계산한 오행만 동기화 | 개발자 답변 (대화 기록) | approved | `Design/Gameplay/Combat_Player.md` |
-| DEC-005 | 2026-10-30 | 네트워크 | 빌드 타깃은 PC 단독이지만 최종적으로 Steam 출시를 염두에 두므로, 세션·전송 계층을 교체할 수 있는 길을 열어 둔다 | 개발자 요구 (대화 기록). 구체 설계는 제안 상태 | approved (요구사항) | `Design/Networking/README.md` §5 |
-| DEC-006 | 2026-10-30 | 전투·네트워크 | ① 표식 쿨타임은 표식을 새기는 순간 시작하며 협동이 완성되지 않아도 돈다. ② 패링 불가 공격(잡기 등)은 패링 시도 시 기력 소모와 후딜이 있고 공격이 그대로 들어온다. ③ 체크포인트는 게임 시작과 중간보스 처치 시점이다(호스트 이탈 시 마지막 체크포인트까지 저장 후 방 종료 방향) | 개발자 답변 (대화 기록) | approved | `Design/Gameplay/Combat_Player.md` §3·§4, `Design/Networking/README.md` §6 |
-| DEC-007 | 2026-10-30 | 전투·저장·진행 | ① 표식 쿨타임은 표식을 새긴 플레이어 본인에게만 적용되며 다른 플레이어의 완성·리셋과 무관하게 계속 진행한다. 쿨타임 중에도 다른 플레이어의 표식을 완성할 수 있고, 리셋은 표식만 제거한다. ② 회피로 피할 수 없는 적 공격은 없다(패링 불가 공격도 회피 가능). ③ 체크포인트 스냅샷은 현재 장비 상태, 오행 상태, 게임 진행도 등을 담는다. ④ 코드의 초기 구조·세팅은 별도 세션에서 진행하며, 인계 문서 `Design/Architecture/InitialSetup_Handoff.md`를 따른다 | 개발자 답변 (대화 기록) | approved | `Design/Gameplay/Combat_Player.md`, `Design/Networking/README.md` §6, `Design/Architecture/InitialSetup_Handoff.md` |
-| DEC-008 | 2026-10-30 | 코드 구조·네이밍·패키지 | ① 코드 네이밍은 `NAMING_CONVENTION.md`의 Unreal 스타일 제안을 그대로 채택한다(변수 PascalCase, `b`/`E`/`F`/`I` 접두사, 에셋 접두사). ② 폴더·어셈블리 구조는 `InitialSetup_Handoff.md` §5안을 채택한다(`Combat/Core`는 `noEngineReferences`, 의존 방향 Core ← Data ← Gameplay, Networking/Session은 패키지 설치 직후 추가). ③ 루트 네임스페이스와 asmdef 접두사는 `ProjectEXO`. ④ 네트워크 패키지는 NGO 2.x + Unity Multiplayer Services + Multiplayer Play Mode를 채택하며 설치는 Phase A 완료 후 호환 버전 확인 뒤 진행한다. ⑤ `.claude/rules/`에 실제 경로 규칙(`Assets/Scripts/**`, `Assets/Tests/**`, `Networking|Session/**`)을 둔다. ⑥ 이동·애니메이션 동기화 스파이크는 임시 캡슐 + 최소 Animator로 시작하고 리깅 모델은 개발자가 제공하면 교체한다(`Assets/_Test` 모델 사용 안 함). 입력은 기존 `Assets/InputSystem_Actions.inputactions`를 사용한다. ⑦ 구현 순서는 개발자 첫 목표에 따라 A(구조) → D(세션·이동·애니메이션 동기화) → B/C(규칙 코어·수치) 순으로 조정한다 | 개발자 답변 (이 세션 질문 §4-1~5 및 추가 2문항) | approved | `NAMING_CONVENTION.md`, `Design/Architecture/InitialSetup_Handoff.md`, `Design/Networking/README.md`, `.claude/rules/*` |
-| DEC-009 | 2026-10-30 | 전투 구현·에셋·조작 | ① `Assets/_Test/SwordTest`의 모델·클립·텍스처·머티리얼을 `Assets/Art/Characters/Hero/`로 GUID 유지 이동해 사용한다(`SK_Hero`, `A_Hero_SwordSlash`, `T_Hero_*`, `M_Hero`). ② 조작: LMB 일반공격, RMB 홀드 강공격, Q 패링, **Shift 회피, Space 점프 유지, 달리기 없음**, Tab 락온. ③ 부족한 애니메이션 클립은 VARCO 3D로 같은 리그에 생성한다(다운로드는 플랜 한도에 따름). ④ 이번 단계의 적은 Hero 모델을 붉은 머티리얼로 재사용한다. ⑤ 구현 순서: 플레이어 전투 기반·적 허수아비·피해 흐름(판정 분리안 §3 채택·구현) → Phase B 규칙 코어 → Phase C 수치 SO | 개발자 답변 (이 세션 4문항) | approved | `Design/Gameplay/Combat_Spike.md`, `Design/Networking/README.md` §3 |
-| DEC-010 | 2026-10-30 | 조작·장비·락온·절차 | ① 조작: **좌클릭 짧게 = 일반공격, 좌클릭 홀드 = 강공격 충전(근거리) / 활 당기기(원거리, 한조식 — 홀드 시간에 따라 세기·비거리)**, 우클릭 = 패링, Shift = 회피, Space = 점프, **T = 락온**, 1/2 = 무기 슬롯. ② 락온은 애니메이션 없이 **가장 가까운 적에게 캐릭터 방향을 고정**하는 기술. 다시 누르면 해제, 잡은 뒤 다른 적이 가까워져도 바꾸지 않음. 카메라는 자유(피치·롤 자동 이동 없음, 주변 확인 가능). ③ 검과 캐릭터를 분리한다: 장비 시스템(손 소켓 + 무기 프리팹 교체, 장비 종류로 근거리/원거리 로직 결정)을 두고, **무기 없는 캐릭터 모델은 개발자가 VARCO 3D로 재생성**해 제공한다. ④ **Play Mode 진입(1인 포함)은 매번 진입 직전 개발자에게 '직접 테스트/AI 실행'을 질문한 뒤에만** 한다(이전 승인 재사용 금지). ⑤ 추가·변경 코드에 `[YYYY-MM-DD 추가|변경]` 주석을 남기고 보고는 `파일:줄 번호`로 지점을 가리킨다 | 개발자 지시 6항목 + 질문 3항목 답변 | approved | `CLAUDE.md` §5·§6, `.claude/rules/*`, `Design/Gameplay/Combat_Spike.md` |
-| DEC-011 | 2026-10-30 | 아이템·락온 | ① 아이템: 슬롯 기반. **E = 줍기**(소모품·장비만), **R = 사용**. 재화 같은 자잘한 것은 근처에 가면 **자동 흡수**. 장비를 주우면 무기 슬롯이 해금된다. ② 락온: 싸우던 적이 죽으면 **다음 가까운 적으로 자동 전환**, 근처에 없으면 해제. ③ 락온에 **시야각 조건**을 둔다(카메라 전방 기준). ④ 조작 개정분 검증을 위한 1인 호스트 Play 스모크는 개발자가 이 턴에 승인(1회) | 개발자 지시 | approved | `Design/Gameplay/Combat_Spike.md` §2·§3·§8 |
-| DEC-012 | 2026-10-30 | 전투 입력 | ① **원거리 무기 장비 중에는 락온 불가**(직접 조준 지향). 활로 바꾸면 락온이 풀리고 T는 무시된다. ② **공격(일반·강·반격·회피공격·발사 후딜)이 진행 중이면 다른 스킬 입력을 받지 않는다**(입력 버퍼 제거). 연타는 후딜이 끝난 뒤 유예 0.4s 안에 다시 누르면 다음 타. ③ 패링·회피로 공격 후딜을 캔슬할지는 추후 결정 — 설정 플래그(`bAllowDodgeCancelInRecovery`, `bAllowParryCancelInRecovery`, 기본 꺼짐)로 길만 열어 둔다 | 개발자 지시 | approved | `Design/Gameplay/Combat_Spike.md` §2·§5 |
-| DEC-013 | 2026-10-30 | 전투 규칙 (Phase B 준비) | ① 일간 계산은 기획자 확정 전까지 **양력 날짜 기준 임시식**(JDN+9 mod 10, 시간 미사용)을 유지한다. ② **일반 패링 실패(타이밍을 놓침)는 패링 불가 공격과 같은 규칙**: 기력 소모 + 후딜, 그대로 피격. ③ `Combat_Player.md` §11 구현 가이드라인 승인과 Phase B 착수는 현재 전투 변경분(DEC-012) 검증 뒤로 미룬다 | 개발자 답변 | approved (①②), deferred (③) | `Design/Gameplay/Combat_Player.md` §10 |
-| DEC-014 | 2026-10-30 | 전투 구조 | **무기별 공격 로직은 전략 패턴**: 무기 프리팹의 `WeaponDefinition` 컴포넌트가 종류·[임시] 수치·`IWeaponStrategy` 생성·배율 답변을 맡고, `PlayerCombatController`는 공통 상태기계와 액션 실행기(`FActionSpec`)만 가진다 (B안 채택: A안 "슬롯 enum → 팩토리" 대비 프리팹 교체만으로 무기 행동이 바뀌고 Phase C SO 전환이 쉬움). 일반·강·원거리 수치는 `FMeleeWeaponConfig`/`FRangedWeaponConfig`로 분리. 호스트 배율은 공격자의 복제된 장비 정의에서 해석 | 개발자 지시("전략패턴처럼 들어온 무기에 맞춰서", B안 선택) | approved | `Design/Gameplay/Combat_Spike.md` §3·§5 |
-| DEC-015 | 2026-10-31 | Phase B 규칙 코어 | `Combat_Player.md` §11 가이드라인 승인·구현. 구현 선택: ① **그로기 중에는 표식을 새기지도 완성하지도 않으며 쿨타임도 쓰지 않는다**(§4.4 "태세 감소를 쌓지 않음"의 구체화). ② **원거리 장비 중 회피공격 허용**(§3 확인됨 항목에 맞춤). ③ 오행은 소유자가 로컬 생년월일로 계산해 `ElementValue`로만 동기화(DEC-004), 입력 UI 전까지 인스펙터 임시값 + 디버그 클라이언트별 +2일. ④ 원거리 표식 조건(발화·갱신)은 클라이언트 보고가 아니라 호스트 `EmberTracker`가 판정. ⑤ 디버그 적 리셋은 표식 쿨타임도 지운다 | 개발자 지시("Phase B 실행") + AI 구현 선택 | approved (착수), 선택 ①②⑤는 개발자 확인 대기 | `Design/Gameplay/Combat_Player.md` §11·§12 |
-| DEC-016 | 2026-10-31 | 테스트 자동화 | ① `NetworkSpikeBootstrap`에 MPPM 플레이어 태그 `AutoHost`/`AutoJoin` 자동 접속(개발용, 태그 없으면 기존 버튼 동작). ② 전투 스모크 절차·주입 스크립트·기대값을 `/combat-smoke` 스킬로, 에셋 교체 절차를 `/hero-asset-swap` 스킬로 기록. ③ 개발자가 이 명령을 호출하면 그 1회 실행의 Play 진입은 승인된 것으로 본다(CLAUDE.md §5 예외). ④ 2인 스모크에서 게스트 적중은 호스트 수신 경로를 직접 호출해 넣고, 게스트 화면은 NOT RUN으로 남긴다 | 개발자 지시("명령어 한번으로 테스트") | approved | `.claude/skills/combat-smoke/SKILL.md`, `Combat_Spike.md` §7 10-0 |
-| DEC-017 | 2026-11-01 | Phase C 데이터 분리 | 전투 수치를 ScriptableObject로 분리. ① 수치 클래스 `F*Config`와 SO 래퍼 `*Data`는 `ProjectEXO.Combat.Data`(`Assets/Scripts/Combat/Data/`)에 둔다. ② 에셋은 `Assets/Data/Combat/DA_*.asset`(PlayerCombat, Enemy_TrainingBoss, Weapon_Sword, Weapon_Bow). ③ 컴포넌트의 인라인 설정 필드는 제거하고 SO 참조만 둔다(비면 코드 기본값 + Error 로그). ④ 협동 규칙 수치(`FCoopRuleConfig`)는 적 에셋 안에 중첩(보스/잡몹별 분리 가능). ⑤ Networking asmdef가 Combat.Data를 참조한다(Data는 Gameplay 아래 계층이라 의존 방향 유지) | 개발자 지시("Phase C 하자") | approved | `Design/Gameplay/Combat_Spike.md` §8, `Combat_Player.md` §11·§12 |
-| DEC-018 | 2026-11-01 | 사망·부활·체크포인트 | 개발자 규칙: ① 한 명이 죽으면 살아 있는 동료가 **죽은 플레이어 반경 안에 일정 시간 머물면 게이지가 차서 부활**. ② **둘 다 죽으면 체크포인트에서 재시작**. ③ 체력 물약은 **부활할 때마다 최대 개수로 리필**(다크소울류). ④ 체크포인트는 **중간보스 처치 후** 활성화. AI 구현 선택(임시, `DA_RespawnRules`): 반경 3m·4초·반경 이탈 시 게이지 0·부활 체력 50%·제자리 부활, 전멸 후 3초 대기·전원 체크포인트·적 전부 초기화(표식 쿨타임 포함), 물약 기본 회복 50, 체크포인트는 뒤로 가지 않음. 상태(게이지·타이머·활성 인덱스)는 호스트 소유, 클라이언트는 HUD만 | 개발자 지시 + AI 임시 수치 | approved (규칙), 수치·관전 카메라·부활 중 행동 제한은 확인 대기 | `Design/Gameplay/Respawn_Checkpoint.md` |
-| DEC-019 | 2026-11-01 | 체크포인트 스냅샷 (Phase F) | 개발자 승인("권장안으로 F 시작"): ① 형식은 **버전 필드가 있는 JSON**(JsonUtility, 외부 패키지 없음). ② 위치 `persistentDataPath/Saves/slot{N}.json`, 슬롯 1개로 시작, 임시 파일 뒤 교체. ③ 호스트가 저장한 JSON을 게스트에게 RPC로 보내 **게스트도 사본 저장**(호스트 이탈 재개의 전제). ④ 이어하기 때 **저장된 오행을 적용**(소유자 RPC로 소유자가 씀, 생년월일 재계산보다 우선). ⑤ 항목(Version 1)은 체크포인트 번호 + 플레이어별 오행·장착 슬롯·해금 무기·재화·물약 회복량; HP·물약 개수·위치·적 상태·생년월일은 제외. ⑥ 이어하기 진입은 정식 UI 전까지 `CheckpointSaveService.bResumeFromSnapshot` 인스펙터 플래그. 저장 시점: 2명 게이트 시작 1초 뒤 1회(새 게임 = 덮어씀) + 체크포인트가 올라갈 때마다 | 개발자 승인 (`Design/Save/Checkpoint_Snapshot.md` §6 권장안) | approved | `Design/Save/Checkpoint_Snapshot.md` |
-| DEC-020 | 2026-11-02 | 플레이어 연출 (사운드·이펙트) | 개발자 지시: 점프·패링 성공·정밀 회피·공격 적중·아이템 사용에 사운드·이펙트를 넣고 anim notify처럼 원하는 타이밍에 쓸 수 있게. AI 구현 선택: ① 큐 열거 `EFeedbackCue`(Core) + 테이블 `DA_PlayerFeedbackCues`(Data)로 클립·프리팹·볼륨·피치·수명을 데이터화. ② 타이밍 입구 3개 — 코드 훅(점프·판정·적중), 애니메이션 이벤트(`FeedbackAnimEventReceiver.PlayCue("큐이름")`, Animator 오브젝트), 지연 예약(`PlayDelayed`). ③ 전파: 소유자 코드 큐만 `SendTo.NotMe` RPC로 복제, 애니메이션 이벤트는 NetworkAnimator가 재생하므로 각 피어가 스스로, 물약은 NetworkVariable 감소로 모두가 재생. ④ 사운드는 VARCO Sound 웹에서 텍스트 프롬프트로 생성(5큐 × 3테이크, 첫 이벤트만 자동 트림, 원본은 Raw/ 보관, 청취 선별은 개발자), 이펙트는 URP 기본 파티클 머티리얼 기반 ParticleSystem 프리팹 5종 | 개발자 지시 + AI 구현 선택 | approved (착수), 선택 ①~③은 개발자 확인 대기 | `Design/Gameplay/Feedback_Cues.md` |
-| DEC-021 | 2026-11-02 | 전투 HUD | 1차 필수 전투 HUD 구현 방식. ① 코드는 `Assets/Scripts/Networking/Hud/`(기존 Networking asmdef, NGO 격리 유지). ② 프리팹 없이 `CombatHud` 컴포넌트가 런타임에 Canvas 계층 생성(인스펙터로 레이아웃·색 조정). ③ TMP 사용, 1차 텍스트는 숫자·영문만(한글 폰트 보류), TMP Essential Resources는 개발자가 임포트. ④ 적 HP 바는 스크린 캔버스 1개 + 월드→스크린 투영 + 풀링(적 프리팹 무변경). ⑤ `NetworkEnemy.Registry`(표시 전용 정적 레지스트리) 추가, 규칙 미사용. ⑥ `NetworkSpikeBootstrap` 패널을 세션 중 좌하단으로 이동. ⑦ Play·2인 검증은 개발자 직접 수행 | 개발자 승인("권장안대로 진행", AI 권장안 7항목) | approved | `Design/UI/Combat_HUD.md` |
-| DEC-022 | 2026-11-02 | 플레이어 식별·HUD | 닉네임 자동 지정·동기화 방식. ① `NetworkPlayer`에 호스트 쓰기 `PlayerSlot`(byte)·`Nickname`(FixedString64Bytes) NetworkVariable, Networking asmdef에 `Unity.Collections` 참조. ② 슬롯은 호스트가 스폰 시 다른 플레이어가 쓰는 번호를 뺀 최소값(상태 없음, 재접속 시 빈 번호 재사용). ③ 확정은 호스트 전용 `PlayerIdentityRules.ResolveNickname` 한 곳. 소유자는 `LocalPlayerProfile.RequestedNickname`이 있을 때만 `RequestNicknameRpc`(지금은 비어 있음, 로비 확장 지점). 규칙은 순수 C#(`Gameplay/Player`) + EditMode 테스트. ④ 동료 머리 위 이름표는 스크린 캔버스 투영(`WorldNameplate`), 자기 자신 제외, 프리팹 무변경. ⑤ HUD 좌상단: 내 닉네임 → HP → 기력 → 동료 닉네임 → 동료 HP, 동료 퇴장 시 숨김. ⑥ HUD 보강: `EnsureBuilt`, TMP 확인을 `Resources.Load`로, 로컬 바인딩 Info 로그 1회. Player 2 클론 HUD 미표시는 클론 미갱신(환경)으로 판정, 변경 후 Player 2 재활성화 절차 기록 | 개발자 승인("권장안대로 진행", AI 권장안 6항목) | approved | `Design/Networking/Player_Nickname.md`, `Design/UI/Combat_HUD.md` |
-| DEC-023 | 2026-11-04 | 2인 공유 인벤토리 | 개발자 지시(구현 프롬프트 §2·§6·§9). ① 엽전·회복약·무기 보유는 **두 플레이어 공유**(`PartyInventory`, 호스트 쓰기 NetworkList), 장착 슬롯은 플레이어별. DEC-011 "장비를 주우면 슬롯 해금"을 **"보유 아이템이 되고 보유 중이면 장착 가능(수량 비소비·비점유)"**으로 대체. ② 검은 시작 보유, 활은 줍기. 이미 보유한 무기는 **중복 획득 거부**(월드 아이템 유지). ③ 회복약 **40 HP 통일**(`DA_Item_Potion`이 유일한 출처), 최대 5, 공유 풀. `DefaultConsumableHeal`(50)은 **폐기**(필드만 직렬화 호환용으로 남김). ④ DEC-018 ③ 리필: 플레이어별 → **공유 풀에 한 번**(최대로 설정). ⑤ DEC-019 스냅샷 **Version 2**(`Party` 항목, 회복약 제외) + V1→V2 마이그레이션. ⑥ **장착 권한은 변경 없음**(소유자 쓰기 유지): 소유자 측 보유 검사 + 호스트 측 감지·되돌림 요청. 악의적 클라이언트 완전 차단은 서버 권한 RPC 전환이 필요해 **미적용·승인 대기**. ⑦ DEC-021 ②의 "프리팹 없이 코드 생성"은 HUD에 한정: 인벤토리 UI는 **에디터에서 만든 실제 프리팹**(`PF_InventoryCanvas`/`PF_InventorySlot`), 코드는 바인딩만. ⑧ 새 폴더 `Networking/Inventory/`, `Networking/Hud/Inventory/`, `Assets/Data/Items/`, `Assets/Prefabs/UI/` | 개발자 지시 | approved (구현됨, Play 1인 PASS 2026-11-04), 2인 검증 NOT RUN, ⑥ 서버 권한 전환은 확인 대기 | `Design/Gameplay/Inventory_Shared.md` |
-| DEC-024 | 2026-11-04 | 인벤토리 UI 리디자인 | 개발자 지시(한국풍 시안). ① UI 표현만 교체, 데이터·네트워크·권한 변경 없음. ② 한글 폰트 **Noto Serif KR/Noto Sans KR**(OFL)을 프로젝트에 복사해 TMP Dynamic 에셋 2개 생성(약 33MB, DEC-021 ③ "한글 폰트 보류" 해소). ③ AI 이미지 키 없음 → 에디터 절차 생성기로 임시 스프라이트 PNG 제작(최종 아트 교체 전제). ④ `TMP Settings`의 Modern Hangul 줄바꿈 켬(전역). ⑤ 미구현 시안 요소(정렬·버리기·Q/E·F)는 표시하지 않음. ⑥ 새 폴더 `Assets/Art/UI/`, `Assets/Editor/` | 개발자 지시 | approved (구현됨), Play 검증 NOT RUN | `Design/Gameplay/Inventory_Shared.md` §15·§16·§17·§20 (Dynamic 폰트 유지 + 저장 가드 `DynamicFontSaveGuard`, 추후 Static+Dynamic Fallback 전환 계획; 불투명 배경 → 반투명 → 수묵화 먹 번짐 마스크, 콘텐츠 86% 축소, Play 1인 PASS 2026-11-04) |
+## 카테고리
 
-## 기록 규칙
-- 결정 전에는 대안과 위험을 개발자에게 제시한다.
-- 승인 후 결정 ID를 부여하고 관련 설계 문서에서 참조한다.
-- 결정이 변경되면 기존 기록을 지우지 말고 새 결정으로 대체 관계를 남긴다.
+| 카테고리 | 파일 | 범위 |
+|---|---|---|
+| 전투 | [`Decisions/Combat.md`](Decisions/Combat.md) | 전투 규칙(표식·태세·그로기·패링·반격·사주), 조작·입력, 락온, 무기 구조(전략 패턴), 전투 수치 데이터 |
+| 아이템·인벤토리 | [`Decisions/Inventory.md`](Decisions/Inventory.md) | 아이템 줍기·사용·장비 해금, 공유 인벤토리, 인벤토리 UI |
+| 사망·부활·저장·진행 | [`Decisions/Progression.md`](Decisions/Progression.md) | 사망·부활, 체크포인트, 저장·이어하기, 진행 단계 |
+| 네트워크·세션 | [`Decisions/Network.md`](Decisions/Network.md) | 세션·릴레이·호스트 구조, Steam 대비, 플레이어 식별·동기화 |
+| 캐릭터·애니메이션·연출 | [`Decisions/CharacterAnimation.md`](Decisions/CharacterAnimation.md) | 캐릭터 모델, 애니메이션 세트·루트 모션, 무기 장착 모양, 사운드·이펙트 연출 |
+| UI·HUD | [`Decisions/UI.md`](Decisions/UI.md) | 전투 HUD, 화면 표시 방식 (인벤토리 UI는 아이템·인벤토리) |
+| 프로젝트·개발 원칙 | [`Decisions/Project.md`](Decisions/Project.md) | 코드 구조·네이밍·패키지, 테스트 자동화, 하드코딩 지양 등 개발 원칙 |
+
+## 전체 ID 색인
+
+| ID | 날짜 | 제목(영역) | 카테고리 | 관련 카테고리 | 상태 |
+|---|---|---|---|---|---|
+| DEC-001 | 2026-10-30 | 네트워크 | [네트워크·세션](Decisions/Network.md) |  | approved |
+| DEC-002 | 2026-10-30 | 전투 규칙 | [전투](Decisions/Combat.md) |  | approved (표식 모델은 DEC-004로 대체) |
+| DEC-003 | 2026-10-30 | 전투 규칙 | [전투](Decisions/Combat.md) |  | approved |
+| DEC-004 | 2026-10-30 | 전투 규칙 | [전투](Decisions/Combat.md) |  | approved |
+| DEC-005 | 2026-10-30 | 네트워크 | [네트워크·세션](Decisions/Network.md) |  | approved (요구사항) |
+| DEC-006 | 2026-10-30 | 전투·네트워크 | [전투](Decisions/Combat.md) | 네트워크 | approved |
+| DEC-007 | 2026-10-30 | 전투·저장·진행 | [사망·부활·저장·진행](Decisions/Progression.md) | 전투 | approved |
+| DEC-008 | 2026-10-30 | 코드 구조·네이밍·패키지 | [프로젝트·개발 원칙](Decisions/Project.md) |  | 개발자 답변 (이 세션 질문 §4-1~5 및 추가 2문항) |
+| DEC-009 | 2026-10-30 | 전투 구현·에셋·조작 | [전투](Decisions/Combat.md) | 캐릭터·애니메이션 | approved |
+| DEC-010 | 2026-10-30 | 조작·장비·락온·절차 | [전투](Decisions/Combat.md) | 아이템 | 개발자 지시 6항목 + 질문 3항목 답변 |
+| DEC-011 | 2026-10-30 | 아이템·락온 | [아이템·인벤토리](Decisions/Inventory.md) | 전투(락온) | approved |
+| DEC-012 | 2026-10-30 | 전투 입력 | [전투](Decisions/Combat.md) |  | approved |
+| DEC-013 | 2026-10-30 | 전투 규칙 (Phase B 준비) | [전투](Decisions/Combat.md) |  | approved (①②), deferred (③) |
+| DEC-014 | 2026-10-30 | 전투 구조 | [전투](Decisions/Combat.md) |  | approved |
+| DEC-015 | 2026-10-31 | Phase B 규칙 코어 | [전투](Decisions/Combat.md) |  | approved (착수), 선택 ①②⑤는 개발자 확인 대기 |
+| DEC-016 | 2026-10-31 | 테스트 자동화 | [프로젝트·개발 원칙](Decisions/Project.md) | 네트워크 | approved |
+| DEC-017 | 2026-11-01 | Phase C 데이터 분리 | [전투](Decisions/Combat.md) | 프로젝트 | approved |
+| DEC-018 | 2026-11-01 | 사망·부활·체크포인트 | [사망·부활·저장·진행](Decisions/Progression.md) |  | approved (규칙), 수치·관전 카메라·부활 중 행동 제한은 확인 대기 |
+| DEC-019 | 2026-11-01 | 체크포인트 스냅샷 (Phase F) | [사망·부활·저장·진행](Decisions/Progression.md) |  | approved |
+| DEC-020 | 2026-11-02 | 플레이어 연출 (사운드·이펙트) | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) |  | approved (착수), 선택 ①~③은 개발자 확인 대기 |
+| DEC-021 | 2026-11-02 | 전투 HUD | [UI·HUD](Decisions/UI.md) |  | approved |
+| DEC-022 | 2026-11-02 | 플레이어 식별·HUD | [네트워크·세션](Decisions/Network.md) | UI | approved |
+| DEC-023 | 2026-11-04 | 2인 공유 인벤토리 | [아이템·인벤토리](Decisions/Inventory.md) |  | approved (구현됨, Play 1인 PASS 2026-11-04), 2인 검증 NOT RUN, ⑥ 서버 권한 전환은 확인 대기 |
+| DEC-024 | 2026-11-04 | 인벤토리 UI 리디자인 | [아이템·인벤토리](Decisions/Inventory.md) | UI | approved (구현됨), Play 검증 NOT RUN |
+| DEC-025 | 2026-11-03 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved |
+| DEC-026 | 2026-11-03 | 무기·애니메이션 구조 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투(무기) | approved |
+| DEC-027 | 2026-11-03 | 개발 원칙 | [프로젝트·개발 원칙](Decisions/Project.md) |  | approved |
+| DEC-028 | 2026-11-04 | 캐릭터 모델 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) |  | approved |
+| DEC-029 | 2026-11-04 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved |
+| DEC-030 | 2026-11-04 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved (구현), 정지 방식은 DEC-031로 일부 대체 |
+| DEC-031 | 2026-11-04 | 애니메이션·이동 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved |
+
+## 기록 절차
+1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.
+2. **번호 정하기**: ID는 카테고리와 상관없이 전체에서 하나인 일련번호 `DEC-NNN`이다. 기록 직전에 **서버 최신** 색인의 마지막 번호를 확인한다 (`cm cat "serverpath:/Docs/AI/DECISIONS.md#br:/main"` 또는 Update 후 확인). 체크인 직전에 다시 확인하고, 다른 사람이 같은 번호를 먼저 체크인했으면 **나중에 체크인하는 쪽이 재번호**하고 코드 주석·문서의 참조를 함께 고친다 (2026-11-04 사례: 로컬 023~028 → 025~030).
+3. **두 곳에 기록**: 카테고리 파일 표에 본문 행을 추가하고, 이 파일의 전체 ID 색인에 한 줄을 추가한다. 관련 설계 문서에서 ID로 참조한다.
+4. **변경·대체**: 결정이 바뀌면 기존 행을 지우지 말고 새 결정 행에 "DEC-NNN 대체/일부 대체"를 적고, 옛 행의 상태 칸에 대체 관계를 남긴다.
+5. 결정 전에는 대안과 위험을 개발자에게 제시한다 (CLAUDE.md §3).

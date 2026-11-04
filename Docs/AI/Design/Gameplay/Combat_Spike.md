@@ -118,38 +118,55 @@ Combat.Core (순수 C#)      Gameplay (네트워크 모름)                     
 ## 4. 에셋
 | 에셋 | 내용 |
 |---|---|
-| `Assets/Art/Characters/Hero/Models/SK_Hero.fbx` | 개발자 제공 Humanoid 모델 (`_Test/SwordTest/Hero_Rigged.fbx`에서 GUID 유지 이동). 정점 34만 개, 키 약 1.0m → 프리팹에서 1.75배 |
-| `.../Models/A_Hero_SwordSlash.fbx` | 클립 `A_Hero_SwordSlash`. 원본 152프레임 중 뒤 절반이 정지 자세라 0~76프레임(2.53s)으로 트림 |
+| ~~`Assets/Art/Characters/Hero/Models/SK_Hero.fbx`~~ → `Assets/Art/Characters/Mannequin/Models/SK_Mannequin.fbx` | **2026-11-04 교체·삭제 (DEC-028, 개발자 지시).** 플레이어·적 모델 = UE4 마네킹(팀원 cs:15·16, Humanoid 52본, 정점 2.3만, 키 1.83m, 프리팹 스케일 1). 적은 붉은 톤 `Mannequin/Materials/M_Mannequin_Body_Enemy.mat`(M_Mannequin_Body 복사 + `M_Hero_Enemy` 색). 씬 `LV_NetSpike`에 따로 놓여 있던 `SK_Hero` 모델 인스턴스(Animator만, 참조 없음)도 제거. 옛 `T_Hero_*`·`M_Hero.mat`·`M_Hero_Enemy.mat`은 참조 없음으로 남겨 둠 |
+| ~~`.../Models/A_Hero_SwordSlash.fbx`~~ | **2026-11-03 삭제 (DEC-026)**. 모든 상태가 쌍검 클립(`DualBlade/`)으로 바뀌었다 |
 | `.../Textures/T_Hero_BaseColor.png`, `T_Hero_Normal.png`, `Materials/M_Hero.mat`, `M_Hero_Enemy.mat`(붉은 톤) | 이동·생성 |
-| `Assets/Animation/Player/AC_Player.controller` | 파라미터 Speed, bIsGrounded, ActionSpeed, 트리거 Attack1/2/3·Heavy·Dodge·Parry·Hit·Death. Locomotion(블렌드 트리)·Airborne·동작 상태 (Any State → 트리거, 종료 시 Locomotion) |
-| `Assets/Animation/Enemy/AC_Enemy.controller` | Speed, ActionSpeed, bGroggy, 트리거 Attack0/Attack1/Hit/Death, Groggy 상태 |
-| `Assets/Prefabs/Weapons/PF_Weapon_Sword.prefab`, `PF_Weapon_Bow.prefab`, `PF_Projectile_Arrow.prefab` | 임시 무기(프리미티브). 검은 `BladeBase`/`BladeTip` 마커, 활은 `Muzzle` 마커. `PlayerEquipment`가 오른손 본에 붙이고 (손−팔뚝) 방향을 칼날 +Y로 맞춘다. 캐릭터 모델에 구워진 검과 겹쳐 보이는 것은 **무기 없는 모델이 올 때까지의 임시 상태** |
+| `Assets/Animation/Player/AC_Player.controller` | 파라미터 Speed, bIsGrounded, ActionSpeed, 트리거 Attack1/2/3·Heavy·Dodge·Parry·Hit·Death(= `EPlayerAnimAction` 이름, 테스트로 검증). Locomotion(블렌드 트리)·Airborne·동작 상태 (Any State → 트리거, 종료 시 Locomotion). [2026-11-03] Motion = 쌍검 클립(아래 표), Idle/Run timeScale 1로 복구 |
+| `Assets/Animation/Enemy/AC_Enemy.controller` | Speed, ActionSpeed, bGroggy, 트리거 Attack0/Attack1/Hit/Death, Groggy 상태. [2026-11-03] Motion = 쌍검 클립(Idle·Run_Front·Combo_01_1·Combo_04·Hit_Body_Front·Dead_02·Stun), 루트 모션 끔. `DA_Enemy_TrainingBoss` 공격은 `Clip` 직접 참조 |
+| `Assets/Prefabs/Weapons/PF_Weapon_DualBlade.prefab`, `PF_Weapon_DualBlade_OffHand.prefab`, `PF_Weapon_Bow.prefab`, `PF_Projectile_Arrow.prefab` | [2026-11-03] 쌍검(DEC-026): 오른손 = `PF_Weapon_DualBlade`(`MeleeWeaponDefinition` → `DA_Weapon_DualBlade`·`DA_AnimSet_DualBlade`·왼손 `PF_Weapon_DualBlade_OffHand`), 둘 다 `SM_Sword_DualBlade` 메시(원본 축척 1:1, 칼 길이 0.28m) + `BladeBase`(y 0.029)/`BladeTip`(y 0.256) 마커, 원점 = 손잡이 중앙. 메시 폭 분석으로 코등이·손잡이 쪽을 찾아 칼날을 +Y로 돌렸다. 활은 `Muzzle` 마커·기본 애니메이션 세트. 프리미티브 `PF_Weapon_Sword`는 삭제. 캐릭터 모델에 구워진 검과 겹쳐 보이는 것은 SK_Hero 교체 전까지의 임시 상태 |
 | `Assets/Prefabs/Items/PF_Item_Currency.prefab`(엽전 10, 자동 흡수), `PF_Item_Potion.prefab`(회복약 +40), `PF_Item_Bow.prefab`(활 → 무기 슬롯 2 해금) | `WorldItem` + `NetworkWorldItem` + 트리거 구. `LV_NetSpike`에 엽전 3·회복약 1·활 1 배치. **플레이어는 검만 들고 시작**하며 활은 월드에서 E로 주워야 2번 슬롯이 열린다 |
-| `Assets/Prefabs/PF_Player.prefab` | CharacterController(1.8/0.35) · NetworkObject · NetworkTransform(Owner) · NetworkAnimator(Owner, 자식 Animator 참조) · Motor · InputReader · AnimatorDriver · CombatController · LockOnTargeting · WeaponTrace · NetworkPlayer. 자식 `SK_Hero`(1.75배) · `Hurtbox`(트리거 캡슐) · `TeamMarker`(머리 위 구, 호스트 파랑/접속자 주황) |
-| `Assets/Prefabs/PF_Enemy.prefab` | CharacterController · NetworkObject · NetworkTransform(**Server**) · NetworkAnimator(Server) · EnemyAnimatorDriver · WeaponTrace(Enemy) · EnemyAttackPlayback · EnemyBrain · LockOnTarget · NetworkEnemy. 자식 `SK_Hero`(M_Hero_Enemy) · `Hurtbox` |
+| `Assets/Prefabs/PF_Player.prefab` | CharacterController(1.8/0.35) · NetworkObject · NetworkTransform(Owner) · NetworkAnimator(Owner, 자식 Animator 참조) · Motor · InputReader · AnimatorDriver(`DefaultAnimationSet`=DA_AnimSet_DualBlade) · CombatController · LockOnTargeting · WeaponTrace · PlayerEquipment(슬롯 0 DualBlade·1 Bow, `OffHandSocket`=LeftHand) · NetworkPlayer. 자식 `SK_Mannequin`(스케일 1, Animator `applyRootMotion=true` + `AnimatorRootMotionRelay` + `FeedbackAnimEventReceiver`) · `Hurtbox`(트리거 캡슐) · `TeamMarker`(머리 위 구, 호스트 파랑/접속자 주황) |
+| `Assets/Prefabs/PF_Enemy.prefab` | CharacterController · NetworkObject · NetworkTransform(**Server**) · NetworkAnimator(Server) · EnemyAnimatorDriver · WeaponTrace(Enemy) · EnemyAttackPlayback · EnemyBrain · LockOnTarget · NetworkEnemy. 자식 `SK_Mannequin`(M_Mannequin_Body_Enemy, 루트 모션 끔) · `Hurtbox` |
 | `Assets/Scenes/LV_NetSpike.unity` | `PF_Enemy` 인씬 배치 (0, 0.05, 8), `CombatDebugHud` 추가. `DefaultNetworkPrefabs`에 PF_Enemy 등록 |
 
-### 애니메이션 클립 상태 (중요)
-현재 **클립은 `A_Hero_SwordSlash` 하나뿐**이다. 모든 동작 상태가 이 클립을 쓰고, Idle/Run/Airborne/Groggy는 첫 프레임에 고정(timeScale≈0)해 T포즈를 피했다. 이동 중 발이 움직이지 않는 것은 정상(자리 표시자).
+### 애니메이션 클립 상태 (2026-11-03 갱신, DEC-025·026)
+플레이어·적 상태가 모두 **쌍검 세트**(`Assets/Art/Characters/Hero/Models/DualBlade/`)를 쓴다. 클립 길이 보정과 루트 모션은 `Assets/Data/Combat/DA_AnimSet_DualBlade.asset`(`PlayerAnimationSetData`)이 정한다. 컨트롤러 상태 Motion과 세트 클립이 같은지는 `AnimationSetDataTests`가 검사한다.
 
-VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE 플랜 다운로드 한도**로 받지 못했다(flow `09c5103c…`, 노드별 taskId는 세션 기록 참조):
-`standing_idle_1_looping`(Idle) · `run` · `jump_in_place` · `roll`(회피) · `cross_block`(패링) · `double_slash`(2타) · `two_hand_attack`(강공격·잡기) · `light_hit_forward`(피격) · `convulsion_death` · `injured_pain_idle`(그로기).
+| 상태 (트리거) | 클립 (`A_Hero_DualBlade_` 생략) | 루트 모션 (세트 데이터) |
+|---|---|---|
+| Locomotion (Speed 0→1) | Idle → Run_Front | 제자리 클립 |
+| Airborne | Jump | 해당 없음 (코드 점프) |
+| Attack1 / Attack2 / Attack3 | Combo_01_1 / _2 / _3 | 켬 ×1 |
+| Heavy | Combo_04 | 켬 ×1 |
+| Dodge | Roll_Front | 켬 ×0.74 (클립 4.07m → DodgeDistance 3m 근사) |
+| Parry | Defence_01 | 켬 ×1 (0.01m) |
+| Hit | Hit_Body_Front | 끔 |
+| Death | Dead_02 | 끔 |
 
-**임포트 절차 (클립이 오면):** FBX를 `Assets/Art/Characters/Hero/Models/`에 `A_Hero_<동작>.fbx`로 두고 Rig=Humanoid, 클립 이름을 코드 테이블과 같게 바꾼다 →
-`A_Hero_Idle`, `A_Hero_Run`, `A_Hero_Jump`, `A_Hero_Roll`, `A_Hero_CrossBlock`, `A_Hero_DoubleSlash`, `A_Hero_TwoHandAttack`, `A_Hero_LightHit`, `A_Hero_Death`, `A_Hero_Groggy`.
-그 다음 AC_Player/AC_Enemy의 해당 상태 Motion만 교체하고 Idle/Run의 timeScale을 1로 되돌린다 (`PlayerAnimatorDriver.ActionClips`의 ClipName과 일치해야 ActionSpeed 길이 보정이 동작한다). FBX마다 메시가 포함돼 약 69MB이므로 클립만 `.anim`으로 복제하고 FBX는 저장소에 넣지 않는 쪽을 권한다.
+반격(Counter)은 Attack3, 회피공격은 Attack1 동작을 재사용한다(별도 트리거 없음). 락온 스트레이프·방향별 구르기·패링→카운터 합성 클립은 아직 연결하지 않았다(§8).
 
-**쌍검 애니메이션 세트 (2026-11-03 추가, 아트 담당 요청, UVCS cs:14):** 언리얼 `Orientalism Dual Blade Anim Set`을 위 규칙에 맞춰 넣었다. 코드·프리팹·컨트롤러 변경 없음(아직 어느 상태에도 연결 안 함).
+VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍검 세트로 대체되어 더 이상 받지 않아도 된다.
+
+**쌍검 애니메이션 세트 (2026-11-03 추가, 아트 담당 요청, UVCS cs:14 체크인):** 언리얼 `Orientalism Dual Blade Anim Set`을 위 규칙에 맞춰 넣었다. 같은 날 위 표대로 AC_Player/AC_Enemy에 연결했다(DEC-026).
 - 위치: `Assets/Art/Characters/Hero/Models/DualBlade/{Locomotion,Attack,Defence,ParryCounter,Dodge,HitReact,Down,Death,Equip,Pose}/A_Hero_DualBlade_<동작>` — FBX 119(메시 없는 애니 전용, 개당 약 0.6MB, 합계 약 75MB) + 패링→카운터 합성 `.anim` 9. 클립 이름 = 파일 이름.
-- 임포트: Humanoid, `avatarSetup=CopyFromOther` → 공용 아바타 `DualBlade/AV_DualBlade_Humanoid.asset`(UE4 마네킹 리그 기준). SK_Hero 아바타로 리타겟되어 재생된다.
-- 루트: 루프 이동(Idle·Strafe·Run_Front·LieDown_Idle·Stun·Pose) = 제자리, 그 외 = XZ 루트 모션(회전·높이는 포즈에 굽힘). `PF_Player`는 `applyRootMotion=false`이므로 연결 시 액션 클립의 이동을 쓸지 정해야 한다.
-- 무기: `Assets/Art/Weapons/Sword/SM_Sword_DualBlade.fbx`, `Materials/M_Sword_DualBlade.mat`(URP Lit), `Textures/T_Sword_DualBlade_D.tga`. `PF_Weapon_Sword`에는 연결 안 함. 2026-11-03 블렌더로 재출력(`.meta`·GUID 유지): 언리얼에서 3배로 키워 쓰던 메시라 3배를 굽고, **칼날 +Y·손잡이 중앙 원점·루트 회전 0** (`/hero-asset-swap` 4단계 기준). 길이 0.84m, 칼날 시작 y≈0.12(`BladeBase`), 칼끝 y≈0.77(`BladeTip`), 휘어진 도라 칼끝이 x≈-0.09로 치우침, 칼날 면의 법선은 ±Z(코등이 포함 최대 두께 3cm). 배치 검사로 확인.
-- 전체 목록·영상: 노션 "Orientalism Dual Blade 애니메이션 리스트"(파일 이름 동일).
+- 임포트: Humanoid, `avatarSetup=CopyFromOther` → 공용 아바타 `DualBlade/AV_DualBlade_Humanoid.asset`(UE4 마네킹 리그 기준). [2026-11-04] 같은 리그인 SK_Mannequin 아바타로 재생된다(리타겟 오차 없음).
+- 루트: 루프 이동(Idle·Strafe·Run_Front·LieDown_Idle·Stun·Pose) = 제자리, 그 외 = XZ 루트 모션(회전·높이는 포즈에 굽힘). 루트 이동 사용은 DEC-025(상태별 선택)으로 결정됐다.
+- 무기: `Assets/Art/Weapons/Sword/SM_Sword_DualBlade.fbx`, `Materials/M_Sword_DualBlade.mat`(URP Lit), `Textures/T_Sword_DualBlade_D.tga`. `PF_Weapon_DualBlade`(+`_OffHand`)로 연결(DEC-026). 2026-11-03 블렌더로 재출력(`.meta`·GUID 유지): 언리얼에서 3배로 키워 쓰던 메시라 3배를 굽고, **칼날 +Y·손잡이 중앙 원점·루트 회전 0** (`/hero-asset-swap` 4단계 기준). 길이 0.84m, 칼날 시작 y≈0.12(`BladeBase`), 칼끝 y≈0.77(`BladeTip`), 휘어진 도라 칼끝이 x≈-0.09로 치우침, 칼날 면의 법선은 ±Z(코등이 포함 최대 두께 3cm). 배치 검사로 확인.
 - 검 없는 테스트 캐릭터 (2026-11-03 추가, 개발팀 요청 — `SK_Hero`는 검이 메시에 붙어 있어 새 검과 겹침): `Assets/Art/Characters/Mannequin/Models/SK_Mannequin.fbx`(UE4 마네킹, Humanoid `CreateFromThisModel` — 쌍검 클립의 원본 리그라 리타겟 오차 없음), `Materials/M_Mannequin_Body`·`M_Mannequin_ChestLogo`(URP Lit), `Textures/T_Mannequin_N`·`_AO`·`_Logo_N`. 언리얼 원본 FBX는 루트에 축 변환(X 270°)이 남아 헷갈려서, 블렌더에서 Y-up·미터 단위로 다시 내보내 교체했다(2026-11-03, `.meta`·GUID 유지, 아바타 재생성 52본). 이제 루트 회전 0·크기 1(키 1.83m)로 그대로 서고, 쌍검 Idle·Combo 재생 중에도 서 있음·발 바닥 0m를 배치 검사로 확인했다. 계층: `root`(본) + `SK_Mannequin`(메시). 손 본 축은 언리얼 리그 그대로라 `HandLocalBladeAxis`는 이 모델 기준으로 다시 뽑아야 한다. **Epic 콘텐츠라 라이선스 미확인**(`RISKS.md` R-001) — 테스트용, 출시 전 교체 전제.
+- 전체 목록(클립 128개 이름·길이·루트·이동량, 상태별 후보): [`Hero_DualBlade_Clips.md`](Hero_DualBlade_Clips.md). 원본·영상: 노션 "Orientalism Dual Blade 애니메이션 리스트"(파일 이름 동일).
 - 검증(배치 모드, Play 없음): 아바타 valid·human PASS, 클립 128/128 Humanoid·이름 일치 PASS, 무기 머티리얼·텍스처 PASS, SK_Hero에 4개 클립 샘플링(NaN 없음, 손·발 이동 정상) PASS. 리타겟 경고는 본 위치 오차 1~3mm 수준(정상). Game View 재생은 NOT RUN.
 
 ## 5. 설계 근거·주의
-- **검 궤적:** 플레이어는 장착한 무기 프리팹의 `BladeBase→BladeTip` 선분을 쓴다(실제 보이는 검 위치). 단 생성 클립 SwordSlash는 팔을 앞으로 뻗지 않아(샘플링: 칼끝이 루트 기준 전방 0.6m까지만 나감) 실제 궤적만으로는 1m 밖의 적을 맞힐 수 없었다(스모크에서 확인). 그래서 **임시로 칼날 밑동에서 캐릭터 정면으로 1.1m 보조 캡슐**(`WeaponTrace.ForwardAssistLength`)을 함께 검사한다. **제대로 된 공격 클립이 오면 0으로 내린다.** 적은 아직 구워진 검이라 손 본 + 정면 근사다.
+- **정면은 정지, 사선만 슬라이드 (DEC-031, 2026-11-04):** DEC-030의 벽 슬라이드만으로는 공격 클립의 작은 옆 성분 때문에 연타 중 적 둘레를 돌았다(시나리오 20 FAIL 2회째). `RootMotionLimiter.LimitTowardTarget`은 이동 방향과 적 방향 사이 각이 `RootMotionHeadOnAngle`(DA_PlayerCombat, 30°) 이내면 이동량 **전체**를 줄여 정지 거리(0.9m)에서 멈추고(옆 성분도 0), 그보다 비스듬하면 적 방향 성분만 덜어 비껴 지나간다. 공격·패링·회피 모두 같은 규칙(동작 데이터 `bStopAtTarget`).
+- **적 앞 정지 → 벽 슬라이드 + 회피 포함 (DEC-030, 2026-11-04):** 개발자 지시로 ① 회피도 적에 막히게(`DA_AnimSet_DualBlade` Dodge `bStopAtTarget=true`), ② 정지 방식을 "이동량 전체 축소(그 자리 정지)"에서 **벽 슬라이드**(`RootMotionLimiter.SlideAroundTarget`: 정지 거리 안으로 들어가는 적 방향 성분만 덜고 옆 성분 유지 → 사선이면 비껴 지나감)로 바꿨다. 원뿔 반각 값(`RootMotionStopHalfAngle`)은 없앴다(벽은 모든 방향에서 막음). 회피는 방향을 `DodgeDirection`으로 바꾼 **뒤** 정지를 적용하도록 순서를 고쳤다(이전 순서는 정지 결과를 덮어써 회피에 효과가 없었다). **알려진 문제(시나리오 20 FAIL 2회째):** 공격 클립 루트 이동에 옆 성분이 조금 섞여 있어, 락온 없이 적에 붙어 연타하면 벽을 따라 적 둘레를 돈다(1타 뒤 적 각도 0°→−20°, 2타 뒤 −103°, 거리 0.90 유지) → 적이 옆·뒤로 가면 이후 공격은 허공으로 전진. 대응은 개발자 결정 대기(§8).
+- **정지 대상 탐색 비용 (2026-11-04 측정, 에디터 Play):** `Physics.OverlapSphereNonAlloc`(반경 1.9m, 주변 콜라이더 5개) + `TryGetComponent` = 호출당 약 1.9µs, 같은 일을 피격 영역 목록(3개) 순회로 하면 약 0.18µs. 호출은 소유자 1명이 루트 모션 동작 중 프레임당 1회뿐이라 둘 다 프레임 예산(16.6ms)의 0.01% 이하. 지금 규모에서는 바꿀 이유가 약하고, 적이 수십 이상으로 늘거나 소프트 타기팅처럼 같은 목록을 여러 곳에서 쓰게 되면 Gameplay 층 `Hurtbox` 등록 목록(OnEnable/OnDisable)으로 바꾸는 것을 제안.
+- **루트 모션 적 앞 정지 (DEC-029, 2026-11-04):** 동작 데이터 `FActionAnimation.bStopAtTarget`이 켜진 루트 이동(쌍검: Attack1~3·Heavy·Parry 켬, Dodge 끔 — 회피는 적을 지나 빠져나갈 수 있어야 함)은 매 프레임 `PlayerCombatController.LimitRootMotionNearTargets`가 주변 다른 진영 `Hurtbox`를 `OverlapSphereNonAlloc`(버퍼 16, 할당 없음)으로 찾고, 순수 함수 `RootMotionLimiter.ClampTowardTarget`으로 이동량을 줄인다. 이동 방향 원뿔(반각 60°) 안의 대상과 수평 중심 거리가 `RootMotionStopDistance`(0.9m)보다 가까워지지 않게 **방향은 유지하고 크기만** 줄이므로, 정지 거리에 닿은 뒤에는 옆으로 미끄러져 지나치지 않는다(시나리오 20 FAIL 원인 제거). 수치는 `DA_PlayerCombat`(`RootMotionStopDistance`·`RootMotionStopHalfAngle`·`RootMotionStopSearchMargin`). 거리 0.9m는 양쪽 캡슐 반경 합 0.7m + 여유이며, 칼 길이 0.84m로 이 거리에서 닿는다(10 시나리오는 1.3m에서 적중).
+- **마네킹 장착 축 (2026-11-04, DEC-028):** 손 축을 클립 자세에서 역산하던 방식 대신 **손가락 본으로 계산**한다(리그가 바뀌어도 같은 방법). 손잡이 축 = 새끼 첫마디 → 검지 첫마디(`HumanBodyBones.*LittleProximal → *IndexProximal`, 칼날은 검지 쪽), 날 방향 = 팔뚝 연장(앞), 손잡이 중심 = 손목→손가락 마디 중점의 75%. 결과(바인드 자세 기준): 오른손 `HandLocalBladeAxis=(0.274,0.071,0.959)`, `LocalEulerOffset=(0,17.3,0)`, `LocalPositionOffset=(0.082,0.013,0.018)` / 왼손 `(-0.274,-0.071,-0.959)`, `(0,194.6,0)`, `(0.082,0.013,-0.018)`. 활 슬롯도 같은 값. 옛 SK_Hero 값 `(-0.043,-0.290,-0.956)`은 폐기. `PlayerEquipment.Mount`는 손 로컬 축이 있으면 회전 전체를 손 본 기준으로 고정한다(이전에는 칼날 축 둘레 비틀림이 장착 순간 자세에 따라 달라졌음). **눈으로 쥔 모양은 확인 안 함**(왼손 칼날이 Idle에서 거의 수평으로 바깥을 향함 — 쌍검 역수/정수 파지 의도 확인 필요).
+- **쌍검 메시 재출력 반영 (2026-11-04):** 팀원 cs:16에서 `SM_Sword_DualBlade`가 칼날 +Y·손잡이 중앙 원점·0.84m로 재출력돼, 전날 넣은 `PF_Weapon_DualBlade(_OffHand)`의 Mesh 회전(90°)·오프셋을 0으로 되돌리고 `BladeBase`(0,0.12,0)·`BladeTip`(−0.088,0.774,0, 메시 최상단 정점)을 다시 잡았다.
+- **상태별 루트 모션 (DEC-025, 2026-11-03):** 이동 주체는 계속 `PlayerMotor`(CharacterController)다. 모델 Animator 오브젝트의 `AnimatorRootMotionRelay`가 `OnAnimatorMove`로 수평 이동량만 모으고(그래서 Animator가 모델을 직접 옮기지 않음), 소유자의 `PlayerCombatController.TickMotor`가 **현재 동작(`CurrentAnim`)의 세트 데이터가 루트 모션을 켠 경우에만** 배율을 곱해 `FMotorInput.RootMotionDelta`로 넘긴다. 쓰지 않는 프레임에도 꺼내 버려 다음 동작에 오래된 이동량이 섞이지 않는다. Idle·충전 중에는 항상 코드 이동. 원격 피어는 꺼내지 않으므로 움직이지 않고 NetworkTransform 위치를 따른다(이중 이동 없음). ActionSpeed로 클립을 빨리 돌려도 클립 전체가 상태 시간 안에 재생되므로 이동 거리는 클립 거리 × 배율로 일정하다. 회피는 몸이 회피 방향으로 도는 동안 클립이 정면으로 미는 문제를 피하려고 이동량의 크기만 쓰고 방향은 `DodgeDirection`이다. 피격·사망은 밀려남·날아감(최대 4m대)이 벽을 통과할 위험이 있어 꺼 두었다.
+- **무기별 애니메이션 세트 (DEC-026, 2026-11-03):** 이전에는 `PlayerAnimatorDriver.ActionClips`에 클립 이름이 하드코딩돼 이름 매칭으로 길이를 찾았다. 이제 무기 프리팹의 `WeaponDefinition.AnimationSet`(`DA_AnimSet_*`)이 컨트롤러·동작별 클립 참조·루트 모션을 가지고, 장착(`PlayerEquipment.Equipped`, 모든 피어) 때 드라이버가 적용한다. 세트가 없는 무기(활)는 드라이버의 `DefaultAnimationSet`. 트리거 이름은 `EPlayerAnimAction` 이름(Core로 이동)에서 만든다. **양손검을 붙이는 방법:** AC_Player 기반 `AnimatorOverrideController`(예: `AOC_Player_Greatsword`) + `DA_AnimSet_Greatsword` + `DA_Weapon_Greatsword` + `PF_Weapon_Greatsword`(OffHand 비움) — 코드 수정 없음. 다른 파라미터를 가진 컨트롤러는 NetworkAnimator 동기화가 깨지므로 금지(테스트가 막음).
+- **왼손 무기 (DEC-026):** `WeaponDefinition.OffHand` 프리팹을 `PlayerEquipment.OffHandSocket`(LeftHand)에 오른손과 같은 정렬 코드(`Mount`)로 붙인다. 슬롯의 `OffHandLocal*` 값으로 보정한다(지금은 0 = (왼손−왼팔뚝) 방향). 왼손 칼날 마커는 `WeaponTrace.ConfigureOffHandBlade`로 넘겨 같은 공격 창에서 함께 검사하며, 한 창에서 한 대상은 한 번만 맞는다.
+- **검 궤적:** 플레이어는 장착한 무기 프리팹의 `BladeBase→BladeTip` 선분을 쓴다(실제 보이는 검 위치). 단 생성 클립 SwordSlash는 팔을 앞으로 뻗지 않아(샘플링: 칼끝이 루트 기준 전방 0.6m까지만 나감) 실제 궤적만으로는 1m 밖의 적을 맞힐 수 없었다(스모크에서 확인). 그래서 **임시로 칼날 밑동에서 캐릭터 정면으로 1.1m 보조 캡슐**(`WeaponTrace.ForwardAssistLength`)을 함께 검사한다. **제대로 된 공격 클립이 오면 0으로 내린다.** [2026-11-03] 쌍검 클립이 연결됐지만 Play로 리치를 확인하지 않아 값은 그대로 두었다(§8). 적은 아직 구워진 검이라 손 본 + 정면 근사다.
 - **검 장착 축:** 메시의 검 정점이 손 본에 가중돼 있지 않아 메시에서 축을 뽑을 수 없었다. 가드 자세(클립 n=0.7)에서 칼날이 정면·약간 위를 보도록 손 로컬 축 `(-0.043, -0.290, -0.956)`을 역산해 슬롯 `HandLocalBladeAxis`에 넣었다. 무기 없는 모델·새 클립이 오면 같은 방법으로 다시 뽑는다.
 - **락온(DEC-011·012):** 시야각(카메라 전방 ±60°) 안 가장 가까운 적. 대상이 죽으면 시야각 안 다음 적으로 자동 전환, 없으면 해제. 거리 이탈은 해제만. 원거리 무기로 바꾸면 해제되고 T는 무시된다.
 - **전략 패턴·수치 위치(DEC-014):** 이전에는 `PlayerCombatController.TickIdle`이 `WeaponType == Ranged`로 분기하고 `HeavyCharge`/`RangedCharge` 상태를 따로 가졌다(하드코딩). 이제 무기 프리팹의 `WeaponDefinition`이 전략과 수치를 든다(B안: 슬롯 enum 팩토리 A안보다 변경 범위는 크지만 "장비가 공격을 결정"이 프리팹 교체만으로 성립하고 Phase C의 `DA_Weapon` SO로 가기 쉬움). 일반·강공격·원거리 수치는 `FPlayerCombatConfig`에서 `FMeleeWeaponConfig`/`FRangedWeaponConfig`로 옮겼고 `PF_Player`의 기존 직렬화 값은 코드 기본값과 같아 손실 없음(YAML 확인). 호스트의 배율 계산(`NetworkEnemy.ResolveMotionMultiplier`)은 반격·회피공격만 플레이어 설정에서, 나머지는 공격자의 복제된 장비 정의에서 받는다 — 클라이언트가 보낸 값이 아니라 호스트가 가진 프리팹 값이므로 판정 분리 원칙(README §3)은 유지된다. 전략은 순수 C#이라 EditMode로 검증한다(`WeaponStrategyTests`). 슬롯의 `Type` 필드는 출처를 하나로 두기 위해 제거했다.
@@ -163,11 +180,32 @@ VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE �
 - **HP 소유:** 플레이어 HP도 호스트가 쓴다. 소유자는 값이 0이 되면 사망 연출, 0→양수면 부활(디버그) 처리.
 - **배율의 출처:** 강공격 "완전 충전"은 공격자가 보고한 `bMarkCondition`으로 구분한다. 2인 협동 PvE라 수용하되 부정 보고 위험은 README §3에 기록된 대로 낮은 우선순위.
 - **적 AI:** 추적 → 사거리 안 쿨타임마다 휘두르기(패링 가능)/잡기(패링 불가) 교대. 애니메이션은 제자리, 이동은 CharacterController만. 플레이어 사망 시 가장 가까운 생존 플레이어로 대상 변경.
-- **성능:** SK_Hero는 정점 34만 개. 플레이어 2 + 적 1이면 100만 정점이 스킨된다. 개발자가 리토폴로지(1~3만)로 줄이는 것을 권한다 (VARCO Remesh는 FREE에서 막힘).
+- **성능:** [2026-11-04] SK_Mannequin은 정점 2.3만 개로 해결. (이전 기록) SK_Hero는 정점 34만 개. 플레이어 2 + 적 1이면 100만 정점이 스킨된다. 개발자가 리토폴로지(1~3만)로 줄이는 것을 권한다 (VARCO Remesh는 FREE에서 막힘).
 
 ## 6. 검증
 | 항목 | 상태 | 근거 |
 |---|---|---|
+| DEC-031 정면 정지·사선 슬라이드 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 129/129 (`RootMotionLimiterTests` 6: 먼 대상 유지·정면 정지 거리에서 멈춤·**20° 비스듬히 벽에 닿으면 옆 성분까지 0**·45° 사선이면 슬라이드·뒤 대상 무시·높이 무시) |
+| DEC-031 `/combat-smoke solo` (2026-11-04, 개발자 지시 "스모크 ㄱㄱ" = 1회 Play 승인, MPPM Player 2 접속 중 clients=2) — 10 검·11 활·40 연출 | PASS | 10: 80/90/130·충전→강공격·회피공격. 11: 강공격 250·FIRE 31.5·`ch=50` 적중·락온 규칙. 40: 큐 5종. 콘솔 Error 0, 씬 더티 없음 |
+| 〃 20 Phase B 1인 (개발자 지시로 시나리오 수정: 적 HP 5000 고정·시작 시 락온) | **PASS (⑦ 제외)** | ① 3타 `MarkPlaced cd=7.7` ② 쿨타임 중 3타 모두 적중 → `IgnoredCooldown` ③ 6초 뒤 만료 ④ 가짜 표식+완충 ×4 → 250씩, 태세 75→50→25→0 → `Groggy` ⑤ 그로기 1타 120 ⑥ 8초 뒤 100·Normal ⑧ 활 회피공격. 연타 중 적과 거리 0.90~0.98 유지(정면 정지 동작 확인) |
+| 〃 20-⑦ 활 3발 발화 | **FAIL (1회)** | 1·2발 38.4 적중, 3발째 미적중 → 발화 없음. 진단: 출발점은 적 몸 밖. 활은 전용 애니메이션 세트가 없어 쌍검 기본 세트를 쓰고, 발사 동작(Attack1 = Combo_01_1)의 루트 이동이 매 발 옆으로 밀어(출발점 z 0.44→0.51→0.61) 락온 없는 활의 조준이 적 중심에서 벗어남. 대응(활 세트 = 루트 모션 끔) 개발자 결정 대기 |
+| DEC-030 벽 슬라이드·회피 정지 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 129/129 (`RootMotionLimiterTests` 6개를 슬라이드 기준으로 교체: 먼 대상 유지·정면 정지 거리에서 멈춤·정면 벽에서 0·사선 벽에서 옆 성분 유지·뒤 대상 무시·높이 무시) |
+| DEC-030 `/combat-smoke solo` 재실행 (2026-11-04, 개발자 지시 = 1회 Play 승인; MPPM Player 2가 이미 접속돼 clients=2라 주입 대상을 `LocalClient.PlayerObject`로 고정) — 10 검 | PASS | 80/90/130, 연타 중 적과 거리 **0.90 유지**(정지 동작 확인), 적 사망 뒤에는 피격 영역이 꺼져 막지 않음, 충전→강공격, 회피공격 |
+| 〃 11 활 | PASS | 강공격 250, 활 `canLock=False`, FIRE 31.5, `ch=50` 적중, 회피공격, 검 복귀 `canLock=True` |
+| 〃 20 Phase B 1인 | **FAIL (2회째)** | 1차 3타 `MarkPlaced cd=7.6`·만료 정상, 2차부터 적중 0, 거리 1.10→4.68→…→25.56. 진단: 벽 슬라이드로 적 둘레를 돎(§5). 규칙(2회 실패 중단)에 따라 수정 보류 |
+| 〃 40 연출 | PASS | Jump·AttackHit·ParrySuccess→Counter·PerfectDodge·ItemUse 큐·사운드·이펙트 |
+| 〃 종료 | PASS | 콘솔 Error 0, 씬 더티 없음 |
+| DEC-029 적 앞 정지 (2026-11-04): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 129/129 (새 `RootMotionLimiterTests` 6: 먼 대상 유지·정지 거리에서 정확히 멈춤·정지 거리 안에서 0(옆 미끄러짐 없음)·뒤 대상 무시·원뿔 밖 무시·높이 무시) |
+| DEC-029: `/combat-smoke solo` 재실행 (시나리오 20 재검증) | NOT RUN | Play 진입 승인 대기 |
+| DEC-028 마네킹 교체 (2026-11-04): 컴파일·EditMode·참조 | PASS | 콘솔 Error 0, EditMode 123/123, PF_Player·PF_Enemy 끊긴 참조 0(교체 시 옛 모델 Transform을 가리키던 참조 15개를 Humanoid 본 대응으로 재연결) |
+| DEC-028 `/combat-smoke solo` (2026-11-04, 개발자 지시 "AI가 1인스모크까지" = 1회 Play 승인) — 시나리오 10 검 | PASS | `ForwardAssistLength=0`(보조 캡슐 없음)으로 1.3m에서 80/90/130 적중(300→220→130→0), 1타 중 클릭 무시, 3타 `m=True`, 3타 뒤 클릭 → 1타, `Charging→HeavyAttack`, 회피 중 클릭 → `DodgeAttack`. 실제 칼날 궤적만으로 적중 |
+| 〃 시나리오 11 활 | PASS | 락온 → 완충 강공격 250(300→50), 활 `RangedWeaponStrategy canLock=False`, `FIRE v=31.5`, `ch=50` 적중 → 0, 활 회피공격, 검 복귀 `canLock=True` |
+| 〃 시나리오 20 Phase B 1인 | **FAIL** | 1차 3타 표식 `MarkPlaced cd=7.6`·6초 뒤 만료까지는 기대대로. 이후 적중 0 — 플레이어-적 거리가 1.30→1.96→6.85→…→27.95m로 벌어짐. 진단: 공격 루트 이동(1타 1.48m, 클립 평균 속도 +Z = 방향 정상)이 락온 없이 연속되면 적 캡슐 옆으로 미끄러져 지나친 뒤 계속 전진. 적 앞 1.3m 단타는 0.77m에서 충돌로 멈춤(정상), 동작 뒤 잔여 미끄러짐 0. 코드 결함이 아니라 루트 모션 설계 선택(목표 근처 정지) 문제라 재시도하지 않고 개발자 결정 대기 |
+| 〃 시나리오 40 연출 | PASS | Jump·AttackHit(−80)·ParrySuccess→Counter(120)·PerfectDodge·ItemUse(물약 2→1, HP 45−40+30=35) 큐·사운드·이펙트 모두 발생 |
+| 〃 종료 | PASS | 콘솔 Error 0, 종료 후 씬 더티 없음, Player 2 미실행 |
+| DEC-025·026·027 (2026-11-03): 컴파일 | PASS | 콘솔 Error 0 |
+| DEC-025·026·027: EditMode 전체 | PASS 123/123 | `run_tests` (기존 119 + 새 `AnimationSetDataTests` 4: AC_Player 트리거·상태 = 열거 이름, 세트 클립 = 상태 Motion·배율>0, 무기 프리팹 수치·왼손 마커, PF_Player 세트·릴레이·왼손 소켓 참조) |
+| DEC-025·026: Play (루트 이동 체감·쌍검 장착 위치·왼손 칼날 판정·2인 동기화) | NOT RUN | Play 진입 승인 없음. 개발자 체크리스트는 결과 보고에 첨부 |
 | 컴파일 | PASS | 콘솔 Error 0 (스모크 중 NRE 1건 발견 → 수정 후 0) |
 | EditMode (AssemblyLayout 6 + DamageFormula 8 + WeaponStrategy 14 + Phase B 규칙 코어 50) | PASS 78/78 | `run_tests` (2026-10-31, Phase B 이후). 콘솔 Error 0 |
 | Phase B 호스트 연결 1인 스모크 (2026-10-31, 개발자 승인 5회차, 협동 완성은 호스트 규칙 상태에 가짜 플레이어 표식을 직접 넣어 검증) | PASS (부분) | 오행 `Earth`·주스킬 `Ranged` 동기화. 검 3타(m=True) → `MarkPlaced`, `MarkOwner=0`, 태세 100 유지, 쿨타임 7.6s. 쿨타임 중 3타 → `IgnoredCooldown`(표식 유지). 6초 뒤 표식 만료 `MarkOwner=-1`, 쿨타임은 계속. 가짜 표식 + 완충 강공격(ch=100) ×4 → `CoopCompleted` 태세 100→75→50→25→0 → `Groggy`(행동 정지). 그로기 중 1타 피해 120(=80×1.5, 상태 배율 적용). 8초 뒤 `Normal`·태세 100 복구. 활 3발(20%) → 호스트 `EmberTracker` 발화(`ign=True`), 클라이언트 보고 m=False여도 호스트가 `MarkPlaced` 처리, 직접 피해 38.4(=100×0.32×1.2 토 특화), 틱 24/s×5. 활 회피 중 클릭 → `DodgeAttack`. 콘솔 Error 0, 종료 후 씬 더티 없음. 미확인: 실제 2인 협동(완성자 쿨타임 비소모·두 명 주스킬 보너스 37.5)·클라이언트 화면의 HUD 표식 표시 |
@@ -210,7 +248,13 @@ VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE �
 9. **DEC-014 리팩터 동작 동일성:** 검으로 탭 3연타(후딜 뒤 유예 안 재입력), 홀드 강공격(충전 HUD %), 활로 당기기·발사·화살 적중 피해, 활 장착 시 락온 해제·T 무시, 회피 직후 공격(검만 회피공격), 2에서 다른 피어 화면의 화살 연출. 콘솔 Error 0.
 
 ## 8. 미해결·다음 단계
-- **클립 다운로드** (VARCO 한도 초과): 한도가 풀리면 §4 절차로 교체. 그때까지 Idle/Run은 정지 자세.
+- ~~**[2026-11-03] SK_Hero 교체**~~: 2026-11-04 SK_Mannequin으로 교체·삭제 완료(DEC-028).
+- **[2026-11-04] 루트 모션 목표 근처 정지:** DEC-029(정지) → DEC-030(벽 슬라이드·회피 포함) → DEC-031(정면 정지·사선 슬라이드). 시나리오 20 Play 재검증 대기. 남은 선택지: 공격 시작 시 가까운 적으로 회전(소프트 타기팅)은 미채택.
+- **[2026-11-04] 활 애니메이션 세트 없음:** 활은 쌍검 기본 세트를 그대로 써서 발사 때 쌍검 1타 동작·루트 이동이 재생된다(시나리오 20-⑦ FAIL 원인 추정). 제안: `DA_AnimSet_Bow`(AC_Player 그대로, 모든 동작 루트 모션 끔)를 만들어 `PF_Weapon_Bow`에 연결 — 데이터만 추가. 활 전용 클립이 오면 그 세트에 Override 컨트롤러를 붙인다.
+- **[2026-11-04] 쥔 모양 육안 확인:** 손가락 본 기반 장착 축은 수치로만 확인. 왼손 칼날 방향(역수 파지 여부)·손잡이 위치를 Game View로 확인 필요. 적은 무기 메시 없이 손 본 + 정면 근사 판정(맨손으로 보임).
+- **[2026-11-03] 쌍검 Play 검증·조정 (NOT RUN):** 루트 이동 거리·배율(회피 ×0.74), 쌍검 손 위치·방향(`HandLocalBladeAxis`는 옛 SwordSlash 가드 자세 기준), 왼손 칼날 방향, `ForwardAssistLength` 0 가능 여부, 칼 길이 0.28m가 의도인지(원본 축척 1:1).
+- **[2026-11-03] 아직 연결 안 한 쌍검 클립:** 락온 스트레이프(2D 블렌드 트리·이동 방향 파라미터 필요), 방향별 구르기, 반격 전용 트리거(ParryCounter 합성 클립), 다운·기상. 추가 시 `EPlayerAnimAction`·AC_Player 상태·세트 항목을 함께 늘린다(테스트가 어긋남을 잡는다).
+- ~~**클립 다운로드** (VARCO 한도 초과)~~: 쌍검 세트로 대체(2026-11-03).
 - **비무장 캐릭터·검 에셋 교체 (2026-10-30, 개발자 지시 "VARCO로 검 없는 캐릭터와 검을 따로 생성")**: 현재 `SK_Hero.fbx`는 검이 몸 앞에 가로로 박힌 단일 메시(연결 요소 분석: 본체 342,500정점 1덩어리, 검 정점은 Head·RightUpLeg 본에 가중)라 임포트 설정으로는 뗄 수 없다. VARCO 플로우 `09c5103c-2f2d-4f31-81e5-9803aaa42785`에 생성 완료(440포인트): ① 기존 캐릭터 이미지에서 검을 지운 T포즈 이미지(EditImage `59945d1b…`) → Generate3D `4becf6ea…`(task `970d6f22-c487-4594-bd96-b72ef0679c72`) → Rig humanoid `e0e661ad…`(task `2c8e6e8d-847f-44ea-82a7-162ec6a02c70`), ② 검 단독 이미지(GenerateImage `6a83429b…`) → Generate3D `19624d18…`(task `8913ef0e-5031-466f-9e90-817b9b361d12`). FREE 플랜이라 MCP 경로 3D 다운로드(fbx/glb)는 "Download limit reached or plan unavailable"로 막힘 → 웹 에디터(3d.varco.ai)에서 내려받아야 한다. 받은 뒤 절차: 리그 FBX → `Assets/Art/Characters/Hero/Models/SK_Hero_Unarmed.fbx`(Humanoid, 머티리얼·텍스처 추출은 §4 절차), 검 FBX → `Assets/Art/Weapons/Sword/`(새 폴더, 승인 필요) → `PF_Player`의 `SK_Hero` 자식을 새 모델로 교체(1.75배, Animator 아바타·`AC_Player`, `NetworkAnimator.Animator`, `PlayerEquipment.HandSocket/ForeArmReference`, `WeaponTrace.BladeBase/BladeDirectionReference`를 새 `RightHand`/`RightForeArm`로 재연결) → `PF_Weapon_Sword`의 프리미티브(Blade/Guard/Grip)를 검 메시로 바꾸고 `BladeBase`/`BladeTip` 마커를 메시 길이에 맞춰 재배치, `HandLocalBladeAxis`와 `ForwardAssistLength` 재도출(새 리그는 손 본 축이 다를 수 있음).
 - **Phase B 규칙 코어 (2026-10-31 구현 완료):** `Combat.Core`의 `CoopMarkRules`·`EnemyRuleState`·`MarkCooldownTracker`·`EmberTracker`·`SajuRules`·`ParryRules`·`PostureFormula`·`FCoopRuleConfig`를 `NetworkEnemy`가 호출. EditMode 17항목 PASS. Play·2인 검증 NOT RUN. 남은 것: §5.2 협동 특화 효과(수치 미정), 표식·발화 연출, 클라이언트 HUD의 쿨타임 표시(지금은 호스트만).
 - **Phase C (2026-11-01 구현 완료, DEC-017):** 수치 클래스 4개(`FPlayerCombatConfig`·`FEnemyCombatConfig`·`FMeleeWeaponConfig`·`FRangedWeaponConfig`)를 `Assets/Scripts/Combat/Data/`(`ProjectEXO.Combat.Data`)로 옮기고 ScriptableObject 래퍼 `PlayerCombatData`·`EnemyCombatData`·`MeleeWeaponData`·`RangedWeaponData`를 추가했다. 에셋은 `Assets/Data/Combat/DA_PlayerCombat`·`DA_Enemy_TrainingBoss`(StopDistance 1.3)·`DA_Weapon_Sword`·`DA_Weapon_Bow`. `PlayerCombatController`·`EnemyBrain`·`MeleeWeaponDefinition`·`RangedWeaponDefinition`의 인라인 설정 필드는 제거하고 `Data` 참조로 바꿨다(에셋이 비면 코드 기본값 + Error 로그). `FCoopRuleConfig`는 `FEnemyCombatConfig.Rules`에 중첩된 채 적 에셋 안에 있다(보스/잡몹별로 다르게 둘 수 있음). Networking asmdef에 `ProjectEXO.Combat.Data` 참조 추가. 남은 것: 기획자 입력용 인스펙터 정리, 적 종류별 에셋 추가.
@@ -218,6 +262,13 @@ VARCO 3D에서 같은 리그로 아래 10개를 생성 완료했으나 **FREE �
 - **연출:** 히트스톱·이펙트·사운드 없음. 적 경직 애니메이션은 Hit 자리 표시자.
 
 ## 변경 이력
+- 2026-11-04: `/combat-smoke solo` 재실행 — 시나리오 20 수정(적 HP 5000·시작 시 락온, 개발자 지시), 10·11·20 스크립트가 호스트 자신의 플레이어를 고르도록 수정. 20은 ⑦(활 발화) 외 PASS, ⑦ FAIL(활이 쌍검 루트 이동 사용). 코드 변경 없음.
+- 2026-11-04 (DEC-031): 적 앞 정지를 "정면 정지·사선 슬라이드"로 변경(`RootMotionHeadOnAngle` 30°). 결정 로그를 카테고리 파일(`Docs/AI/Decisions/`)로 분리하면서 로컬 결정 DEC-023~028을 DEC-025~030으로 재번호(서버 cs:17의 DEC-023·024와 충돌 회피). EditMode 129/129, Play NOT RUN.
+- 2026-11-04 (DEC-030): 적 앞 정지를 벽 슬라이드로 변경·회피 포함·원뿔 반각 삭제·회피 정지 적용 순서 수정. `/combat-smoke solo` 10·11·40 PASS, 20 FAIL 2회째(적 둘레 회전) → 결정 대기. 오버랩 비용 측정 기록.
+- 2026-11-04 (DEC-029): 루트 모션 적 앞 정지(`RootMotionLimiter`, `LimitRootMotionNearTargets`, `FActionAnimation.bStopAtTarget`, `DA_PlayerCombat` 정지 수치 3개). EditMode 129/129 PASS, Play 재검증 NOT RUN.
+- 2026-11-04 (DEC-028): SK_Hero → SK_Mannequin 교체(PF_Player·PF_Enemy, 참조 15개 재연결, 적 붉은 톤 머티리얼), SK_Hero.fbx·씬의 SK_Hero 인스턴스 삭제, 손가락 본 기반 장착 축·`Mount` 손 기준 고정, 쌍검 메시 재출력 반영, `ForwardAssistLength` 1.1→0. 팀원 cs:15·16의 이 문서 변경을 로컬 수정본에 병합. `/combat-smoke solo`: 10·11·40 PASS, 20 FAIL(루트 모션 목표 지나침).
+- 2026-11-03 (3차, DEC-025·026·027): 상태별 루트 모션(`AnimatorRootMotionRelay`), 무기별 애니메이션 세트(`PlayerAnimationSetData`, `DA_AnimSet_DualBlade`), 왼손 무기(`OffHandSocket`·`ConfigureOffHandBlade`), AC_Player/AC_Enemy 쌍검 클립 연결, `PF_Weapon_DualBlade`(+OffHand)·`DA_Weapon_DualBlade`로 교체, `PF_Weapon_Sword`·`A_Hero_SwordSlash.fbx` 삭제, 적 공격 클립 직접 참조. EditMode 123/123 PASS, Play NOT RUN.
+- 2026-11-03 (2차): 쌍검 세트 체크인(cs:14) 반영, 클립 카탈로그 `Hero_DualBlade_Clips.md` 링크 추가.
 - 2026-11-03: 쌍검 애니메이션 세트 128개·공용 아바타·쌍검 무기 메시를 §4 규칙대로 추가(`Art/Characters/Hero/Models/DualBlade/`, `Art/Weapons/Sword/`). 코드·프리팹·컨트롤러 변경 없음, 체크인 전.
 - 2026-11-01 (18차): 사망·부활·체크포인트 2인 스모크 PASS (`Respawn_Checkpoint.md` §6). MPPM 클론이 메인의 Play에 동기화되지 않은 경우가 있어 클론 인스턴스에서 직접 Play를 시작하는 절차를 `/combat-smoke`에 추가.
 - 2026-11-01 (17차, DEC-018): 사망·부활·체크포인트 구현(`Respawn_Checkpoint.md`). `NetworkPlayer`에 RespawnPosition·ReviveProgress, `NetworkEnemy.CheckpointIndexOnDeath`, 씬에 `PartyRespawnManager`·체크포인트 2개. 디버그 부활 버튼은 체크포인트 경로로. EditMode 90/90. Play NOT RUN.

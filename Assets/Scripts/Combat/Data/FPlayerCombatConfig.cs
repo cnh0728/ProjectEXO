@@ -52,6 +52,20 @@ namespace ProjectEXO.Combat.Data
         [Header("피격 [임시]")]
         public float HitStunDuration = 0.45f;
 
+        [Header("루트 모션 적 앞 정지 [임시] — 2026-11-04 추가, DEC-029")]
+        /// <summary>
+        /// 동작 데이터가 bStopAtTarget을 켠 루트 이동(공격·패링·회피)은 적과의 수평 중심 거리가 이 값보다 가까워지지 않는다.
+        /// [2026-11-04 변경] 벽 슬라이드: 정면이면 멈추고, 사선이면 이 반지름의 원을 따라 비껴 지나간다. 앞쪽 원뿔 반각 값은 없앴다.
+        /// </summary>
+        public float RootMotionStopDistance = 0.9f;
+        /// <summary>
+        /// [2026-11-04 추가] 정면 기준 각도(도, DEC-031). 이동 방향과 적 방향 사이 각이 이 값 이내면 그 자리에서 멈추고,
+        /// 이보다 비스듬하면 적 둘레를 따라 비껴 지나간다(슬라이드).
+        /// </summary>
+        public float RootMotionHeadOnAngle = 30f;
+        /// <summary>정지 판정에 쓸 적 탐색 반경 여유(m). 정지 거리 + 이번 프레임 이동량 + 이 값 안의 피격 영역만 본다.</summary>
+        public float RootMotionStopSearchMargin = 0.5f;
+
         [Header("조준 [임시]")]
         /// <summary>[2026-10-30 추가] 락온 대상 조준 방향을 구할 때의 눈높이 (이전 RangedLaunchHeight 역할 중 무기 무관 부분).</summary>
         public float AimOriginHeight = 1.4f;

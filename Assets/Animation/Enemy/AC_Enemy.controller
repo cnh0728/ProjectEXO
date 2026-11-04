@@ -21,7 +21,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+  m_Motion: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
   m_Tag: 
   m_SpeedParameter: ActionSpeed
   m_MirrorParameter: 
@@ -47,7 +47,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+  m_Motion: {fileID: 8993902097722301239, guid: c5500983ab95e6046ac00bff6e38c28c, type: 3}
   m_Tag: 
   m_SpeedParameter: ActionSpeed
   m_MirrorParameter: 
@@ -74,7 +74,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+  m_Motion: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
   m_Tag: 
   m_SpeedParameter: ActionSpeed
   m_MirrorParameter: 
@@ -101,7 +101,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+  m_Motion: {fileID: 8993902097722301239, guid: 4bed3ac0d40915d4db85061decd8789a, type: 3}
   m_Tag: 
   m_SpeedParameter: ActionSpeed
   m_MirrorParameter: 
@@ -372,7 +372,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Groggy
-  m_Speed: 0.0001
+  m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 2440878679364822406}
@@ -385,7 +385,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+  m_Motion: {fileID: 8993902097722301239, guid: 1ae8fe0eac1028e458fe4d3b3ff4fe84, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -400,18 +400,18 @@ BlendTree:
   m_Name: Locomotion
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: cc4be1785e450ad4b89576ebe3036655, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 0.0001
+    m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 1827226128182048838, guid: 4476d5c6199a2f64badfa19fe66e95c8, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 5ced88d7ff19fbf4a89d72b026e66400, type: 3}
     m_Threshold: 1
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 0.0001
+    m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0

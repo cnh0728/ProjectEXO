@@ -38,4 +38,7 @@ MonoBehaviour:
     bAllowDodgeCancelInRecovery: 0
     bAllowParryCancelInRecovery: 0
     HitStunDuration: 0.45
+    RootMotionStopDistance: 0.9
+    RootMotionHeadOnAngle: 30
+    RootMotionStopSearchMargin: 0.5
     AimOriginHeight: 1.4

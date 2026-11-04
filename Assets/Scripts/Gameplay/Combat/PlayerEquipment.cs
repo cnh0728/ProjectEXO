@@ -22,6 +22,12 @@ namespace ProjectEXO.Gameplay
         /// 생성 클립의 가드 자세에서 칼날이 정면을 보도록 역산한 값을 넣는다 (Combat_Spike.md §5).
         /// </summary>
         public Vector3 HandLocalBladeAxis;
+
+        // [2026-11-03 추가] 왼손 무기(쌍검) 장착 보정 (DEC-026). 왼손 프리팹은 무기 정의(WeaponDefinition.OffHand)가 정한다.
+        public Vector3 OffHandLocalPositionOffset;
+        public Vector3 OffHandLocalEulerOffset;
+        /// <summary>왼손 본 로컬 공간의 칼날 축. 0이면 (왼손 − 왼팔뚝) 방향.</summary>
+        public Vector3 OffHandLocalBladeAxis;
         // [2026-11-04 추가] 이 슬롯이 어떤 아이템(DA_Item_*)의 무기인지. 공유 인벤토리 보유 여부 = 장착 가능 여부 (DESIGN-GAMEPLAY-INV-001 §5).
         // 아이템 → 무기 방향 참조는 Combat.Data가 Gameplay를 볼 수 없어서 슬롯 쪽이 아이템을 가리킨다.
         public ProjectEXO.Combat.Data.ItemData Item;
@@ -32,15 +38,20 @@ namespace ProjectEXO.Gameplay
     /// 손 소켓(오른손 본)에 슬롯의 무기 프리팹을 붙이고 <see cref="WeaponTrace"/>에 칼날 마커를 넘긴다.
     /// 무기 방향은 장착 순간의 (손 − 팔뚝) 방향을 +Y(칼날)로 삼아 맞춘다. 생성 리그마다 손 본 축이 달라 본 축에 의존하지 않기 위함이다.
     /// 어떤 슬롯을 들었는지는 소유자가 정하고 Networking이 모든 피어에 Equip을 호출한다.
+    /// [2026-11-03 변경] 무기 정의가 왼손 프리팹을 주면(쌍검) 왼손 소켓에도 붙이고 그 칼날을 판정에 더한다. 양손검·한 손 무기는 왼손을 비운다 (DEC-026).
     /// </summary>
     public sealed class PlayerEquipment : MonoBehaviour
     {
         [SerializeField] private Transform HandSocket;
         [SerializeField] private Transform ForeArmReference;
+        // [2026-11-03 추가] 왼손 소켓 (HumanBodyBones.LeftHand / LeftLowerArm). 비어 있으면 왼손 무기를 붙이지 않는다.
+        [SerializeField] private Transform OffHandSocket;
+        [SerializeField] private Transform OffHandForeArmReference;
         [SerializeField] private WeaponTrace Weapon;
         [SerializeField] private FWeaponSlot[] Slots = Array.Empty<FWeaponSlot>();
 
         private GameObject CurrentInstance;
+        private GameObject OffHandInstance;
         private Transform MuzzleMarker;
 
         public int CurrentSlot { get; private set; } = -1;
@@ -98,6 +109,12 @@ namespace ProjectEXO.Gameplay
                 CurrentDefinition = null;
             }
 
+            if (OffHandInstance != null)
+            {
+                Destroy(OffHandInstance);
+                OffHandInstance = null;
+            }
+
             FWeaponSlot Slot = Slots[Index];
             CurrentSlot = Index;
 
@@ -114,31 +131,8 @@ namespace ProjectEXO.Gameplay
                     Debug.LogError($"[PlayerEquipment] '{Slot.Prefab.name}'에 WeaponDefinition이 없습니다. 공격이 비활성화됩니다.", this);
                 }
 
-                // 칼날(+Y)을 손이 뻗은 방향에 맞춘다. 이후에는 손 본의 자식이라 애니메이션을 그대로 따른다.
-                Vector3 Along;
-                if (Slot.HandLocalBladeAxis.sqrMagnitude > 0.0001f)
-                {
-                    // [2026-10-30 변경] 슬롯이 손 로컬 축을 지정하면 그 축을 쓴다 (장착 자세와 무관하게 일정)
-                    Along = HandSocket.TransformDirection(Slot.HandLocalBladeAxis.normalized);
-                }
-                else
-                {
-                    Along = ForeArmReference != null ? HandSocket.position - ForeArmReference.position : HandSocket.forward;
-                }
-
-                if (Along.sqrMagnitude < 0.0001f)
-                {
-                    Along = HandSocket.forward;
-                }
-
-                CurrentInstance.transform.rotation = Quaternion.FromToRotation(Vector3.up, Along.normalized) * Quaternion.Euler(Slot.LocalEulerOffset);
-                CurrentInstance.transform.position = HandSocket.position + CurrentInstance.transform.rotation * Slot.LocalPositionOffset;
-                // 모델 루트가 확대(1.75배)돼 있어도 무기 프리팹은 미터 단위 그대로 보이게 부모 스케일을 상쇄한다
-                Vector3 ParentScale = HandSocket.lossyScale;
-                CurrentInstance.transform.localScale = new Vector3(
-                    ParentScale.x != 0f ? 1f / ParentScale.x : 1f,
-                    ParentScale.y != 0f ? 1f / ParentScale.y : 1f,
-                    ParentScale.z != 0f ? 1f / ParentScale.z : 1f);
+                // [2026-11-03 변경] 손 정렬은 왼손과 같은 코드를 쓰도록 Mount로 뺐다
+                Mount(CurrentInstance.transform, HandSocket, ForeArmReference, Slot.HandLocalBladeAxis, Slot.LocalPositionOffset, Slot.LocalEulerOffset);
 
                 foreach (Transform Child in CurrentInstance.GetComponentsInChildren<Transform>(true))
                 {
@@ -148,13 +142,73 @@ namespace ProjectEXO.Gameplay
                 }
             }
 
+            // [2026-11-03 추가] 왼손 무기 (쌍검)
+            Transform OffHandBase = null;
+            Transform OffHandTip = null;
+            GameObject OffHandPrefab = CurrentDefinition != null ? CurrentDefinition.OffHand : null;
+            if (OffHandPrefab != null && OffHandSocket != null)
+            {
+                OffHandInstance = Instantiate(OffHandPrefab, OffHandSocket);
+                OffHandInstance.name = OffHandPrefab.name;
+                Mount(OffHandInstance.transform, OffHandSocket, OffHandForeArmReference, Slot.OffHandLocalBladeAxis, Slot.OffHandLocalPositionOffset, Slot.OffHandLocalEulerOffset);
+                FindBladeMarkers(OffHandInstance.transform, out OffHandBase, out OffHandTip);
+            }
+            else if (OffHandPrefab != null)
+            {
+                Debug.LogError($"[PlayerEquipment] '{OffHandPrefab.name}' 왼손 무기를 붙일 OffHandSocket이 비어 있습니다.", this);
+            }
+
             if (Weapon != null)
             {
                 Weapon.ConfigureBlade(BladeBase != null ? BladeBase : HandSocket, BladeTip, Slot.BladeRadius);
+                Weapon.ConfigureOffHandBlade(OffHandBase, OffHandTip);
             }
 
             Equipped?.Invoke(Index);
             return true;
+        }
+
+        /// <summary>
+        /// 칼날(+Y)을 손이 뻗은 방향에 맞춘다. 이후에는 손 본의 자식이라 애니메이션을 그대로 따른다.
+        /// 슬롯이 손 로컬 축을 지정하면 그 축을, 아니면 (손 − 팔뚝) 방향을 쓴다.
+        /// </summary>
+        private static void Mount(Transform Instance, Transform Socket, Transform ForeArm, Vector3 HandLocalAxis, Vector3 PositionOffset, Vector3 EulerOffset)
+        {
+            if (HandLocalAxis.sqrMagnitude > 0.0001f)
+            {
+                // [2026-11-04 변경] 손 로컬 축이 있으면 회전 전체를 손 본 기준으로 고정한다. 이전에는 월드 기준 FromTo라 칼날 축 둘레 비틀림이
+                // 장착 순간의 손 자세에 따라 달라졌다. 이제 EulerOffset(칼날 축 둘레 비틀림)이 자세와 무관하게 같은 결과를 낸다.
+                Instance.rotation = Socket.rotation * Quaternion.FromToRotation(Vector3.up, HandLocalAxis.normalized) * Quaternion.Euler(EulerOffset);
+            }
+            else
+            {
+                Vector3 Along = ForeArm != null ? Socket.position - ForeArm.position : Socket.forward;
+                if (Along.sqrMagnitude < 0.0001f)
+                {
+                    Along = Socket.forward;
+                }
+
+                Instance.rotation = Quaternion.FromToRotation(Vector3.up, Along.normalized) * Quaternion.Euler(EulerOffset);
+            }
+
+            Instance.position = Socket.position + Instance.rotation * PositionOffset;
+            // 모델 루트가 확대(1.75배)돼 있어도 무기 프리팹은 미터 단위 그대로 보이게 부모 스케일을 상쇄한다
+            Vector3 ParentScale = Socket.lossyScale;
+            Instance.localScale = new Vector3(
+                ParentScale.x != 0f ? 1f / ParentScale.x : 1f,
+                ParentScale.y != 0f ? 1f / ParentScale.y : 1f,
+                ParentScale.z != 0f ? 1f / ParentScale.z : 1f);
+        }
+
+        private static void FindBladeMarkers(Transform Root, out Transform BladeBase, out Transform BladeTip)
+        {
+            BladeBase = null;
+            BladeTip = null;
+            foreach (Transform Child in Root.GetComponentsInChildren<Transform>(true))
+            {
+                if (Child.name == "BladeBase") BladeBase = Child;
+                else if (Child.name == "BladeTip") BladeTip = Child;
+            }
         }
     }
 }

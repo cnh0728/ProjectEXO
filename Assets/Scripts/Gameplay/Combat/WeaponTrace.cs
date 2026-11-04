@@ -18,6 +18,9 @@ namespace ProjectEXO.Gameplay
 
         [SerializeField] private Transform BladeBase;
         [SerializeField] private Transform BladeTip;
+        // [2026-11-03 추가] 왼손 칼날 (쌍검, DEC-026). 장비가 무기 정의의 왼손 프리팹 마커로 채운다. 둘 다 있을 때만 검사한다.
+        [SerializeField] private Transform OffHandBladeBase;
+        [SerializeField] private Transform OffHandBladeTip;
         [SerializeField] private Transform BladeDirectionReference;
         [SerializeField] private Transform OwnerRoot;
         [SerializeField] private ECombatTeam OwnerTeam = ECombatTeam.Player;
@@ -61,6 +64,13 @@ namespace ProjectEXO.Gameplay
             BladeRadius = InRadius;
         }
 
+        /// <summary>[2026-11-03 추가] 왼손 칼날 선분. null이면 왼손 판정을 끈다 (한 손·양손 무기).</summary>
+        public void ConfigureOffHandBlade(Transform InBase, Transform InTip)
+        {
+            OffHandBladeBase = InBase;
+            OffHandBladeTip = InTip;
+        }
+
         public void BeginWindow(uint InInstanceId, bool bInParryable)
         {
             CurrentInstanceId = InInstanceId;
@@ -84,6 +94,12 @@ namespace ProjectEXO.Gameplay
 
             GetBlade(out Vector3 Start, out Vector3 End);
             OverlapSegment(Start, End);
+
+            // 같은 공격 창 안에서는 두 칼날이 같은 대상을 한 번만 맞힌다 (HitThisWindow 공유)
+            if (OffHandBladeBase != null && OffHandBladeTip != null)
+            {
+                OverlapSegment(OffHandBladeBase.position, OffHandBladeTip.position);
+            }
 
             if (BladeTip != null && ForwardAssistLength > 0f)
             {
@@ -160,6 +176,10 @@ namespace ProjectEXO.Gameplay
             Gizmos.DrawWireSphere(Start, BladeRadius);
             Gizmos.DrawWireSphere(End, BladeRadius);
             Gizmos.DrawLine(Start, End);
+            if (OffHandBladeBase != null && OffHandBladeTip != null)
+            {
+                Gizmos.DrawLine(OffHandBladeBase.position, OffHandBladeTip.position);
+            }
         }
     }
 }

@@ -119,6 +119,7 @@ namespace ProjectEXO.Gameplay
 
         private EPlayerActionState State;
         private float StateStartTime;
+        private EPlayerAnimAction CurrentAnim;
 
         // [2026-10-30 추가] 장비가 준 전략과 현재 재생 중인 액션 사양 (DEC-014)
         private IWeaponStrategy Strategy;
@@ -134,6 +135,8 @@ namespace ProjectEXO.Gameplay
         private float HitStunUntil;
         private float LastStaminaSpendTime = float.NegativeInfinity;
         private uint LastJudgedIncomingId;
+        // [2026-11-04 추가] 루트 모션 적 앞 정지용 겹침 버퍼 (핫패스 할당 없음, DEC-029)
+        private readonly Collider[] StopQueryBuffer = new Collider[16];
         private float LastTickTime;
 
         // [2026-11-01 추가] 에셋이 비어 있으면 기본값으로 동작하되 한 번 경고한다 (수치 출처는 에셋 하나로 유지)
@@ -395,7 +398,7 @@ namespace ProjectEXO.Gameplay
             bWindowOpened = false;
             bWindowClosed = false;
             ChangeState(Spec.State, Time);
-            AnimatorDriver?.PlayAction(Spec.Anim, Spec.TotalDuration);
+            PlayAnim(Spec.Anim, Spec.TotalDuration);
         }
 
         private void TickAction(float Time, in FCombatInput Input)
@@ -453,7 +456,7 @@ namespace ProjectEXO.Gameplay
         private void EnterParry(float Time)
         {
             ChangeState(EPlayerActionState.Parry, Time);
-            AnimatorDriver?.PlayAction(EPlayerAnimAction.Parry, Config.ParryWindow + Config.ParryRecovery);
+            PlayAnim(EPlayerAnimAction.Parry, Config.ParryWindow + Config.ParryRecovery);
         }
 
         private void EnterDodge(float Time, in FCombatInput Input)
@@ -469,7 +472,7 @@ namespace ProjectEXO.Gameplay
             bPreciseDodgeHappened = false;
             bDodgeAttackQueued = false;
             ChangeState(EPlayerActionState.Dodge, Time);
-            AnimatorDriver?.PlayAction(EPlayerAnimAction.Dodge, Config.DodgeDuration);
+            PlayAnim(EPlayerAnimAction.Dodge, Config.DodgeDuration);
         }
 
         private void OnDodgeFinished(float Time)
@@ -520,7 +523,7 @@ namespace ProjectEXO.Gameplay
             Strategy?.CancelPending();
             HitStunUntil = Time + Config.HitStunDuration;
             ChangeState(EPlayerActionState.HitStun, Time);
-            AnimatorDriver?.PlayAction(EPlayerAnimAction.Hit, Config.HitStunDuration);
+            PlayAnim(EPlayerAnimAction.Hit, Config.HitStunDuration);
         }
 
         private void EnterDead(float Time)
@@ -529,14 +532,55 @@ namespace ProjectEXO.Gameplay
             Strategy?.CancelPending();
             Targeting?.Clear();
             ChangeState(EPlayerActionState.Dead, Time);
-            AnimatorDriver?.PlayAction(EPlayerAnimAction.Death, 0f);
+            PlayAnim(EPlayerAnimAction.Death, 0f);
         }
 
         private void ChangeState(EPlayerActionState NewState, float Time)
         {
             State = NewState;
             StateStartTime = Time;
+            CurrentAnim = EPlayerAnimAction.None; // [2026-11-03 추가] 새 상태가 재생하는 동작만 루트 모션 대상이 된다
             StateChanged?.Invoke(NewState);
+        }
+
+        /// <summary>
+        /// [2026-11-04 추가] 루트 이동이 적(다른 진영 피격 영역)의 정지 거리 안으로 들어가지 않게 한다 (DEC-029).
+        /// [2026-11-04 변경] 벽 슬라이드: 적 방향 성분만 덜어 내고 옆 성분은 남겨 사선이면 비껴 지나간다. 앞쪽 원뿔 판정은 없앴다(벽은 모든 방향에서 막는다).
+        /// [2026-11-04 변경] DEC-031: 정면(RootMotionHeadOnAngle 이내)이면 그 자리 정지, 사선이면 슬라이드.
+        /// 거리·탐색 여유는 DA_PlayerCombat, 적용 여부는 동작 데이터(bStopAtTarget). 여러 적이면 차례로 덜어 낸다.
+        /// </summary>
+        private Vector3 LimitRootMotionNearTargets(Vector3 Delta)
+        {
+            float Step = Delta.magnitude;
+            if (Step < 0.00001f)
+            {
+                return Delta;
+            }
+
+            FPlayerCombatConfig Cfg = Config;
+            float Radius = Cfg.RootMotionStopDistance + Step + Cfg.RootMotionStopSearchMargin;
+            float CosHeadOn = Mathf.Cos(Cfg.RootMotionHeadOnAngle * Mathf.Deg2Rad); // [2026-11-04 추가] DEC-031 정면 기준 각도
+            ECombatTeam OwnTeam = OwnHurtbox != null ? OwnHurtbox.CombatTeam : ECombatTeam.Player;
+            int Count = Physics.OverlapSphereNonAlloc(transform.position, Radius, StopQueryBuffer, ~0, QueryTriggerInteraction.Collide);
+            for (int I = 0; I < Count; I++)
+            {
+                Collider Candidate = StopQueryBuffer[I];
+                if (Candidate == null || !Candidate.TryGetComponent(out Hurtbox Target) || Target.CombatTeam == OwnTeam || Target.Owner == transform)
+                {
+                    continue;
+                }
+
+                Delta = RootMotionLimiter.LimitTowardTarget(Delta, Target.Owner.position - transform.position, Cfg.RootMotionStopDistance, CosHeadOn);
+            }
+
+            return Delta;
+        }
+
+        /// <summary>[2026-11-03 추가] 동작 재생 + 현재 동작 기록. 루트 모션 사용 여부는 이 동작의 세트 데이터가 정한다 (DEC-025).</summary>
+        private void PlayAnim(EPlayerAnimAction Action, float DurationSeconds)
+        {
+            CurrentAnim = Action;
+            AnimatorDriver?.PlayAction(Action, DurationSeconds);
         }
 
         // ---- 이동 ----
@@ -555,14 +599,44 @@ namespace ProjectEXO.Gameplay
                 bLockMovement = bLock,
             };
 
+            // [2026-11-03 추가] 상태별 루트 모션 (DEC-025): 현재 동작의 세트 데이터가 켠 경우에만 클립 이동을 쓴다.
+            // 쓰지 않는 프레임에도 꺼내서 버려야 다음 동작에 오래된 이동량이 섞이지 않는다.
+            Vector3 RootDelta = AnimatorDriver != null ? AnimatorDriver.ConsumeRootMotion() : Vector3.zero;
+            float RootScale = 0f;
+            bool bStopAtTarget = false;
+            bool bRootMotion = State != EPlayerActionState.Idle && State != EPlayerActionState.Charging
+                               && AnimatorDriver != null && AnimatorDriver.TryGetRootMotion(CurrentAnim, out RootScale, out bStopAtTarget);
+            if (bRootMotion)
+            {
+                RootDelta *= RootScale;
+                if (State == EPlayerActionState.Dodge)
+                {
+                    // 몸이 회피 방향으로 도는 동안에도 이동은 회피 방향으로만 (클립의 속도 곡선은 유지)
+                    // [2026-11-04 변경] 방향을 먼저 바꾼 뒤 적 앞 정지를 적용해야 회피도 적에 막힌다 (이전 순서는 정지 결과를 덮어썼다)
+                    RootDelta = DodgeDirection * RootDelta.magnitude;
+                }
+
+                if (bStopAtTarget)
+                {
+                    RootDelta = LimitRootMotionNearTargets(RootDelta); // [2026-11-04 추가] 적 앞 정지 (DEC-029)
+                }
+
+                MotorInput.bUseRootMotion = true;
+                MotorInput.RootMotionDelta = RootDelta;
+            }
+
             if (State == EPlayerActionState.Dodge)
             {
-                float Elapsed = Time - StateStartTime;
-                float Progress = Config.DodgeDuration > 0f ? Mathf.Clamp01(Elapsed / Config.DodgeDuration) : 1f;
-                // 앞부분에서 빠르고 뒤로 갈수록 느려지는 속도 곡선 (적분하면 DodgeDistance)
-                float Speed = Config.DodgeDuration > 0f ? 2f * Config.DodgeDistance / Config.DodgeDuration * (1f - Progress) : 0f;
-                MotorInput.bUseDash = true;
-                MotorInput.DashVelocity = DodgeDirection * Speed;
+                if (!bRootMotion)
+                {
+                    float Elapsed = Time - StateStartTime;
+                    float Progress = Config.DodgeDuration > 0f ? Mathf.Clamp01(Elapsed / Config.DodgeDuration) : 1f;
+                    // 앞부분에서 빠르고 뒤로 갈수록 느려지는 속도 곡선 (적분하면 DodgeDistance)
+                    float Speed = Config.DodgeDuration > 0f ? 2f * Config.DodgeDistance / Config.DodgeDuration * (1f - Progress) : 0f;
+                    MotorInput.bUseDash = true;
+                    MotorInput.DashVelocity = DodgeDirection * Speed;
+                }
+
                 MotorInput.bHasFacingTarget = true;
                 MotorInput.FacingTargetPosition = transform.position + DodgeDirection;
             }

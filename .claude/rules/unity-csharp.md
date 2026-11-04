@@ -19,6 +19,14 @@ paths:
 - 역방향 참조 금지. Core가 MonoBehaviour나 네트워크 타입을 알게 하지 않는다.
 - 새 폴더·asmdef 추가는 개발자 승인 후.
 
+## 데이터 주도·확장성 (DEC-027, 2026-11-03 개발자 지시)
+- **하드코딩 금지 대상**: 전투·이동 수치, 에셋 경로, 클립 이름, 애니메이션 클립↔동작 매핑, 무기별 분기, 캐릭터·리그별 본 이름. 코드에는 "어떻게"만 두고 "무엇을·얼마나"는 데이터에 둔다.
+- **데이터 위치**: 수치·매핑은 `Combat/Data`의 `F*Config`/`*Data`(ScriptableObject) → `Assets/Data/**/DA_*.asset`. 무기 하나 = 무기 프리팹(`PF_Weapon_*`, `WeaponDefinition` 파생) + 수치(`DA_Weapon_*`) + 애니메이션 세트(`DA_AnimSet_*`, DEC-026). 새 무기는 이 세 가지를 추가하는 것으로 끝나야 하며, `PlayerCombatController`·`PlayerAnimatorDriver`에 무기 이름이나 종류 분기를 넣지 않는다.
+- **참조 방식**: 문자열 이름 매칭(`clip.name == "A_..."`)보다 에셋 직접 참조(`AnimationClip`, `GameObject`, `RuntimeAnimatorController` 필드)를 쓴다. 본은 이름 대신 `Animator.GetBoneTransform(HumanBodyBones.*)`로 찾는다. 이름 규칙이 꼭 필요하면(예: AC 트리거 = `EPlayerAnimAction` 이름) 규칙을 한 곳에 정의하고 EditMode 테스트로 검증한다.
+- **기본값**: 코드 안의 기본값은 "데이터가 비었을 때 동작은 하되 Error 로그를 낸다"는 대비용일 뿐이다. 실제 값의 출처는 에셋 하나로 유지한다.
+- **확장 지점 우선**: 지금 하나뿐이어도 늘어날 것이 분명한 것(무기, 적 종류, 애니메이션 세트, 캐릭터 모델)은 배열·참조·인터페이스로 받아 둔다. 단, 쓰이지 않는 추상화 층을 미리 쌓지 않는다 — "데이터 추가로 확장 가능"까지가 기준이다.
+- **검증**: 데이터와 에셋이 서로를 가리키는 곳(애니메이션 세트 ↔ Animator Controller 상태, 프리팹 참조)은 EditMode 테스트로 어긋남을 잡는다.
+
 ## 구현 원칙
 - 입력은 `UnityEngine.InputSystem`만 쓴다. `UnityEngine.Input` 호출은 런타임 예외 (`activeInputHandler=1`).
 - 시간은 `Time.time` 대신 매개변수로 받은 시각(초)으로 계산한다. 코루틴·개별 타이머 대신 타임스탬프 비교.
@@ -27,8 +35,9 @@ paths:
 - 아이템 정의는 프리팹 인라인 필드가 아니라 `ItemData`(`Assets/Data/Items/DA_Item_*.asset`, `DA_ItemCatalog`에 등록, Id 유일)로 만든다. 보유 수량은 공유 `PartyInventory`만 가진다 (DEC-023). 인벤토리 UI는 `InventoryAccess`를 통해서만 데이터를 읽고 NetworkList를 직접 만지지 않는다.
 - 직렬화 필드 이름 변경 시 `FormerlySerializedAs`를 검토하고 씬·프리팹 참조를 확인한다.
 - `Assets/_Test/`의 스크립트·에셋을 참조하지 않는다 (폐기 예정). 캐릭터 아트는 `Assets/Art/Characters/Hero/`(DEC-009).
-- 무기별 공격 입력(탭/홀드·충전·발사)은 `PlayerCombatController`에서 무기 종류로 분기하지 않고 `IWeaponStrategy` 구현에 둔다. 새 무기 = `WeaponDefinition` 파생 + 전략 클래스 + 무기 프리팹에 부착 (DEC-014). 무기 수치는 그 정의의 `[임시]` 설정 클래스에.
-- 애니메이션 트리거는 `IAnimatorTriggerSink`를 통해 보낸다 (Networking이 NetworkAnimator 구현을 끼움). 동작 클립 길이는 `ActionSpeed` 파라미터로 전투 타이밍(초)에 맞춘다.
+- 무기별 공격 입력(탭/홀드·충전·발사)은 `PlayerCombatController`에서 무기 종류로 분기하지 않고 `IWeaponStrategy` 구현에 둔다. 새 무기 종류 = `WeaponDefinition` 파생 + 전략 클래스 (DEC-014). 같은 종류의 새 무기(쌍검·양손검 등)는 코드 없이 프리팹 + `DA_Weapon_*` + `DA_AnimSet_*`로 만든다 (DEC-026·027).
+- 애니메이션 트리거는 `IAnimatorTriggerSink`를 통해 보낸다 (Networking이 NetworkAnimator 구현을 끼움). 동작 클립 길이는 `ActionSpeed` 파라미터로 전투 타이밍(초)에 맞추고, 길이·루트 모션 설정은 장착 무기의 `PlayerAnimationSetData`(`DA_AnimSet_*`)에서 읽는다. AC_Player 트리거·상태 이름 = `EPlayerAnimAction` 이름. 무기별 애니메이션은 AC_Player 기반 AnimatorOverrideController로만 바꾼다 (NetworkAnimator 파라미터 동일, DEC-026).
+- 루트 모션은 동작별 데이터로 켜고, 소유자만 `AnimatorRootMotionRelay` → `PlayerMotor`로 옮긴다. Animator가 transform을 직접 옮기게 두지 않는다 (DEC-025).
 - 플레이어 사운드·이펙트는 코드에서 AudioSource/Instantiate를 직접 부르지 않고 `EFeedbackCue` + `PlayerFeedbackPlayer.Play/PlayDelayed`(또는 클립의 애니메이션 이벤트 `PlayCue`)로 낸다. 클립·프리팹은 `Assets/Data/Feedback/DA_PlayerFeedbackCues.asset`에 (DEC-020, `Design/Gameplay/Feedback_Cues.md`).
 - 스크립트 추가·변경 후 Unity 콘솔을 `Error`만 필터링해 확인한다.
 - 추가·변경한 코드에는 `// [YYYY-MM-DD 추가|변경] 이유` 주석을 남기고, 보고에서는 `파일 경로:줄 번호`로 지점을 가리킨다 (CLAUDE.md §6).

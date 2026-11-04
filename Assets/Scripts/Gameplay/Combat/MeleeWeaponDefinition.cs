@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>[2026-10-30 추가] 근거리 무기 정의 (PF_Weapon_Sword). 전략은 <see cref="MeleeWeaponStrategy"/>.</summary>
+    /// <summary>[2026-10-30 추가] 근거리 무기 정의 (PF_Weapon_DualBlade 등, [2026-11-03 변경] 쌍검·양손검 공용). 전략은 <see cref="MeleeWeaponStrategy"/>.</summary>
     public sealed class MeleeWeaponDefinition : WeaponDefinition
     {
         // [2026-11-01 변경] Phase C: 수치는 ScriptableObject(DA_Weapon_*)에서 읽는다 (DEC-017)

@@ -15,6 +15,9 @@ namespace ProjectEXO.Gameplay
         /// <summary>true면 <see cref="DashVelocity"/>를 수평 속도로 강제한다 (회피).</summary>
         public bool bUseDash;
         public Vector3 DashVelocity;
+        /// <summary>[2026-11-03 추가] true면 <see cref="RootMotionDelta"/>(이번 프레임 수평 이동량, 월드)를 그대로 옮긴다. 대시보다 우선 (DEC-025).</summary>
+        public bool bUseRootMotion;
+        public Vector3 RootMotionDelta;
         /// <summary>true면 이동 방향 대신 <see cref="FacingTargetPosition"/>을 바라본다 (락온 스트레이프, 공격 중 조준).</summary>
         public bool bHasFacingTarget;
         public Vector3 FacingTargetPosition;
@@ -80,7 +83,14 @@ namespace ProjectEXO.Gameplay
                 WishDirection.Normalize();
             }
 
-            if (Input.bUseDash)
+            if (Input.bUseRootMotion)
+            {
+                // [2026-11-03 추가] 애니메이션 루트 이동을 CharacterController로 옮긴다 (벽·경사 충돌은 그대로 막힌다)
+                Vector3 Delta = Input.RootMotionDelta;
+                Delta.y = 0f;
+                PlanarVelocity = Delta / DeltaTime;
+            }
+            else if (Input.bUseDash)
             {
                 PlanarVelocity = Input.DashVelocity;
             }

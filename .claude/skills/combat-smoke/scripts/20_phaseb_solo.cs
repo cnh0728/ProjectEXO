@@ -1,7 +1,8 @@
 // execute_code action:"execute". Phase B 1인: 표식 새김·쿨타임·만료, 가짜 표식 협동 ×4 → 그로기 → 복구, 발화 틱, 활 회피공격. 로그 키 exo_t7. 45초 뒤 읽기.
 // 적은 Normal 상태로 두고 Stagger 로 행동만 막는다 (그로기면 표식이 무시됨).
 var Sb = new System.Text.StringBuilder();
-var Player = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkPlayer>();
+// [2026-11-04 변경] MPPM Player 2가 접속해 있으면 첫 NetworkPlayer가 게스트일 수 있어 호스트 자신의 플레이어를 고른다
+var Player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<ProjectEXO.Networking.NetworkPlayer>();
 var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
 var Combat = Player.CombatController;
 var Brain = Enemy.GetComponent<ProjectEXO.Gameplay.EnemyBrain>();
@@ -16,6 +17,7 @@ Player.transform.rotation = UnityEngine.Quaternion.LookRotation(-Fwd, UnityEngin
 Player.GetComponent<Unity.Netcode.Components.NetworkTransform>().Teleport(Player.transform.position, Player.transform.rotation, Player.transform.localScale);
 Player.enabled = false;
 var Cfg = Enemy.Config.Rules;
+float ScenarioEnemyHp = 5000f; // [2026-11-04 추가] 시나리오 전용 적 HP (데이터 에셋은 바꾸지 않음)
 var Log = new System.Text.StringBuilder();
 System.Action<string> L = (S) => { Log.Append(" " + UnityEngine.Time.time.ToString("F2") + ":" + S); UnityEditor.SessionState.SetString("exo_t7", Log.ToString()); };
 System.Action<string> Snap = (Tag) => L(Tag + "{eHP=" + Enemy.Health.Value.ToString("F1") + " post=" + Enemy.Posture.Value + " st=" + Enemy.State + " mark=" + Enemy.MarkOwner.Value + " last=" + Enemy.LastMarkOutcome + " cd=" + ProjectEXO.Networking.NetworkEnemy.SharedMarkCooldowns.GetRemaining(Player.OwnerClientId, UnityEngine.Time.time).ToString("F1") + " ign=" + Enemy.HostEmbers.bIsIgnited + "}");
@@ -25,7 +27,8 @@ Combat.AttackHit += OnHit; Combat.StateChanged += OnState;
 bool bHeld = false; bool bPress = false; bool bRelease = false; bool bDodge = false; ulong FakeId = 97;
 var Plan = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<float, string>>();
 System.Action<float, string> P = (T, K) => Plan.Add(new System.Collections.Generic.KeyValuePair<float, string>(T, K));
-P(0.0f, "snapA0"); P(0.0f, "click"); P(0.8f, "heal"); P(0.85f, "click"); P(1.6f, "heal"); P(1.7f, "click"); P(2.3f, "snapA1");
+// [2026-11-04 변경] 적 HP를 넉넉히(ScenarioEnemyHp) 두고 락온으로 적을 바라본 채 진행한다 (6타 = 600 > 기본 300, 연타 중 루트 이동이 빗나가지 않게)
+P(0.0f, "heal"); P(0.0f, "lockon"); P(0.0f, "snapA0"); P(0.0f, "click"); P(0.8f, "heal"); P(0.85f, "click"); P(1.6f, "heal"); P(1.7f, "click"); P(2.3f, "snapA1");
 P(3.5f, "click"); P(4.3f, "heal"); P(4.35f, "click"); P(5.1f, "heal"); P(5.2f, "click"); P(5.8f, "snapA2");
 P(8.6f, "snapA3");
 P(9.0f, "fake"); P(9.2f, "pressHold"); P(10.5f, "heal"); P(10.5f, "release"); P(11.3f, "snapB1");
@@ -47,7 +50,8 @@ Cb = () => {
         else if (K == "pressHold") { bPress = true; bHeld = true; }
         else if (K == "release") { bHeld = false; bRelease = true; }
         else if (K == "dodge") { bDodge = true; }
-        else if (K == "heal") { Enemy.Health.Value = 300f; }
+        else if (K == "heal") { Enemy.Health.Value = ScenarioEnemyHp; }
+        else if (K == "lockon") { if (Combat.bCanLockOn) Combat.LockOn.Toggle(Player.transform.position, Player.transform.forward); L("lockon->" + Combat.LockOn.bHasTarget); }
         else if (K == "bow") { Player.EquippedSlot.Value = 1; L("bow"); }
         else if (K == "fake") {
             var Q = new ProjectEXO.Combat.Core.FQualifiedHit(FakeId, ProjectEXO.Combat.Core.EPlayerSkill.LightAttack, true, false);
