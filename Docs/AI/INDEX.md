@@ -22,7 +22,7 @@
 | `Design/Gameplay/Feedback_Cues.md` | 플레이어 연출 큐 (사운드·이펙트, anim notify) | implemented, 1인 Play PASS (2026-11-02), 2인·청취 검수 NOT RUN | 점프·패링·회피·적중·아이템 연출을 바꾸거나 클립에 애니메이션 이벤트를 찍을 때, VARCO Sound 클립을 넣을 때 |
 | `Design/Gameplay/Respawn_Checkpoint.md` | 사망·부활·체크포인트 | implemented, 2인 Play PASS (2026-11-01) | 동료 부활 게이지·전멸 재시작·체크포인트 활성화·물약 리필을 수정할 때 (DEC-018) |
 | `Design/Gameplay/Combat_Spike.md` | 전투 스파이크 | implemented, 1인 PASS, 2인 NOT RUN | 플레이어 전투 상태기계(공격·강공격·회피·패링), **무기 전략 패턴(WeaponDefinition/IWeaponStrategy, DEC-014)**, 검 판정, 락온, 적 AI·공격 재생, 적중·피격 보고 RPC, 애니메이션 클립 임포트 절차 |
-| `Design/Gameplay/Inventory_Shared.md` | 2인 공유 인벤토리·아이템 SO·인벤토리 UI (DEC-023) | implemented, 컴파일·EditMode 150·Play 1인 PASS (2026-11-04), 2인·이어하기·해상도 NOT RUN | 인벤토리·아이템 정의(DA_Item_*)·인벤토리 UI·장착 규칙을 바꾸거나 개인/혼합형으로 전환할 때 |
+| `Design/Gameplay/Inventory_Shared.md` | 2인 공유 인벤토리·아이템 SO·인벤토리 UI (DEC-023) | implemented, 컴파일·EditMode 150·Play 1인 PASS, 2인 호스트 판정 PASS + 게스트 쪽 개발자 수동 확인 "문제없음" (2026-11-04), 이어하기 복원·재접속 상세는 NOT RUN/미기록 | 인벤토리·아이템 정의(DA_Item_*)·인벤토리 UI·장착 규칙을 바꾸거나 개인/혼합형으로 전환할 때 |
 | `Design/Save/Checkpoint_Snapshot.md` | 체크포인트 스냅샷 저장·복원 (Phase F) | implemented, 1인 저장·이어하기 PASS (2026-11-01), 2인 사본 NOT RUN | 저장 형식·위치·항목을 결정하거나 세이브 코드(`Assets/Scripts/Save`)를 시작할 때, 호스트 이탈 후 재개를 설계할 때 |
 | `Design/UI/Combat_HUD.md` | 1차 전투 HUD (닉네임·HP·기력, 동료 닉네임·HP·사망, 적 머리 위 HP, 동료 머리 위 이름표) | implemented, 컴파일 PASS, 2인 Play 부분 PASS·닉네임 NOT RUN (2026-11-02) | 전투 HUD를 수정하거나 보스·장비·스킬 UI를 추가할 때, HUD가 읽는 데이터 출처를 바꿀 때, MPPM 클론에서 HUD가 안 보일 때(§6.3) (DEC-021·021) |
 | `Design/Networking/Player_Nickname.md` | 플레이어 슬롯·닉네임 자동 지정·동기화, 로비 입력 확장 지점 | implemented, 컴파일·규칙 단정 PASS, 2인 Play NOT RUN (2026-11-02) | 닉네임·참가 순서를 바꾸거나 로비 닉네임 입력 UI를 추가할 때 (DEC-022) |
