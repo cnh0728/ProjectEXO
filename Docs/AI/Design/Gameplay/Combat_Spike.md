@@ -156,6 +156,17 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - 전체 목록(클립 128개 이름·길이·루트·이동량, 상태별 후보): [`Hero_DualBlade_Clips.md`](Hero_DualBlade_Clips.md). 원본·영상: 노션 "Orientalism Dual Blade 애니메이션 리스트"(파일 이름 동일).
 - 검증(배치 모드, Play 없음): 아바타 valid·human PASS, 클립 128/128 Humanoid·이름 일치 PASS, 무기 머티리얼·텍스처 PASS, SK_Hero에 4개 클립 샘플링(NaN 없음, 손·발 이동 정상) PASS. 리타겟 경고는 본 위치 오차 1~3mm 수준(정상). Game View 재생은 NOT RUN.
 
+**궁수(Archer) 애니메이션 세트 (2026-11-04 추가, 아트 담당 요청):** 언리얼 `Frank RPG Archer`(UE5.8에서 루트모션 버전으로 내보냄)를 위 규칙에 맞춰 넣었다. 코드·프리팹·컨트롤러 변경 없음(아직 어느 상태에도 연결 안 함). Epic 마네킹 버전(`SK_Frank_Archer_Mannequin`)은 의도적으로 제외.
+- 위치: `Assets/Art/Characters/Hero/Models/Archer/{Locomotion 27, Attack 24, Dodge 4, HitReact 4, Down 3, Defence 2, Equip 2, Death 1}/A_Hero_Archer_<동작>.fbx` — 67개(메시 없는 애니 전용, 합계 약 69MB). 클립 이름 = 파일 이름. 원본 이름↔새 이름 표는 아트 담당 로컬 `rename_map.txt`(`분류|원본|새이름`).
+- 캐릭터: `Assets/Art/Characters/Archer/Models/SK_Archer.fbx`(Humanoid `CreateFromThisModel`, 키 1.81m, 루트 회전 0) — 메시를 머티리얼별로 3개로 나눔: `SK_Archer_Body`(몸·얼굴·부속), **`SK_Archer_Bow`(활·화살통, 따로 끄고 켤 수 있음)**, `SK_Archer_ArrowFX`(화살 발광). 머티리얼 `Assets/Art/Characters/Archer/Materials/M_Archer_{Body,BodyParts,Face,Bow,ArrowFX}.mat`(URP Lit, 원본이 단색이라 색만 지정). 계층: `root`(본) + 메시 3개.
+- 축 처리: 언리얼 원본은 축 변환·cm 스케일(0.01)이 `root`(아마추어) 쪽에 키로 들어 있어, 그대로 쓰면 Humanoid 몸 높이가 틀어졌다(원래 루트 기준이면 대기에서 발이 ~20cm 뜸, 무게중심 기준이면 ~1m 가라앉음). 그래서 모델과 애니메이션 **둘 다 블렌더 4.4로 Y-up·미터 단위로 다시 내보냈다**(스케일 적용 + 뼈 이동 키도 0.01배, 루트 이동 키는 유지, `.meta`·GUID 유지). 변환 전후 골반·발·머리·왼손 위치 오차 0(67/67).
+- 임포트: Humanoid, `CopyFromOther` → 공용 아바타 `Archer/AV_Archer_Humanoid.asset`(Y-up `SK_Archer` 아바타로 내용 교체, GUID 유지). **`preserveHierarchy=true` 필수** — 애니 FBX는 최상위 노드가 `root` 하나뿐이라 끄면 유니티가 접어 버려 아바타 계층(`root/pelvis`)과 안 맞고 클립이 0개가 된다.
+- 마스크: `Archer/AM_Archer_WithProps.mask`(99개 트랜스폼 전부 켬, Y-up 계층으로 재생성) — 활(`Bow_Root`)·활시위·화살·화살통·머리카락 같은 비인간 뼈 곡선을 살린다. 이게 없으면 활이 손에서 1.25m 떨어져 뜬다.
+- 루트: 쌍검과 같은 정책 — `keepOriginal*`=true, 회전·높이는 포즈에 굽힘(`lockRootRotation`·`lockRootHeightY`). 이름에 Idle/Walk/Run/Knockdown_Loop/Guard가 있고 Jump/Step이 아니면 루프+제자리(`lockRootPositionXZ`), 그 외는 XZ 루트 모션.
+- 검증(열린 에디터에서 MCP로 샘플링, Play 없음): 클립 67/67 Humanoid·이름 일치·가져오기 에러 0, 67/67에 활 곡선 PASS. 원본(블렌더) 대비 `SK_Archer` 값 — Idle 골반 0.912/0.912, 발끝 0.050/0.051 · Walk 골반 0.975/0.975 · Evade_F 10프레임 골반 0.256/0.255(몸이 내려감) · Draw 골반 0.958/0.958, 활↔왼손 0.104·0.059·0.326 원본과 동일 PASS. `SK_Hero`(원래 키가 작은 모델, 골반 0.53)에도 비례로 적용(발 바닥 ≈0.01, 구르기 때 골반 0.49→0.14) PASS. Game View 재생은 NOT RUN.
+- **라이선스 미확인**(`RISKS.md` R-001).
+- 폴더 구조(애니메이션 `Hero/Models/<세트>/<분류>` vs 캐릭터 `Characters/<캐릭터>`)는 아트·개발 협의 후 재정리 예정(2026-11-04). 옮길 때는 에디터 안에서 이동해 GUID 유지.
+
 ## 5. 설계 근거·주의
 - **정면은 정지, 사선만 슬라이드 (DEC-031, 2026-11-04):** DEC-030의 벽 슬라이드만으로는 공격 클립의 작은 옆 성분 때문에 연타 중 적 둘레를 돌았다(시나리오 20 FAIL 2회째). `RootMotionLimiter.LimitTowardTarget`은 이동 방향과 적 방향 사이 각이 `RootMotionHeadOnAngle`(DA_PlayerCombat, 30°) 이내면 이동량 **전체**를 줄여 정지 거리(0.9m)에서 멈추고(옆 성분도 0), 그보다 비스듬하면 적 방향 성분만 덜어 비껴 지나간다. 공격·패링·회피 모두 같은 규칙(동작 데이터 `bStopAtTarget`).
 - **적 앞 정지 → 벽 슬라이드 + 회피 포함 (DEC-030, 2026-11-04):** 개발자 지시로 ① 회피도 적에 막히게(`DA_AnimSet_DualBlade` Dodge `bStopAtTarget=true`), ② 정지 방식을 "이동량 전체 축소(그 자리 정지)"에서 **벽 슬라이드**(`RootMotionLimiter.SlideAroundTarget`: 정지 거리 안으로 들어가는 적 방향 성분만 덜고 옆 성분 유지 → 사선이면 비껴 지나감)로 바꿨다. 원뿔 반각 값(`RootMotionStopHalfAngle`)은 없앴다(벽은 모든 방향에서 막음). 회피는 방향을 `DodgeDirection`으로 바꾼 **뒤** 정지를 적용하도록 순서를 고쳤다(이전 순서는 정지 결과를 덮어써 회피에 효과가 없었다). **알려진 문제(시나리오 20 FAIL 2회째):** 공격 클립 루트 이동에 옆 성분이 조금 섞여 있어, 락온 없이 적에 붙어 연타하면 벽을 따라 적 둘레를 돈다(1타 뒤 적 각도 0°→−20°, 2타 뒤 −103°, 거리 0.90 유지) → 적이 옆·뒤로 가면 이후 공격은 허공으로 전진. 대응은 개발자 결정 대기(§8).
@@ -262,6 +273,7 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - **연출:** 히트스톱·이펙트·사운드 없음. 적 경직 애니메이션은 Hit 자리 표시자.
 
 ## 변경 이력
+- 2026-11-04: 궁수 애니메이션 세트 67개·`SK_Archer`(활 메시 분리)·공용 아바타·마스크를 §4 규칙대로 추가(`Art/Characters/Hero/Models/Archer/`, `Art/Characters/Archer/`). 모델·애니 모두 블렌더로 Y-up 재출력해 몸 높이 문제 해결. 코드·프리팹·컨트롤러 변경 없음, 체크인 전.
 - 2026-11-04: `/combat-smoke solo` 재실행 — 시나리오 20 수정(적 HP 5000·시작 시 락온, 개발자 지시), 10·11·20 스크립트가 호스트 자신의 플레이어를 고르도록 수정. 20은 ⑦(활 발화) 외 PASS, ⑦ FAIL(활이 쌍검 루트 이동 사용). 코드 변경 없음.
 - 2026-11-04 (DEC-031): 적 앞 정지를 "정면 정지·사선 슬라이드"로 변경(`RootMotionHeadOnAngle` 30°). 결정 로그를 카테고리 파일(`Docs/AI/Decisions/`)로 분리하면서 로컬 결정 DEC-023~028을 DEC-025~030으로 재번호(서버 cs:17의 DEC-023·024와 충돌 회피). EditMode 129/129, Play NOT RUN.
 - 2026-11-04 (DEC-030): 적 앞 정지를 벽 슬라이드로 변경·회피 포함·원뿔 반각 삭제·회피 정지 적용 순서 수정. `/combat-smoke solo` 10·11·40 PASS, 20 FAIL 2회째(적 둘레 회전) → 결정 대기. 오버랩 비용 측정 기록.
