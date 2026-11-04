@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
 using ProjectEXO.Save;
 using Unity.Collections;
@@ -39,10 +40,8 @@ namespace ProjectEXO.Networking
         [SerializeField] private Color GuestColor = new Color(1f, 0.45f, 0.3f);
         [SerializeField] private float SpawnSpacing = 2.5f;
 
-        [Header("인벤토리 [임시]")]
-        /// <summary>시작 시 해금된 무기 슬롯 비트마스크 (bit0 = 슬롯 0 검). 활은 월드에서 주워 해금한다.</summary>
-        [SerializeField] private byte InitialUnlockedWeaponMask = 1;
-        [SerializeField] private byte ConsumableSlotCapacity = 5;
+        // [2026-11-04 변경] 인벤토리(재화·소모품·무기 보유)는 플레이어가 아니라 공유 PartyInventory가 가진다 (DESIGN-GAMEPLAY-INV-001).
+        // InitialUnlockedWeaponMask·ConsumableSlotCapacity 필드 제거: 시작 무기는 PartyInventory.StartingItems, 최대 수량은 ItemData.MaxStack.
 
         [Header("사주 [임시 개발용] — 생년월일은 로컬에서만 쓰고 오행만 동기화 (DEC-004)")]
         // [2026-10-31 추가] Phase B. 실제 입력 UI가 생기기 전까지 인스펙터 값으로 대신한다.
@@ -62,11 +61,6 @@ namespace ProjectEXO.Networking
         public readonly NetworkVariable<byte> ElementValue = new NetworkVariable<byte>((byte)EFiveElement.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>장착 슬롯. 소유자가 쓰고 모든 피어가 같은 무기 프리팹을 붙인다.</summary>
         public readonly NetworkVariable<byte> EquippedSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        // [2026-10-30 추가] 호스트 소유 인벤토리 (DEC-011)
-        public readonly NetworkVariable<int> Currency = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        public readonly NetworkVariable<byte> ConsumableCount = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        public readonly NetworkVariable<float> ConsumableHealAmount = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        public readonly NetworkVariable<byte> UnlockedWeaponMask = new NetworkVariable<byte>(1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         // [2026-11-02 추가] 플레이어 식별 (DEC-022). 클라이언트 ID와 별개로 호스트가 배정·확정하며 모든 피어가 읽는다.
         /// <summary>참가 순서 슬롯 (1부터). 0은 미배정. 호스트가 빈 번호 중 가장 작은 값을 준다 (<see cref="PlayerIdentityRules.FindLowestFreeSlot"/>).</summary>
         public readonly NetworkVariable<byte> PlayerSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -95,6 +89,20 @@ namespace ProjectEXO.Networking
         /// <summary>HUD용: 지금 E로 주울 수 있는 가장 가까운 아이템 (소유자만 갱신).</summary>
         public WorldItem NearbyPickup { get; private set; }
 
+        // [2026-11-04 추가] 로컬(소유자) 플레이어 참조와 변경 알림. 인벤토리 UI(InventoryAccess)가 쓴다 — UI가 NetworkVariable을 직접 구독하지 않게.
+        public static NetworkPlayer Local { get; private set; }
+        public static event System.Action LocalStateChanged;
+
+        /// <summary>현재 장착 슬롯의 아이템 ID (슬롯에 아이템이 연결돼 있지 않으면 0).</summary>
+        public int EquippedItemId
+        {
+            get
+            {
+                ItemData Item = Equipment != null ? Equipment.GetSlotItem(EquippedSlot.Value) : null;
+                return Item != null ? Item.Id : 0;
+            }
+        }
+
         private void Reset()
         {
             Motor = GetComponent<PlayerMotor>();
@@ -113,7 +121,7 @@ namespace ProjectEXO.Networking
             {
                 ServerAssignIdentity(); // [2026-11-02 추가] 슬롯·자동 닉네임 (DEC-022)
                 Health.Value = Combat.CombatConfig.MaxHealth;
-                UnlockedWeaponMask.Value = InitialUnlockedWeaponMask;
+                // [2026-11-04 변경] 해금 마스크 초기화 제거: 시작 무기는 공유 PartyInventory가 자기 스폰에서 넣는다 (스폰 순서 무관)
                 // [2026-11-01 추가] 이어하기: 저장된 스냅샷이 있으면 체크포인트·인벤토리·오행을 되살린다 (Phase F, DEC-019). 스폰 위치 계산보다 먼저.
                 CheckpointSaveService.Instance?.ServerApplyToPlayer(this);
                 // [2026-11-01 변경] 첫 스폰 위치는 활성 체크포인트에서 (이어하기면 저장된 인덱스, 아니면 0)
@@ -122,9 +130,8 @@ namespace ProjectEXO.Networking
 
             // 장비는 모든 피어에서 같은 슬롯을 붙인다
             EquippedSlot.OnValueChanged += OnEquippedSlotChanged;
-            // [2026-11-02 추가] 물약 사용 연출: 개수가 줄어드는 것을 모든 피어가 보므로 RPC 없이 각자 재생
+            // [2026-11-04 변경] 물약 사용 연출: 공유 수량은 누가 썼는지 알 수 없어, 호스트가 성공했을 때 NotifyItemUsedRpc로 사용자 오브젝트에서만 재생한다
             Feedback = GetComponent<PlayerFeedbackPlayer>();
-            ConsumableCount.OnValueChanged += OnConsumableCountChanged;
             if (Equipment != null)
             {
                 Equipment.Equip(EquippedSlot.Value);
@@ -135,6 +142,9 @@ namespace ProjectEXO.Networking
                 InputReader.DisableInput();
                 return;
             }
+
+            Local = this; // [2026-11-04 추가] 인벤토리 UI가 참조하는 로컬 플레이어
+            LocalStateChanged?.Invoke();
 
             // [2026-10-31 추가] 생년월일 → 오행은 로컬에서 한 번만 계산하고 결과만 동기화한다 (Combat_Player.md §5.1, §11-8)
             if (!bElementFromSnapshot)
@@ -179,10 +189,17 @@ namespace ProjectEXO.Networking
         public override void OnNetworkDespawn()
         {
             EquippedSlot.OnValueChanged -= OnEquippedSlotChanged;
-            ConsumableCount.OnValueChanged -= OnConsumableCountChanged;
             if (!IsOwner)
             {
                 return;
+            }
+
+            // [2026-11-04 추가] 로컬 UI 상태 정리: 인벤토리가 열린 채 접속이 끊겨도 커서·입력 차단이 남지 않게
+            LocalUiFocus.SetInventoryOpen(false);
+            if (Local == this)
+            {
+                Local = null;
+                LocalStateChanged?.Invoke();
             }
 
             if (Feedback != null) Feedback.CueTriggered -= OnFeedbackCueTriggered;
@@ -210,7 +227,22 @@ namespace ProjectEXO.Networking
             }
 
             NetworkSessionGate Gate = NetworkSessionGate.Instance;
-            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead;
+
+            // [2026-11-04 추가] 인벤토리 I 토글 / Esc 닫기. 입력은 PlayerInputReader 한 곳에서만 읽는다. 열림 상태는 로컬 전용(LocalUiFocus).
+            if (Gate != null && Gate.bIsStarted)
+            {
+                if (LocalUiFocus.bInventoryOpen && InputReader.bInventoryClosePressed)
+                {
+                    LocalUiFocus.SetInventoryOpen(false);
+                }
+                else if (InputReader.bInventoryPressed)
+                {
+                    LocalUiFocus.ToggleInventory();
+                }
+            }
+
+            // [2026-11-04 변경] 인벤토리가 열려 있으면 전투·이동·줍기·무기 전환·R 입력을 읽지 않는다 (UI 버튼 요청은 별도 경로). Time.timeScale은 그대로.
+            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bInventoryOpen;
             float CameraYaw = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.YawDegrees : transform.eulerAngles.y;
             Vector3 AimDirection = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.Forward : transform.forward;
 
@@ -242,34 +274,91 @@ namespace ProjectEXO.Networking
                     Pickup.RequestPickupRpc();
                 }
 
-                // R: 소모품 사용
-                if (InputReader.bUseItemPressed && ConsumableCount.Value > 0 && Combat.bCanSwapWeapon)
+                // R: 소모품 사용 [2026-11-04 변경] 공유 회복약(기본 물약 ID)을 호스트에 요청
+                if (InputReader.bUseItemPressed && Combat.bCanSwapWeapon)
                 {
-                    UseConsumableRpc();
+                    RequestUseItem(ItemIds.Potion);
                 }
             }
 
             Combat.Tick(Time.time, Time.deltaTime, in Input);
         }
 
-        private void TryEquipSlot(int Slot)
+        // ---- [2026-11-04 변경] 무기 장착 (공유 인벤토리 보유 기준, DESIGN-GAMEPLAY-INV-001 §5·6) ----
+        // 장착은 수량을 소비·점유하지 않는다. EquippedSlot은 플레이어마다 독립이라 두 플레이어가 같은 활을 동시에 장착할 수 있다.
+        // 권한: EquippedSlot은 기존대로 소유자 쓰기(networking.md 승인 구조, 변경 없음). 검증은 두 겹이다.
+        //  (1) 소유자 측 TryEquipSlot — 1·2 키와 UI 버튼이 같은 함수. 정상 클라이언트의 미보유 장착을 막는다.
+        //  (2) 호스트 측 OnEquippedSlotChanged → ServerValidateEquip — 미보유 슬롯으로 바뀐 것을 감지하면 소유자에게 되돌리라고 요청한다.
+        // 한계: 소유자 쓰기 변수이므로 악의적 클라이언트가 (1)을 우회하고 되돌림 요청(2)마저 무시하면 그 클라이언트 화면/동기화상 미보유 무기가
+        // 보일 수 있다. 호스트가 값을 강제로 쓸 수 없는 구조라서이며, 완전 차단은 서버 권한 RPC 전환(Authority 변경, 개발자 승인 필요)이 있어야 한다.
+        // 전투 수치(피해량 등)는 호스트가 계산하므로 이 우회가 피해량 조작으로 이어지지는 않는다.
+
+        /// <summary>이 슬롯에 연결된 아이템을 공유 인벤토리가 보유하는가. 슬롯에 아이템이 없거나 인벤토리가 아직 없으면 false.</summary>
+        public bool IsSlotOwned(int Slot)
         {
-            if (Equipment == null || Slot < 0 || Slot >= Equipment.SlotCount)
+            ItemData Item = Equipment != null ? Equipment.GetSlotItem(Slot) : null;
+            PartyInventory Inventory = PartyInventory.Instance;
+            return Item != null && Inventory != null && Inventory.IsSpawned && Inventory.Has(Item.Id);
+        }
+
+        public bool HasWeaponSlotFor(int ItemId)
+        {
+            return Equipment != null && Equipment.TryGetSlotForItem(ItemId, out _);
+        }
+
+        /// <summary>UI 장착 버튼: 아이템 ID로 슬롯을 찾아 <see cref="TryEquipSlot"/>과 같은 검증으로 장착한다.</summary>
+        public bool TryEquipItem(int ItemId)
+        {
+            return Equipment != null && Equipment.TryGetSlotForItem(ItemId, out int Slot) && TryEquipSlot(Slot);
+        }
+
+        public bool TryEquipSlot(int Slot)
+        {
+            if (!IsSpawned || !IsOwner || Equipment == null || Slot < 0 || Slot >= Equipment.SlotCount || Combat.bIsDead || !Combat.bCanSwapWeapon)
             {
-                return;
+                return false;
             }
 
-            if ((UnlockedWeaponMask.Value & (1 << Slot)) == 0)
+            if (!IsSlotOwned(Slot))
             {
-                return; // 아직 줍지 않은 장비
+                return false; // 공유 인벤토리에 없는 무기
             }
 
             EquippedSlot.Value = (byte)Slot;
+            return true;
         }
 
         private void OnEquippedSlotChanged(byte Previous, byte Current)
         {
             Equipment?.Equip(Current);
+            if (IsServer)
+            {
+                ServerValidateEquip(Current);
+            }
+
+            if (IsOwner)
+            {
+                LocalStateChanged?.Invoke();
+            }
+        }
+
+        /// <summary>호스트: 보유하지 않은 무기로 바뀌었으면 소유자에게 기본 슬롯(0)으로 되돌리게 한다. 인벤토리가 아직 없으면 판단하지 않는다.</summary>
+        private void ServerValidateEquip(byte Slot)
+        {
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Equipment == null || Inventory == null || !Inventory.IsSpawned || IsSlotOwned(Slot))
+            {
+                return;
+            }
+
+            Debug.LogWarning($"[NetworkPlayer] 보유하지 않은 무기 슬롯 {Slot} 장착 감지 (클라이언트 {OwnerClientId}) → 기본 슬롯으로 되돌림 요청", this);
+            RevertEquipRpc();
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void RevertEquipRpc()
+        {
+            EquippedSlot.Value = 0;
         }
 
         // ---- [2026-11-02 추가] 연출 복제 (소유자 → 다른 피어, 표시용) ----
@@ -284,11 +373,6 @@ namespace ProjectEXO.Networking
         private void PlayFeedbackCueRpc(FFeedbackCueMessage Msg)
         {
             Feedback?.PlayReplicated((EFeedbackCue)Msg.Cue, Msg.Position);
-        }
-
-        private void OnConsumableCountChanged(byte Previous, byte Current)
-        {
-            if (Current < Previous) Feedback?.PlayReplicated(EFeedbackCue.ItemUse); // 줄어들 때만 = 사용 (줍기·리필은 늘어남)
         }
 
         // ---- 보고 (소유자 → 호스트) ----
@@ -414,43 +498,58 @@ namespace ProjectEXO.Networking
             Health.Value = Mathf.Max(0f, Health.Value - Damage);
         }
 
-        /// <summary>[2026-10-30 추가] 월드 아이템이 호스트에서 검증을 마치고 넘겨 준다 (DEC-011).</summary>
-        public void ServerReceiveItem(FItemDefinition Item)
+        // [2026-11-04 변경] 아이템 획득(ServerReceiveItem)은 NetworkWorldItem → PartyInventory.ServerTryAdd로 이동했다 (공유 인벤토리).
+
+        /// <summary>
+        /// 소유자가 아이템 사용을 요청한다 (R 단축키·인벤토리 USE 버튼 공용). 아이템 ID만 보낸다 — 사용 수량(1)과 회복량은 호스트가 정한다.
+        /// 클라이언트 측 사전 검사는 불필요한 RPC를 줄이는 용도일 뿐이고, 최종 판정은 호스트의 <see cref="UseItemRpc"/>.
+        /// </summary>
+        public bool RequestUseItem(int ItemId)
         {
-            if (!IsServer || Item == null)
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (!IsSpawned || !IsOwner || Combat.bIsDead || ItemId <= 0 || ItemId > ushort.MaxValue
+                || Inventory == null || !Inventory.IsSpawned || !Inventory.Has(ItemId))
             {
-                return;
+                return false;
             }
 
-            switch (Item.Kind)
-            {
-                case EItemKind.Currency:
-                    Currency.Value += Mathf.Max(0, Item.Amount);
-                    break;
-                case EItemKind.Consumable:
-                    // 소모품 슬롯은 한 종류만 둔다 [임시]. 회복량은 마지막에 주운 아이템 기준
-                    ConsumableHealAmount.Value = Item.HealAmount;
-                    ConsumableCount.Value = (byte)Mathf.Min(ConsumableSlotCapacity, ConsumableCount.Value + Mathf.Max(1, Item.Amount));
-                    break;
-                case EItemKind.Equipment:
-                    if (Item.Amount >= 0 && Item.Amount < 8)
-                    {
-                        UnlockedWeaponMask.Value = (byte)(UnlockedWeaponMask.Value | (1 << Item.Amount));
-                    }
-                    break;
-            }
+            UseItemRpc((ushort)ItemId);
+            return true;
         }
 
+        /// <summary>
+        /// 호스트 검증: 요청자=이 오브젝트의 소유자(RequireOwnership 기본값), 카탈로그에 있는 사용 가능 소모품인지, 사망 여부, 공유 수량.
+        /// 호스트가 RPC를 도착 순서대로 처리하므로 회복약 1개에 두 명이 동시에 눌러도 먼저 처리된 한 명만 성공한다.
+        /// HP 회복은 이 RPC를 보낸 플레이어(이 오브젝트)에게만 적용한다. HP가 가득이어도 소비되는 기존 규칙 유지.
+        /// </summary>
         [Rpc(SendTo.Server)]
-        private void UseConsumableRpc()
+        private void UseItemRpc(ushort ItemId)
         {
-            if (ConsumableCount.Value == 0 || Health.Value <= 0f)
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Inventory == null || !Inventory.IsSpawned || Health.Value <= 0f)
             {
                 return;
             }
 
-            ConsumableCount.Value--;
-            Health.Value = Mathf.Min(Combat.CombatConfig.MaxHealth, Health.Value + Mathf.Max(0f, ConsumableHealAmount.Value));
+            if (!Inventory.TryGetItem(ItemId, out ItemData Item) || !Item.bUsable || Item.Kind != EItemKind.Consumable)
+            {
+                return;
+            }
+
+            if (!Inventory.ServerTryConsume(ItemId, 1))
+            {
+                return; // 수량 0 (다른 플레이어가 먼저 썼음)
+            }
+
+            Health.Value = InventoryRules.ApplyHeal(Health.Value, Combat.CombatConfig.MaxHealth, Item.HealAmount);
+            NotifyItemUsedRpc();
+        }
+
+        /// <summary>사용 연출(사운드·이펙트)을 모든 피어에서 이 플레이어 위치에 재생한다. 표시 전용.</summary>
+        [Rpc(SendTo.Everyone)]
+        private void NotifyItemUsedRpc()
+        {
+            Feedback?.PlayReplicated(EFeedbackCue.ItemUse);
         }
 
         /// <summary>디버그 HUD의 부활 버튼. 소유자가 요청하면 호스트가 활성 체크포인트에서 재시작시킨다 (정식 경로는 동료 부활·전멸 재시작).</summary>
@@ -478,23 +577,21 @@ namespace ProjectEXO.Networking
 
         // ---- [2026-11-01 추가] 사망·부활 (호스트 전용, DEC-018) ----
 
-        /// <summary>동료 부활: 쓰러진 자리에서 일어난다. 체력은 규칙 비율, 물약은 리필.</summary>
-        public void ServerReviveInPlace(float NewHealth, FReviveRuleConfig Rules)
+        /// <summary>동료 부활: 쓰러진 자리에서 일어난다. 체력은 규칙 비율. [2026-11-04 변경] 물약 리필은 공유라 PartyRespawnManager가 한 번만 한다.</summary>
+        public void ServerReviveInPlace(float NewHealth)
         {
             if (!IsServer || Health.Value > 0f) return;
             ReviveProgress.Value = 0f;
             RespawnPosition.Value = transform.position;
-            ServerRefillConsumables(Rules);
             Health.Value = Mathf.Max(1f, NewHealth);
         }
 
-        /// <summary>전멸 재시작 또는 디버그 부활: 지정 위치에서 체력 전부로.</summary>
-        public void ServerRespawnAt(Vector3 Position, FReviveRuleConfig Rules)
+        /// <summary>전멸 재시작 또는 디버그 부활: 지정 위치에서 체력 전부로. [2026-11-04 변경] 물약 리필은 호출자(PartyRespawnManager)가 공유 인벤토리에 한 번만 적용.</summary>
+        public void ServerRespawnAt(Vector3 Position)
         {
             if (!IsServer) return;
             ReviveProgress.Value = 0f;
             RespawnPosition.Value = Position;
-            ServerRefillConsumables(Rules);
             if (Health.Value > 0f)
             {
                 // 살아 있는 플레이어도 체크포인트로 옮긴다 (전멸 재시작은 전원). HP를 0→max로 흔들지 않고 위치만 보낸다.
@@ -506,23 +603,17 @@ namespace ProjectEXO.Networking
             Health.Value = Combat.CombatConfig.MaxHealth;
         }
 
-        private void ServerRefillConsumables(FReviveRuleConfig Rules)
-        {
-            ConsumableCount.Value = (byte)Mathf.Clamp(PartyRules.ResolveConsumableCount(ConsumableCount.Value, ConsumableSlotCapacity, Rules), 0, 255);
-            ConsumableHealAmount.Value = PartyRules.ResolveConsumableHeal(ConsumableHealAmount.Value, Rules);
-        }
-
         // ---- [2026-11-01 추가] 체크포인트 스냅샷 적용 (호스트 → 이 플레이어, Phase F, DEC-019) ----
 
         /// <summary>이어하기 스냅샷의 내 슬롯 값을 적용한다. 호스트 소유 값은 바로 쓰고, 소유자 소유 값(오행·장착 슬롯)은 소유자에게 보내 쓰게 한다.</summary>
-        public void ServerApplySnapshot(FPlayerSnapshot Snapshot)
+        public void ServerApplySnapshot(FPlayerSnapshot Snapshot, FPartySnapshot Party)
         {
             if (!IsServer) return;
-            UnlockedWeaponMask.Value = (byte)((Snapshot.UnlockedWeaponMask | InitialUnlockedWeaponMask) & 0xFF); // 기본 무기는 항상 해금
-            Currency.Value = Mathf.Max(0, Snapshot.Currency);
-            ConsumableHealAmount.Value = Mathf.Max(0f, Snapshot.ConsumableHealAmount);
+            // [2026-11-04 변경] 재화·무기 보유는 공유 PartyInventory.ServerApplySnapshot이 적용한다. 여기서는 플레이어별 값(오행·장착 슬롯)만.
+            // 인벤토리 적용 시점과 무관하게 판정하도록 PartyInventory 대신 스냅샷의 보유 항목으로 슬롯 유효성을 본다.
             int Slot = Snapshot.EquippedSlot;
-            if (Slot < 0 || Slot >= 8 || (UnlockedWeaponMask.Value & (1 << Slot)) == 0) Slot = 0; // 해금 안 된 슬롯이면 기본 무기
+            ItemData SlotItem = Equipment != null ? Equipment.GetSlotItem(Slot) : null;
+            if (Slot < 0 || Slot >= 8 || SlotItem == null || Party.GetCount(SlotItem.Id) <= 0) Slot = 0; // 보유하지 않은 슬롯이면 기본 무기
             byte Element = Snapshot.Element > (int)EFiveElement.None && Snapshot.Element <= (int)EFiveElement.Water ? (byte)Snapshot.Element : (byte)EFiveElement.None;
             ApplySnapshotOwnerValuesRpc(Element, (byte)Slot);
         }

@@ -159,11 +159,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20662326f7a33e6459197ae2b7d61552, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.WorldItem
-  Definition:
-    Name: "\uD68C\uBCF5\uC57D"
-    Kind: 1
-    Amount: 1
-    HealAmount: 40
+  ItemAsset: {fileID: 11400000, guid: da8b493043434d8478f00a9e141c7815, type: 2}
+  Amount: 1
   PickupRadius: 2
   AbsorbRadius: 1.5
   BobAmplitude: 0.08

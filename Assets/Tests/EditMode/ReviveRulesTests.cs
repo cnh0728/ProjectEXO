@@ -80,11 +80,10 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void Consumables_RefilledToCapacity_AndDefaultHealWhenUnset()
+        public void Consumables_RefilledToCapacity()
         {
+            // [2026-11-04 변경] ResolveConsumableHeal(기본 회복량 50) 검증 제거: 회복량은 DA_Item_Potion(40)이 유일한 출처 (DESIGN-GAMEPLAY-INV-001)
             Assert.That(PartyRules.ResolveConsumableCount(1, 5, Config), Is.EqualTo(5));
-            Assert.That(PartyRules.ResolveConsumableHeal(0f, Config), Is.EqualTo(50f));
-            Assert.That(PartyRules.ResolveConsumableHeal(30f, Config), Is.EqualTo(30f), "주운 물약의 회복량은 유지");
             Config.bRefillConsumablesOnRevive = false;
             Assert.That(PartyRules.ResolveConsumableCount(1, 5, Config), Is.EqualTo(1));
         }

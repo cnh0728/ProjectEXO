@@ -52,6 +52,7 @@ namespace ProjectEXO.Networking
         private FCheckpointSnapshot Loaded;
         private bool bHasLoaded;
         private bool bCheckpointApplied;
+        private bool bInventoryApplied; // [2026-11-04 추가] 공유 인벤토리 스냅샷은 한 번만 적용
         private bool bApplyingResume;
         private bool bInitialSaveDone;
         private float InitialSaveAtTime = -1f;
@@ -107,6 +108,7 @@ namespace ProjectEXO.Networking
 
             bHasLoaded = false;
             bCheckpointApplied = false;
+            bInventoryApplied = false;
             bSweepDone = false;
             AppliedPlayers.Clear();
             bInitialSaveDone = false;
@@ -143,6 +145,7 @@ namespace ProjectEXO.Networking
             }
 
             EnsureCheckpointApplied();
+            EnsureInventoryApplied();
             if (bHasLoaded && !bSweepDone)
             {
                 bSweepDone = true;
@@ -215,6 +218,28 @@ namespace ProjectEXO.Networking
             bApplyingResume = false;
         }
 
+        /// <summary>
+        /// [2026-11-04 추가] 불러온 공유 인벤토리(엽전·무기 보유)를 한 번만 적용한다. 플레이어별 적용보다 먼저여야 한다:
+        /// 장착 슬롯 복원 때 호스트가 보유 여부를 검증하므로 활이 이미 인벤토리에 있어야 되돌려지지 않는다.
+        /// PartyInventory가 같은 오브젝트라 아직 스폰 전이면 다음 Update에 재시도한다.
+        /// </summary>
+        private void EnsureInventoryApplied()
+        {
+            if (bInventoryApplied || !bHasLoaded)
+            {
+                return;
+            }
+
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Inventory == null || !Inventory.IsSpawned)
+            {
+                return;
+            }
+
+            bInventoryApplied = true;
+            Inventory.ServerApplySnapshot(Loaded.Party);
+        }
+
         /// <summary><see cref="NetworkPlayer"/>가 호스트에서 스폰될 때 호출. 접속 순서 슬롯(호스트 0, 게스트 1)의 저장값을 적용한다.</summary>
         public void ServerApplyToPlayer(NetworkPlayer Player)
         {
@@ -224,6 +249,7 @@ namespace ProjectEXO.Networking
             }
 
             EnsureCheckpointApplied();
+            EnsureInventoryApplied(); // [2026-11-04 추가] 공유 인벤토리 먼저 (장착 슬롯 검증이 보유 여부를 본다)
             if (!AppliedPlayers.Add(Player.NetworkObjectId))
             {
                 return;
@@ -232,7 +258,7 @@ namespace ProjectEXO.Networking
             int Slot = Player.OwnerClientId == NetworkManager.ServerClientId ? 0 : 1;
             if (Loaded.TryGetPlayer(Slot, out FPlayerSnapshot Snapshot))
             {
-                Player.ServerApplySnapshot(Snapshot);
+                Player.ServerApplySnapshot(Snapshot, Loaded.Party);
             }
         }
 
@@ -309,18 +335,17 @@ namespace ProjectEXO.Networking
                 Players[I] = new FPlayerSnapshot
                 {
                     Element = P.ElementValue.Value,
-                    EquippedSlot = P.EquippedSlot.Value,
-                    UnlockedWeaponMask = P.UnlockedWeaponMask.Value,
-                    Currency = P.Currency.Value,
-                    ConsumableHealAmount = P.ConsumableHealAmount.Value
+                    EquippedSlot = P.EquippedSlot.Value // [2026-11-04 변경] 재화·무기 보유는 공유 Party로 이동 (Version 2)
                 };
             }
 
+            PartyInventory Inventory = PartyInventory.Instance;
             return new FCheckpointSnapshot
             {
                 Version = SnapshotSerializer.CurrentVersion,
                 CheckpointIndex = Party.ActiveCheckpointIndex.Value,
                 SavedAtUtcTicks = DateTime.UtcNow.Ticks,
+                Party = Inventory != null && Inventory.IsSpawned ? Inventory.ServerCollectSnapshot() : default,
                 Players = Players
             };
         }

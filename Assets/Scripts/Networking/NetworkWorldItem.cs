@@ -74,6 +74,10 @@ namespace ProjectEXO.Networking
             ServerGiveTo(Player);
         }
 
+        /// <summary>
+        /// [2026-11-04 변경] 요청자 플레이어가 아니라 공유 인벤토리에 넣는다. 거부되면(이미 보유한 무기·최대 수량·카탈로그 없음)
+        /// 월드 아이템을 소비/디스폰하지 않고 그대로 둔다. 요청자의 거리·생존 검증은 호출 전에 끝나 있다.
+        /// </summary>
         private void ServerGiveTo(NetworkPlayer Player)
         {
             if (bConsumed)
@@ -81,8 +85,13 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Inventory == null || !Inventory.ServerTryAdd(Item.Item, Item.PickupAmount))
+            {
+                return;
+            }
+
             bConsumed = true;
-            Player.ServerReceiveItem(Item.Item);
             NetworkObject.Despawn(true);
         }
     }

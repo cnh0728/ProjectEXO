@@ -76,10 +76,7 @@ namespace ProjectEXO.Combat.Core
             return Capacity < 0 ? 0 : Capacity;
         }
 
-        /// <summary>물약 회복량이 아직 정해지지 않았으면(0) 기본값.</summary>
-        public static float ResolveConsumableHeal(float CurrentHeal, FReviveRuleConfig Config)
-        {
-            return CurrentHeal > 0f ? CurrentHeal : Config.DefaultConsumableHeal;
-        }
+        // [2026-11-04 변경] ResolveConsumableHeal 제거: 회복량은 DA_Item_Potion(ItemData.HealAmount=40)이 유일한 출처다.
+        // FReviveRuleConfig.DefaultConsumableHeal(50)은 직렬화 호환을 위해 필드만 남기고 어떤 코드도 읽지 않는다 (폐기).
     }
 }

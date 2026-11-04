@@ -106,6 +106,7 @@ Combat.Core (순수 C#)      Gameplay (네트워크 모름)                     
 |---|---|---|
 | 내 공격 적중 | 공격자 클라이언트 | 활성 구간에 `WeaponTrace`가 적 `Hurtbox`에 닿음 → `FMeleeHitEvent`(인스턴스 ID, 스킬, 타 번호, 표식 조건) → `NetworkPlayer.ReportMeleeHitRpc` (SendTo.Server) |
 | 원거리 발사 | 발사자 클라이언트 | 홀드 비율로 속도·배율 결정 → 로컬 `Projectile`(판정 O) + `FireProjectileRpc`(다른 피어 연출용 복제, 판정 X). 적중 시 `ChargePercent`를 담아 같은 적중 보고 경로 |
+| **[2026-11-04 변경, DEC-023]** 아래 줍기/사용 행의 `NetworkPlayer.ServerReceiveItem`·`UseConsumableRpc`·플레이어별 NetworkVariable은 폐기됨 → 줍기는 `NetworkWorldItem` → `PartyInventory.ServerTryAdd`(공유), 사용은 `NetworkPlayer.UseItemRpc(ItemId)`. 자세히: `Inventory_Shared.md` §14 | | |
 | 아이템 줍기/흡수 | 플레이어 → 호스트 | E: `NetworkWorldItem.RequestPickupRpc`(요청자 거리 검증) / 재화: 호스트가 매 틱 거리 검사 → `NetworkPlayer.ServerReceiveItem` → NetworkVariable 갱신 → 디스폰. R: `UseConsumableRpc` → 호스트가 HP 회복 |
 | 피해 반영 | 호스트 | `NetworkEnemy.ServerApplyMeleeHit`: (공격자, 인스턴스) 중복 제거 → 배율은 **호스트가 가진 설정**에서 → `DamageFormula.ComputeHpDamage` → `Health` NetworkVariable |
 | 적 공격 시작 | 호스트 → 모두 | `EnemyBrain.AttackRequested` → `PlayAttackRpc(index, instanceId)` → 각 피어가 수신 시점부터 재생 (시간 보정 없음) |

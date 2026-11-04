@@ -24,6 +24,7 @@ paths:
 - 시간은 `Time.time` 대신 매개변수로 받은 시각(초)으로 계산한다. 코루틴·개별 타이머 대신 타임스탬프 비교.
 - 이벤트·네트워크 메시지는 `struct`로 정의해 GC를 피한다. 핫패스에서 문자열·배열·LINQ 할당 금지.
 - 전투 수치를 코드 상수로 넣지 않는다. 수치 클래스(`F*Config`)와 ScriptableObject 래퍼(`*Data`)는 `Combat/Data`(`ProjectEXO.Combat.Data`)에 두고, 에셋은 `Assets/Data/Combat/DA_*.asset`으로 만들어 프리팹이 참조한다 (Phase C, DEC-017). 컴포넌트에 인라인 설정 필드를 새로 두지 않는다.
+- 아이템 정의는 프리팹 인라인 필드가 아니라 `ItemData`(`Assets/Data/Items/DA_Item_*.asset`, `DA_ItemCatalog`에 등록, Id 유일)로 만든다. 보유 수량은 공유 `PartyInventory`만 가진다 (DEC-023). 인벤토리 UI는 `InventoryAccess`를 통해서만 데이터를 읽고 NetworkList를 직접 만지지 않는다.
 - 직렬화 필드 이름 변경 시 `FormerlySerializedAs`를 검토하고 씬·프리팹 참조를 확인한다.
 - `Assets/_Test/`의 스크립트·에셋을 참조하지 않는다 (폐기 예정). 캐릭터 아트는 `Assets/Art/Characters/Hero/`(DEC-009).
 - 무기별 공격 입력(탭/홀드·충전·발사)은 `PlayerCombatController`에서 무기 종류로 분기하지 않고 `IWeaponStrategy` 구현에 둔다. 새 무기 = `WeaponDefinition` 파생 + 전략 클래스 + 무기 프리팹에 부착 (DEC-014). 무기 수치는 그 정의의 `[임시]` 설정 클래스에.

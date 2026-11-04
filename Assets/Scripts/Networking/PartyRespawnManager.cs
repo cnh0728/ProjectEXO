@@ -107,7 +107,9 @@ namespace ProjectEXO.Networking
 
                 if (ReviveRules.IsComplete(Next, Cfg))
                 {
-                    Dead.ServerReviveInPlace(ReviveRules.ComputeRevivedHealth(Dead.CombatController.CombatConfig.MaxHealth, Cfg), Cfg);
+                    // [2026-11-04 변경] 물약 리필은 공유 인벤토리에 한 번만 (플레이어별 리필 폐기)
+                    PartyInventory.Instance?.ServerRefillConsumables(Cfg);
+                    Dead.ServerReviveInPlace(ReviveRules.ComputeRevivedHealth(Dead.CombatController.CombatConfig.MaxHealth, Cfg));
                 }
             }
 
@@ -153,7 +155,8 @@ namespace ProjectEXO.Networking
         public void ServerRespawnPlayerAtCheckpoint(NetworkPlayer Player)
         {
             if (!IsServer || Player == null) return;
-            Player.ServerRespawnAt(GetCheckpointSpawnPosition(Player), Config);
+            PartyInventory.Instance?.ServerRefillConsumables(Config); // [2026-11-04 변경] 공유 리필 (최대로 "설정"이라 반복 호출에 안전)
+            Player.ServerRespawnAt(GetCheckpointSpawnPosition(Player));
         }
 
         public Vector3 GetCheckpointSpawnPosition(NetworkPlayer Player)
@@ -170,9 +173,10 @@ namespace ProjectEXO.Networking
         private void ServerRespawnPartyAtCheckpoint()
         {
             FReviveRuleConfig Cfg = Config;
+            PartyInventory.Instance?.ServerRefillConsumables(Cfg); // [2026-11-04 변경] 전원 재시작에도 공유 인벤토리는 한 번만 리필
             for (int I = 0; I < Players.Count; I++)
             {
-                Players[I].ServerRespawnAt(GetCheckpointSpawnPosition(Players[I]), Cfg);
+                Players[I].ServerRespawnAt(GetCheckpointSpawnPosition(Players[I]));
             }
 
             if (Cfg.bResetEnemiesOnCheckpointRespawn)

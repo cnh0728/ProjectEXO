@@ -1,3 +1,4 @@
+using ProjectEXO.Gameplay;
 using ProjectEXO.Session;
 using Unity.Netcode;
 using UnityEngine;
@@ -122,6 +123,13 @@ namespace ProjectEXO.Networking
         private void Update()
         {
             TickAutoJoin();
+
+            // [2026-11-04 추가] 인벤토리가 열려 있거나 이 프레임에 Esc로 막 닫혔으면 커서 정책을 건드리지 않는다.
+            // Esc는 인벤토리 닫기가 우선이고, 닫으면 LocalUiFocus가 열기 전 커서 상태로 복귀시킨다 (DESIGN-GAMEPLAY-INV-001 §9).
+            if (LocalUiFocus.bInventoryOpen || LocalUiFocus.bInventoryClosedThisFrame)
+            {
+                return;
+            }
 
             Keyboard CurrentKeyboard = Keyboard.current;
             if (CurrentKeyboard != null && CurrentKeyboard.escapeKey.wasPressedThisFrame)

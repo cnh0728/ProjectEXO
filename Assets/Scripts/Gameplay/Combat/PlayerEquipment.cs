@@ -22,6 +22,9 @@ namespace ProjectEXO.Gameplay
         /// 생성 클립의 가드 자세에서 칼날이 정면을 보도록 역산한 값을 넣는다 (Combat_Spike.md §5).
         /// </summary>
         public Vector3 HandLocalBladeAxis;
+        // [2026-11-04 추가] 이 슬롯이 어떤 아이템(DA_Item_*)의 무기인지. 공유 인벤토리 보유 여부 = 장착 가능 여부 (DESIGN-GAMEPLAY-INV-001 §5).
+        // 아이템 → 무기 방향 참조는 Combat.Data가 Gameplay를 볼 수 없어서 슬롯 쪽이 아이템을 가리킨다.
+        public ProjectEXO.Combat.Data.ItemData Item;
     }
 
     /// <summary>
@@ -49,6 +52,28 @@ namespace ProjectEXO.Gameplay
         public Transform MuzzleOrigin => MuzzleMarker != null ? MuzzleMarker : HandSocket;
 
         public event Action<int> Equipped;
+
+        // [2026-11-04 추가] 슬롯 ↔ 아이템 매핑 조회 (장착 검증·인벤토리 UI가 쓴다)
+        public ProjectEXO.Combat.Data.ItemData GetSlotItem(int Index)
+        {
+            return Index >= 0 && Index < SlotCount && Slots[Index] != null ? Slots[Index].Item : null;
+        }
+
+        public bool TryGetSlotForItem(int ItemId, out int Index)
+        {
+            for (int I = 0; I < SlotCount; I++)
+            {
+                ProjectEXO.Combat.Data.ItemData SlotItem = Slots[I] != null ? Slots[I].Item : null;
+                if (SlotItem != null && SlotItem.Id == ItemId)
+                {
+                    Index = I;
+                    return true;
+                }
+            }
+
+            Index = -1;
+            return false;
+        }
 
         public void Configure(Transform InHandSocket, Transform InForeArm, WeaponTrace InWeapon, FWeaponSlot[] InSlots)
         {

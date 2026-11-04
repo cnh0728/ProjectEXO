@@ -12,10 +12,12 @@ namespace ProjectEXO.Save
     {
         /// <summary>EFiveElement 값 (0 = None).</summary>
         public int Element;
+        /// <summary>플레이어별 장착 슬롯 (공유 인벤토리와 무관하게 플레이어마다 독립).</summary>
         public int EquippedSlot;
+        // [2026-11-04 변경] 아래 3개는 Version 1 파일을 읽기 위한 레거시 필드다 (공유 인벤토리 도입, DESIGN-GAMEPLAY-INV-001).
+        // 읽을 때 Migrate가 FPartySnapshot으로 옮기고 0으로 비우며, 쓸 때는 항상 0이다. 새 코드는 Party를 쓴다.
         public int UnlockedWeaponMask;
         public int Currency;
-        /// <summary>마지막에 주운 물약의 회복량. 개수는 저장하지 않는다(재시작 때 최대로 리필).</summary>
         public float ConsumableHealAmount;
     }
 
@@ -30,6 +32,8 @@ namespace ProjectEXO.Save
         public int CheckpointIndex;
         /// <summary>저장 시각 (DateTime.UtcNow.Ticks). 표시·디버그용.</summary>
         public long SavedAtUtcTicks;
+        // [2026-11-04 추가] Version 2: 두 플레이어가 공유하는 인벤토리 (엽전·검·활 …).
+        public FPartySnapshot Party;
         public FPlayerSnapshot[] Players;
 
         public int PlayerCount => Players != null ? Players.Length : 0;

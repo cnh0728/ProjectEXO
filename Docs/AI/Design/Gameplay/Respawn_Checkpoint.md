@@ -62,6 +62,7 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 
 ## 5. 변경 파일·영향
 - 추가: `FReviveRuleConfig.cs`, `ReviveRules.cs`(ReviveRules·PartyRules), `RespawnRuleData.cs`, `Checkpoint.cs`, `PartyRespawnManager.cs`, `ReviveRulesTests.cs`, `DA_RespawnRules.asset`.
+- **[2026-11-04 변경, DEC-023]** 물약 리필은 플레이어별 `ServerRefillConsumables`가 아니라 `PartyRespawnManager`가 공유 `PartyInventory.ServerRefillConsumables`를 부활·재시작마다 한 번(최대로 설정) 호출한다. 기본 회복량 50(`DefaultConsumableHeal`)은 폐기, 회복량은 `DA_Item_Potion`=40.
 - 변경: `NetworkPlayer.cs`(RespawnPosition·ReviveProgress NetworkVariable, ServerReviveInPlace/ServerRespawnAt/ServerRefillConsumables, OnHealthChanged가 RespawnPosition 사용, 첫 스폰이 체크포인트 0, 디버그 부활이 체크포인트 경로), `NetworkEnemy.cs`(CheckpointIndexOnDeath, ServerResetForCheckpoint), `CombatDebugHud.cs`(표시), `LV_NetSpike.unity`(PartyRespawnManager 네트워크 오브젝트, 체크포인트 2개, 적 인스턴스 오버라이드).
 - 프리팹 변경 없음. NetworkVariable 2개 추가로 플레이어당 동기화 비용 소폭 증가(게이지는 변할 때만).
 

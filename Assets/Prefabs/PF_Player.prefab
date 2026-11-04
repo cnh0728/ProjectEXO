@@ -317,8 +317,6 @@ MonoBehaviour:
   HostColor: {r: 0.25, g: 0.55, b: 1, a: 1}
   GuestColor: {r: 1, g: 0.45, b: 0.3, a: 1}
   SpawnSpacing: 2.5
-  InitialUnlockedWeaponMask: 1
-  ConsumableSlotCapacity: 5
   BirthYear: 2000
   BirthMonth: 1
   BirthDay: 1
@@ -400,12 +398,14 @@ MonoBehaviour:
     LocalEulerOffset: {x: 0, y: 0, z: 0}
     BladeRadius: 0.2
     HandLocalBladeAxis: {x: -0.043, y: -0.29, z: -0.956}
+    Item: {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   - Name: Bow
     Prefab: {fileID: 2539613891524627501, guid: ee5abb7d02b44b64a8fee135f623484a, type: 3}
     LocalPositionOffset: {x: 0, y: 0.02, z: 0}
     LocalEulerOffset: {x: 0, y: 0, z: 0}
     BladeRadius: 0.2
     HandLocalBladeAxis: {x: -0.043, y: -0.29, z: -0.956}
+    Item: {fileID: 11400000, guid: 9277244fb1daaf743bfac0cd0ea3bff9, type: 2}
 --- !u!114 &2342587427640556491
 MonoBehaviour:
   m_ObjectHideFlags: 0

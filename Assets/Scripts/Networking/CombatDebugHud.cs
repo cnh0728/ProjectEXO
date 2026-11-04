@@ -59,11 +59,18 @@ namespace ProjectEXO.Networking
                 string Cooldown = Manager.IsServer ? $"  표식 쿨타임 {NetworkEnemy.SharedMarkCooldowns.GetRemaining(Local.OwnerClientId, Time.time):0.0}s" : string.Empty;
                 GUILayout.Label($"오행: {Local.Element}  주스킬: {Local.PrimarySkill}{Cooldown}");
                 // [2026-10-30 추가] 인벤토리·줍기 안내 (DEC-011)
-                string Bow = (Local.UnlockedWeaponMask.Value & 2) != 0 ? "해금" : "미보유(월드에서 E로 줍기)";
-                GUILayout.Label($"재화: {Local.Currency.Value}   소모품: {Local.ConsumableCount.Value}개 (R, +{Local.ConsumableHealAmount.Value:0} HP)   활: {Bow}");
+                // [2026-11-04 변경] 공유 인벤토리에서 읽는다 (재화·회복약·활은 두 플레이어 공용, DESIGN-GAMEPLAY-INV-001)
+                PartyInventory Inventory = PartyInventory.Instance;
+                if (Inventory != null && Inventory.IsSpawned)
+                {
+                    string Bow = Inventory.Has(ItemIds.Bow) ? "보유" : "미보유(월드에서 E로 줍기)";
+                    Inventory.TryGetItem(ItemIds.Potion, out ProjectEXO.Combat.Data.ItemData Potion);
+                    float Heal = Potion != null ? Potion.HealAmount : 0f;
+                    GUILayout.Label($"[공유] 엽전: {Inventory.GetCount(ItemIds.Currency)}   회복약: {Inventory.GetCount(ItemIds.Potion)}개 (R, +{Heal:0} HP)   활: {Bow}   [I] 인벤토리");
+                }
                 if (Local.NearbyPickup != null)
                 {
-                    GUILayout.Label($"[E] 줍기: {Local.NearbyPickup.Item.Name}");
+                    GUILayout.Label($"[E] 줍기: {Local.NearbyPickup.DisplayName}");
                 }
                 // [2026-11-01 추가] 사망·부활·체크포인트 표시 (DEC-018)
                 PartyRespawnManager Party = PartyRespawnManager.Instance;

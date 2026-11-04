@@ -27,6 +27,9 @@ namespace ProjectEXO.Gameplay
         // [2026-10-30 추가] 아이템 줍기(E, 템플릿 Interact)·사용(R, 새 UseItem 액션) (DEC-011)
         [SerializeField] private string InteractActionName = "Interact";
         [SerializeField] private string UseItemActionName = "UseItem";
+        // [2026-11-04 추가] 인벤토리 토글(I)·닫기(Esc). 키 읽기는 여기 한 곳에서만 한다 (DESIGN-GAMEPLAY-INV-001 §9)
+        [SerializeField] private string InventoryActionName = "Inventory";
+        [SerializeField] private string InventoryCloseActionName = "InventoryClose";
 
         private InputActionAsset Actions;
         private InputActionMap PlayerMap;
@@ -41,6 +44,8 @@ namespace ProjectEXO.Gameplay
         private InputAction EquipSlot2Action;
         private InputAction InteractAction;
         private InputAction UseItemAction;
+        private InputAction InventoryAction;
+        private InputAction InventoryCloseAction;
 
         public bool bIsInputEnabled { get; private set; }
 
@@ -58,6 +63,8 @@ namespace ProjectEXO.Gameplay
         public bool bEquipSlot2Pressed => bIsInputEnabled && EquipSlot2Action.WasPressedThisFrame();
         public bool bInteractPressed => bIsInputEnabled && InteractAction.WasPressedThisFrame();
         public bool bUseItemPressed => bIsInputEnabled && UseItemAction.WasPressedThisFrame();
+        public bool bInventoryPressed => bIsInputEnabled && InventoryAction.WasPressedThisFrame();
+        public bool bInventoryClosePressed => bIsInputEnabled && InventoryCloseAction.WasPressedThisFrame();
 
         /// <summary>전투 컨트롤러가 한 프레임에 읽는 입력 묶음. 조준 방향은 카메라를 아는 호출자가 채운다.</summary>
         public FCombatInput ReadCombatInput(float CameraYawDegrees, Vector3 AimDirection)
@@ -105,6 +112,8 @@ namespace ProjectEXO.Gameplay
                 EquipSlot2Action = PlayerMap.FindAction(EquipSlot2ActionName, true);
                 InteractAction = PlayerMap.FindAction(InteractActionName, true);
                 UseItemAction = PlayerMap.FindAction(UseItemActionName, true);
+                InventoryAction = PlayerMap.FindAction(InventoryActionName, true);
+                InventoryCloseAction = PlayerMap.FindAction(InventoryCloseActionName, true);
             }
 
             PlayerMap.Enable();
