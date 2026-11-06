@@ -35,6 +35,9 @@ namespace ProjectEXO.Gameplay
         // [2026-11-04 추가] DEC-033: 값은 무기 수치 데이터 (근거리 기본 = 충전 중 방어 불가, 연출 없음, 흔들림 없음)
         public bool bCanParryWhileCharging => Config.bCanParryWhileCharging;
         public bool bCanDodgeWhileCharging => Config.bCanDodgeWhileCharging;
+        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 (무기 데이터)
+        public bool bCanParryCancelInRecovery => Config.bCanParryCancelInRecovery;
+        public bool bCanParryCancelDuringAttack => Config.bCanParryCancelDuringAttack;
         public EFeedbackCue ChargeCue => Config.ChargeCue;
 
         public bool TryGetAimSway(float Time, out float AmplitudeDegrees, out float Frequency)
@@ -47,6 +50,8 @@ namespace ProjectEXO.Gameplay
         public float ChargeRatio => bCharging && Config.HeavyChargeTime > 0f
             ? Mathf.Clamp01((LastTickTime - PressTime) / Config.HeavyChargeTime)
             : 0f;
+
+        public float FullChargeTime => Config.HeavyChargeTime; // [2026-11-06 추가] DEC-045
 
         /// <summary>테스트·HUD용: 마지막으로 나간 타 번호.</summary>
         public int CurrentComboProgress => ComboProgress;
@@ -182,6 +187,9 @@ namespace ProjectEXO.Gameplay
                 ComboIndex = (byte)ComboIndex,
                 ChargePercent = 0,
                 bUsesWeaponTrace = true,
+                // [2026-11-06 추가] DEC-042: 마지막 타가 아니면 후딜 캔슬로 다음 타에 이어질 수 있다 (음수면 끔)
+                bCanChainCancel = !bFinal && Config.LightComboCancelDelay >= 0f,
+                ChainCancelDelay = Mathf.Max(0f, Config.LightComboCancelDelay),
             };
         }
 

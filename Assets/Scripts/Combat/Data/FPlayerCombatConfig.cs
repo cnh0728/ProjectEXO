@@ -24,6 +24,9 @@ namespace ProjectEXO.Combat.Data
 
         [Header("반격(패링) [임시] — 패링 성공 + 반격 적중이 표식 조건")]
         public float ParryWindow = 0.2f;
+        // [2026-11-06 추가] DEC-047: 전방에서 오는 공격만 패링된다 (개발자 지시, 기본 60°)
+        [Tooltip("패링이 막는 전방 범위의 전체 각도(도). 60이면 정면 기준 좌우 30°씩. 360이면 방향 제한 없음. 범위 밖 공격은 패링 중이어도 맞는다.")]
+        [Range(0f, 360f)] public float ParryFrontArcDegrees = 60f;
         public float ParryRecovery = 0.5f;
         public float ParryStaminaCost = 15f;
         public float CounterMultiplier = 1.2f;
@@ -44,10 +47,10 @@ namespace ProjectEXO.Combat.Data
         public float DodgeAttackActive = 0.18f;
         public float DodgeAttackRecovery = 0.4f;
 
-        [Header("행동 캔슬 [임시] — DEC-012: 공격 중 다른 스킬 불가. 패링·회피 캔슬은 추후 결정, 기본 꺼짐")]
+        [Header("행동 캔슬 [임시] — DEC-012: 공격 중 다른 스킬 불가. 회피 캔슬은 추후 결정, 기본 꺼짐")]
         // 후딜 구간에서만 허용한다 (활성 구간 캔슬은 없음)
         public bool bAllowDodgeCancelInRecovery = false;
-        public bool bAllowParryCancelInRecovery = false;
+        // [2026-11-06 변경] DEC-041: 패링 캔슬 플래그(bAllowParryCancelInRecovery)는 무기별 데이터(DA_Weapon_*)로 옮겼다 — 수치 출처를 하나로 둔다.
 
         [Header("피격 [임시]")]
         public float HitStunDuration = 0.45f;

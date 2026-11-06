@@ -21,6 +21,10 @@ namespace ProjectEXO.Gameplay
         public byte ComboIndex;
         public byte ChargePercent;
         public bool bUsesWeaponTrace;
+        // [2026-11-06 추가] DEC-042: 연타 후딜 캔슬. true면 후딜 시작 후 ChainCancelDelay초부터 공격 입력이 후딜을 끊고 다음 타로 이어진다.
+        // 기본값(false)이면 기존처럼 후딜이 끝나야 다음 입력을 받는다 — 강공격·반격·발사는 켜지 않는다.
+        public bool bCanChainCancel;
+        public float ChainCancelDelay;
 
         public float TotalDuration => Windup + Active + Recovery;
     }
@@ -91,11 +95,18 @@ namespace ProjectEXO.Gameplay
         bool bHasPendingInput { get; }
         /// <summary>충전 비율 0~1. 충전 중이 아니면 0.</summary>
         float ChargeRatio { get; }
+        /// <summary>[2026-11-06 추가] DEC-045: 완충까지 걸리는 시간(초, 무기 수치). 원격 피어가 충전 자세를 스스로 진행할 때 쓴다.</summary>
+        float FullChargeTime { get; }
         // [2026-11-04 추가] DEC-033: 충전 중 방어 허용·충전 연출 큐·조준 흔들림. 값은 무기 수치 데이터에서 온다. (낙차 예측은 DEC-035로 제거)
         /// <summary>충전 중 패링 입력을 받는지. 받으면 충전은 버려지고 처음부터 다시 당긴다.</summary>
         bool bCanParryWhileCharging { get; }
         /// <summary>충전 중 회피 입력을 받는지. 받으면 충전은 버려지고 처음부터 다시 당긴다.</summary>
         bool bCanDodgeWhileCharging { get; }
+        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 허용 범위. 값은 무기 수치 데이터에서 온다. 반격·회피공격도 들고 있는 무기 값을 따른다.
+        /// <summary>공격 후딜 구간에서 패링으로 끊을 수 있는지.</summary>
+        bool bCanParryCancelInRecovery { get; }
+        /// <summary>선딜·판정 구간을 포함한 공격 전체에서 패링으로 끊을 수 있는지.</summary>
+        bool bCanParryCancelDuringAttack { get; }
         /// <summary>충전을 시작할 때 재생할 연출 큐 (활시위 당기는 소리 등). 없으면 None. 충전이 끝나면 멈춘다.</summary>
         EFeedbackCue ChargeCue { get; }
         /// <summary>충전 중 조준 흔들림(장력). 흔들리지 않으면 false.</summary>

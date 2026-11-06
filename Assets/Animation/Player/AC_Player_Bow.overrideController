@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AC_Player_Bow
+  m_Controller: {fileID: 9100000, guid: 286ffea1684b2ef4e8d10e20218d1197, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: cc4be1785e450ad4b89576ebe3036655, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: a21be4b2f3ab5ad4cb727c7c11afa18b, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 5ced88d7ff19fbf4a89d72b026e66400, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: da2d093f85a0dc441b9fcd294fbc8abe, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 789b5bd2ff9ad8c4d8a5dfbe23293fa2, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 863ffd91c7fdd1f43acf801511e5982b, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: d7e9deda9d33c9348b6e7200f464c01d, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 1a73403ca6af7544d9fc25f3cf4929b0, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 8c4fd9ad6117673499d7d082a3983473, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 797d5bb7230807247a63b8406b50263b, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: de2dd6df9c8c3ef4ba23029960c0ffe0, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 085118331330d79478273f6ecc504427, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 481219b178bb8a144ba68c50a2d548cc, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 90b2da526af9dad43b4e44632b284259, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: a206834069ec6564a94ada82a857713b, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 9d75154f629bc93439ee3306d7ce0353, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 4bed3ac0d40915d4db85061decd8789a, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: e104984746f903448a1b89836c669d4f, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: c5500983ab95e6046ac00bff6e38c28c, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 958476ddbce80af4abdbb26e83ee88b6, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: ebe725774033a40479e55d2b6822da94, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 255b5b87f8170d34eb142b67a66aca3b, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 0d84169be1eccaf4b8664006499783c4, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 808405e24790ca5498a182890ae5dab7, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: d51ced016c8eaac469490fce5021dfa2, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: b94395b418c547b46ad49fbe9bfd12f5, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 7811edd753488cd4ea852ff61b4c34d2, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: ce64b70fd789dce4c84483f3a5e759d2, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 340554bc14f06864f9a64cad4c1918e5, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 9b92116b8708f7c41b2a07f7830e743b, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 60838db824f02da4a9b0c3742df773b7, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 465d9b744e18c9a4880293cada241a5e, type: 3}
+  - m_OriginalClip: {fileID: 8993902097722301239, guid: 06d9a8eb11e7eaf4db6963bad1670adb, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 2dd40201d98bed84db8f97f2307e689a, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: d4950a025fd19954eb97ac3f08e993e3, type: 2}
+    m_OverrideClip: {fileID: -623603649343465320, guid: d7e9deda9d33c9348b6e7200f464c01d, type: 3}

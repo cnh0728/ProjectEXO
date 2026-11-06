@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94590dfb513679b429dc922a4def10ca, type: 3}
+  m_Name: DA_AnimSet_Bow
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.PlayerAnimationSetData
+  AnimatorController: {fileID: 22100000, guid: a0509254ac4d03241a466e6737d21950, type: 2}
+  Actions:
+  - Action: 1
+    Clip: {fileID: -623603649343465320, guid: d7e9deda9d33c9348b6e7200f464c01d, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 2
+    Clip: {fileID: -623603649343465320, guid: 8c4fd9ad6117673499d7d082a3983473, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 3
+    Clip: {fileID: -623603649343465320, guid: de2dd6df9c8c3ef4ba23029960c0ffe0, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 1
+    bStopAtTarget: 1
+  - Action: 4
+    Clip: {fileID: -623603649343465320, guid: 085118331330d79478273f6ecc504427, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 5
+    Clip: {fileID: -623603649343465320, guid: 90b2da526af9dad43b4e44632b284259, type: 3}
+    bUseRootMotion: 1
+    RootMotionScale: 0.92
+    bStopAtTarget: 1
+  - Action: 6
+    Clip: {fileID: -623603649343465320, guid: 9d75154f629bc93439ee3306d7ce0353, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 7
+    Clip: {fileID: -623603649343465320, guid: e104984746f903448a1b89836c669d4f, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 8
+    Clip: {fileID: -623603649343465320, guid: 958476ddbce80af4abdbb26e83ee88b6, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  ChargeAnimation:
+    Clip: {fileID: -623603649343465320, guid: d7e9deda9d33c9348b6e7200f464c01d, type: 3}
+    StartNormalizedTime: 0
+    EndNormalizedTime: 0.31
+    BlendInSeconds: 0.12
+    BlendOutSeconds: 0.1
+    bAlignAimToFacing: 1
+    AimFromBone: 18
+    AimToBone: 17
+    MaxAimCorrectionDegrees: 150
+    PoseCompleteRatio: 0.4

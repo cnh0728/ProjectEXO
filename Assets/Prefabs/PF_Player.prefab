@@ -208,6 +208,18 @@ MonoBehaviour:
       NameHash: 646380074
       Synchronize: 1
       ParameterType: 9
+    - name: MoveX
+      NameHash: 675470966
+      Synchronize: 1
+      ParameterType: 1
+    - name: MoveY
+      NameHash: 1598418656
+      Synchronize: 1
+      ParameterType: 1
+    - name: ChargeTime
+      NameHash: -1127499274
+      Synchronize: 1
+      ParameterType: 1
   AnimatorParametersExpanded: 0
 --- !u!114 &701416229531427438
 MonoBehaviour:
@@ -379,6 +391,7 @@ MonoBehaviour:
   Slots:
   - Name: DualBlade
     Prefab: {fileID: 3572501960070600658, guid: 46a05831aed1a7547821310e864dc170, type: 3}
+    MainHand: 0
     LocalPositionOffset: {x: 0.08230331, y: 0.012616704, z: 0.017938534}
     LocalEulerOffset: {x: 0.000015113427, y: 17.254866, z: 0.0000037128414}
     BladeRadius: 0.2
@@ -388,15 +401,17 @@ MonoBehaviour:
     OffHandLocalBladeAxis: {x: -0.27380794, y: -0.07092798, z: -0.95916533}
     Item: {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   - Name: Bow
-    Prefab: {fileID: 2539613891524627501, guid: ee5abb7d02b44b64a8fee135f623484a, type: 3}
-    LocalPositionOffset: {x: 0.08230331, y: 0.012616704, z: 0.017938534}
-    LocalEulerOffset: {x: 0.000015113427, y: 17.254866, z: 0.0000037128414}
+    Prefab: {fileID: 2539613891524627501, guid: 4de164d9d8582174c8611b8442e1271a, type: 3}
+    MainHand: 1
+    LocalPositionOffset: {x: 0.045293223, y: -0.08418477, z: 0.024165519}
+    LocalEulerOffset: {x: 0, y: 184.84122, z: 0}
     BladeRadius: 0.2
-    HandLocalBladeAxis: {x: 0.27380034, y: 0.07104206, z: 0.9591593}
+    HandLocalBladeAxis: {x: 0.86723703, y: 0.26099542, z: -0.4240064}
     OffHandLocalPositionOffset: {x: 0.0822996, y: 0.012618322, z: -0.017937869}
     OffHandLocalEulerOffset: {x: 0.00000765151, y: 194.60893, z: -0.0000020967514}
     OffHandLocalBladeAxis: {x: -0.27380794, y: -0.07092798, z: -0.95916533}
     Item: {fileID: 11400000, guid: 9277244fb1daaf743bfac0cd0ea3bff9, type: 2}
+  BoneSource: {fileID: 0}
 --- !u!114 &2342587427640556491
 MonoBehaviour:
   m_ObjectHideFlags: 0

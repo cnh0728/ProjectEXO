@@ -46,6 +46,8 @@ namespace ProjectEXO.Gameplay
 
         /// <summary>수평 속력 (m/s). 애니메이션 파라미터의 입력이다.</summary>
         public float PlanarSpeed => PlanarVelocity.magnitude;
+        /// <summary>[2026-11-06 추가] DEC-044: 월드 기준 수평 속도. 방향별 이동 애니메이션(MoveX/MoveY)의 입력이다.</summary>
+        public Vector3 CurrentPlanarVelocity => PlanarVelocity;
         public float MaxSpeed => MoveSpeed;
         public bool bIsGrounded { get; private set; }
         /// <summary>[2026-11-02 추가] 점프가 실제로 시작된 프레임. 연출(PlayerFeedbackPlayer)이 듣는다.</summary>

@@ -36,3 +36,5 @@ MonoBehaviour:
     bCanParryWhileCharging: 0
     bCanDodgeWhileCharging: 0
     ChargeCue: 0
+    bCanParryCancelInRecovery: 1
+    bCanParryCancelDuringAttack: 0

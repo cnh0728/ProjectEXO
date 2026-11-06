@@ -7,7 +7,11 @@
         "ProjectEXO.Combat.Core",
         "ProjectEXO.Combat.Data",
         "ProjectEXO.Gameplay",
-        "ProjectEXO.Save"
+        "ProjectEXO.Save",
+        "ProjectEXO.Networking",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections",
+        "ProjectEXO.Session"
     ],
     "includePlatforms": [
         "Editor"

@@ -57,6 +57,139 @@ namespace ProjectEXO.Tests.EditMode
             return null;
         }
 
+        // [2026-11-06 추가] DEC-044: 상체 충전 레이어·2D 이동 블렌드 구조와 드라이버 파라미터 이름이 맞는지
+        // [2026-11-06 변경] DEC-045: 레이어 이름은 드라이버 상수 하나를 기준으로 검사한다
+        private const string UpperBodyLayerName = PlayerAnimatorDriver.UpperBodyLayerName;
+        private const string ChargeStateName = "Charge";
+
+        private static AnimatorControllerLayer FindLayer(AnimatorController Controller, string Name)
+        {
+            foreach (AnimatorControllerLayer Layer in Controller.layers)
+            {
+                if (Layer.name == Name) return Layer;
+            }
+
+            return null;
+        }
+
+        private static AnimatorState FindStateIn(AnimatorStateMachine Machine, string Name)
+        {
+            foreach (ChildAnimatorState Child in Machine.states)
+            {
+                if (Child.state.name == Name) return Child.state;
+            }
+
+            return null;
+        }
+
+        [Test]
+        public void ChargeAnimation_Evaluate_MapsRatioIntoClipRange()
+        {
+            FChargeAnimation Charge = new FChargeAnimation { StartNormalizedTime = 0.1f, EndNormalizedTime = 0.3f };
+            Assert.That(Charge.Evaluate(0f), Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(Charge.Evaluate(0.5f), Is.EqualTo(0.2f).Within(0.0001f));
+            Assert.That(Charge.Evaluate(1f), Is.EqualTo(0.3f).Within(0.0001f));
+            Assert.That(Charge.Evaluate(2f), Is.EqualTo(0.3f).Within(0.0001f), "완충 뒤에는 끝 프레임에 멈춘다");
+            Assert.That(Charge.bHasPose, Is.False, "클립이 없으면 충전 자세 없음");
+        }
+
+        // [2026-11-06 추가] DEC-045: 원격 피어도 같은 식으로 충전 비율을 진행한다
+        [Test]
+        public void ChargePose_EvaluateRatio_UsesElapsedAndStartRatio()
+        {
+            FChargePoseState Pose = new FChargePoseState { bCharging = true, FullChargeSeconds = 2f, StartRatio = 0.25f };
+            Assert.That(PlayerAnimatorDriver.EvaluateChargeRatio(Pose, 0f), Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(PlayerAnimatorDriver.EvaluateChargeRatio(Pose, 1f), Is.EqualTo(0.75f).Within(0.0001f));
+            Assert.That(PlayerAnimatorDriver.EvaluateChargeRatio(Pose, 5f), Is.EqualTo(1f).Within(0.0001f), "완충 뒤에는 1에 멈춘다");
+            Assert.That(PlayerAnimatorDriver.EvaluateChargeRatio(default, 1f), Is.EqualTo(0f), "충전 중이 아니면 0");
+            Pose.FullChargeSeconds = 0f;
+            Assert.That(PlayerAnimatorDriver.EvaluateChargeRatio(Pose, 0f), Is.EqualTo(1f), "완충 시간이 0이면 바로 완충");
+        }
+
+        [Test]
+        public void PlayerController_DriverParameters_Exist()
+        {
+            AnimatorController Controller = LoadPlayerController();
+            string[] Floats = { PlayerAnimatorDriver.MoveXParameter, PlayerAnimatorDriver.MoveYParameter, PlayerAnimatorDriver.ChargeTimeParameter };
+            foreach (string Name in Floats)
+            {
+                Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == Name && P.type == AnimatorControllerParameterType.Float), $"AC_Player에 Float '{Name}'가 없습니다.");
+            }
+
+            // [2026-11-06 변경] DEC-045: bIsCharging은 없앴다 (상체 레이어 가중치가 대신한다)
+            Assert.IsFalse(Array.Exists(Controller.parameters, P => P.name == "bIsCharging"), "DEC-045로 없앤 'bIsCharging' 파라미터가 남아 있습니다 (NetworkAnimator가 매 틱 보낸다).");
+        }
+
+        [Test]
+        public void PlayerController_Locomotion_IsDirectional2DBlend()
+        {
+            AnimatorState Locomotion = FindState(LoadPlayerController(), "Locomotion");
+            Assert.IsNotNull(Locomotion);
+            BlendTree Tree = Locomotion.motion as BlendTree;
+            Assert.IsNotNull(Tree, "Locomotion은 블렌드 트리여야 합니다.");
+            Assert.AreEqual(BlendTreeType.FreeformDirectional2D, Tree.blendType);
+            Assert.AreEqual(PlayerAnimatorDriver.MoveXParameter, Tree.blendParameter);
+            Assert.AreEqual(PlayerAnimatorDriver.MoveYParameter, Tree.blendParameterY);
+            foreach (ChildMotion Child in Tree.children)
+            {
+                Assert.IsNotNull(Child.motion, "이동 블렌드에 빈 클립이 있습니다.");
+            }
+        }
+
+        // [2026-11-06 추가] DEC-044: Override는 원본 클립 단위로 바꾸므로, 컨트롤러 안에서 같은 클립을 두 상태가 쓰면 무기 세트가 둘을 따로 바꿀 수 없다
+        [Test]
+        public void PlayerController_EachClip_UsedOnce()
+        {
+            AnimatorController Controller = LoadPlayerController();
+            HashSet<AnimationClip> Seen = new HashSet<AnimationClip>();
+            foreach (AnimationClip Clip in Controller.animationClips)
+            {
+                Assert.IsTrue(Seen.Add(Clip), $"AC_Player에서 클립 '{Clip.name}'을 두 곳 이상이 씁니다.");
+            }
+        }
+
+        [Test]
+        public void PlayerController_UpperBodyLayer_HasMaskAndTimeDrivenChargeState()
+        {
+            AnimatorControllerLayer Layer = FindLayer(LoadPlayerController(), UpperBodyLayerName);
+            Assert.IsNotNull(Layer, "AC_Player에 UpperBody 레이어가 없습니다.");
+            Assert.IsNotNull(Layer.avatarMask, "상체 레이어에 Avatar Mask가 없습니다 (하체까지 덮어씀).");
+            Assert.IsFalse(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftLeg), "상체 마스크가 다리를 포함합니다.");
+            Assert.IsFalse(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightLeg), "상체 마스크가 다리를 포함합니다.");
+            // [2026-11-06 변경] DEC-045: 빈 상태 + 가중치 1은 평소 상체(쌍검)를 굳혔다. 평소 가중치 0, 충전 중에만 드라이버가 1로 섞는다.
+            Assert.AreEqual(0f, Layer.defaultWeight, "상체 레이어 기본 가중치는 0이어야 평소 동작을 덮지 않습니다.");
+            Assert.AreEqual(1, Layer.stateMachine.states.Length, "상체 레이어에는 Charge 상태 하나만 둡니다 (빈 상태 금지).");
+
+            AnimatorState Charge = FindStateIn(Layer.stateMachine, ChargeStateName);
+            Assert.IsNotNull(Charge, "상체 레이어에 Charge 상태가 없습니다.");
+            Assert.AreEqual(Charge, Layer.stateMachine.defaultState, "Charge가 상체 레이어 기본 상태여야 합니다.");
+            Assert.IsNotNull(Charge.motion as AnimationClip, "Charge 상태에 자리표시 클립이 없습니다 (Override로 바꿀 수 없음).");
+            Assert.IsTrue(Charge.timeParameterActive, "Charge 상태는 ChargeTime으로 재생 위치를 정해야 합니다.");
+            Assert.AreEqual(PlayerAnimatorDriver.ChargeTimeParameter, Charge.timeParameter);
+        }
+
+        [Test]
+        public void AnimationSets_ChargePose_MatchesOverrideAndRangeIsValid()
+        {
+            AnimatorControllerLayer Layer = FindLayer(LoadPlayerController(), UpperBodyLayerName);
+            Assert.IsNotNull(Layer);
+            AnimationClip Placeholder = FindStateIn(Layer.stateMachine, ChargeStateName).motion as AnimationClip;
+
+            foreach (PlayerAnimationSetData Set in LoadAll<PlayerAnimationSetData>("t:PlayerAnimationSetData"))
+            {
+                FChargeAnimation Charge = Set.Charge;
+                if (Charge == null || !Charge.bHasPose)
+                {
+                    continue; // 충전 자세 없는 세트(쌍검 등)는 상체 레이어를 켜지 않는다
+                }
+
+                Assert.LessOrEqual(Charge.StartNormalizedTime, Charge.EndNormalizedTime, $"{Set.name}: 충전 시작 위치가 끝보다 뒤입니다.");
+                AnimatorOverrideController Override = Set.Controller as AnimatorOverrideController;
+                Assert.IsNotNull(Override, $"{Set.name}: 충전 자세는 AC_Player 기반 Override로 Charge 자리표시 클립을 바꿔야 재생됩니다.");
+                Assert.AreEqual(Charge.Clip, Override[Placeholder], $"{Set.name}: 세트 충전 클립과 컨트롤러 Charge 클립이 다릅니다.");
+            }
+        }
+
         [Test]
         public void PlayerController_EveryAnimAction_HasTriggerAndState()
         {

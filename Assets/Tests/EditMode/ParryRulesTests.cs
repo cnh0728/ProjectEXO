@@ -43,5 +43,67 @@ namespace ProjectEXO.Tests.EditMode
         {
             Assert.That(ParryRules.Resolve(true, true, true), Is.EqualTo(EIncomingAttackResult.Dodged));
         }
+
+        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 구간 판정
+        private const float ActiveEnd = 0.35f; // 선딜 0.15 + 판정 0.2 (근거리 일반공격 기본값)
+
+        [Test]
+        public void ParryCancel_RecoveryOnly_BlockedBeforeActiveEnd_AllowedAfter()
+        {
+            Assert.That(ParryRules.CanParryCancelAction(0.1f, ActiveEnd, true, false), Is.False, "선딜 구간은 끊을 수 없다");
+            Assert.That(ParryRules.CanParryCancelAction(0.3f, ActiveEnd, true, false), Is.False, "판정 구간은 끊을 수 없다");
+            Assert.That(ParryRules.CanParryCancelAction(ActiveEnd, ActiveEnd, true, false), Is.True, "판정이 끝난 순간부터 후딜");
+            Assert.That(ParryRules.CanParryCancelAction(0.6f, ActiveEnd, true, false), Is.True);
+        }
+
+        [Test]
+        public void ParryCancel_DuringAttack_AllowedInEveryPhase()
+        {
+            Assert.That(ParryRules.CanParryCancelAction(0f, ActiveEnd, false, true), Is.True, "전 구간 허용이면 후딜 값과 상관없이 선딜에서도 끊는다");
+            Assert.That(ParryRules.CanParryCancelAction(0.3f, ActiveEnd, false, true), Is.True);
+            Assert.That(ParryRules.CanParryCancelAction(0.6f, ActiveEnd, false, true), Is.True);
+        }
+
+        [Test]
+        public void ParryCancel_BothOff_NeverAllowed()
+        {
+            Assert.That(ParryRules.CanParryCancelAction(0.6f, ActiveEnd, false, false), Is.False);
+        }
+
+        [Test]
+        public void ParryCancel_RangedRelease_ZeroWindupActive_IsRecoveryFromStart()
+        {
+            Assert.That(ParryRules.CanParryCancelAction(0f, 0f, true, false), Is.True, "활 발사는 선딜·판정이 0이라 시작부터 후딜");
+        }
+        // [2026-11-06 추가] DEC-047: 전방 패링 범위 (정면 +Z 기준, 전체 각도)
+        [TestCase(0f, 1f, true)]      // 정면
+        [TestCase(0.5f, 1f, true)]    // 약 26.6° → 60° 범위(±30°) 안
+        [TestCase(1f, 1f, false)]     // 45° → 밖
+        [TestCase(1f, 0f, false)]     // 옆
+        [TestCase(0f, -1f, false)]    // 뒤
+        public void ParryArc_Sixty_OnlyFrontWithinHalfAngle(float ToX, float ToZ, bool bExpected)
+        {
+            Assert.AreEqual(bExpected, ParryRules.IsInParryArc(0f, 1f, ToX, ToZ, 60f));
+        }
+
+        [Test]
+        public void ParryArc_Full360_AlwaysInside()
+        {
+            Assert.IsTrue(ParryRules.IsInParryArc(0f, 1f, 0f, -1f, 360f));
+        }
+
+        [Test]
+        public void ParryArc_AttackerOverlapping_TreatedAsInside()
+        {
+            Assert.IsTrue(ParryRules.IsInParryArc(0f, 1f, 0f, 0f, 60f));
+        }
+
+        [Test]
+        public void Resolve_ParryWindowButOutsideArc_IsHit()
+        {
+            Assert.AreEqual(EIncomingAttackResult.Hit, ParryRules.Resolve(true, false, true, false));
+            Assert.AreEqual(EIncomingAttackResult.Parried, ParryRules.Resolve(true, false, true, true));
+            Assert.AreEqual(EIncomingAttackResult.Dodged, ParryRules.Resolve(true, true, false, false), "회피 무적은 방향과 무관");
+        }
     }
 }

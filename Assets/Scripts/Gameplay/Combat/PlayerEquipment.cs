@@ -8,11 +8,21 @@ namespace ProjectEXO.Gameplay
     /// 무기 슬롯 하나. 프리팹은 손 소켓 아래에 붙으며, 자식 `BladeBase`/`BladeTip`(근거리) 또는 `Muzzle`(원거리) 마커로 판정·발사 위치를 알린다.
     /// [2026-10-30 변경] 무기 종류·수치·전략은 프리팹의 <see cref="WeaponDefinition"/>이 가진다. 슬롯의 Type 필드는 제거 (출처 하나로, DEC-014).
     /// </summary>
+    /// <summary>[2026-11-06 추가] DEC-045: 주 무기를 붙일 손. 활처럼 왼손으로 쥐는 무기는 Left (애니메이션 세트의 쥐는 손과 맞춘다).</summary>
+    public enum EWeaponMountHand : byte
+    {
+        Right,
+        Left,
+    }
+
     [Serializable]
     public sealed class FWeaponSlot
     {
         public string Name = "Sword";
         public GameObject Prefab;
+        // [2026-11-06 추가] DEC-045: 활이 시위를 당기는 오른손에 붙어 당길 때 돌아가던 문제. 아래 오프셋·축은 이 손 기준이다.
+        [Tooltip("주 무기를 붙일 손. 아래 LocalPositionOffset·LocalEulerOffset·HandLocalBladeAxis는 이 손 본 기준이다.")]
+        public EWeaponMountHand MainHand = EWeaponMountHand.Right;
         /// <summary>소켓 기준 추가 오프셋 (손 모델이 바뀌면 여기서 맞춘다).</summary>
         public Vector3 LocalPositionOffset;
         public Vector3 LocalEulerOffset;
@@ -49,8 +59,12 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private Transform OffHandForeArmReference;
         [SerializeField] private WeaponTrace Weapon;
         [SerializeField] private FWeaponSlot[] Slots = Array.Empty<FWeaponSlot>();
+        // [2026-11-06 추가] DEC-046: 무기 본을 붙일 인체 본을 찾는 Animator (비우면 자식에서 찾는다)
+        [SerializeField] private Animator BoneSource;
 
         private GameObject CurrentInstance;
+        // [2026-11-06 추가] DEC-046: 장착 때 인체 본 아래로 옮긴 무기 본 (해제 때 함께 지운다)
+        private readonly System.Collections.Generic.List<Transform> DetachedBones = new System.Collections.Generic.List<Transform>(4);
         private GameObject OffHandInstance;
         private Transform MuzzleMarker;
 
@@ -60,7 +74,9 @@ namespace ProjectEXO.Gameplay
         /// <summary>[2026-10-30 추가] 장착한 무기 프리팹의 정의 컴포넌트. 컨트롤러가 여기서 전략을 받는다 (DEC-014). 없으면 null.</summary>
         public WeaponDefinition CurrentDefinition { get; private set; }
         public EWeaponType CurrentType => CurrentDefinition != null ? CurrentDefinition.Type : EWeaponType.Melee;
-        public Transform MuzzleOrigin => MuzzleMarker != null ? MuzzleMarker : HandSocket;
+        public Transform MuzzleOrigin => MuzzleMarker != null ? MuzzleMarker : (ActiveMainSocket != null ? ActiveMainSocket : HandSocket);
+        /// <summary>[2026-11-06 추가] DEC-045: 현재 주 무기가 붙은 손 소켓.</summary>
+        public Transform ActiveMainSocket { get; private set; }
 
         public event Action<int> Equipped;
 
@@ -101,8 +117,21 @@ namespace ProjectEXO.Gameplay
                 return false;
             }
 
+            // [2026-11-06 추가] DEC-046: 옮겨 붙인 무기 본도 지운다. 같은 프레임에 새 본이 같은 경로로 붙으므로 먼저 떼어 내 이름 충돌(바인딩 혼선)을 막는다.
+            for (int I = 0; I < DetachedBones.Count; I++)
+            {
+                if (DetachedBones[I] != null)
+                {
+                    DetachedBones[I].SetParent(null, false);
+                    Destroy(DetachedBones[I].gameObject);
+                }
+            }
+
+            DetachedBones.Clear();
+
             if (CurrentInstance != null)
             {
+                CurrentInstance.transform.SetParent(null, false);
                 Destroy(CurrentInstance);
                 CurrentInstance = null;
                 MuzzleMarker = null;
@@ -118,11 +147,23 @@ namespace ProjectEXO.Gameplay
             FWeaponSlot Slot = Slots[Index];
             CurrentSlot = Index;
 
+            // [2026-11-06 추가] DEC-045: 슬롯이 정한 손에 주 무기를 붙인다. 왼손 소켓이 없으면 오른손으로 대신하고 알린다.
+            bool bMainLeft = Slot.MainHand == EWeaponMountHand.Left;
+            if (bMainLeft && OffHandSocket == null)
+            {
+                Debug.LogError($"[PlayerEquipment] '{Slot.Name}' 슬롯은 왼손 장착인데 OffHandSocket이 비어 있어 오른손에 붙입니다.", this);
+                bMainLeft = false;
+            }
+
+            Transform MainSocket = bMainLeft ? OffHandSocket : HandSocket;
+            Transform MainForeArm = bMainLeft ? OffHandForeArmReference : ForeArmReference;
+            ActiveMainSocket = MainSocket;
+
             Transform BladeBase = null;
             Transform BladeTip = null;
             if (Slot.Prefab != null)
             {
-                CurrentInstance = Instantiate(Slot.Prefab, HandSocket);
+                CurrentInstance = Instantiate(Slot.Prefab, MainSocket);
                 CurrentInstance.name = Slot.Prefab.name;
                 // [2026-10-30 추가] 무기 정의(전략·수치)는 프리팹에서 가져온다 (DEC-014)
                 CurrentDefinition = CurrentInstance.GetComponent<WeaponDefinition>();
@@ -132,7 +173,7 @@ namespace ProjectEXO.Gameplay
                 }
 
                 // [2026-11-03 변경] 손 정렬은 왼손과 같은 코드를 쓰도록 Mount로 뺐다
-                Mount(CurrentInstance.transform, HandSocket, ForeArmReference, Slot.HandLocalBladeAxis, Slot.LocalPositionOffset, Slot.LocalEulerOffset);
+                Mount(CurrentInstance.transform, MainSocket, MainForeArm, Slot.HandLocalBladeAxis, Slot.LocalPositionOffset, Slot.LocalEulerOffset);
 
                 foreach (Transform Child in CurrentInstance.GetComponentsInChildren<Transform>(true))
                 {
@@ -140,13 +181,20 @@ namespace ProjectEXO.Gameplay
                     else if (Child.name == "BladeTip") BladeTip = Child;
                     else if (Child.name == "Muzzle") MuzzleMarker = Child;
                 }
+
+                AttachAnimatedBones(CurrentDefinition);
             }
 
             // [2026-11-03 추가] 왼손 무기 (쌍검)
             Transform OffHandBase = null;
             Transform OffHandTip = null;
             GameObject OffHandPrefab = CurrentDefinition != null ? CurrentDefinition.OffHand : null;
-            if (OffHandPrefab != null && OffHandSocket != null)
+            if (OffHandPrefab != null && bMainLeft)
+            {
+                // [2026-11-06 추가] DEC-045: 주 무기가 왼손이면 왼손 무기를 붙일 곳이 없다 (지금 그런 무기는 없음)
+                Debug.LogError($"[PlayerEquipment] '{Slot.Name}' 슬롯은 왼손 장착이라 왼손 무기 '{OffHandPrefab.name}'를 붙이지 않습니다.", this);
+            }
+            else if (OffHandPrefab != null && OffHandSocket != null)
             {
                 OffHandInstance = Instantiate(OffHandPrefab, OffHandSocket);
                 OffHandInstance.name = OffHandPrefab.name;
@@ -160,12 +208,42 @@ namespace ProjectEXO.Gameplay
 
             if (Weapon != null)
             {
-                Weapon.ConfigureBlade(BladeBase != null ? BladeBase : HandSocket, BladeTip, Slot.BladeRadius);
+                Weapon.ConfigureBlade(BladeBase != null ? BladeBase : MainSocket, BladeTip, Slot.BladeRadius);
                 Weapon.ConfigureOffHandBlade(OffHandBase, OffHandTip);
             }
 
             Equipped?.Invoke(Index);
             return true;
+        }
+
+        /// <summary>
+        /// [2026-11-06 추가] DEC-046: 클립이 움직이는 무기 본(활 Bow_Root 등)을 지정 인체 본 바로 아래로 옮긴다.
+        /// 클립의 본 경로(…/hand_l/Bow_Root)와 같아져야 Animator가 그 본을 움직인다 (다시 묶기는 PlayerAnimatorDriver가 장착 이벤트에서 한다).
+        /// </summary>
+        private void AttachAnimatedBones(WeaponDefinition Definition)
+        {
+            if (Definition == null || !Definition.bHasAnimatedBones)
+            {
+                return;
+            }
+
+            if (BoneSource == null)
+            {
+                BoneSource = GetComponentInChildren<Animator>();
+            }
+
+            foreach (FAnimatedWeaponBone Entry in Definition.AnimatedWeaponBones)
+            {
+                Transform Parent = BoneSource != null && BoneSource.isHuman ? BoneSource.GetBoneTransform(Entry.Parent) : null;
+                if (Entry.Bone == null || Parent == null)
+                {
+                    Debug.LogError($"[PlayerEquipment] '{Definition.name}' 무기 본({(Entry.Bone != null ? Entry.Bone.name : "null")})을 붙일 인체 본 {Entry.Parent}을 찾지 못했습니다.", this);
+                    continue;
+                }
+
+                Entry.Bone.SetParent(Parent, false);
+                DetachedBones.Add(Entry.Bone);
+            }
         }
 
         /// <summary>

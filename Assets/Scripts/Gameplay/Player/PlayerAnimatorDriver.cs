@@ -21,6 +21,16 @@ namespace ProjectEXO.Gameplay
         private static readonly int SpeedHash = Animator.StringToHash(SpeedParameter);
         private static readonly int GroundedHash = Animator.StringToHash(GroundedParameter);
         private static readonly int ActionSpeedHash = Animator.StringToHash(ActionSpeedParameter);
+        // [2026-11-06 추가] DEC-044: 방향별 이동(2D 블렌드) 파라미터. NetworkAnimator가 소유자 값을 동기화한다.
+        public const string MoveXParameter = "MoveX";
+        public const string MoveYParameter = "MoveY";
+        // [2026-11-06 변경] DEC-045: 상체 충전 자세는 동기화하지 않는다. 충전 시작·끝 이벤트만 받고 각 피어가 ChargeTime·레이어 가중치를 스스로 진행한다.
+        // bIsCharging 파라미터는 없앴다 (가중치 0/1이 대신한다). ChargeTime은 Networking이 NetworkAnimator 동기화에서 뺀다.
+        public const string ChargeTimeParameter = "ChargeTime";
+        public const string UpperBodyLayerName = "UpperBody";
+        private static readonly int MoveXHash = Animator.StringToHash(MoveXParameter);
+        private static readonly int MoveYHash = Animator.StringToHash(MoveYParameter);
+        public static readonly int ChargeTimeHash = Animator.StringToHash(ChargeTimeParameter);
         // [2026-11-03 추가] 트리거 해시는 열거 이름에서 한 번만 만든다 (AC_Player 트리거 = 열거 이름, EditMode 테스트로 검증)
         private static readonly int[] TriggerHashes = BuildTriggerHashes();
 
@@ -39,6 +49,12 @@ namespace ProjectEXO.Gameplay
         private readonly bool[] bStopAtTarget = new bool[TriggerHashes.Length];
         private IAnimatorTriggerSink TriggerSink;
         private bool bWarnedMissingSet;
+        // [2026-11-06 추가] DEC-045: 로컬 충전 자세 진행 상태 (모든 피어)
+        private int UpperBodyLayer = -1;
+        private FChargePoseState ChargePose;
+        private float ChargePoseStartTime;
+        private float UpperBodyWeight;
+        private readonly Transform[] SpineChain = new Transform[3]; // [2026-11-06 추가] DEC-046
 
         public Animator Animator => TargetAnimator;
         /// <summary>현재 적용된 세트 (테스트·HUD용). 없으면 null.</summary>
@@ -49,6 +65,13 @@ namespace ProjectEXO.Gameplay
             TriggerSink = new DirectAnimatorTriggerSink(TargetAnimator);
             if (Equipment == null) Equipment = GetComponent<PlayerEquipment>();
             if (RootMotionRelay == null && TargetAnimator != null) RootMotionRelay = TargetAnimator.GetComponent<AnimatorRootMotionRelay>();
+            // [2026-11-06 추가] DEC-046: 조준 보정에 쓰는 척추 본 (인체 본 매핑으로 찾는다)
+            if (TargetAnimator != null && TargetAnimator.isHuman)
+            {
+                SpineChain[0] = TargetAnimator.GetBoneTransform(HumanBodyBones.Spine);
+                SpineChain[1] = TargetAnimator.GetBoneTransform(HumanBodyBones.Chest);
+                SpineChain[2] = TargetAnimator.GetBoneTransform(HumanBodyBones.UpperChest);
+            }
             ApplyAnimationSet(null);
         }
 
@@ -67,6 +90,11 @@ namespace ProjectEXO.Gameplay
         {
             WeaponDefinition Definition = Equipment != null ? Equipment.CurrentDefinition : null;
             ApplyAnimationSet(Definition != null ? Definition.AnimationSet : null);
+            // [2026-11-06 추가] DEC-046: 클립이 움직이는 무기 본(활 Bow_Root 등)이 새로 붙었으면 Animator가 그 본을 묶도록 다시 바인딩한다
+            if (Definition != null && Definition.bHasAnimatedBones && TargetAnimator != null)
+            {
+                TargetAnimator.Rebind();
+            }
         }
 
         /// <summary>Networking 계층이 NetworkAnimator 경유 구현으로 바꾼다. null이면 Animator 직접 호출로 돌아간다.</summary>
@@ -94,6 +122,10 @@ namespace ProjectEXO.Gameplay
                 TargetAnimator.runtimeAnimatorController = Set.Controller;
             }
 
+            // [2026-11-06 추가] DEC-045: 컨트롤러가 바뀌면 레이어 가중치가 기본값으로 돌아가므로 번호를 다시 찾고 다음 Tick에서 다시 쓴다
+            UpperBodyLayer = TargetAnimator != null && TargetAnimator.runtimeAnimatorController != null
+                ? TargetAnimator.GetLayerIndex(UpperBodyLayerName) : -1;
+
             for (int I = 0; I < TriggerHashes.Length; I++)
             {
                 ClipLengths[I] = 0f;
@@ -119,6 +151,167 @@ namespace ProjectEXO.Gameplay
 
             TargetAnimator.SetFloat(SpeedHash, NormalizedSpeed, SpeedDampTime, DeltaTime);
             TargetAnimator.SetBool(GroundedHash, bGrounded);
+        }
+
+        /// <summary>
+        /// [2026-11-06 추가] DEC-044: 캐릭터 기준 이동 방향(x = 오른쪽, y = 앞, 최대 속력 = 1)을 2D 이동 블렌드에 넣는다.
+        /// 조준하며 옆·뒤로 움직이면 하체가 옆걸음·뒷걸음 클립을 재생한다.
+        /// </summary>
+        public void SetLocomotionDirection(Vector2 LocalMove, float DeltaTime)
+        {
+            if (TargetAnimator == null)
+            {
+                return;
+            }
+
+            TargetAnimator.SetFloat(MoveXHash, LocalMove.x, SpeedDampTime, DeltaTime);
+            TargetAnimator.SetFloat(MoveYHash, LocalMove.y, SpeedDampTime, DeltaTime);
+        }
+
+        /// <summary>현재 충전 자세 상태 (소유자 → 네트워크 전파, 테스트용).</summary>
+        public FChargePoseState CurrentChargePose => ChargePose;
+        /// <summary>상체 레이어의 현재 가중치 (테스트·디버그용).</summary>
+        public float UpperBodyLayerWeight => UpperBodyWeight;
+        /// <summary>
+        /// [2026-11-07 추가] DEC-048: 마지막으로 진행한 충전 비율 0~1. 충전이 끝나도 다음 충전 전까지 값을 유지한다
+        /// (가중치가 내려가는 동안 손이 당긴 자리에서 섞여 돌아오게).
+        /// </summary>
+        public float CurrentChargeRatio => ChargeRatioNow;
+        private float ChargeRatioNow;
+
+        /// <summary>
+        /// [2026-11-06 추가] DEC-045: 충전 자세 시작/끝. 소유자는 전투 컨트롤러가, 원격은 Networking이 시작·끝 이벤트를 받아 부른다.
+        /// 이후 진행(충전 비율 → 클립 위치, 레이어 가중치 섞기)은 <see cref="TickChargePose"/>가 피어마다 스스로 한다.
+        /// [변경 이유] DEC-044는 bIsCharging·ChargeTime을 매 틱 NetworkAnimator로 보냈고, 상체 레이어가 항상 가중치 1 + 빈 상태여서
+        /// 쌍검 상체가 굳고 충전이 끝난 뒤 자세가 남았다. 이제 평소 가중치 0, 충전 중에만 1로 섞는다.
+        /// </summary>
+        /// <param name="Time">시작 시각(초, 이 피어의 시계).</param>
+        /// <param name="FullChargeSeconds">완충까지 시간(초). 0 이하면 바로 완충 자세.</param>
+        /// <param name="StartRatio">시작 순간 이미 쌓인 충전 비율 (근거리 강공격은 홀드 판정 뒤 들어오므로 0보다 클 수 있다).</param>
+        public void BeginChargePose(float Time, float FullChargeSeconds, float StartRatio)
+        {
+            ChargePose = new FChargePoseState
+            {
+                bCharging = true,
+                FullChargeSeconds = FullChargeSeconds,
+                StartRatio = Mathf.Clamp01(StartRatio),
+            };
+            ChargePoseStartTime = Time;
+            ChargeRatioNow = ChargePose.StartRatio; // [2026-11-07 추가] DEC-048
+        }
+
+        public void EndChargePose()
+        {
+            ChargePose = default;
+        }
+
+        /// <summary>충전 시작 뒤 지난 시간으로 구한 충전 비율 0~1 (모든 피어가 같은 식을 쓴다).</summary>
+        public static float EvaluateChargeRatio(in FChargePoseState Pose, float Elapsed)
+        {
+            if (!Pose.bCharging)
+            {
+                return 0f;
+            }
+
+            return Pose.FullChargeSeconds > 0f ? Mathf.Clamp01(Pose.StartRatio + Elapsed / Pose.FullChargeSeconds) : 1f;
+        }
+
+        /// <summary>[2026-11-06 추가] DEC-045: 상체 충전 레이어를 진행한다. 세트에 충전 클립이 없으면(쌍검) 가중치는 0으로 남는다.</summary>
+        public void TickChargePose(float Time, float DeltaTime)
+        {
+            if (TargetAnimator == null || UpperBodyLayer < 0)
+            {
+                return;
+            }
+
+            FChargeAnimation Charge = ActiveSet != null ? ActiveSet.Charge : null;
+            bool bShow = ChargePose.bCharging && Charge != null && Charge.bHasPose;
+            if (bShow)
+            {
+                float Ratio = EvaluateChargeRatio(ChargePose, Time - ChargePoseStartTime);
+                ChargeRatioNow = Ratio; // [2026-11-07 추가] DEC-048: 활 IK가 같은 비율로 손을 당긴다
+                TargetAnimator.SetFloat(ChargeTimeHash, Charge.Evaluate(Ratio));
+            }
+
+            // 끝날 때는 마지막 자세(ChargeTime)를 그대로 두고 가중치만 내린다 — 원래 상체 동작으로 섞여 돌아온다
+            float Target = bShow ? 1f : 0f;
+            float BlendSeconds = Charge == null ? 0f : (Target > UpperBodyWeight ? Charge.BlendInSeconds : Charge.BlendOutSeconds);
+            UpperBodyWeight = BlendSeconds > 0f && DeltaTime > 0f
+                ? Mathf.MoveTowards(UpperBodyWeight, Target, DeltaTime / BlendSeconds)
+                : Target;
+
+            // 컨트롤러 교체·네트워크 메시지가 가중치를 바꿔도 매 프레임 이 피어의 값으로 되돌린다
+            if (TargetAnimator.GetLayerWeight(UpperBodyLayer) != UpperBodyWeight)
+            {
+                TargetAnimator.SetLayerWeight(UpperBodyLayer, UpperBodyWeight);
+            }
+        }
+
+        private void Update()
+        {
+            // [2026-11-06 추가] DEC-045: 소유자·원격 모두 같은 경로로 진행 (원격은 전투 Tick이 돌지 않는다)
+            TickChargePose(UnityEngine.Time.time, UnityEngine.Time.deltaTime);
+        }
+
+        private void LateUpdate()
+        {
+            ApplyAimCorrection(); // [2026-11-06 추가] DEC-046: Animator 평가 뒤에 척추를 보정한다
+        }
+
+        /// <summary>
+        /// [2026-11-06 추가] DEC-046: 충전 자세 가중치만큼 척추(Spine·Chest·UpperChest)를 수직축으로 나눠 돌려, 조준선이 캐릭터 정면을 보게 한다.
+        /// 원격도 캐릭터 회전(NetworkTransform)을 기준으로 같은 보정을 하므로 추가 전송이 없다.
+        /// </summary>
+        public void ApplyAimCorrection()
+        {
+            if (UpperBodyWeight <= 0f || TargetAnimator == null || !TargetAnimator.isHuman)
+            {
+                return;
+            }
+
+            FChargeAnimation Charge = ActiveSet != null ? ActiveSet.Charge : null;
+            if (Charge == null || !Charge.bAlignAimToFacing)
+            {
+                return;
+            }
+
+            Transform From = TargetAnimator.GetBoneTransform(Charge.AimFromBone);
+            Transform To = TargetAnimator.GetBoneTransform(Charge.AimToBone);
+            if (From == null || To == null)
+            {
+                return;
+            }
+
+            Vector3 Aim = To.position - From.position;
+            Vector3 Facing = transform.forward;
+            Aim.y = 0f;
+            Facing.y = 0f;
+            if (Aim.sqrMagnitude < 0.0001f || Facing.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            float Angle = Mathf.Clamp(Vector3.SignedAngle(Aim, Facing, Vector3.up), -Charge.MaxAimCorrectionDegrees, Charge.MaxAimCorrectionDegrees) * UpperBodyWeight;
+            int Count = 0;
+            for (int I = 0; I < SpineChain.Length; I++)
+            {
+                if (SpineChain[I] != null) Count++;
+            }
+
+            if (Count == 0)
+            {
+                return;
+            }
+
+            // 위 본은 아래 본의 회전을 물려받으므로 각 본에 나눈 값을 더하면 합계만큼 돈다 (방향 벡터는 축 위치와 무관하게 합계 각만큼 회전)
+            Quaternion Step = Quaternion.AngleAxis(Angle / Count, Vector3.up);
+            for (int I = 0; I < SpineChain.Length; I++)
+            {
+                if (SpineChain[I] != null)
+                {
+                    SpineChain[I].rotation = Step * SpineChain[I].rotation;
+                }
+            }
         }
 
         /// <summary>동작을 재생하고 클립이 <paramref name="DurationSeconds"/>에 끝나도록 속도 배수를 맞춘다. 0 이하면 원래 속도.</summary>
@@ -192,5 +385,16 @@ namespace ProjectEXO.Gameplay
 
             return Hashes;
         }
+    }
+
+    /// <summary>
+    /// [2026-11-06 추가] DEC-045: 충전 자세의 시작 정보. 소유자가 충전을 시작·끝낼 때만 바뀌며 Networking이 이 값을 전파한다.
+    /// 진행 중의 충전 비율은 보내지 않는다 — 받는 쪽이 (받은 시각부터 지난 시간 ÷ 완충 시간)으로 스스로 계산한다.
+    /// </summary>
+    public struct FChargePoseState
+    {
+        public bool bCharging;
+        public float FullChargeSeconds;
+        public float StartRatio;
     }
 }

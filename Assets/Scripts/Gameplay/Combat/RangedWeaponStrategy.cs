@@ -34,6 +34,7 @@ namespace ProjectEXO.Gameplay
         public float ChargeRatio => bCharging && Config.FullChargeTime > 0f
             ? Mathf.Clamp01((LastTickTime - ChargeStartTime) / Config.FullChargeTime)
             : 0f;
+        public float FullChargeTime => Config.FullChargeTime; // [2026-11-06 추가] DEC-045
 
         public void OnEquip(IWeaponHost InHost)
         {
@@ -115,6 +116,9 @@ namespace ProjectEXO.Gameplay
 
         public bool bCanParryWhileCharging => Config.bCanParryWhileCharging;
         public bool bCanDodgeWhileCharging => Config.bCanDodgeWhileCharging;
+        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 (무기 데이터)
+        public bool bCanParryCancelInRecovery => Config.bCanParryCancelInRecovery;
+        public bool bCanParryCancelDuringAttack => Config.bCanParryCancelDuringAttack;
         public EFeedbackCue ChargeCue => Config.ChargeCue;
 
         /// <summary>완충 뒤 AimSwayDelayAfterFull초가 지나면 AimSwayRampTime 동안 세기가 0→최대로 오른다 (장력으로 팔이 떨림).</summary>

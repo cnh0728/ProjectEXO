@@ -33,6 +33,13 @@ namespace ProjectEXO.Combat.Data
         public bool bCanParryWhileCharging = true;
         public bool bCanDodgeWhileCharging = true;
 
+        // [2026-11-06 추가] DEC-041 (개발자 지시): 공격 중 패링 캔슬을 무기별로 켜고 끈다. 활 발사는 선딜·판정이 0이라 발사 동작 전체가 후딜이다.
+        [Header("공격 중 패링 캔슬 [임시] — 발사·반격 모션을 끊고 패링")]
+        [Tooltip("후딜 구간에서 패링 입력 시 동작을 끊고 패링한다. 활 발사는 동작 전체가 후딜이다. 기본 켜짐.")]
+        public bool bCanParryCancelInRecovery = true;
+        [Tooltip("선딜·판정 구간을 포함한 공격 전체에서 패링 캔슬을 허용한다 (활 반격의 선딜·판정 포함). 기본 꺼짐.")]
+        public bool bCanParryCancelDuringAttack = false;
+
         [Header("반격 [임시] — 활로 패링한 뒤 활 자체로 때림 (검 반격 1.2보다 약하게)")]
         public float CounterMultiplier = 0.8f;
 

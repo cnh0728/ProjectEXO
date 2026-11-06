@@ -64,6 +64,11 @@ namespace ProjectEXO.Networking
         public readonly NetworkVariable<byte> ElementValue = new NetworkVariable<byte>((byte)EFiveElement.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>장착 슬롯. 소유자가 쓰고 모든 피어가 같은 무기 프리팹을 붙인다.</summary>
         public readonly NetworkVariable<byte> EquippedSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>
+        /// [2026-11-06 추가] DEC-045: 충전 자세 시작·끝. 소유자가 충전 상태가 바뀔 때만 쓴다. 원격은 이 값으로 상체 충전 자세를 스스로 진행한다
+        /// (이전 DEC-044는 bIsCharging·ChargeTime을 NetworkAnimator로 매 틱 보냈다).
+        /// </summary>
+        public readonly NetworkVariable<FChargePoseSync> ChargePoseSync = new NetworkVariable<FChargePoseSync>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         // [2026-11-02 추가] 플레이어 식별 (DEC-022). 클라이언트 ID와 별개로 호스트가 배정·확정하며 모든 피어가 읽는다.
         /// <summary>참가 순서 슬롯 (1부터). 0은 미배정. 호스트가 빈 번호 중 가장 작은 값을 준다 (<see cref="PlayerIdentityRules.FindLowestFreeSlot"/>).</summary>
         public readonly NetworkVariable<byte> PlayerSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -140,6 +145,13 @@ namespace ProjectEXO.Networking
                 Equipment.Equip(EquippedSlot.Value);
             }
 
+            // [2026-11-06 추가] DEC-045: 충전 자세 시작·끝 수신 (원격). 늦게 들어온 피어는 현재 값으로 바로 시작한다.
+            ChargePoseSync.OnValueChanged += OnChargePoseSyncChanged;
+            if (!IsOwner && ChargePoseSync.Value.bCharging)
+            {
+                ApplyRemoteChargePose(ChargePoseSync.Value);
+            }
+
             if (!IsOwner)
             {
                 InputReader.DisableInput();
@@ -165,7 +177,11 @@ namespace ProjectEXO.Networking
             if (NetAnimator != null)
             {
                 AnimatorDriver.SetTriggerSink(new NetworkAnimatorTriggerSink(NetAnimator));
+                // [2026-11-06 추가] DEC-045: 충전 클립 위치는 피어마다 스스로 진행하므로 NetworkAnimator 동기화에서 뺀다
+                NetAnimator.EnableParameterSynchronization(PlayerAnimatorDriver.ChargeTimeHash, false);
             }
+
+            Combat.ChargePoseChanged += OnLocalChargePoseChanged; // [2026-11-06 추가] DEC-045
 
             TeleportLocal(GetSpawnPosition(OwnerClientId));
 
@@ -217,10 +233,14 @@ namespace ProjectEXO.Networking
         public override void OnNetworkDespawn()
         {
             EquippedSlot.OnValueChanged -= OnEquippedSlotChanged;
+            ChargePoseSync.OnValueChanged -= OnChargePoseSyncChanged; // [2026-11-06 추가] DEC-045
+            AnimatorDriver.EndChargePose();
             if (!IsOwner)
             {
                 return;
             }
+
+            Combat.ChargePoseChanged -= OnLocalChargePoseChanged;
 
             // [2026-11-04 추가] 로컬 UI 상태 정리: 인벤토리가 열린 채 접속이 끊겨도 커서·입력 차단이 남지 않게
             LocalUiFocus.SetInventoryOpen(false);
@@ -365,6 +385,39 @@ namespace ProjectEXO.Networking
 
             EquippedSlot.Value = (byte)Slot;
             return true;
+        }
+
+        /// <summary>[2026-11-06 추가] DEC-045: 소유자의 충전 시작·끝을 한 번씩만 기록한다. 새 충전마다 순번을 올린다.</summary>
+        private void OnLocalChargePoseChanged(FChargePoseState Pose)
+        {
+            byte Sequence = ChargePoseSync.Value.Sequence;
+            if (Pose.bCharging)
+            {
+                Sequence = unchecked((byte)(Sequence + 1));
+            }
+
+            ChargePoseSync.Value = FChargePoseSync.From(Pose, Sequence);
+        }
+
+        private void OnChargePoseSyncChanged(FChargePoseSync Previous, FChargePoseSync Current)
+        {
+            if (!IsOwner)
+            {
+                ApplyRemoteChargePose(Current);
+            }
+        }
+
+        /// <summary>원격: 받은 시각을 시작 시각으로 삼는다 (트리거·위치 보간과 같은 지연선상에서 재생).</summary>
+        private void ApplyRemoteChargePose(in FChargePoseSync Sync)
+        {
+            if (Sync.bCharging)
+            {
+                AnimatorDriver.BeginChargePose(Time.time, Sync.FullChargeSeconds, Sync.StartRatio);
+            }
+            else
+            {
+                AnimatorDriver.EndChargePose();
+            }
         }
 
         private void OnEquippedSlotChanged(byte Previous, byte Current)

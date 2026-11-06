@@ -4,6 +4,16 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
+    /// <summary>[2026-11-06 추가] DEC-046: 클립이 움직이는 무기 본 하나와, 장착 때 옮겨 붙일 인체 본.</summary>
+    [System.Serializable]
+    public struct FAnimatedWeaponBone
+    {
+        [Tooltip("무기 프리팹 안의 본. 이름이 클립의 본 경로 마지막 이름과 같아야 한다 (예: Bow_Root).")]
+        public Transform Bone;
+        [Tooltip("이 본을 바로 아래에 붙일 인체 본 (예: LeftHand = hand_l, UpperChest = spine_03).")]
+        public HumanBodyBones Parent;
+    }
+
     /// <summary>
     /// [2026-10-30 추가] 무기 프리팹(PF_Weapon_*)에 붙는 정의 컴포넌트 (DEC-014, B안).
     /// 장착되면 <see cref="PlayerEquipment"/>가 이 컴포넌트를 찾고, 컨트롤러는 <see cref="CreateStrategy"/>로 공격 전략을 받아 쓴다.
@@ -18,8 +28,17 @@ namespace ProjectEXO.Gameplay
         /// <summary>왼손에 함께 드는 무기 프리팹 (쌍검). 양손검·한 손 무기는 비운다. 자식 BladeBase/BladeTip 마커가 있으면 판정에도 쓴다.</summary>
         [SerializeField] private GameObject OffHandPrefab;
 
+        /// <summary>
+        /// [2026-11-06 추가] DEC-046: 캐릭터 클립이 직접 움직이는 무기 본 (예: 아처 활 = 왼손 아래 Bow_Root, 등 아래 Hoster_Bone 화살통).
+        /// 장착하면 각 본을 지정한 인체 본 바로 아래로 옮겨 클립의 본 경로(…/hand_l/Bow_Root)와 맞추고, Animator를 다시 묶는다.
+        /// 비우면 이전처럼 손 소켓에 고정 오프셋으로 붙는다.
+        /// </summary>
+        [SerializeField] private FAnimatedWeaponBone[] AnimatedBones = System.Array.Empty<FAnimatedWeaponBone>();
+
         public PlayerAnimationSetData AnimationSet => AnimationSetData;
         public GameObject OffHand => OffHandPrefab;
+        public FAnimatedWeaponBone[] AnimatedWeaponBones => AnimatedBones;
+        public bool bHasAnimatedBones => AnimatedBones != null && AnimatedBones.Length > 0;
 
         public abstract EWeaponType Type { get; }
 

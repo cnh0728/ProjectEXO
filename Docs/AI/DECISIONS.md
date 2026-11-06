@@ -30,7 +30,7 @@
 | DEC-009 | 2026-10-30 | 전투 구현·에셋·조작 | [전투](Decisions/Combat.md) | 캐릭터·애니메이션 | approved |
 | DEC-010 | 2026-10-30 | 조작·장비·락온·절차 | [전투](Decisions/Combat.md) | 아이템 | 개발자 지시 6항목 + 질문 3항목 답변 |
 | DEC-011 | 2026-10-30 | 아이템·락온 | [아이템·인벤토리](Decisions/Inventory.md) | 전투(락온) | approved |
-| DEC-012 | 2026-10-30 | 전투 입력 | [전투](Decisions/Combat.md) |  | approved |
+| DEC-012 | 2026-10-30 | 전투 입력 | [전투](Decisions/Combat.md) |  | approved (③ 패링 부분은 DEC-041로 대체) |
 | DEC-013 | 2026-10-30 | 전투 규칙 (Phase B 준비) | [전투](Decisions/Combat.md) |  | approved (①②), deferred (③) |
 | DEC-014 | 2026-10-30 | 전투 구조 | [전투](Decisions/Combat.md) |  | approved |
 | DEC-015 | 2026-10-31 | Phase B 규칙 코어 | [전투](Decisions/Combat.md) |  | approved (착수), 선택 ①②⑤는 개발자 확인 대기 |
@@ -59,6 +59,14 @@
 | DEC-038 | 2026-11-04 | UVCS Update·병합·체크인은 개발자 직접 | [프로젝트·개발 원칙](Decisions/Project.md) | — | approved |
 | DEC-039 | 2026-11-04 | 최적화 전·후 결과 비교 보고 | [프로젝트·개발 원칙](Decisions/Project.md) | — | approved |
 | DEC-040 | 2026-11-04 | 적 앞 정지 대상 탐색 방식 검토 (레지스트리·격자 vs 물리 쿼리) | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | rolled back — 물리 쿼리 유지, 측정 기록 보존 |
+| DEC-041 | 2026-11-06 | 공격 중 패링 캔슬 (무기별 플래그) | [전투](Decisions/Combat.md) | — | approved (구현), Play NOT RUN |
+| DEC-042 | 2026-11-06 | 연타 후딜 캔슬 (무기 데이터) | [전투](Decisions/Combat.md) | — | approved (구현), Play NOT RUN |
+| DEC-043 | 2026-11-06 | 활 애니메이션 세트 (궁수 클립) | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 | approved (구현), Play NOT RUN |
+| DEC-044 | 2026-11-06 | 상하체 분리(충전 자세)·방향별 이동 블렌드 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투, 네트워크(파라미터 동기화) | approved (구현). 상체 레이어·충전 동기화·이동 방향값은 DEC-045로 대체 |
+| DEC-045 | 2026-11-06 | 상체 충전 레이어 가중치 방식·충전 시작/끝 이벤트 동기화·활 왼손 장착 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투, 네트워크(NetworkVariable 추가·파라미터 제외) | approved (개발자 Play 피드백·지시), Play NOT RUN |
+| DEC-046 | 2026-11-06 | 쌍검 달리기 루프 튐 수정·활 조준 척추 보정·아처 활 메시·시위 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투(발사 위치), 아트 임포트 설정(쌍검 클립 8개) | approved (개발자 지시), Play NOT RUN |
+| DEC-047 | 2026-11-06 | 패링 전방 범위(기본 60°)·활 크기·시위 잡기·날개 휨·줍기 아이템 활 교체 | [전투](Decisions/Combat.md), [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 규칙(패링 판정), 아이템 프리팹 | approved (개발자 지시), Play NOT RUN |
+| DEC-048 | 2026-11-07 | 활 당기는 손 IK (시위를 잡고 당기기)·클립 자세 완료 비율·클립 날개 굽힘 무시 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 애니메이션 세트 데이터 | approved (개발자 플랜 승인), Play NOT RUN |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.

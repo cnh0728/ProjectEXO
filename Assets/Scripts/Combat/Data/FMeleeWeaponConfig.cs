@@ -21,6 +21,9 @@ namespace ProjectEXO.Combat.Data
         /// <summary>후딜이 끝난 뒤 이 시간 안에 다시 누르면 다음 타 (DEC-012: 입력 버퍼 없음).</summary>
         public float LightComboGrace = 0.4f;
         public float[] LightMultipliers = { 0.8f, 0.9f, 1.3f };
+        // [2026-11-06 추가] DEC-042 (개발자 지시): 연타끼리 빨리 이어지도록 후딜 캔슬 시점을 기획자가 기입한다.
+        [Tooltip("일반공격 후딜이 시작된 뒤 이 시간(초)이 지나면 다음 타 입력이 후딜을 끊고 바로 이어진다. 0 = 후딜 시작 즉시. 음수 = 끔(후딜이 끝나야 다음 타). 마지막 타에는 적용하지 않는다.")]
+        public float LightComboCancelDelay = 0.1f;
 
         [Header("공격 입력 [임시] — 좌클릭 탭/홀드 구분 (DEC-010)")]
         /// <summary>이 시간보다 짧게 누르면 일반공격, 길게 누르고 있으면 강공격 충전.</summary>
@@ -41,6 +44,13 @@ namespace ProjectEXO.Combat.Data
         public bool bCanParryWhileCharging = false;
         public bool bCanDodgeWhileCharging = false;
         public ProjectEXO.Combat.Core.EFeedbackCue ChargeCue = ProjectEXO.Combat.Core.EFeedbackCue.None;
+
+        // [2026-11-06 추가] DEC-041 (개발자 지시): 공격 중 패링 캔슬을 무기별로 켜고 끈다. 반격·회피공격도 들고 있는 무기 값을 따른다.
+        [Header("공격 중 패링 캔슬 [임시] — 공격 모션을 끊고 패링 (반격·회피공격 포함)")]
+        [Tooltip("후딜 구간(판정이 끝난 뒤)에서 패링 입력 시 공격을 끊고 패링한다. 기본 켜짐.")]
+        public bool bCanParryCancelInRecovery = true;
+        [Tooltip("선딜·판정 구간을 포함한 공격 전체에서 패링 캔슬을 허용한다. 켜면 후딜 값과 상관없이 전 구간 허용. 기본 꺼짐.")]
+        public bool bCanParryCancelDuringAttack = false;
 
         public float GetLightMultiplier(int ComboIndex)
         {

@@ -25,6 +25,52 @@ namespace ProjectEXO.Combat.Data
     }
 
     /// <summary>
+    /// [2026-11-06 추가] DEC-044: 충전(활 당기기·강공격 모으기) 중 상체 자세. AC_Player의 상체 레이어 Charge 상태가 재생한다.
+    /// 클립은 충전 비율 0~1에 맞춰 <see cref="StartNormalizedTime"/>~<see cref="EndNormalizedTime"/> 구간을 따라가고, 완충이면 끝 프레임에 멈춘다.
+    /// <see cref="Clip"/>이 비어 있으면 충전 자세 없이 이동 동작만 나온다(이전 동작).
+    /// [2026-11-06 변경] DEC-045: 상체 레이어는 평소 가중치 0이고 충전 중에만 1로 섞는다(빈 상태 방식은 쌍검 상체를 굳혀 폐기).
+    /// </summary>
+    [Serializable]
+    public sealed class FChargeAnimation
+    {
+        [Tooltip("충전 중 상체 클립. 비우면 충전 자세 없음. 컨트롤러(Override)의 Charge 상태 클립과 같아야 한다 (EditMode 테스트가 검사).")]
+        public AnimationClip Clip;
+        [Tooltip("충전 0%일 때 보여 줄 클립 위치 (0~1, 클립 길이 비율). 예: 활을 들어 올리기 시작하는 지점.")]
+        [Range(0f, 1f)] public float StartNormalizedTime = 0f;
+        [Tooltip("완충(100%)일 때 멈출 클립 위치 (0~1). 예: 활시위를 끝까지 당긴 지점. 미리보기에서 확인해 맞춘다.")]
+        [Range(0f, 1f)] public float EndNormalizedTime = 1f;
+        // [2026-11-06 추가] DEC-045: 상체 레이어 가중치를 0↔1로 섞는 시간. 충전이 끝나면(발사·패링·회피·피격) 이 시간 안에 이동 상체로 돌아온다.
+        [Tooltip("충전 시작 때 상체 자세가 덮이는 시간(초).")]
+        [Min(0f)] public float BlendInSeconds = 0.12f;
+        [Tooltip("충전이 끝났을 때(발사·캔슬) 원래 상체 동작으로 돌아오는 시간(초).")]
+        [Min(0f)] public float BlendOutSeconds = 0.1f;
+
+        // [2026-11-06 추가] DEC-046: 상체만 클립을 따르면 골반은 이동 동작을 따라가므로 조준선이 돌아간다 (측정: 서서 38°, 달리며 107° 왼쪽).
+        // 켜면 애니메이션 뒤에 척추를 수직축으로 돌려 (AimFromBone → AimToBone) 선이 캐릭터 정면(=조준 방향)을 보게 한다.
+        [Header("조준 보정")]
+        [Tooltip("충전 자세 동안 척추를 돌려 조준선을 캐릭터 정면에 맞춘다.")]
+        public bool bAlignAimToFacing;
+        [Tooltip("조준선 시작 본 (시위를 당기는 손).")]
+        public HumanBodyBones AimFromBone = HumanBodyBones.RightHand;
+        [Tooltip("조준선 끝 본 (활을 쥔 손).")]
+        public HumanBodyBones AimToBone = HumanBodyBones.LeftHand;
+        [Tooltip("척추를 최대 몇 도까지 돌릴지.")]
+        [Range(0f, 180f)] public float MaxAimCorrectionDegrees = 150f;
+
+        // [2026-11-07 추가] DEC-048: 클립 자세(활 들어 올리기)를 충전의 앞부분에서 끝낸다. 남은 구간은 자세를 고정하고 코드(활 IK)가 시위만 당긴다.
+        [Tooltip("충전 비율이 이 값에 이르면 클립이 끝 위치에 도착해 멈춘다. 1이면 충전 내내 클립을 늘려 재생(이전 동작).")]
+        [Range(0.05f, 1f)] public float PoseCompleteRatio = 1f;
+
+        public bool bHasPose => Clip != null;
+
+        public float Evaluate(float ChargeRatio)
+        {
+            float Complete = PoseCompleteRatio > 0f ? PoseCompleteRatio : 1f;
+            return Mathf.Lerp(StartNormalizedTime, EndNormalizedTime, Mathf.Clamp01(ChargeRatio / Complete));
+        }
+    }
+
+    /// <summary>
     /// [2026-11-03 추가] 무기별 플레이어 애니메이션 세트 (DA_AnimSet_*, DEC-026).
     /// 무기 프리팹의 WeaponDefinition이 참조하고, 장착 시 PlayerAnimatorDriver가 컨트롤러·클립 길이·루트 모션 설정을 이것으로 바꾼다.
     /// 새 무기 애니메이션 = AC_Player 기반 AnimatorOverrideController + 이 에셋 하나 (코드 수정 없음).
@@ -35,9 +81,12 @@ namespace ProjectEXO.Combat.Data
         /// <summary>AC_Player 또는 AC_Player를 기반으로 한 AnimatorOverrideController. 다른 컨트롤러는 파라미터가 달라 NetworkAnimator 동기화가 깨지므로 쓰지 않는다.</summary>
         [SerializeField] private RuntimeAnimatorController AnimatorController;
         [SerializeField] private FActionAnimation[] Actions = Array.Empty<FActionAnimation>();
+        // [2026-11-06 추가] DEC-044: 충전 중 상체 자세 (상하체 분리)
+        [SerializeField] private FChargeAnimation ChargeAnimation = new FChargeAnimation();
 
         public RuntimeAnimatorController Controller => AnimatorController;
         public FActionAnimation[] ActionAnimations => Actions;
+        public FChargeAnimation Charge => ChargeAnimation;
 
         public bool TryGet(EPlayerAnimAction Action, out FActionAnimation Result)
         {

@@ -134,6 +134,7 @@ namespace ProjectEXO.Gameplay
         private Vector3 DodgeDirection;
         private bool bPreciseDodgeHappened;
         private bool bDodgeAttackQueued;
+        private bool bFacingLockedForLocomotion; // [2026-11-06 추가] DEC-045
 
         private float HitStunUntil;
         private float LastStaminaSpendTime = float.NegativeInfinity;
@@ -204,6 +205,8 @@ namespace ProjectEXO.Gameplay
         public event Action<FIncomingAttackJudgement> IncomingAttackJudged;
         public event Action<FProjectileLaunch> ProjectileFired;
         public event Action<EPlayerActionState> StateChanged;
+        /// <summary>[2026-11-06 추가] DEC-045: 충전 자세 시작·끝 (소유자에서만 발생). Networking이 다른 피어에 전파한다.</summary>
+        public event Action<FChargePoseState> ChargePoseChanged;
 
         private void Awake()
         {
@@ -330,6 +333,18 @@ namespace ProjectEXO.Gameplay
             {
                 float Normalized = Motor.MaxSpeed > 0f ? Motor.PlanarSpeed / Motor.MaxSpeed : 0f;
                 AnimatorDriver.SetLocomotion(Normalized, Motor.bIsGrounded, DeltaTime);
+                // [2026-11-06 추가] DEC-044: 하체 방향별 이동(캐릭터 기준)과 상체 충전 자세. 충전 비율은 장비 전략이 안다.
+                // [2026-11-06 변경] DEC-045: 옆·뒷걸음 블렌드는 몸 방향이 고정될 때(락온·조준)만 쓴다. 평소에는 몸이 이동 방향으로 돌므로
+                // 앞 방향 축만 넣는다 — 회전하는 순간 발 위상이 다른 대각선 클립이 섞여 다리가 뭉개지던 문제 수정 (DEC-044 이전 모양과 같음).
+                Vector2 LocalMove = new Vector2(0f, Normalized);
+                if (bFacingLockedForLocomotion)
+                {
+                    Vector3 LocalVelocity = transform.InverseTransformDirection(Motor.CurrentPlanarVelocity);
+                    LocalMove = Motor.MaxSpeed > 0f ? new Vector2(LocalVelocity.x, LocalVelocity.z) / Motor.MaxSpeed : Vector2.zero;
+                }
+
+                AnimatorDriver.SetLocomotionDirection(Vector2.ClampMagnitude(LocalMove, 1f), DeltaTime);
+                // [2026-11-06 변경] DEC-045: 충전 자세는 ChangeState에서 시작·끝만 알리고 진행은 AnimatorDriver가 스스로 한다 (매 틱 SetCharge 제거)
             }
         }
 
@@ -441,7 +456,7 @@ namespace ProjectEXO.Gameplay
             float Elapsed = Time - StateStartTime;
             float ActiveEnd = CurrentAction.Windup + CurrentAction.Active;
 
-            // 후딜 구간 캔슬 (DEC-012: 패링·회피만 허용 후보, 기본 꺼짐)
+            // 후딜 구간 회피 캔슬 (DEC-012: 회피는 추후 결정, 기본 꺼짐)
             if (Elapsed >= ActiveEnd)
             {
                 if (Config.bAllowDodgeCancelInRecovery && Input.bDodge && TrySpendStamina(Config.DodgeStaminaCost, Time))
@@ -450,13 +465,28 @@ namespace ProjectEXO.Gameplay
                     EnterDodge(Time, Input);
                     return;
                 }
+            }
 
-                if (Config.bAllowParryCancelInRecovery && Input.bParry && TrySpendStamina(Config.ParryStaminaCost, Time))
-                {
-                    Weapon?.EndWindow();
-                    EnterParry(Time);
-                    return;
-                }
+            // [2026-11-06 변경] DEC-041 (개발자 지시): 패링 캔슬은 무기 데이터로 정한다. 기본 = 후딜만 허용, 전 구간은 플래그로.
+            // 반격·회피공격·활 발사도 같은 판정이다(들고 있는 무기 값). 판정 창을 닫고 대기 입력을 버린 뒤 패링으로 넘어간다.
+            if (Input.bParry && Strategy != null
+                && ParryRules.CanParryCancelAction(Elapsed, ActiveEnd, Strategy.bCanParryCancelInRecovery, Strategy.bCanParryCancelDuringAttack)
+                && TrySpendStamina(Config.ParryStaminaCost, Time))
+            {
+                Weapon?.EndWindow();
+                Strategy.CancelPending();
+                EnterParry(Time);
+                return;
+            }
+
+            // [2026-11-06 추가] DEC-042 (개발자 지시): 연타 후딜 캔슬. 캔슬 시점 이후 공격 입력이 오면 동작을 정상 종료(연타 유예 설정)하고
+            // 같은 프레임 입력을 대기 상태 처리로 넘긴다 — 탭/홀드 해석은 전략이 그대로 한다(탭 = 다음 타, 홀드 = 강공격 충전).
+            if (CurrentAction.bCanChainCancel && Input.bAttack && Strategy != null
+                && Elapsed >= ActiveEnd + CurrentAction.ChainCancelDelay)
+            {
+                OnActionFinished(Time);
+                TickIdle(Time, Input);
+                return;
             }
 
             if (CurrentAction.bUsesWeaponTrace)
@@ -572,6 +602,23 @@ namespace ProjectEXO.Gameplay
 
         private void ChangeState(EPlayerActionState NewState, float Time)
         {
+            // [2026-11-06 추가] DEC-045: 충전 자세 시작·끝은 상태가 바뀌는 순간에만 알린다 (발사·패링·회피·피격·사망 모두 이 경로)
+            bool bWasCharging = State == EPlayerActionState.Charging;
+            bool bNowCharging = NewState == EPlayerActionState.Charging;
+            if (bNowCharging != bWasCharging && AnimatorDriver != null)
+            {
+                if (bNowCharging)
+                {
+                    AnimatorDriver.BeginChargePose(Time, Strategy != null ? Strategy.FullChargeTime : 0f, Strategy != null ? Strategy.ChargeRatio : 0f);
+                }
+                else
+                {
+                    AnimatorDriver.EndChargePose();
+                }
+
+                ChargePoseChanged?.Invoke(AnimatorDriver.CurrentChargePose);
+            }
+
             State = NewState;
             StateStartTime = Time;
             CurrentAnim = EPlayerAnimAction.None; // [2026-11-03 추가] 새 상태가 재생하는 동작만 루트 모션 대상이 된다
@@ -695,6 +742,8 @@ namespace ProjectEXO.Gameplay
                 }
             }
 
+            // [2026-11-06 추가] DEC-045: 몸 방향이 대상·조준에 고정된 프레임만 방향별(옆·뒷걸음) 이동 블렌드를 쓴다. 회피는 회피 클립이 재생된다.
+            bFacingLockedForLocomotion = MotorInput.bHasFacingTarget && State != EPlayerActionState.Dodge;
             Motor.Tick(in MotorInput, DeltaTime);
         }
 
@@ -730,7 +779,12 @@ namespace ProjectEXO.Gameplay
 
             LastJudgedIncomingId = Hit.AttackInstanceId;
             float Time = LastTickTime;
-            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Time, out bool bPrecise);
+            // [2026-11-06 추가] DEC-047: 공격자 방향(루트, 없으면 맞은 지점)이 전방 패링 범위 안인지
+            Vector3 AttackerPosition = Hit.AttackerRoot != null ? Hit.AttackerRoot.position : Hit.Point;
+            Vector3 ToAttacker = AttackerPosition - transform.position;
+            Vector3 Forward = transform.forward;
+            bool bFromParryArc = ParryRules.IsInParryArc(Forward.x, Forward.z, ToAttacker.x, ToAttacker.z, Config.ParryFrontArcDegrees);
+            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, bFromParryArc, Time, out bool bPrecise);
 
             switch (Result)
             {
@@ -752,13 +806,14 @@ namespace ProjectEXO.Gameplay
         /// 내 화면 기준 판정 (Combat_Player.md §3, §11-10). 패링 불가 공격에 패링 중이면 그대로 맞는다.
         /// [2026-10-31 변경] 판정 규칙 자체는 Combat.Core의 <see cref="ParryRules"/>가 담당하고, 여기서는 창(시간) 안인지만 계산한다 (Phase B).
         /// </summary>
-        private EIncomingAttackResult JudgeIncoming(bool bParryable, float Time, out bool bPreciseDodge)
+        private EIncomingAttackResult JudgeIncoming(bool bParryable, bool bFromParryArc, float Time, out bool bPreciseDodge)
         {
             float Elapsed = Time - StateStartTime;
             bool bDodgeInvulnerable = State == EPlayerActionState.Dodge && Elapsed >= Config.DodgeInvulnerableStart && Elapsed <= Config.DodgeInvulnerableEnd;
             bool bParryWindow = State == EPlayerActionState.Parry && Elapsed <= Config.ParryWindow;
 
-            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bDodgeInvulnerable, bParryWindow);
+            // [2026-11-06 변경] DEC-047: 전방 범위 밖 공격은 패링 창이어도 맞는다
+            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bDodgeInvulnerable, bParryWindow, bFromParryArc);
             bPreciseDodge = Result == EIncomingAttackResult.Dodged && Elapsed <= Config.PreciseDodgeWindow;
             return Result;
         }

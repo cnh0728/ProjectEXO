@@ -355,6 +355,70 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Ranged.ChargeCue, Is.EqualTo(EFeedbackCue.BowDraw));
         }
 
+        // [2026-11-06 추가] DEC-042: 연타 후딜 캔슬 — 1·2타만 켜지고 마지막 타·강공격은 꺼진다. 지연은 무기 데이터 값.
+        [Test]
+        public void Melee_ChainCancel_OnlyNonFinalLightHits_UseDataDelay()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig { LightComboCancelDelay = 0.12f };
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FActionSpec First = Tap(Strategy, 0f).Action;
+            Assert.That(First.bCanChainCancel, Is.True);
+            Assert.That(First.ChainCancelDelay, Is.EqualTo(0.12f));
+            Strategy.OnActionFinished(1f, in First);
+            FActionSpec Second = Tap(Strategy, 1.1f).Action;
+            Assert.That(Second.ComboIndex, Is.EqualTo(2));
+            Assert.That(Second.bCanChainCancel, Is.True);
+            Strategy.OnActionFinished(2f, in Second);
+            FActionSpec Third = Tap(Strategy, 2.1f).Action;
+            Assert.That(Third.ComboIndex, Is.EqualTo(3));
+            Assert.That(Third.bCanChainCancel, Is.False, "마지막 타는 후딜 캔슬로 1타에 이어지지 않는다");
+        }
+
+        [Test]
+        public void Melee_ChainCancel_NegativeDelay_Disabled()
+        {
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(new FMeleeWeaponConfig { LightComboCancelDelay = -1f });
+            Strategy.OnEquip(Host);
+            Assert.That(Tap(Strategy, 0f).Action.bCanChainCancel, Is.False);
+        }
+
+        // 컨트롤러는 캔슬 시점에 OnActionFinished를 부르고 같은 입력을 TickIdle로 넘긴다 — 후딜 도중이어도 다음 타로 이어져야 한다
+        [Test]
+        public void Melee_ChainCancel_FinishMidRecoveryThenTap_AdvancesCombo()
+        {
+            FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
+            MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
+            Strategy.OnEquip(Host);
+
+            FActionSpec First = Tap(Strategy, 0f).Action;
+            float CancelTime = First.Windup + First.Active + First.ChainCancelDelay;
+            Assert.That(CancelTime, Is.LessThan(First.TotalDuration), "캔슬 시점이 후딜 끝보다 앞서야 빨라진다");
+            Strategy.OnActionFinished(CancelTime, in First);
+            Assert.That(Tap(Strategy, CancelTime).Action.ComboIndex, Is.EqualTo(2));
+        }
+
+        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 기본값 = 후딜만 켜짐, 전 구간 꺼짐 (근거리·원거리 공통)
+        [Test]
+        public void ParryCancel_Defaults_RecoveryOn_DuringAttackOff()
+        {
+            RangedWeaponStrategy Ranged = new RangedWeaponStrategy(new FRangedWeaponConfig(), null);
+            MeleeWeaponStrategy Melee = new MeleeWeaponStrategy(new FMeleeWeaponConfig());
+            Assert.That(Melee.bCanParryCancelInRecovery && Ranged.bCanParryCancelInRecovery, Is.True);
+            Assert.That(Melee.bCanParryCancelDuringAttack || Ranged.bCanParryCancelDuringAttack, Is.False);
+        }
+
+        // [2026-11-06 추가] DEC-041: 무기 데이터 값이 전략으로 그대로 전달되는지
+        [Test]
+        public void ParryCancel_FlagsComeFromWeaponData()
+        {
+            FMeleeWeaponConfig MeleeConfig = new FMeleeWeaponConfig { bCanParryCancelInRecovery = false, bCanParryCancelDuringAttack = true };
+            MeleeWeaponStrategy Melee = new MeleeWeaponStrategy(MeleeConfig);
+            Assert.That(Melee.bCanParryCancelInRecovery, Is.False);
+            Assert.That(Melee.bCanParryCancelDuringAttack, Is.True);
+        }
+
         [Test]
         public void CounterMultiplier_BowAnswersWeakerValue_MeleeDefersToPlayerConfig()
         {
