@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_LV_Bakseok_Z01Ruin
+  m_Shader: {fileID: 4800000, guid: 369d9367a1fa3cd42ae89ed96cbed58f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: f92289b9e3844fc47a8b5b05f87f9503, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: a8460933a6d0e5244a68b018e53fbbbf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: e28d007d897daad42b6940ce31daa134, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SoilMap:
+        m_Texture: {fileID: 2800000, guid: d91793f8cbb32bf498b83d812bb9d4dc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SoilNormal:
+        m_Texture: {fileID: 2800000, guid: f8025e42dbffeb5408454c66d72b657a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _BurnAmount: 0.85
+    - _Cutoff: 0.5
+    - _PuddleAmount: 0.6
+    - _PuddleFlatten: 0.9
+    - _RoughBak: 0.7
+    - _RoughPuddle: 0.05
+    - _RoughSoil: 0.95
+    - _Smoothness: 0.3
+    - _SoilTiling: 2
+    - _WetBoost: 0.15
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BurnColor: {r: 0.14282566, g: 0.1333515, b: 0.12835401, a: 1}
+    - _MaskRect: {r: -60, g: -49.4, b: 120, a: 98.8}
+    - _PuddleColor: {r: 0.15170369, g: 0.1600776, b: 0.17184407, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
