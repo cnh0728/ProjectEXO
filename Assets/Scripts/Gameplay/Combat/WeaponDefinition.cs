@@ -48,6 +48,12 @@ namespace ProjectEXO.Gameplay
         /// <summary>이 무기의 동작 배율. 무기가 모르는 스킬(반격·회피공격)은 false를 돌려 플레이어 설정이 맡는다.</summary>
         public abstract bool TryResolveMotionMultiplier(EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent, out float Multiplier);
 
+        /// <summary>
+        /// [2026-11-07 추가] DEC-051: 이 무기의 동작별 충격(넉백 거리·그로기 축적량). 배율과 같은 규칙으로, 무기가 모르는 스킬은 false를 돌려 플레이어 수치가 맡는다.
+        /// 호스트가 적중 보고를 처리할 때 복제된 장비 정의에서 읽는다.
+        /// </summary>
+        public abstract bool TryResolveHitImpact(EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent, out FHitImpact Impact);
+
         /// <summary>다른 피어의 발사를 연출만 한다. 투사체가 없는 무기는 아무것도 하지 않는다.</summary>
         public virtual void SpawnCosmeticProjectile(Transform Owner, Vector3 Origin, Vector3 Velocity)
         {

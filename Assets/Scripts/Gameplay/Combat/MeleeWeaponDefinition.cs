@@ -47,5 +47,22 @@ namespace ProjectEXO.Gameplay
                     return false;
             }
         }
+
+        /// <summary>[2026-11-07 추가] DEC-051: 일반·강공격 충격은 무기 데이터, 반격·회피공격은 플레이어 수치가 맡는다 (배율과 같은 분담).</summary>
+        public override bool TryResolveHitImpact(EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent, out FHitImpact Impact)
+        {
+            switch (Skill)
+            {
+                case EPlayerSkill.LightAttack:
+                    Impact = Config.GetLightImpact(ComboIndex);
+                    return true;
+                case EPlayerSkill.HeavyAttack:
+                    Impact = bMarkCondition ? Config.HeavyChargedImpact : Config.HeavyImpact;
+                    return true;
+                default:
+                    Impact = FHitImpact.None;
+                    return false;
+            }
+        }
     }
 }

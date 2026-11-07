@@ -137,6 +137,10 @@ namespace ProjectEXO.Gameplay
         private bool bFacingLockedForLocomotion; // [2026-11-06 추가] DEC-045
 
         private float HitStunUntil;
+        // [2026-11-07 추가] DEC-051: 적 공격에 맞아 밀려나는 넉백 (피격자 로컬, 위치는 NetworkTransform이 동기화)
+        private Vector3 KnockbackDirection;
+        private float KnockbackDistance;
+        private float KnockbackStartTime = float.NegativeInfinity;
         private float LastStaminaSpendTime = float.NegativeInfinity;
         private uint LastJudgedIncomingId;
         // [2026-11-04 추가] 루트 모션 적 앞 정지용 겹침 버퍼 (핫패스 할당 없음, DEC-029)
@@ -225,6 +229,7 @@ namespace ProjectEXO.Gameplay
         {
             if (Weapon != null) Weapon.Hit += OnWeaponHit;
             if (OwnHurtbox != null) OwnHurtbox.Struck += OnStruck;
+            if (Motor != null) Motor.Jumped += OnJumped; // [2026-11-07 추가] DEC-051: 실제로 뛰어오른 프레임에 기력 소모
             // [2026-10-30 추가] 장비가 바뀌면 전략을 갈아 끼운다 (DEC-014)
             if (Equipment != null) Equipment.Equipped += OnEquipped;
             SyncStrategy();
@@ -234,6 +239,7 @@ namespace ProjectEXO.Gameplay
         {
             if (Weapon != null) Weapon.Hit -= OnWeaponHit;
             if (OwnHurtbox != null) OwnHurtbox.Struck -= OnStruck;
+            if (Motor != null) Motor.Jumped -= OnJumped;
             if (Equipment != null) Equipment.Equipped -= OnEquipped;
         }
 
@@ -272,6 +278,7 @@ namespace ProjectEXO.Gameplay
             Health = Config.MaxHealth;
             Weapon?.EndWindow();
             Strategy?.CancelPending();
+            KnockbackDistance = 0f; // [2026-11-07 추가] 남은 넉백 제거
             ChangeState(EPlayerActionState.Idle, Time);
         }
 
@@ -582,11 +589,26 @@ namespace ProjectEXO.Gameplay
             }, Time);
         }
 
-        private void EnterHitStun(float Time)
+        /// <param name="KnockbackFrom">[2026-11-07 추가] DEC-051: 공격자 위치. 그 반대 방향으로 <paramref name="Knockback"/>(m)만큼 밀려난다. 0이면 넉백 없음.</param>
+        private void EnterHitStun(float Time, Vector3 KnockbackFrom, float Knockback)
         {
             Weapon?.EndWindow();
             Strategy?.CancelPending();
             HitStunUntil = Time + Config.HitStunDuration;
+
+            Vector3 Away = transform.position - KnockbackFrom;
+            Away.y = 0f;
+            if (Knockback > 0f && Away.sqrMagnitude > 0.0001f)
+            {
+                KnockbackDirection = Away.normalized;
+                KnockbackDistance = Knockback;
+                KnockbackStartTime = Time;
+            }
+            else
+            {
+                KnockbackDistance = 0f;
+            }
+
             ChangeState(EPlayerActionState.HitStun, Time);
             PlayAnim(EPlayerAnimAction.Hit, Config.HitStunDuration);
         }
@@ -678,7 +700,8 @@ namespace ProjectEXO.Gameplay
             FMotorInput MotorInput = new FMotorInput
             {
                 Move = Input.Move,
-                bJump = Input.bJump && State == EPlayerActionState.Idle && !bHasPending,
+                // [2026-11-07 변경] DEC-051: 기력이 점프 비용보다 적으면 점프하지 않는다. 실제 소모는 모터가 뛰어오른 프레임(Jumped)에 한다.
+                bJump = Input.bJump && State == EPlayerActionState.Idle && !bHasPending && Stamina >= Config.JumpStaminaCost,
                 CameraYawDegrees = Input.CameraYawDegrees,
                 bLockMovement = bLock,
             };
@@ -707,6 +730,24 @@ namespace ProjectEXO.Gameplay
 
                 MotorInput.bUseRootMotion = true;
                 MotorInput.RootMotionDelta = RootDelta;
+            }
+
+            // [2026-11-07 추가] DEC-051: 피격 경직 중 넉백 — 공격자 반대 방향으로 감속 이동. 피격 클립이 루트 모션이면 그 이동량에 더하고, 아니면 대시 속도로 준다.
+            if (State == EPlayerActionState.HitStun)
+            {
+                float KnockbackSpeed = KnockbackMotion.ComputeSpeed(KnockbackDistance, Config.KnockbackDuration, Time - KnockbackStartTime);
+                if (KnockbackSpeed > 0f)
+                {
+                    if (bRootMotion)
+                    {
+                        MotorInput.RootMotionDelta += KnockbackDirection * KnockbackSpeed * DeltaTime;
+                    }
+                    else
+                    {
+                        MotorInput.bUseDash = true;
+                        MotorInput.DashVelocity = KnockbackDirection * KnockbackSpeed;
+                    }
+                }
             }
 
             if (State == EPlayerActionState.Dodge)
@@ -792,7 +833,7 @@ namespace ProjectEXO.Gameplay
                     EnterCounter(Time);
                     break;
                 case EIncomingAttackResult.Hit:
-                    EnterHitStun(Time);
+                    EnterHitStun(Time, AttackerPosition, Hit.Knockback); // [2026-11-07 변경] DEC-051: 적 공격 정의의 넉백 거리
                     break;
                 case EIncomingAttackResult.Dodged:
                     if (bPrecise) bPreciseDodgeHappened = true;
@@ -819,6 +860,15 @@ namespace ProjectEXO.Gameplay
         }
 
         // ---- 기력 ----
+
+        /// <summary>[2026-11-07 추가] DEC-051: 모터가 실제로 뛰어오른 프레임. 사전 검사(bJump 조건)를 통과했으므로 여기서는 소모만 한다.</summary>
+        private void OnJumped()
+        {
+            if (Config.JumpStaminaCost > 0f)
+            {
+                TrySpendStamina(Config.JumpStaminaCost, LastTickTime);
+            }
+        }
 
         private bool TrySpendStamina(float Cost, float Time)
         {

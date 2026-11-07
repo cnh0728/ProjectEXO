@@ -22,6 +22,9 @@ namespace ProjectEXO.Combat.Data
         public float Recovery = 0.8f;
         public float Damage = 20f;
         public float Range = 2.2f;
+        // [2026-11-07 추가] DEC-051 (개발자 지시): 이 공격에 맞은 플레이어가 밀려나는 거리. 보스 공격마다 기획이 기입한다. 0 = 넉백 없음.
+        [Tooltip("맞은 플레이어가 공격자 반대 방향으로 밀려나는 수평 거리(m). 밀려나는 시간은 플레이어 수치(KnockbackDuration). 패링·회피로 막으면 적용하지 않는다.")]
+        public float Knockback = 0f;
 
         public float TotalDuration => Windup + Active + Recovery;
     }
@@ -45,6 +48,11 @@ namespace ProjectEXO.Combat.Data
         public float RotationSpeedDegrees = 360f;
         public float AggroRange = 15f;
         public float StopDistance = 1.8f;
+
+        // [2026-11-07 추가] DEC-051: 플레이어 공격의 넉백 거리(무기·플레이어 수치의 FHitImpact.Knockback)만큼 이 시간 동안 밀려난다. 행동은 끊지 않는다.
+        [Header("피격 넉백 [임시] — DEC-051")]
+        [Tooltip("플레이어 공격에 맞아 밀려나는 데 걸리는 시간(초). 거리는 공격 쪽 데이터가 정한다. 그로기 중에도 밀린다.")]
+        public float KnockbackDuration = 0.2f;
 
         [Header("공격 [임시]")]
         public float AttackCooldown = 2.0f;

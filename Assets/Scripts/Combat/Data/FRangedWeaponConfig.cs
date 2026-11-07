@@ -51,6 +51,11 @@ namespace ProjectEXO.Combat.Data
         public float AimSwayAmplitudeDegrees = 0.6f;
         public float AimSwayFrequency = 1.4f;
 
+        // [2026-11-07 추가] DEC-051 (개발자 지시): 직접 타격 충격. 홀드 비율로 최소~최대를 보간한다 (배율과 같은 방식). 발화 틱은 충격 없음.
+        [Header("충격 [임시] — 직접 타격 넉백(m)·그로기 축적량, 홀드 비율로 보간 (DEC-051)")]
+        public FHitImpact MinImpact = FHitImpact.None;
+        public FHitImpact MaxImpact = FHitImpact.None;
+
         [Header("연출")]
         public EFeedbackCue ChargeCue = EFeedbackCue.BowDraw;
 
@@ -58,5 +63,11 @@ namespace ProjectEXO.Combat.Data
         public float ProjectileGravity = 9.81f;
         public float ProjectileRadius = 0.08f;
         public float ProjectileLifetime = 4f;
+
+        /// <summary>[2026-11-07 추가] 홀드 비율(0~1)에 따른 직접 타격 충격.</summary>
+        public FHitImpact GetImpact(float ChargeRatio)
+        {
+            return FHitImpact.Lerp(in MinImpact, in MaxImpact, ChargeRatio);
+        }
     }
 }

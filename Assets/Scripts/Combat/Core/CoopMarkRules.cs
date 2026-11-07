@@ -143,6 +143,28 @@ namespace ProjectEXO.Combat.Core
             return new FMarkResult(bRefresh ? EMarkOutcome.MarkRefreshed : EMarkOutcome.MarkPlaced, 0f, false, Hit.PlayerId, 0);
         }
 
+        /// <summary>
+        /// [2026-11-07 추가] DEC-051 (개발자 지시): 적중 한 번이 주는 그로기 축적량을 태세 게이지에서 뺀다. 협동 완성과 별개로 모든 공격이 쌓는다.
+        /// 태세를 쓰지 않는 적(잡몹), 이미 그로기·사망, 0 이하 축적량은 무시. 0에 닿으면 그로기로 전이하고 true를 돌려준다.
+        /// </summary>
+        public static bool ApplyGroggyDamage(EnemyRuleState Enemy, float Amount, FCoopRuleConfig Config, float Time)
+        {
+            if (Enemy == null || !Enemy.bUsesPosture || Amount <= 0f || Enemy.State != EEnemyState.Normal)
+            {
+                return false;
+            }
+
+            Enemy.Posture = Enemy.Posture - Amount;
+            if (Enemy.Posture > 0f)
+            {
+                return false;
+            }
+
+            Enemy.Posture = 0f;
+            EnterGroggy(Enemy, Config, Time);
+            return true;
+        }
+
         /// <summary>매 프레임(호스트): 표식 만료, 그로기 종료(태세 완전 복구 + 표식 리셋, §2·§4.3).</summary>
         public static FRuleTickEvents Tick(EnemyRuleState Enemy, FCoopRuleConfig Config, float Time)
         {

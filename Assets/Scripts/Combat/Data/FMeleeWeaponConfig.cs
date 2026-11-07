@@ -52,6 +52,15 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("선딜·판정 구간을 포함한 공격 전체에서 패링 캔슬을 허용한다. 켜면 후딜 값과 상관없이 전 구간 허용. 기본 꺼짐.")]
         public bool bCanParryCancelDuringAttack = false;
 
+        // [2026-11-07 추가] DEC-051 (개발자 지시): 공격 동작별 넉백 거리·그로기 축적량. 기획이 무기 데이터(DA_Weapon_*)에서 기입한다.
+        [Header("충격 [임시] — 동작별 넉백(m)·그로기 축적량 (DEC-051)")]
+        [Tooltip("일반공격 타별 충격 (1타부터). 배열이 짧으면 마지막 값을 쓰고, 비어 있으면 충격 없음.")]
+        public FHitImpact[] LightImpacts = { new FHitImpact(0.3f, 5f), new FHitImpact(0.3f, 5f), new FHitImpact(0.5f, 10f) };
+        [Tooltip("짧은 강공격(충전 안 됨)의 충격.")]
+        public FHitImpact HeavyImpact = new FHitImpact(0.6f, 10f);
+        [Tooltip("완전 충전 강공격의 충격.")]
+        public FHitImpact HeavyChargedImpact = new FHitImpact(1.2f, 25f);
+
         public float GetLightMultiplier(int ComboIndex)
         {
             if (LightMultipliers == null || LightMultipliers.Length == 0)
@@ -61,6 +70,18 @@ namespace ProjectEXO.Combat.Data
 
             int Index = Mathf.Clamp(ComboIndex - 1, 0, LightMultipliers.Length - 1);
             return LightMultipliers[Index];
+        }
+
+        /// <summary>[2026-11-07 추가] 일반공격 타별 충격. 배열이 짧으면 마지막 값, 비어 있으면 없음 (배율 조회와 같은 규칙).</summary>
+        public FHitImpact GetLightImpact(int ComboIndex)
+        {
+            if (LightImpacts == null || LightImpacts.Length == 0)
+            {
+                return FHitImpact.None;
+            }
+
+            int Index = Mathf.Clamp(ComboIndex - 1, 0, LightImpacts.Length - 1);
+            return LightImpacts[Index];
         }
     }
 }

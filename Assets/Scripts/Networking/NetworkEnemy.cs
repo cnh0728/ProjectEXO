@@ -63,6 +63,8 @@ namespace ProjectEXO.Networking
         public float LastDamageApplied { get; private set; }
         /// <summary>디버그 HUD용 (호스트): 마지막 표식 처리 결과.</summary>
         public EMarkOutcome LastMarkOutcome { get; private set; }
+        /// <summary>[2026-11-07 추가] 디버그 HUD용 (호스트): 마지막으로 적용한 충격(넉백·그로기 축적량).</summary>
+        public FHitImpact LastImpactApplied { get; private set; }
         /// <summary>호스트 전용 규칙 상태 (디버그·테스트). 클라이언트에서는 null.</summary>
         public EnemyRuleState HostRules => Rules;
         public EmberTracker HostEmbers => Embers;
@@ -204,6 +206,17 @@ namespace ProjectEXO.Networking
             AnimatorDriver.PlayDeath();
         }
 
+        /// <summary>
+        /// [2026-11-07 추가] DEC-051: 그로기 진입 연출. 진행 중 공격만 끊고 Hit 트리거는 보내지 않는다 —
+        /// 그로기 애니메이션은 StateValue → bGroggy 파라미터(AC_Enemy Any State → Groggy 루프 → 해제 시 Locomotion)가 그로기가 풀릴 때까지 재생한다.
+        /// 이전에는 StaggerRpc(Hit 트리거)를 함께 보내 Groggy 진입·이탈 때 Hit 전이가 끼어들 수 있었다.
+        /// </summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        private void EnterGroggyRpc()
+        {
+            Playback.Cancel();
+        }
+
         // ---- 호스트 처리 ----
 
         /// <summary>
@@ -251,6 +264,25 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            // [2026-11-07 추가] DEC-051 (개발자 지시): 모든 공격이 데이터에 적힌 넉백·그로기 축적량을 준다. HP 피해와 별도이며 공격력과 무관하다.
+            FHitImpact Impact = ResolveHitImpact(AttackerConfig, Attacker.CurrentWeaponDefinition, Skill, Msg.ComboIndex, bMarkCondition, Msg.ChargePercent);
+            LastImpactApplied = Impact;
+            if (Impact.Knockback > 0f)
+            {
+                Brain.ApplyKnockback(transform.position - Attacker.transform.position, Impact.Knockback, Now);
+            }
+
+            if (CoopMarkRules.ApplyGroggyDamage(Rules, Impact.GroggyDamage, RuleCfg, Now))
+            {
+                Posture.Value = Rules.Posture;
+                MarkOwner.Value = NoMarkOwner;
+                ServerEnterGroggy();
+                LastMarkOutcome = EMarkOutcome.IgnoredGroggy;
+                return; // 그로기로 들어간 적중은 표식을 새기지도 완성하지도 않는다 (DEC-015 ①과 같은 규칙)
+            }
+
+            Posture.Value = Rules.Posture;
+
             FQualifiedHit Hit = new FQualifiedHit(AttackerId, Skill, bMarkCondition, SajuRules.IsPrimarySkill(Element, Skill));
             FMarkResult Result = CoopMarkRules.ProcessHit(Rules, SharedMarkCooldowns, in Hit, RuleCfg, Now);
             LastMarkOutcome = Result.Outcome;
@@ -291,7 +323,7 @@ namespace ProjectEXO.Networking
         {
             StateValue.Value = (byte)EEnemyState.Groggy;
             Brain.SetState(EEnemyState.Groggy);
-            StaggerRpc();
+            EnterGroggyRpc(); // [2026-11-07 변경] DEC-051: Hit 트리거 대신 공격 취소만 — 그로기 클립은 bGroggy가 재생한다
         }
 
         /// <summary>피해자 클라이언트의 판정 보고. 같은 (피해자, 공격 인스턴스)는 한 번만 처리한다.</summary>
@@ -416,6 +448,23 @@ namespace ProjectEXO.Networking
             }
 
             return 1f;
+        }
+
+        /// <summary>[2026-11-07 추가] DEC-051: 동작별 충격(넉백·그로기 축적량). 배율과 같은 분담 — 무기 정의가 먼저, 모르는 스킬(반격·회피공격)은 플레이어 수치.</summary>
+        private static FHitImpact ResolveHitImpact(FPlayerCombatConfig Cfg, WeaponDefinition Weapon, EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent)
+        {
+            if (Weapon != null && Weapon.TryResolveHitImpact(Skill, ComboIndex, bMarkCondition, ChargePercent, out FHitImpact Impact))
+            {
+                return Impact;
+            }
+
+            switch (Skill)
+            {
+                case EPlayerSkill.Counter: return Cfg.CounterImpact;
+                case EPlayerSkill.DodgeAttack: return Cfg.DodgeAttackImpact;
+            }
+
+            return FHitImpact.None;
         }
 
         private void RememberAttack(uint InstanceId, int AttackIndex)

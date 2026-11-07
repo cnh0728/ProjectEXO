@@ -38,3 +38,16 @@ MonoBehaviour:
     ChargeCue: 0
     bCanParryCancelInRecovery: 1
     bCanParryCancelDuringAttack: 0
+    LightImpacts:
+    - Knockback: 0.3
+      GroggyDamage: 5
+    - Knockback: 0.3
+      GroggyDamage: 5
+    - Knockback: 0.5
+      GroggyDamage: 10
+    HeavyImpact:
+      Knockback: 0.6
+      GroggyDamage: 10
+    HeavyChargedImpact:
+      Knockback: 1.2
+      GroggyDamage: 25

@@ -14,8 +14,10 @@ namespace ProjectEXO.Gameplay
         public readonly Vector3 Point;
         /// <summary>적 공격일 때만 의미 있다. 플레이어 공격은 항상 false.</summary>
         public readonly bool bParryable;
+        /// <summary>[2026-11-07 추가] DEC-051: 적 공격일 때 맞은 플레이어가 밀려나는 거리(m). 플레이어 공격은 0 (적 넉백은 호스트가 공격 데이터로 정한다).</summary>
+        public readonly float Knockback;
 
-        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable)
+        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback)
         {
             AttackInstanceId = InAttackInstanceId;
             AttackerTeam = InAttackerTeam;
@@ -23,6 +25,7 @@ namespace ProjectEXO.Gameplay
             Target = InTarget;
             Point = InPoint;
             bParryable = bInParryable;
+            Knockback = InKnockback;
         }
     }
 

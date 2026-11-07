@@ -77,7 +77,7 @@ namespace ProjectEXO.Gameplay
             float Elapsed = Time - StartTime;
             if (Phase == EEnemyAttackPhase.Windup && Elapsed >= Current.Windup)
             {
-                Weapon?.BeginWindow(CurrentInstanceId, Current.bParryable);
+                Weapon?.BeginWindow(CurrentInstanceId, Current.bParryable, Current.Knockback); // [2026-11-07 변경] DEC-051: 넉백 거리를 피격 쪽에 전달
                 SetPhase(EEnemyAttackPhase.Active);
             }
 

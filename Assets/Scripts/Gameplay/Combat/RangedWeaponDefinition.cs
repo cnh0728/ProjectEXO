@@ -53,6 +53,19 @@ namespace ProjectEXO.Gameplay
             return false;
         }
 
+        /// <summary>[2026-11-07 추가] DEC-051: 직접 타격 충격은 홀드 비율로 보간. 활 반격은 무기 배율을 쓰지만 충격은 플레이어 수치(CounterImpact)를 따른다.</summary>
+        public override bool TryResolveHitImpact(EPlayerSkill Skill, byte ComboIndex, bool bMarkCondition, byte ChargePercent, out FHitImpact Impact)
+        {
+            if (Skill == EPlayerSkill.Ranged)
+            {
+                Impact = Config.GetImpact(Mathf.Clamp01(ChargePercent / 100f));
+                return true;
+            }
+
+            Impact = FHitImpact.None;
+            return false;
+        }
+
         public override void SpawnCosmeticProjectile(Transform Owner, Vector3 Origin, Vector3 Velocity)
         {
             if (ProjectilePrefab == null)

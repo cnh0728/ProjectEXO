@@ -24,8 +24,13 @@ related_code:
   - Assets/Tests/EditMode/SajuRulesTests.cs
   - Assets/Tests/EditMode/ParryRulesTests.cs
   - Assets/Tests/EditMode/EmberTrackerTests.cs
-related_decisions: [DEC-002, DEC-003, DEC-004, DEC-007, DEC-013, DEC-015]
-last_verified: 2026-10-31
+  - Assets/Scripts/Combat/Core/KnockbackMotion.cs
+  - Assets/Scripts/Combat/Data/FHitImpact.cs
+  - Assets/Scripts/Gameplay/Enemy/EnemyBrain.cs
+  - Assets/Tests/EditMode/GroggyGaugeTests.cs
+  - Assets/Tests/EditMode/KnockbackMotionTests.cs
+related_decisions: [DEC-002, DEC-003, DEC-004, DEC-007, DEC-013, DEC-015, DEC-051]
+last_verified: 2026-11-07
 read_when:
   - "플레이어 전투(스킬·협동 표식·태세/그로기·피해 계산) 코드를 추가하거나 변경할 때"
   - "사주 특화 효과를 구현할 때"
@@ -52,7 +57,9 @@ read_when:
 | 게이지 | 감소 조건 |
 |---|---|
 | HP | 플레이어 공격이 적중하면 감소 |
-| 태세 | **한 플레이어가 새긴 표식을 다른 플레이어가 완성했을 때만** 감소. 단독 공격은 태세를 깎지 않는다 |
+| 태세 (= 그로기 게이지) | ① **한 플레이어가 새긴 표식을 다른 플레이어가 완성했을 때** 기본 태세 감소량(§7.2)만큼 감소. ② [2026-11-07 변경, DEC-051 개발자 지시] **모든 공격 적중이 그 동작의 그로기 축적량(`FHitImpact.GroggyDamage`, §7.3)만큼 추가로 깎는다.** 즉 단독으로도 그로기를 만들 수 있고, 협동은 그 위에 보너스로 얹힌다. 축적량을 0으로 두면 이전처럼 협동 전용이 된다 |
+
+> 용어: 기획의 "그로기 게이지가 쌓인다"는 코드의 태세(`Posture`) 게이지가 최대치에서 0으로 **줄어드는** 것과 같다. 쌓인 양 = `MaxPosture − Posture`. 0이 되는 순간 그로기.
 
 ### 적 상태
 | 상태 | 적 행동 | 받는 HP 피해 | 태세 |
@@ -204,7 +211,29 @@ HP 피해 = 공격력 × 공격 동작별 기본 배율 × 해당 스킬 피해 
 태세 감소량 = 기본 태세 감소량 × (1 + 시작자 주스킬 보너스 + 완성자 주스킬 보너스)
 ```
 - 각 보너스는 해당 플레이어가 **자신의 주스킬로 표식 조건을 충족했을 때만** 적용한다. 아니면 0.
-- 표식 협동이 성립하지 않은 단독 적중은 태세 감소량이 0이다.
+- 표식 협동이 성립하지 않은 단독 적중은 **협동** 태세 감소량이 0이다 (단독 적중의 그로기 축적은 §7.3).
+
+### 7.3 공격별 충격: 그로기 축적량·넉백 (2026-11-07 추가, DEC-051 개발자 지시)
+모든 공격 동작은 HP 배율과 별도로 **충격(`FHitImpact`)** 두 값을 데이터로 가진다. 공격력과 무관하며 호스트가 적중 보고를 처리할 때 공격자의 복제 장비·설정에서 읽는다.
+
+| 값 | 의미 | 적용 |
+|---|---|---|
+| `GroggyDamage` | 그로기 축적량 | 태세를 쓰는 적(보스)에게만. `CoopMarkRules.ApplyGroggyDamage`가 태세에서 뺀다. 그로기·사망 중, 0 이하는 무시. 0에 닿으면 그로기 진입(표식 리셋, 이 적중은 표식을 새기거나 완성하지 않음) |
+| `Knockback` | 넉백 거리(m) | 맞은 쪽이 공격자 반대 방향(수평)으로 `KnockbackDuration`(맞는 쪽 데이터) 동안 **선형 감속**으로 그 거리만큼 밀린다 (`KnockbackMotion`: v(t)=2D/T·(1−t/T), 적분 = D). 행동은 끊지 않고 이동만 더한다. 그로기 중에도 밀린다 |
+
+**데이터 위치 (기획 기입):**
+| 공격 | 충격 데이터 | 비고 |
+|---|---|---|
+| 일반공격 1·2·3타 | `DA_Weapon_*` `LightImpacts[]` | 배열이 짧으면 마지막 값 (배율과 같은 규칙) |
+| 강공격 / 완전 충전 | `DA_Weapon_*` `HeavyImpact` / `HeavyChargedImpact` | |
+| 원거리 직접 타격 | `DA_Weapon_Bow` `MinImpact`~`MaxImpact` | 홀드 비율로 보간. 발화 틱은 충격 없음 |
+| 반격 / 회피공격 | `DA_PlayerCombat` `CounterImpact` / `DodgeAttackImpact` | 무기와 무관한 스킬 — 배율과 같은 분담. 무기 정의가 먼저 답하면 그 값 (지금 두 무기 모두 답하지 않음) |
+| 적 공격 → 플레이어 | `DA_Enemy_*` `Attacks[].Knockback` | 플레이어는 그로기 게이지가 없어 넉백만. 패링·회피로 막으면 없음. 피격자 로컬이 `HitStun` 동안 적용, 위치는 NetworkTransform 동기화 |
+| 넉백 시간 | 적: `DA_Enemy_*` `KnockbackDuration`, 플레이어: `DA_PlayerCombat` `KnockbackDuration` | 맞는 쪽이 정한다 |
+
+**그로기 중 추가 피해**는 기존 적 상태 배율(`StateMultiplierGroggy`, §7.1)이 그대로 담당한다. **그로기 애니메이션**은 `NetworkEnemy.StateValue` → `EnemyAnimatorDriver.SetGroggy` → AC_Enemy `bGroggy` → **Any State → Groggy(루프 Stun 클립) → bGroggy 해제 시 Locomotion**으로 그로기가 풀릴 때까지 재생한다 (2026-11-07: 전이를 Locomotion 전용에서 Any State로 옮기고 자기 전이를 껐으며, 그로기 진입 시 보내던 Hit 트리거를 없앴다 — `GroggyGaugeTests.EnemyAnimator_*`가 구조를 검증).
+
+**점프 기력 (같은 지시):** `DA_PlayerCombat.JumpStaminaCost`(기본 [임시] 10). 기력이 비용보다 적으면 점프 입력을 모터에 넘기지 않고, 모터가 실제로 뛰어오른 프레임(`PlayerMotor.Jumped`)에 소모한다(공중·행동 중에는 소모 없음). 0이면 소모 없음.
 
 ## 8. 전투 중 판단 요소 (설계 의도)
 시스템이 지원해야 하는 상황이다. 별도 규칙은 아니다.
@@ -244,6 +273,13 @@ HP 피해 = 공격력 × 공격 동작별 기본 배율 × 해당 스킬 피해 
 | | 주스킬 태세 보너스 (오행 공통, 1인당) | +0.25 |
 | 그로기 | 지속 시간 | 8초 |
 | | 적 상태 배율 (평상시 / 그로기) | 1.0 / 1.5 |
+| 충격 (DEC-051) | 쌍검 일반 1·2·3타 넉백(m) / 그로기 축적 | 0.3 / 0.3 / 0.5 · 5 / 5 / 10 |
+| | 쌍검 강공격 / 완전 충전 | 0.6 · 10 / 1.2 · 25 |
+| | 반격 / 회피공격 | 0.8 · 15 / 0.3 · 5 |
+| | 활 직접 타격 (최소~최대) | 0 · 0 (미기입) |
+| | 적 공격 넉백 (Slash / Grab) | 0 / 0 (미기입) |
+| | 넉백 시간 (적 / 플레이어) | 0.2초 / 0.2초 |
+| 점프 | 기력 소모 | 10 |
 | 사주 | 주스킬 피해 보정 (오행 공통) | +20% |
 | | 비주스킬 피해 보정 | 0% |
 
@@ -305,6 +341,7 @@ CLAUDE.md §2의 "최적화·대안 제안"에 따른 제안이었고, 아래 10
 | 기획 일치 | 2026-10-30 개발자 답변 반영 완료. §10 항목은 미결정 |
 
 ## 변경 이력
+- 2026-11-07: DEC-051 (개발자 지시) — §7.3 추가: 모든 공격에 넉백·그로기 축적량(`FHitImpact`) 데이터, 단독 적중도 태세(그로기 게이지)를 깎음(§2 규칙 개정), 적 공격 넉백(플레이어 피격), 그로기 애니메이션 Any State 전이, 점프 기력 소모. EditMode 230/230 PASS (`GroggyGaugeTests`·`KnockbackMotionTests` 추가). Play NOT RUN.
 - 2026-10-30: 기획 문서를 구현 규칙 위주로 정리해 작성.
 - 2026-10-31: Phase B 규칙 코어 구현·EditMode 17항목 PASS. §11 승인 반영, §12 갱신. 구현 선택(DEC-015): 그로기 중에는 표식을 새기지도 완성하지도 않고 쿨타임도 쓰지 않음; 원거리 장비 중 회피공격 허용(§3 확인됨 항목에 맞춤, 이전 구현은 근거리 전용이었음); 디버그 리셋은 쿨타임도 지움.
 - 2026-10-30: 개발자 답변 반영 — 표식 모델 확정(플레이어별 표식 동시 존재 → **적당 표식 1개, 완성 시 제거**로 대체, DEC-004), 쿨타임·리셋, 장비 교체, 패링 전용 반격과 패링 불가 공격, 방어력 제외, 생년월일 입력(양력 임시), 임시 수치 추가, 기획서 예시 오타(토→화) 수정.

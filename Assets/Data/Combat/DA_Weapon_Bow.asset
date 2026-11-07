@@ -31,6 +31,12 @@ MonoBehaviour:
     AimSwayRampTime: 0.6
     AimSwayAmplitudeDegrees: 0.6
     AimSwayFrequency: 1.4
+    MinImpact:
+      Knockback: 0
+      GroggyDamage: 0
+    MaxImpact:
+      Knockback: 0
+      GroggyDamage: 0
     ChargeCue: 6
     ProjectileGravity: 9.81
     ProjectileRadius: 0.08

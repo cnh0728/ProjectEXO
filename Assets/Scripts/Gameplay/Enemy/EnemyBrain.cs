@@ -45,6 +45,11 @@ namespace ProjectEXO.Gameplay
         private int NextAttackIndex;
         private float VerticalVelocity;
 
+        // [2026-11-07 추가] DEC-051: 피격 넉백 (호스트). 공격자 반대 방향으로 KnockbackDistance만큼 Config.KnockbackDuration 동안 감속 이동한다.
+        private Vector3 KnockbackDirection;
+        private float KnockbackDistance;
+        private float KnockbackStartTime = float.NegativeInfinity;
+
         public FEnemyCombatConfig CombatConfig => Config;
         public EEnemyState State { get; private set; } = EEnemyState.Normal;
         public bool IsStunned(float Time) => Time < StunnedUntil;
@@ -76,6 +81,26 @@ namespace ProjectEXO.Gameplay
             StunnedUntil = Time + Duration;
             NextAttackAllowedTime = Mathf.Max(NextAttackAllowedTime, StunnedUntil + Config.AttackCooldown * 0.5f);
         }
+
+        /// <summary>
+        /// [2026-11-07 추가] DEC-051: 플레이어 공격에 맞아 밀려난다 (호스트만). 진행 중인 공격·행동은 끊지 않고 이동만 더한다.
+        /// 새 넉백이 오면 이전 것을 덮어쓴다. 거리 0 이하는 무시.
+        /// </summary>
+        public void ApplyKnockback(Vector3 Direction, float Distance, float Time)
+        {
+            Direction.y = 0f;
+            if (Distance <= 0f || Direction.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            KnockbackDirection = Direction.normalized;
+            KnockbackDistance = Distance;
+            KnockbackStartTime = Time;
+        }
+
+        /// <summary>테스트·디버그용: 넉백이 진행 중인지.</summary>
+        public bool IsKnockedBack(float Time) => KnockbackMotion.IsActive(KnockbackDistance, Config.KnockbackDuration, Time - KnockbackStartTime);
 
         public void Tick(float Time, float DeltaTime, Transform Target)
         {
@@ -115,6 +140,13 @@ namespace ProjectEXO.Gameplay
                         PlanarSpeed = Config.MoveSpeed;
                     }
                 }
+            }
+
+            // [2026-11-07 추가] DEC-051: 넉백은 상태(그로기·경직 포함)와 무관하게 이동에 더한다. 추격 이동과 겹치면 함께 적용된다.
+            float KnockbackSpeed = KnockbackMotion.ComputeSpeed(KnockbackDistance, Config.KnockbackDuration, Time - KnockbackStartTime);
+            if (KnockbackSpeed > 0f)
+            {
+                Motion += KnockbackDirection * KnockbackSpeed * DeltaTime;
             }
 
             if (Controller.isGrounded && VerticalVelocity < 0f)

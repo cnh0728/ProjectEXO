@@ -18,6 +18,9 @@ namespace ProjectEXO.Combat.Data
         public float MaxStamina = 100f;
         public float StaminaRegenPerSecond = 20f;
         public float StaminaRegenDelay = 0.8f;
+        // [2026-11-07 추가] DEC-051 (개발자 지시): 점프도 기력을 쓴다. 부족하면 점프하지 않는다.
+        [Tooltip("점프 1회 기력 소모. 땅에서 실제로 뛰어오르는 순간에만 쓰고, 기력이 이보다 적으면 점프하지 않는다. 0 = 소모 없음.")]
+        public float JumpStaminaCost = 10f;
 
         [Header("능력치 [임시]")]
         public float AttackPower = 100f;
@@ -54,6 +57,14 @@ namespace ProjectEXO.Combat.Data
 
         [Header("피격 [임시]")]
         public float HitStunDuration = 0.45f;
+        // [2026-11-07 추가] DEC-051: 적 공격의 넉백 거리(적 공격 정의 Knockback)만큼 이 시간 동안 밀려난다 (감속 곡선, KnockbackMotion).
+        [Tooltip("적 공격에 맞아 밀려나는 데 걸리는 시간(초). 밀려나는 거리는 적 공격 정의의 Knockback. 피격 경직보다 길면 경직이 끝나며 멈춘다.")]
+        public float KnockbackDuration = 0.2f;
+
+        // [2026-11-07 추가] DEC-051: 무기와 무관한 스킬(반격·회피공격)의 충격은 배율과 같이 플레이어 수치에 둔다. 무기 정의가 먼저 답하면 그 값을 쓴다 (활 반격).
+        [Header("충격 [임시] — 반격·회피공격 넉백(m)·그로기 축적량 (DEC-051)")]
+        public FHitImpact CounterImpact = new FHitImpact(0.8f, 15f);
+        public FHitImpact DodgeAttackImpact = new FHitImpact(0.3f, 5f);
 
         [Header("루트 모션 적 앞 정지 [임시] — 2026-11-04 추가, DEC-029")]
         /// <summary>
