@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd381f35931fd084d93b99520973827e, type: 3}
+  m_Name: DA_SajuStat
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.SajuStatData
+  PositionWeights:
+    YearStem: 0.6
+    YearBranch: 0.6
+    MonthStem: 1
+    MonthBranch: 1.5
+    DayBranch: 1.3
+    HourStem: 1
+    HourBranch: 0.8
+  Channels:
+  - Kind: 0
+    Coefficients:
+      BaseValue: 0.95
+      ContributionUnit: 0.13
+      StrengthBaseBonus: 0.5
+      StrengthCoefficient: 0.02
+      OvercomePenalty: 0.08
+      AbsencePenalty: 0.05
+      MinValue: 0.1
+      bHasMaxValue: 0
+      MaxValue: 0
+    ElementToSkill:
+      Wood: 1
+      Fire: 2
+      Earth: 5
+      Metal: 3
+      Water: 4

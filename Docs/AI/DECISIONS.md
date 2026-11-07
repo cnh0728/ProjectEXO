@@ -68,6 +68,7 @@
 | DEC-047 | 2026-11-06 | 패링 전방 범위(기본 60°)·활 크기·시위 잡기·날개 휨·줍기 아이템 활 교체 | [전투](Decisions/Combat.md), [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 전투 규칙(패링 판정), 아이템 프리팹 | approved (개발자 지시), Play NOT RUN |
 | DEC-048 | 2026-11-07 | 활 당기는 손 IK (시위를 잡고 당기기)·클립 자세 완료 비율·클립 날개 굽힘 무시 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 애니메이션 세트 데이터 | approved (개발자 플랜 승인), Play NOT RUN |
 | DEC-049 | 2026-11-07 | 레벨 = 시스템 씬 + 아트 씬 Additive (각 피어 로컬 로드, NGO 클라이언트 동기화 Additive, 아트 씬 활성, 아트 카메라 런타임 끔, 에디터 자동 열기) | [네트워크·세션](Decisions/Network.md) | 프로젝트(씬 구성·빌드 설정), 아트(LV_ART_* 씬) | approved (개발자 선택 4문항), Play NOT RUN |
+| DEC-050 | 2026-11-07 | 사주 스탯 기여: 명식 생성·스킬 5종 배율 규칙 + DA_SajuStat(산출 채널 목록), 전투 미연결 | [전투](Decisions/Combat.md) | 네트워크·저장(연결 시 명식 8바이트) | approved, 미연결 (EditMode PASS) |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.
