@@ -65,6 +65,7 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 - **[2026-11-04 변경, DEC-023]** 물약 리필은 플레이어별 `ServerRefillConsumables`가 아니라 `PartyRespawnManager`가 공유 `PartyInventory.ServerRefillConsumables`를 부활·재시작마다 한 번(최대로 설정) 호출한다. 기본 회복량 50(`DefaultConsumableHeal`)은 폐기, 회복량은 `DA_Item_Potion`=40.
 - 변경: `NetworkPlayer.cs`(RespawnPosition·ReviveProgress NetworkVariable, ServerReviveInPlace/ServerRespawnAt/ServerRefillConsumables, OnHealthChanged가 RespawnPosition 사용, 첫 스폰이 체크포인트 0, 디버그 부활이 체크포인트 경로), `NetworkEnemy.cs`(CheckpointIndexOnDeath, ServerResetForCheckpoint), `CombatDebugHud.cs`(표시), `LV_NetSpike.unity`(PartyRespawnManager 네트워크 오브젝트, 체크포인트 2개, 적 인스턴스 오버라이드).
 - 프리팹 변경 없음. NetworkVariable 2개 추가로 플레이어당 동기화 비용 소폭 증가(게이지는 변할 때만).
+- **[2026-11-07 변경] 부활 시 바로 선 상태 (개발자 지시):** AC_Player의 Death 상태는 나가는 전이가 없어 부활 후에도 애니메이터가 누운 자세(Death)에 머물렀다. `PlayerCombatController.ResetForRespawn`이 `PlayerAnimatorDriver.PlayRevive`를 불러 Death 트리거를 지우고 `Animator.Rebind()`로 기본 상태(Locomotion)·파라미터 초기값으로 되돌린다(상태 이름을 코드에 두지 않기 위함). 원격 피어는 NetworkAnimator가 상태 변화를 받아 같은 상태를 재생한다. 기상 동작(Rise 클립 4종, `Hero_DualBlade_Clips.md`)을 쓰려면 세트 데이터에 Revive 동작을 추가하는 방식으로 확장한다.
 
 ## 6. 검증
 | 항목 | 상태 | 근거 |
@@ -89,5 +90,6 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 - 적 리셋 시 월드 아이템 복구 여부(지금은 주운 아이템은 그대로, 디스폰된 아이템은 돌아오지 않음).
 
 ## 변경 이력
+- 2026-11-07: 부활 시 애니메이터가 Death에 머무는 문제 수정 — `PlayRevive`(Rebind)로 바로 선 상태. 컴파일·EditMode PASS, Play NOT RUN (개발자 확인 대기).
 - 2026-11-01: 최초 구현 (DEC-018). EditMode PASS.
 - 2026-11-01: 2인 스모크 PASS(동료 부활·반경 이탈 리셋·전멸 재시작·보스 처치 체크포인트 1). 게스트 화면 표시 NOT RUN.

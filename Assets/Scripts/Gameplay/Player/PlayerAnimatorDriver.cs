@@ -344,6 +344,26 @@ namespace ProjectEXO.Gameplay
         }
 
         /// <summary>
+        /// [2026-11-07 추가] 부활: 사망 자세에서 바로 선 상태로 돌아간다 (개발자 지시 "부활하면 일어난 상태로").
+        /// AC_Player의 Death 상태는 나가는 전이가 없어(시체가 누워 있어야 하므로) 부활해도 애니메이터가 Death에 머물렀다.
+        /// 상태 이름을 코드에 두지 않기 위해 <see cref="Animator.Rebind"/>로 기본 상태(Locomotion)·파라미터 초기값으로 되돌린다.
+        /// 파라미터는 다음 Tick에서 다시 쓰이고, 상체 레이어 가중치도 Tick이 다시 적용한다. 원격 피어는 NetworkAnimator가 상태 변화를 받아 같은 상태를 재생한다.
+        /// 기상 동작(Rise 클립)이 필요하면 Revive 동작을 세트 데이터에 추가하는 방식으로 바꾼다.
+        /// </summary>
+        public void PlayRevive()
+        {
+            if (TargetAnimator == null)
+            {
+                return;
+            }
+
+            ResetAction(EPlayerAnimAction.Death);
+            TargetAnimator.SetFloat(ActionSpeedHash, 1f);
+            TargetAnimator.Rebind();
+            TargetAnimator.Update(0f);
+        }
+
+        /// <summary>
         /// [2026-11-03 추가] 이 동작이 루트 모션을 쓰면 true와 배율을 돌려준다 (세트 데이터, DEC-025).
         /// [2026-11-04 변경] 적 앞 정지 여부도 함께 돌려준다 (DEC-029).
         /// </summary>

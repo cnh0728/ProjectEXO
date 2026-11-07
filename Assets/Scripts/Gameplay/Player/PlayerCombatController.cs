@@ -280,6 +280,9 @@ namespace ProjectEXO.Gameplay
             Strategy?.CancelPending();
             KnockbackDistance = 0f; // [2026-11-07 추가] 남은 넉백 제거
             ChangeState(EPlayerActionState.Idle, Time);
+            // [2026-11-07 추가] 개발자 지시: 부활하면 바로 선 상태. Death 상태에 머물던 애니메이터를 기본 상태로 되돌린다.
+            CurrentAnim = EPlayerAnimAction.None;
+            AnimatorDriver?.PlayRevive();
         }
 
         public void Tick(float Time, float DeltaTime, in FCombatInput Input)
