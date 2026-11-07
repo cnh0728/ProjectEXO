@@ -17,7 +17,7 @@
 | `Design/Networking/README.md` | 네트워크 | 구조(DEC-001)·라이브러리(DEC-008) 확정, 판정 세부 미확정 | 네트워크 구조 조사·설계 시 |
 | `Design/Gameplay/README.md` | 게임플레이 | 미확정 | 전투 규칙·게임플레이 설계 시 |
 | `Design/Gameplay/Combat_Player.md` | 플레이어 전투 | implemented (규칙 코어, EditMode PASS), Play NOT RUN | 스킬·협동 표식·태세/그로기·피해 계산·사주 특화 코드를 추가하거나 변경할 때 |
-| `Design/Networking/NetSpike_SessionMovement.md` | 네트워크 스파이크 | verified (1인·2인 Play Mode PASS) | 세션 생성·참가, 플레이어 스폰, 이동·애니메이션 동기화, `LV_NetSpike` 2인 테스트, Steam용 세션 구현 교체 |
+| `Design/Networking/NetSpike_SessionMovement.md` | 네트워크 스파이크 | verified (1인·2인 Play Mode PASS), §3.1 개발 씬 `LV_DEV_Gyeongbokgung` = 시스템 씬 + 아트 씬 Additive (DEC-049, 2026-11-07, Play NOT RUN) | 세션 생성·참가, 플레이어 스폰, 이동·애니메이션 동기화, `LV_NetSpike` 2인 테스트, Steam용 세션 구현 교체, **경복궁 개발 씬에서 테스트하거나 다시 복사할 때** |
 | `.claude/skills/combat-smoke/SKILL.md` | 자동 스모크 명령 | implemented | `/combat-smoke solo|coop|all` 실행·기대값 확인·보고할 때. 스크립트는 `scripts/` |
 | `.claude/skills/hero-asset-swap/SKILL.md` | 캐릭터 모델 교체 명령 | procedure (2026-11-04 마네킹 교체에 사용 완료) | 캐릭터 모델을 다시 바꿀 때 — 참조 재연결·손가락 본 기반 장착 축·옛 모델 삭제 절차 |
 | `Design/Gameplay/Feedback_Cues.md` | 플레이어 연출 큐 (사운드·이펙트, anim notify) | implemented, 1인 Play PASS (2026-11-02), 2인·청취 검수 NOT RUN | 점프·패링·회피·적중·아이템 연출을 바꾸거나 클립에 애니메이션 이벤트를 찍을 때, VARCO Sound 클립을 넣을 때 |

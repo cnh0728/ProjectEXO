@@ -18,3 +18,4 @@ paths:
 - RPC·NetworkVariable 페이로드는 `struct` + `INetworkSerializable`. 문자열·배열 할당을 피한다.
 - 패키지 설치·삭제·버전 변경, Authority 변경은 개발자 승인 후.
 - 실제 2인 연결 테스트는 개발자 승인 후 실행한다. 그 전에는 `NOT RUN`.
+- [2026-11-07, DEC-049] 실제 레벨은 시스템 씬(`LV_DEV_*`/정식 레벨) + 아트 씬(`LV_ART_*`) Additive. 아트 씬은 각 피어가 `LevelSceneLoader`로 로컬 로드하고, 로더가 있는 레벨은 호스트가 `SetClientSynchronizationMode(Additive)`를 쓴다. 로드 완료(`bIsReady`) 전 Host/Join 금지. 아트 씬 파일은 아트 담당 소유 — 코드에서 수정·저장하지 않는다.

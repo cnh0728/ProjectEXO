@@ -42,6 +42,11 @@ Checkin할 항목을 고를 때 아래는 **포함하지 않는다**. Pending Ch
 |---|---|---|
 | `Packages/manifest.json`, `Packages/packages-lock.json` | VARCO Sound 플러그인(`com.nc-ai.varcosound`, Asset Store UPM, 에디터 전용)은 **설치한 사람의 Unity 계정에만** 권한이 있다. 체크인하면 에셋을 내 에셋에 추가하지 않은 팀원은 프로젝트를 열 때 패키지를 받지 못한다 | 두 파일의 변경이 `com.nc-ai.varcosound` 추가·변경뿐이면 제외. **다른 패키지 변경과 섞여 있으면** 체크인 전에 개발자에게 알리고 결정을 받는다(파일 일부만 체크인할 수 없으므로) |
 
+| [2026-11-07] `Assets/Scenes/LV_NetSpike.unity` | `NetworkSessionGate.bAllowSoloForDebug` 0→1 (혼자 테스트용 로컬 값, 서버는 0) | 개발자 PC의 `hidden_changes.conf`로 숨김 |
+| [2026-11-07] `M_Archer_Face.mat`, `M_Archer_ArrowFX.mat`, `M_Mannequin_Body.mat`, `M_Mannequin_ChestLogo.mat`, `Mobile_RPAsset.asset` | Unity 자동 재직렬화(`_EMISSION` 키워드 정리, 소수점 정밀도, URP 에셋 버전 12→13) | 개발자 PC의 `hidden_changes.conf`로 숨김 |
+| [2026-11-07] `Assets/_Test/`(+`_Test.meta`), `.archify/`, `hidden_changes.conf` | 폐기 예정 테스트 폴더 / 도구 캐시 / 개인 설정 | `ignore.conf`(체크인됨). `_Test`의 '추가됨'은 개발자 지시로 `cm undo`(파일은 디스크에 남음) |
+
+- [2026-11-07] 숨김(`hidden_changes.conf`)은 **변경됨** 상태만 숨긴다. 체크아웃(CO) 상태면 계속 보이므로 내용을 백업 → `cm unco` → 복원해 "변경됨"으로 바꿔 숨겼다. 숨긴 파일을 서버에서 누가 바꾸면 Update 때 병합 확인이 뜬다. 다시 보이게 하려면 `hidden_changes.conf`에서 해당 줄을 지운다.
 - VARCO Sound로 만든 **결과물(`.wav`와 `.meta`)은 체크인한다** — 플러그인 없이도 재생된다.
 - [2026-11-04 변경] 플러그인은 개발자가 제거했다(두 파일 cs:20과 동일). 다시 설치하는 경우를 위해 규칙은 유지한다. Unity가 줄바꿈·시각만 바꿔 Pending Changes에 "변경됨"으로 남을 수 있으나 내용이 같으면 그대로 제외한다.
 - [2026-11-04 변경, DEC-038] 체크인은 개발자가 한다. AI는 체크인 권장 목록을 보고할 때 위 파일을 빼고 "제외한 로컬 전용 변경"으로 따로 적는다. 개발자가 CLI로 체크인한다면 파일 목록을 명시하는 `cm checkin <경로…>`를 쓰고, 디렉터리 전체(`cm ci .`)나 `--all`을 Packages에 걸지 않는다.

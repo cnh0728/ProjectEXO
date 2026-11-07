@@ -13,3 +13,4 @@ paths:
 - 테스트를 삭제·비활성화해 통과시키지 않는다. 같은 실패 2회면 중단하고 보고한다.
 - 네이밍은 `Assets/Scripts` 규칙과 같다. 테스트 메서드는 `대상_조건_기대결과` 형식의 PascalCase.
 - 규칙 코어 테스트 항목은 `Docs/AI/Design/Gameplay/Combat_Player.md` §11을 따른다.
+- [2026-11-06, DEC-046] 테스트 asmdef는 네트워크 전송량 벤치마크(`ChargeSyncBandwidthBenchmarkTests`)를 위해 `ProjectEXO.Networking`·`Unity.Netcode.Runtime`·`Unity.Collections`도 참조한다. NGO 직렬화기로 페이로드 크기만 재고, 네트워크 세션은 띄우지 않는다.
