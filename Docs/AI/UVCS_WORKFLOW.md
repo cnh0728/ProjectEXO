@@ -44,6 +44,7 @@ Checkin할 항목을 고를 때 아래는 **포함하지 않는다**. Pending Ch
 
 | [2026-11-07] `Assets/Scenes/LV_NetSpike.unity` | `NetworkSessionGate.bAllowSoloForDebug` 0→1 (혼자 테스트용 로컬 값, 서버는 0) | 개발자 PC의 `hidden_changes.conf`로 숨김 |
 | [2026-11-07] `M_Archer_Face.mat`, `M_Archer_ArrowFX.mat`, `M_Mannequin_Body.mat`, `M_Mannequin_ChestLogo.mat`, `Mobile_RPAsset.asset` | Unity 자동 재직렬화(`_EMISSION` 키워드 정리, 소수점 정밀도, URP 에셋 버전 12→13) | 개발자 PC의 `hidden_changes.conf`로 숨김 |
+| [2026-11-07] `Assets/_Recovery/`(+`.meta`) | Unity 비정상 종료 시 자동 생성되는 복구 씬 | `ignore.conf`. '추가됨'은 개발자 승인으로 `cm undo`(파일은 디스크에 남음) |
 | [2026-11-07] `Assets/_Test/`(+`_Test.meta`), `.archify/`, `hidden_changes.conf` | 폐기 예정 테스트 폴더 / 도구 캐시 / 개인 설정 | `ignore.conf`(체크인됨). `_Test`의 '추가됨'은 개발자 지시로 `cm undo`(파일은 디스크에 남음) |
 
 - [2026-11-07] 숨김(`hidden_changes.conf`)은 **변경됨** 상태만 숨긴다. 체크아웃(CO) 상태면 계속 보이므로 내용을 백업 → `cm unco` → 복원해 "변경됨"으로 바꿔 숨겼다. 숨긴 파일을 서버에서 누가 바꾸면 Update 때 병합 확인이 뜬다. 다시 보이게 하려면 `hidden_changes.conf`에서 해당 줄을 지운다.

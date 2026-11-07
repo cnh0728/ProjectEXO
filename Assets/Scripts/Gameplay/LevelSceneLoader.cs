@@ -62,13 +62,18 @@ namespace ProjectEXO.Gameplay
                     continue;
                 }
 
-                if (SceneManager.GetSceneByPath(Path).isLoaded)
+                if (CountLoadedCopies(Path) > 0)
                 {
                     continue; // 에디터에서 이미 열려 있음 (멀티 씬 편집)
                 }
 
+                // [2026-11-07 변경] 에디터 멀티 씬으로 Play에 들어가면 이 Awake 시점에 아트 씬이 아직 로드 중일 수 있다.
+                // 그때 또 LoadSceneAsync를 부르면 아트 씬이 두 번 열려 끄지 못한 미리보기 카메라(탑뷰)가 화면을 덮는다 → 로드를 기다리기만 한다.
                 PendingCount++;
-                SceneManager.LoadSceneAsync(Path, LoadSceneMode.Additive);
+                if (!SceneManager.GetSceneByPath(Path).IsValid())
+                {
+                    SceneManager.LoadSceneAsync(Path, LoadSceneMode.Additive);
+                }
             }
 
             TryApply();
@@ -79,18 +84,54 @@ namespace ProjectEXO.Gameplay
             SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 
-        private void HandleSceneLoaded(Scene LoadedScene, LoadSceneMode Mode)
+        private int FindEntryIndex(string ScenePath)
         {
             for (int I = 0; I < AdditiveScenes.Length; I++)
             {
-                if (AdditiveScenes[I].ScenePath == LoadedScene.path)
-                {
-                    PendingCount--;
-                    break;
-                }
+                if (AdditiveScenes[I].ScenePath == ScenePath) return I;
             }
 
-            TryApply();
+            return -1;
+        }
+
+        private static int CountLoadedCopies(string ScenePath)
+        {
+            int Count = 0;
+            for (int I = 0; I < SceneManager.sceneCount; I++)
+            {
+                Scene S = SceneManager.GetSceneAt(I);
+                if (S.isLoaded && S.path == ScenePath) Count++;
+            }
+
+            return Count;
+        }
+
+        // [2026-11-07 변경] 준비 후에도 구독을 유지한다: 어떤 경로로든 아트 씬이 다시 로드되면 그 씬의 카메라도 끄고,
+        // 같은 씬이 두 벌 열리면 나중 것을 내린다 (지오메트리·콜라이더·카메라 중복 방지).
+        private void HandleSceneLoaded(Scene LoadedScene, LoadSceneMode Mode)
+        {
+            int Entry = FindEntryIndex(LoadedScene.path);
+            if (Entry < 0)
+            {
+                return;
+            }
+
+            if (CountLoadedCopies(LoadedScene.path) > 1)
+            {
+                Debug.LogWarning($"[LevelSceneLoader] {LoadedScene.path}가 두 번 로드되어 나중 것을 내린다.", this);
+                if (bDisableCamerasInLoadedScenes) DisableCameras(LoadedScene);
+                SceneManager.UnloadSceneAsync(LoadedScene);
+            }
+            else if (bApplied)
+            {
+                ApplyToScene(Entry, LoadedScene);
+            }
+
+            if (!bApplied)
+            {
+                PendingCount--;
+                TryApply();
+            }
         }
 
         private void TryApply()
@@ -101,28 +142,30 @@ namespace ProjectEXO.Gameplay
             }
 
             bApplied = true;
-            SceneManager.sceneLoaded -= HandleSceneLoaded;
 
             for (int I = 0; I < AdditiveScenes.Length; I++)
             {
                 Scene Loaded = SceneManager.GetSceneByPath(AdditiveScenes[I].ScenePath);
-                if (!Loaded.isLoaded)
+                if (Loaded.isLoaded)
                 {
-                    continue;
-                }
-
-                if (bDisableCamerasInLoadedScenes)
-                {
-                    DisableCameras(Loaded);
-                }
-
-                if (I == ActiveSceneIndex)
-                {
-                    SceneManager.SetActiveScene(Loaded);
+                    ApplyToScene(I, Loaded);
                 }
             }
 
             bIsReady = true;
+        }
+
+        private void ApplyToScene(int Entry, Scene Loaded)
+        {
+            if (bDisableCamerasInLoadedScenes)
+            {
+                DisableCameras(Loaded);
+            }
+
+            if (Entry == ActiveSceneIndex)
+            {
+                SceneManager.SetActiveScene(Loaded);
+            }
         }
 
         private static void DisableCameras(Scene InScene)

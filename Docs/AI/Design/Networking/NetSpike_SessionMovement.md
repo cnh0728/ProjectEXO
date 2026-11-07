@@ -81,9 +81,9 @@ LV_DEV_Gyeongbokgung (시스템 씬, 빌드 index 2)            LV_ART_Gyeongbok
 |---|---|
 | 시스템 씬 | `Assets/Scenes/LV_DEV_Gyeongbokgung.unity` (GUID `ecae6852110ce8f4f82bde524fd85558`). 아트 오브젝트 4개 루트 제거, 라이팅 데이터·설정 참조 비움(아트 씬 것을 쓰지 않으면 이중 로드 위험). 루트 18개 |
 | `LV_NetSpike`에서 옮긴 루트 16개 | NetworkManager, NetworkSessionGate, NetSpikeBootstrap, PartyRespawnManager, Checkpoint_0_Start, Checkpoint_1_AfterMiniBoss, PF_Enemy, Item_Currency_1~3, Item_Potion_1, Item_Bow_1, CombatHud, CombatDebugHud, EventSystem, InventoryCanvas. 에디터 복사·붙여넣기로 옮겨 프리팹 연결과 오브젝트 간 참조 230개가 새 씬 오브젝트로 다시 연결됨(원본과 1:1 비교, 차이는 런타임 CanvasScaler가 정하는 InventoryCanvas 스케일뿐). NetSpike의 Ground·ReferenceBlocks·Directional Light·Main Camera는 옮기지 않음 |
-| 카메라 | 시스템 씬 `Main Camera` = 아트 카메라 사본(URP 후처리 켜짐) + `ThirdPersonFollowCamera`(`Data=DA_PlayerCamera`). FOV는 런타임에 데이터가 덮어쓴다 |
+| 카메라 | 시스템 씬 `Main Camera` + `ThirdPersonFollowCamera`(`Data=DA_PlayerCamera`). [2026-11-07 변경] 아트 카메라 사본은 시작 위치가 (0, 31, −16)·55° 내려다보기라 스폰 전 화면이 탑뷰였다 → 개발자가 새 카메라로 교체(시작 (0, 3, −6)·15°), AI가 렌더 설정(URP 후처리·AA·그림자·볼륨 마스크, Far 2000)을 아트 카메라와 맞춤. FOV는 런타임에 데이터가 덮어쓴다. **아트 씬의 미리보기 카메라는 지우지 않는다**(로더가 런타임에 끔) |
 | 높이 보정 | 아트 바닥이 y=0이 아니라서(어도 0.15, 시작 받침 `CP01` 0.30) x·z는 그대로, y만 "바닥 + NetSpike 때 높이": Checkpoint_0 0.35, Checkpoint_1 0.20, PF_Enemy 0.20, 아이템 0.65~0.85 |
-| `LevelSceneLoader` | `Assets/Scripts/Gameplay/LevelSceneLoader.cs`. `AdditiveScenes[]`(SceneAsset 직접 참조 + OnValidate가 채우는 경로), `ActiveSceneIndex`(조명 출처, -1이면 안 바꿈), `bDisableCamerasInLoadedScenes`. 에디터에서 이미 열린 씬은 다시 로드하지 않는다. `[DefaultExecutionOrder(-1000)]` |
+| `LevelSceneLoader` | `Assets/Scripts/Gameplay/LevelSceneLoader.cs`. `AdditiveScenes[]`(SceneAsset 직접 참조 + OnValidate가 채우는 경로), `ActiveSceneIndex`(조명 출처, -1이면 안 바꿈), `bDisableCamerasInLoadedScenes`. 에디터에서 이미 열린 씬은 다시 로드하지 않는다. `[DefaultExecutionOrder(-1000)]`. [2026-11-07 변경] ① Awake 시점에 씬이 계층에 있으나 아직 로드 중이면(멀티 씬으로 Play 진입) 다시 로드하지 않고 기다린다 ② 같은 씬이 두 벌 로드되면 나중 것을 내린다 ③ 준비 뒤에도 그 씬이 다시 로드되면 카메라를 끈다 — 아트 씬 중복 로드로 끄지 못한 미리보기 카메라(탑뷰)가 화면을 덮는 경우 방지 |
 | 에디터 자동 열기 | 같은 파일의 `LevelSceneLoaderEditorHook`(`#if UNITY_EDITOR`, `EditorSceneManager.sceneOpened`). 시스템 씬을 열면 아트 씬을 Additive로 연다. **활성 씬은 시스템 씬 유지** — 아트 씬이 활성이면 새로 만든 오브젝트가 아트 씬에 들어가기 때문. 그래서 에디터 Scene 뷰의 안개·앰비언트 미리보기는 시스템 씬 기본값이다(Play에서는 아트 씬이 활성) |
 | NGO | 로더가 있으면 `NetworkSpikeBootstrap.HandleServerStarted`가 `SetClientSynchronizationMode(Additive)`. 접속 클라이언트는 이미 연 두 씬을 다시 로드하지 않고 넘어간다(`DefaultSceneManagerHandler.ClientShouldPassThrough`). UGS 경로도 `OnServerStarted`를 타므로 같다. 로더가 없는 `LV_NetSpike`는 기존 Single 그대로 |
 | NetworkObject | 씬 배치 8개 `GlobalObjectIdHash` 0 아님·중복 없음, 구조 변경 전후 값 동일 |
@@ -120,7 +120,8 @@ LV_DEV_Gyeongbokgung (시스템 씬, 빌드 index 2)            LV_ART_Gyeongbok
 | [2026-11-07] DEV 씬 직렬화 참조·NetworkObject 해시 | PASS | 누락 스크립트 0·누락 참조 0, 해시 8개 0 아님·중복 없음·변경 전후 동일. `Bootstrap.LevelLoader`·`AdditiveScenes[0]` YAML 확인 |
 | [2026-11-07] 에디터 자동 열기 | PASS | DEV 씬을 Single로 열자 아트 씬이 Additive로 함께 열리고 활성 씬은 DEV, 두 씬 모두 더티 아님 |
 | [2026-11-07] EditMode 전체 (신규 `LevelSceneLoaderDataTests` 2개 포함) | PASS 199/199 | `run_tests` → `get_test_job`, 건너뜀 0 |
-| [2026-11-07] DEV 씬 Play 1인·MPPM 2인 (아트 로드·조명·카메라·Additive 동기화) | NOT RUN | 개발자 테스트 대기 — §6.1 |
+| [2026-11-07] DEV 씬 Play 1인 (개발자 승인 후 AI 실행, DEV+ART 멀티 씬 상태로 진입) | PASS | 아트 씬 1벌만 로드·활성 씬 = 아트, 아트 Main Camera·AudioListener 꺼짐, `Camera.main` = DEV 팔로우 카메라, Host(자동) 후 플레이어가 `CP01`(y 0.30) 위 (0, 0.35, 0)에 스폰(아트 씬 소속), 카메라가 플레이어 뒤 4.83 m·위 2.89 m·피치 15°로 추적(3인칭), `ClientSynchronizationMode = Additive`, 콘솔 Error 0, 종료 후 씬 더티 없음. 조명·안개 육안 확인은 NOT RUN |
+| [2026-11-07] DEV 씬 MPPM 2인 | NOT RUN | 개발자 테스트 대기 — §6.1 4~5번 |
 
 ## 6. 개발자 테스트 체크리스트 (Multiplayer Play Mode, Direct)
 1. `Window → Multiplayer → Multiplayer Play Mode`에서 **Player 2** 활성화 (첫 활성화는 가상 프로젝트 생성으로 1~3분 소요).
@@ -149,6 +150,7 @@ UGS 경로 테스트: Project Settings → Services에서 프로젝트 연결 �
 - Look 입력의 게임패드 스틱은 시간 보정이 없다(마우스 델타 기준).
 
 ## 변경 이력
+- 2026-11-07 (3차): Play 시 탑뷰 문제 — 개발자가 지운 아트 씬 Main Camera를 롤백(`cm undo`, 아트 씬 서버 버전 그대로), DEV 카메라 렌더 설정을 아트 카메라와 맞춤, `LevelSceneLoader` 중복 로드 방지·재로드 시 카메라 끄기. (cs:27의 DEV 씬에는 Main Camera가 빠져 있었고 개발자가 새로 추가함.)
 - 2026-11-07 (2차, DEC-049): 개발자 지시("대안 적용") + 4문항 선택으로 DEV 씬을 **시스템 씬 + 아트 씬 Additive**로 변경. `LevelSceneLoader`(+에디터 자동 열기), `NetworkSpikeBootstrap` 레벨 대기·Additive 동기화, DEV 씬 아트 루트 4개·라이팅 참조 제거, 빌드 index 3 아트 씬 추가, `LevelSceneLoaderDataTests`. 컴파일·참조·EditMode 199/199 PASS, Play NOT RUN.
 - 2026-11-07: 개발자 지시로 `LV_ART_Gyeongbokgung` 복사본 `LV_DEV_Gyeongbokgung` 생성, NetSpike 테스트 세팅 16개 루트 이식, 빌드 설정 index 2 추가 (§3.1). 컴파일 Error 0·직렬화 참조 누락 0 확인, Play Mode NOT RUN.
 - 2026-10-30 (3차): 개발자가 Multiplayer Play Mode 2인 테스트 수행, PASS 보고. 상태를 verified로 변경. UVCS Checkin.
