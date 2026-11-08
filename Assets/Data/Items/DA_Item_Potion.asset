@@ -15,10 +15,8 @@ MonoBehaviour:
   Values:
     Id: 2
     DisplayName: "\uD68C\uBCF5 \uBB3C\uC57D"
-    Description: "\uB9C8\uC2DC\uBA74 \uCCB4\uB825\uC744 \uD68C\uBCF5\uD558\uB294
-      \uBB3C\uC57D\uC774\uB2E4. \uB450 \uC0AC\uB78C\uC774 \uD568\uAED8 \uC4F0\uBA70
-      \uCD5C\uB300 5\uAC1C\uAE4C\uC9C0 \uC9C0\uB2D0 \uC218 \uC788\uB2E4. \uBD80\uD65C\uD558\uAC70\uB098
-      \uC7AC\uC2DC\uC791\uD558\uBA74 \uAC00\uB4DD \uCC44\uC6CC\uC9C4\uB2E4."
+    Description: "마시면 체력을 회복하는 물약이다."
+    ShortDescription: "부활하면 최대치까지 다시 채워짐"
     Kind: 1
     Icon: {fileID: 21300000, guid: c5526471fe030014298cc40ff272b6ae, type: 3}
     MaxStack: 5

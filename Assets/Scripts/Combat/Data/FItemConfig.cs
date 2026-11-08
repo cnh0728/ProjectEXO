@@ -15,14 +15,18 @@ namespace ProjectEXO.Combat.Data
         public int Id = 0;
         public string DisplayName = "Item";
         [TextArea(2, 4)] public string Description = string.Empty;
+        // [2026-11-08 추가] 목록 행(물약 줄)에 쓰는 한 줄 설명. 비어 있으면 UI가 Description을 쓴다 — 문구는 에셋(DA_Item_*)에만 둔다.
+        [Tooltip("인벤토리 목록 한 줄 설명 (예: 부활하면 최대치까지 다시 채워짐). 비어 있으면 Description을 쓴다.")]
+        public string ShortDescription = string.Empty;
         public EItemKind Kind = EItemKind.Currency;
         [Tooltip("인벤토리 슬롯 아이콘. 비어 있으면 이름 앞 글자를 임시로 보여 준다.")]
         public Sprite Icon;
-        [Tooltip("한 칸에 쌓이는 최대 수량. 무기는 1 (중복 획득 거부).")]
+        [Tooltip("한 칸에 쌓이는 최대 수량. 무기는 2 (두 플레이어가 하나씩, 그 이상은 획득 거부 — DEC-054).")]
         public int MaxStack = 1;
         [Tooltip("인벤토리/단축키로 사용할 수 있는가 (회복약).")]
         public bool bUsable = false;
         [Tooltip("사용 시 회복하는 HP [임시]. 회복약 기본 40 — 이 값이 유일한 출처다 (DefaultConsumableHeal 50은 폐기).")]
         public float HealAmount = 0f;
+        // [2026-11-08 변경] DEC-054: 장비 점유는 플래그가 아니라 보유 수량(MaxStack 2 = 두 명이 하나씩)으로 정한다. bExclusiveEquip 필드(DEC-053) 제거.
     }
 }

@@ -17,6 +17,8 @@ namespace ProjectEXO.Combat.Data
         public int Id => Values.Id;
         public string DisplayName => Values.DisplayName;
         public string Description => Values.Description;
+        /// <summary>[2026-11-08 추가] 목록 한 줄 설명. 비어 있으면 <see cref="Description"/>.</summary>
+        public string ShortDescription => string.IsNullOrEmpty(Values.ShortDescription) ? Values.Description : Values.ShortDescription;
         public EItemKind Kind => Values.Kind;
         public Sprite Icon => Values.Icon;
         public int MaxStack => Values.MaxStack;

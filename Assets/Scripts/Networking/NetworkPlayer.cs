@@ -344,10 +344,13 @@ namespace ProjectEXO.Networking
         }
 
         // ---- [2026-11-04 변경] 무기 장착 (공유 인벤토리 보유 기준, DESIGN-GAMEPLAY-INV-001 §5·6) ----
-        // 장착은 수량을 소비·점유하지 않는다. EquippedSlot은 플레이어마다 독립이라 두 플레이어가 같은 활을 동시에 장착할 수 있다.
+        // 장착은 수량을 소비하지 않는다. EquippedSlot은 플레이어마다 독립이라 기본은 두 플레이어가 같은 무기를 동시에 장착할 수 있다 (DEC-023 ①).
+        // [2026-11-08 변경] DEC-054 장비 점유(수량 기준): 보유 수량 = 동시에 장착할 수 있는 인원. 다른 플레이어가 장착 중인 수가 보유 수량 이상이면 장착할 수 없다 (쌍검 2개로 시작, 활은 주운 수만큼).
+        //  점유는 동료가 다른 장비로 바꾸거나(해제) 접속을 끊어 스폰이 풀리면 사라진다. 사망 중 점유 유지 여부는 미정이라 기존 흐름(사망해도 EquippedSlot 유지)을 그대로 둔다.
         // 권한: EquippedSlot은 기존대로 소유자 쓰기(networking.md 승인 구조, 변경 없음). 검증은 두 겹이다.
-        //  (1) 소유자 측 TryEquipSlot — 1·2 키와 UI 버튼이 같은 함수. 정상 클라이언트의 미보유 장착을 막는다.
-        //  (2) 호스트 측 OnEquippedSlotChanged → ServerValidateEquip — 미보유 슬롯으로 바뀐 것을 감지하면 소유자에게 되돌리라고 요청한다.
+        //  (1) 소유자 측 TryEquipSlot — 1·2 키와 UI 버튼이 같은 함수. 정상 클라이언트의 미보유·점유 중 장착을 막는다.
+        //  (2) 호스트 측 OnEquippedSlotChanged → ServerValidateEquip — 미보유 슬롯 또는 보유 수량을 넘겨 점유된 장비로 바뀐 것을 감지하면 소유자에게 되돌리라고 요청한다.
+        //      동시 요청은 호스트가 먼저 받은 쪽이 남고 늦게 받은 쪽이 되돌아간다 (호스트가 값 변경을 받은 순서).
         // 한계: 소유자 쓰기 변수이므로 악의적 클라이언트가 (1)을 우회하고 되돌림 요청(2)마저 무시하면 그 클라이언트 화면/동기화상 미보유 무기가
         // 보일 수 있다. 호스트가 값을 강제로 쓸 수 없는 구조라서이며, 완전 차단은 서버 권한 RPC 전환(Authority 변경, 개발자 승인 필요)이 있어야 한다.
         // 전투 수치(피해량 등)는 호스트가 계산하므로 이 우회가 피해량 조작으로 이어지지는 않는다.
@@ -363,6 +366,61 @@ namespace ProjectEXO.Networking
         public bool HasWeaponSlotFor(int ItemId)
         {
             return Equipment != null && Equipment.TryGetSlotForItem(ItemId, out _);
+        }
+
+        /// <summary>
+        /// [2026-11-08 변경] DEC-054: 이 슬롯의 장비를 다른 플레이어들이 보유 수량만큼 이미 장착 중인가 (소유자 검사·호스트 검증 공용).
+        /// 스폰된 플레이어 오브젝트만 세므로 접속 종료(스폰 해제)로 점유가 풀린다. 플레이어는 최대 2명이라 순회 비용은 없다.
+        /// </summary>
+        public bool IsSlotLockedByOther(int Slot)
+        {
+            ItemData Item = Equipment != null ? Equipment.GetSlotItem(Slot) : null;
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Item == null || Inventory == null || !Inventory.IsSpawned || NetworkManager == null || NetworkManager.SpawnManager == null)
+            {
+                return false;
+            }
+
+            int OtherHolders = 0;
+            IReadOnlyList<NetworkObject> Players = NetworkManager.SpawnManager.PlayerObjects;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                NetworkObject Candidate = Players[I];
+                if (Candidate != null && Candidate != NetworkObject && Candidate.TryGetComponent(out NetworkPlayer Other) && Other.IsSpawned && Other.EquippedItemId == Item.Id)
+                {
+                    OtherHolders++;
+                }
+            }
+
+            return InventoryRules.IsEquipLocked(Inventory.GetCount(Item.Id), OtherHolders, EquippedItemId == Item.Id);
+        }
+
+        /// <summary>
+        /// [2026-11-09 추가] 호스트 검증용: 이 슬롯의 장비를 장착 중인 플레이어 수(자신 포함)가 보유 수량을 넘는가.
+        /// <see cref="IsSlotLockedByOther"/>는 "장착하기 전" 소유자 검사라 자기 장착을 예외로 두지만, 호스트는 값이 바뀐 뒤 검증하므로 자신을 포함해 센다
+        /// (2026-11-08 2인 Play에서 게스트의 우회 기록이 되돌려지지 않던 결함 수정).
+        /// </summary>
+        public bool IsSlotOverOccupied(int Slot)
+        {
+            ItemData Item = Equipment != null ? Equipment.GetSlotItem(Slot) : null;
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Item == null || Inventory == null || !Inventory.IsSpawned || NetworkManager == null || NetworkManager.SpawnManager == null)
+            {
+                return false;
+            }
+
+            int Holders = 0;
+            IReadOnlyList<NetworkObject> Players = NetworkManager.SpawnManager.PlayerObjects;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                NetworkObject Candidate = Players[I];
+                if (Candidate != null && Candidate.TryGetComponent(out NetworkPlayer Other) && Other.IsSpawned && Other.EquippedItemId == Item.Id)
+                {
+                    Holders++;
+                }
+            }
+
+            return InventoryRules.IsEquipOverOccupied(Inventory.GetCount(Item.Id), Holders);
         }
 
         /// <summary>UI 장착 버튼: 아이템 ID로 슬롯을 찾아 <see cref="TryEquipSlot"/>과 같은 검증으로 장착한다.</summary>
@@ -381,6 +439,11 @@ namespace ProjectEXO.Networking
             if (!IsSlotOwned(Slot))
             {
                 return false; // 공유 인벤토리에 없는 무기
+            }
+
+            if (IsSlotLockedByOther(Slot))
+            {
+                return false; // [2026-11-08 추가] DEC-054: 보유 수량만큼 이미 점유된 장비
             }
 
             EquippedSlot.Value = (byte)Slot;
@@ -434,17 +497,31 @@ namespace ProjectEXO.Networking
             }
         }
 
-        /// <summary>호스트: 보유하지 않은 무기로 바뀌었으면 소유자에게 기본 슬롯(0)으로 되돌리게 한다. 인벤토리가 아직 없으면 판단하지 않는다.</summary>
+        /// <summary>
+        /// 호스트: 보유하지 않은 무기로 바뀌었거나 [2026-11-08 추가] 보유 수량을 넘겨 점유된 장비로 바뀌었으면(DEC-054) 소유자에게 기본 슬롯(0)으로 되돌리게 한다.
+        /// 인벤토리가 아직 없으면 판단하지 않는다. 같은 장비를 두 명이 동시에 요청하면 호스트가 먼저 받은 변경은 통과하고 늦은 변경에서 상대가 장착 중으로 보여 되돌아간다.
+        /// </summary>
         private void ServerValidateEquip(byte Slot)
         {
             PartyInventory Inventory = PartyInventory.Instance;
-            if (Equipment == null || Inventory == null || !Inventory.IsSpawned || IsSlotOwned(Slot))
+            if (Equipment == null || Inventory == null || !Inventory.IsSpawned)
             {
                 return;
             }
 
-            Debug.LogWarning($"[NetworkPlayer] 보유하지 않은 무기 슬롯 {Slot} 장착 감지 (클라이언트 {OwnerClientId}) → 기본 슬롯으로 되돌림 요청", this);
-            RevertEquipRpc();
+            if (!IsSlotOwned(Slot))
+            {
+                Debug.LogWarning($"[NetworkPlayer] 보유하지 않은 무기 슬롯 {Slot} 장착 감지 (클라이언트 {OwnerClientId}) → 기본 슬롯으로 되돌림 요청", this);
+                RevertEquipRpc();
+                return;
+            }
+
+            // [2026-11-09 변경] 값이 바뀐 뒤의 검증이므로 자신을 포함해 센다 (IsSlotLockedByOther는 자기 장착을 예외로 둬 되돌림이 안 됐음)
+            if (IsSlotOverOccupied(Slot))
+            {
+                Debug.LogWarning($"[NetworkPlayer] 보유 수량을 넘겨 점유된 장비 슬롯 {Slot} 장착 감지 (클라이언트 {OwnerClientId}, DEC-054) → 기본 슬롯으로 되돌림 요청", this);
+                RevertEquipRpc();
+            }
         }
 
         [Rpc(SendTo.Owner)]

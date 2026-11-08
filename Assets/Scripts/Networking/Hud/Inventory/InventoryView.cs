@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
@@ -11,13 +12,28 @@ namespace ProjectEXO.Networking
 {
     /// <summary>
     /// [2026-11-04 추가] 인벤토리 화면 (DESIGN-GAMEPLAY-INV-001 §8). PF_InventoryCanvas 프리팹 루트에 붙는다.
-    /// 계층·크기·스프라이트는 에디터에서 만든 실제 프리팹이 가진다 — 이 클래스는 데이터 바인딩(슬롯 목록 채우기), 탭·선택, 사용/장착 버튼 이벤트,
-    /// 열기·닫기 페이드만 한다. <see cref="InventoryAccess"/>만 읽고 호출하며 NetworkList·NetworkVariable은 모른다.
+    /// 계층·크기·스프라이트는 에디터에서 만든 실제 프리팹이 가진다 — 이 클래스는 데이터 바인딩, 선택, 사용/장착 버튼 이벤트, 열기·닫기 페이드만 한다.
+    /// <see cref="InventoryAccess"/>만 읽고 호출하며 NetworkList·NetworkVariable은 모른다.
     /// 열림/닫힘은 로컬 전용 <see cref="LocalUiFocus"/>를 따른다 (한 플레이어가 열어도 다른 플레이어에는 영향 없음, Time.timeScale 변경 없음).
-    /// [2026-11-04 변경] 한국풍 리디자인: 40칸(8×5) 그리드, 탭 스프라이트 전환, 아이템 큰 아이콘·효과 줄, 수량 N/40, 짧은 페이드(unscaled).
+    /// [2026-11-04 변경] 한국풍 리디자인: 40칸 그리드, 짧은 페이드(unscaled).
+    /// [2026-11-08 변경] 탭(전체/소모품/장비)·엽전 표시 제거. 왼쪽 패널을 섹션 3개(물약 → 장비 → 획득 아이템)로 재구성하고,
+    /// 헤더에 P1 나 / P2 동료 칩, 장비 카드에 사용자 배지, 상세 패널에 "아이템 정보 / 우리 사주" 탭을 뒀다.
+    /// 우리 사주 탭은 프리팹에서 <see cref="SajuTabButton"/> 오브젝트를 비활성화하면 레이아웃을 깨지 않고 사라진다 (검토 중인 선택 기능).
     /// </summary>
     public sealed class InventoryView : MonoBehaviour
     {
+        private enum EDetailTab : byte { Item = 0, Saju = 1 }
+
+        /// <summary>우리 사주 탭의 파티원 한 명 텍스트 묶음.</summary>
+        [Serializable]
+        private sealed class FSajuMemberTexts
+        {
+            public TMP_Text Title;
+            public TMP_Text Nickname;
+            public TMP_Text Element;
+            public TMP_Text Skill;
+        }
+
         [Header("루트")]
         [Tooltip("열림/닫힘에 따라 켜고 끄는 패널 루트 (InventoryPanel). 이 컴포넌트가 붙은 Canvas 오브젝트 자체는 항상 켜 둔다.")]
         [SerializeField] private GameObject PanelRoot;
@@ -37,37 +53,60 @@ namespace ProjectEXO.Networking
 
         [Header("헤더")]
         [SerializeField] private TMP_Text TitleText;
-        [SerializeField] private TMP_Text SubtitleText;
-        [SerializeField] private TMP_Text SharedLabelText;
-        [SerializeField] private Button AllTabButton;
-        [SerializeField] private Button ConsumableTabButton;
-        [SerializeField] private Button EquipmentTabButton;
-        [SerializeField] private TMP_Text AllTabLabel;
-        [SerializeField] private TMP_Text ConsumableTabLabel;
-        [SerializeField] private TMP_Text EquipmentTabLabel;
-        [SerializeField] private Sprite TabIdleSprite;
-        [SerializeField] private Sprite TabActiveSprite;
-        [SerializeField] private TMP_Text CurrencyText;
+        [Tooltip("우상단 'P1 나' 칩 텍스트.")]
+        [SerializeField] private TMP_Text LocalChipText;
+        [Tooltip("우상단 'P2 동료' 칩 텍스트.")]
+        [SerializeField] private TMP_Text PartnerChipText;
 
-        [Header("슬롯 영역")]
-        [Tooltip("슬롯이 자식으로 들어가는 Grid (GridLayoutGroup 8열).")]
+        [Header("섹션 1 — 물약 (둘이 함께 사용)")]
+        [SerializeField] private TMP_Text PotionHeaderText;
+        [Tooltip("물약 행이 자식으로 들어가는 부모 (VerticalLayoutGroup).")]
+        [SerializeField] private RectTransform PotionListRoot;
+        [SerializeField] private InventoryItemCardWidget PotionRowPrefab;
+
+        [Header("섹션 2 — 장비 (한 번에 한 명만 사용)")]
+        [SerializeField] private TMP_Text EquipmentHeaderText;
+        [Tooltip("장비 카드가 자식으로 들어가는 부모 (GridLayoutGroup 2열).")]
+        [SerializeField] private RectTransform EquipmentRowRoot;
+        [SerializeField] private InventoryItemCardWidget EquipmentCardPrefab;
+
+        [Header("섹션 3 — 획득 아이템 (격자)")]
+        [SerializeField] private TMP_Text LootHeaderText;
+        [Tooltip("슬롯이 자식으로 들어가는 Grid (GridLayoutGroup 10열).")]
         [SerializeField] private RectTransform SlotGrid;
         [SerializeField] private InventorySlotWidget SlotPrefab;
-        [Tooltip("아이템이 적어도 이 칸 수만큼 슬롯을 만든다 (시안: 8열 × 5행 = 40칸).")]
-        [SerializeField] private int MinSlotCount = 40;
+        [Tooltip("[2026-11-08 변경] 격자 칸 수의 출처는 PartyInventory.LootSlotCapacity(데이터)다. 이 값은 인벤토리가 아직 스폰되지 않았을 때의 표시용 기본값 (10열 × 1행 = 10칸).")]
+        [SerializeField] private int MinSlotCount = 10;
         [SerializeField] private TMP_Text SlotCountText;
 
-        [Header("상세 패널")]
+        [Header("상세 패널 — 탭")]
+        [SerializeField] private Button ItemTabButton;
+        [Tooltip("우리 사주 탭. 이 오브젝트를 비활성화하면 탭과 페이지가 사라지고 아이템 정보만 남는다.")]
+        [SerializeField] private Button SajuTabButton;
+        [SerializeField] private TMP_Text ItemTabLabel;
+        [SerializeField] private TMP_Text SajuTabLabel;
+        [SerializeField] private Sprite TabIdleSprite;
+        [SerializeField] private Sprite TabActiveSprite;
+        [SerializeField] private GameObject ItemInfoPage;
+        [SerializeField] private GameObject SajuPage;
+
+        [Header("상세 패널 — 아이템 정보")]
+        [Tooltip("선택 아이템 큰 아이콘 (선택, 비워도 됨).")]
         [SerializeField] private Image ItemIconImage;
         [SerializeField] private TMP_Text ItemNameText;
         [SerializeField] private TMP_Text ItemKindText;
         [SerializeField] private TMP_Text ItemDescriptionText;
-        [SerializeField] private TMP_Text ItemCountText;
         [Tooltip("아이템 효과 줄 (하트 아이콘 + 텍스트). 효과가 없는 아이템이면 숨긴다.")]
         [SerializeField] private GameObject ItemEffectRoot;
         [SerializeField] private TMP_Text ItemEffectText;
+        [Tooltip("[2026-11-08 추가] 효과 줄의 하트 아이콘. 회복 효과일 때만 켜고 장비 보유 줄에서는 끈다.")]
+        [SerializeField] private GameObject ItemEffectIcon;
         [SerializeField] private Button ActionButton;
         [SerializeField] private TMP_Text ActionLabel;
+
+        [Header("상세 패널 — 우리 사주")]
+        [SerializeField] private FSajuMemberTexts LocalMember = new FSajuMemberTexts();
+        [SerializeField] private FSajuMemberTexts PartnerMember = new FSajuMemberTexts();
 
         [Header("푸터")]
         [SerializeField] private TMP_Text ControlsText;
@@ -76,10 +115,15 @@ namespace ProjectEXO.Networking
         [SerializeField] private InventoryUiStrings Strings = new InventoryUiStrings();
         [SerializeField] private InventoryUiTheme Theme = new InventoryUiTheme();
 
+        private readonly List<InventoryItemCardWidget> PotionPool = new List<InventoryItemCardWidget>(4);
+        private readonly List<InventoryItemCardWidget> EquipmentPool = new List<InventoryItemCardWidget>(4);
         private readonly List<InventorySlotWidget> SlotPool = new List<InventorySlotWidget>(40);
-        private readonly List<FInventorySlotInfo> Infos = new List<FInventorySlotInfo>(16);
+        private readonly List<FInventorySlotInfo> PotionInfos = new List<FInventorySlotInfo>(4);
+        private readonly List<FInventorySlotInfo> EquipmentInfos = new List<FInventorySlotInfo>(4);
+        private readonly List<FInventorySlotInfo> LootInfos = new List<FInventorySlotInfo>(16);
         private InventoryAccess Access;
-        private EInventoryTab Tab = EInventoryTab.All;
+        private EDetailTab DetailTab = EDetailTab.Item;
+        private bool bSajuTabEnabled;
         private int SelectedItemId;
         private bool bDirty;
         private bool bWarnedNoEventSystem;
@@ -92,9 +136,10 @@ namespace ProjectEXO.Networking
             Access = new InventoryAccess();
             Access.Changed += MarkDirty;
 
-            BindButton(AllTabButton, () => SetTab(EInventoryTab.All));
-            BindButton(ConsumableTabButton, () => SetTab(EInventoryTab.Consumable));
-            BindButton(EquipmentTabButton, () => SetTab(EInventoryTab.Equipment));
+            // 우리 사주 탭은 프리팹에서 오브젝트를 꺼 두는 것만으로 제거된다 (레이아웃 그룹이 남은 탭을 채운다)
+            bSajuTabEnabled = SajuTabButton != null && SajuTabButton.gameObject.activeSelf;
+            BindButton(ItemTabButton, () => SetDetailTab(EDetailTab.Item));
+            BindButton(SajuTabButton, () => SetDetailTab(EDetailTab.Saju));
             BindButton(ActionButton, OnActionClicked);
             ApplyStaticStrings();
         }
@@ -206,8 +251,17 @@ namespace ProjectEXO.Networking
 
         private void LateUpdate()
         {
-            // 한 프레임에 여러 번 바뀌어도 한 번만 다시 그린다. 닫혀 있으면 그리지 않는다 (열 때 다시 그림).
-            if (!bDirty || !LocalUiFocus.bInventoryOpen)
+            // 닫혀 있으면 그리지 않는다 (열 때 다시 그림).
+            if (!LocalUiFocus.bInventoryOpen)
+            {
+                return;
+            }
+
+            // [2026-11-08 추가] 동료 장착·오행·닉네임은 변경 이벤트가 없어 열려 있는 동안만 서명 비교로 감지한다 (바뀌면 Changed → bDirty).
+            Access.PollRemoteState();
+
+            // 한 프레임에 여러 번 바뀌어도 한 번만 다시 그린다.
+            if (!bDirty)
             {
                 return;
             }
@@ -219,29 +273,48 @@ namespace ProjectEXO.Networking
         private void ApplyStaticStrings()
         {
             SetText(TitleText, Strings.Title);
-            SetText(SubtitleText, Strings.Subtitle);
-            SetText(SharedLabelText, Strings.SharedLabel);
-            SetText(AllTabLabel, Strings.TabAll);
-            SetText(ConsumableTabLabel, Strings.TabConsumable);
-            SetText(EquipmentTabLabel, Strings.TabEquipment);
+            SetText(PotionHeaderText, SectionHeader(EInventorySection.Potion));
+            SetText(EquipmentHeaderText, SectionHeader(EInventorySection.Equipment));
+            SetText(LootHeaderText, SectionHeader(EInventorySection.Loot));
+            SetText(ItemTabLabel, Strings.DetailTabItem);
+            SetText(SajuTabLabel, Strings.DetailTabSaju);
             SetText(ControlsText, Strings.Controls);
+            if (LocalMember != null) SetText(LocalMember.Title, string.Empty);
+            if (PartnerMember != null) SetText(PartnerMember.Title, string.Empty);
         }
 
-        private void SetTab(EInventoryTab NewTab)
+        private string SectionHeader(EInventorySection Section)
         {
-            if (Tab == NewTab)
+            string Hint = Strings.SectionHint(Section);
+            return string.IsNullOrEmpty(Hint)
+                ? $"<b>{Strings.SectionTitle(Section)}</b>"
+                : string.Format(Strings.SectionHeaderFormat, Strings.SectionTitle(Section), Hint, Theme.MutedHex);
+        }
+
+        private void SetDetailTab(EDetailTab NewTab)
+        {
+            if (NewTab == EDetailTab.Saju && !bSajuTabEnabled)
+            {
+                NewTab = EDetailTab.Item;
+            }
+
+            if (DetailTab == NewTab)
             {
                 return;
             }
 
-            Tab = NewTab;
-            SelectedItemId = 0;
+            DetailTab = NewTab;
             Rebuild();
         }
 
         private void OnSlotClicked(int ItemId)
         {
             SelectedItemId = ItemId;
+            if (DetailTab != EDetailTab.Item)
+            {
+                DetailTab = EDetailTab.Item; // 아이템을 고르면 아이템 정보 탭으로
+            }
+
             Rebuild();
         }
 
@@ -265,6 +338,11 @@ namespace ProjectEXO.Networking
 
         private bool TryFindInfo(int ItemId, out FInventorySlotInfo Result)
         {
+            return TryFindIn(PotionInfos, ItemId, out Result) || TryFindIn(EquipmentInfos, ItemId, out Result) || TryFindIn(LootInfos, ItemId, out Result);
+        }
+
+        private static bool TryFindIn(List<FInventorySlotInfo> Infos, int ItemId, out FInventorySlotInfo Result)
+        {
             for (int I = 0; I < Infos.Count; I++)
             {
                 if (Infos[I].Item != null && Infos[I].Item.Id == ItemId)
@@ -285,13 +363,65 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            Access.BuildSlots(Tab, Infos);
-            if ((SelectedItemId <= 0 || !TryFindInfo(SelectedItemId, out _)) && Infos.Count > 0)
+            Access.BuildSection(EInventorySection.Potion, PotionInfos);
+            Access.BuildSection(EInventorySection.Equipment, EquipmentInfos);
+            Access.BuildSection(EInventorySection.Loot, LootInfos);
+            if (SelectedItemId <= 0 || !TryFindInfo(SelectedItemId, out _))
             {
-                SelectedItemId = Infos[0].Item.Id; // 선택이 없거나 사라졌으면 첫 항목
+                // 선택이 없거나 사라졌으면 화면 순서대로 첫 항목 (물약 → 장비 → 획득)
+                SelectedItemId = PotionInfos.Count > 0 ? PotionInfos[0].Item.Id
+                    : EquipmentInfos.Count > 0 ? EquipmentInfos[0].Item.Id
+                    : LootInfos.Count > 0 ? LootInfos[0].Item.Id : 0;
             }
 
-            int Needed = Mathf.Max(MinSlotCount, Infos.Count);
+            BindCards(PotionPool, PotionRowPrefab, PotionListRoot, PotionInfos, "PotionRow");
+            BindCards(EquipmentPool, EquipmentCardPrefab, EquipmentRowRoot, EquipmentInfos, "EquipCard");
+            int Capacity = LootCapacity;
+            BindLootSlots(Capacity);
+            RefreshHeader();
+            RefreshDetail();
+            RefreshDetailTabs();
+            SetText(SlotCountText, string.Format(Strings.SlotCountFormat, Access.CountOwnedKinds(EInventorySection.Loot), Capacity));
+        }
+
+        /// <summary>[2026-11-08 추가] 격자 칸 수: 데이터(PartyInventory.LootSlotCapacity)가 있으면 그 값, 없으면 표시 기본값.</summary>
+        private int LootCapacity => Access != null && Access.LootSlotCapacity > 0 ? Access.LootSlotCapacity : MinSlotCount;
+
+        /// <summary>카드 풀을 목록 수만큼 맞추고 바인딩한다 (물약 행·장비 카드 공용). 종류가 늘어도 프리팹 복제만 늘어난다.</summary>
+        private void BindCards(List<InventoryItemCardWidget> Pool, InventoryItemCardWidget Prefab, RectTransform Root, List<FInventorySlotInfo> Infos, string NamePrefix)
+        {
+            if (Prefab == null || Root == null)
+            {
+                return;
+            }
+
+            while (Pool.Count < Infos.Count)
+            {
+                InventoryItemCardWidget Card = Instantiate(Prefab, Root);
+                Card.name = $"{NamePrefix}_{Pool.Count:00}";
+                Card.SetClickHandler(OnSlotClicked);
+                Pool.Add(Card);
+            }
+
+            for (int I = 0; I < Pool.Count; I++)
+            {
+                bool bUsed = I < Infos.Count;
+                if (Pool[I].gameObject.activeSelf != bUsed)
+                {
+                    Pool[I].gameObject.SetActive(bUsed);
+                }
+
+                if (bUsed)
+                {
+                    FInventorySlotInfo Info = Infos[I];
+                    Pool[I].Bind(in Info, Info.Item.Id == SelectedItemId, Theme, Strings);
+                }
+            }
+        }
+
+        private void BindLootSlots(int Capacity)
+        {
+            int Needed = Mathf.Max(Capacity, LootInfos.Count);
             EnsureSlotPool(Needed);
             for (int I = 0; I < SlotPool.Count; I++)
             {
@@ -307,9 +437,9 @@ namespace ProjectEXO.Networking
                     continue;
                 }
 
-                if (I < Infos.Count)
+                if (I < LootInfos.Count)
                 {
-                    FInventorySlotInfo Info = Infos[I];
+                    FInventorySlotInfo Info = LootInfos[I];
                     Slot.Bind(in Info, Info.Item.Id == SelectedItemId, Theme);
                 }
                 else
@@ -317,11 +447,6 @@ namespace ProjectEXO.Networking
                     Slot.BindEmpty(Theme);
                 }
             }
-
-            RefreshDetail();
-            RefreshTabs();
-            SetText(CurrencyText, string.Format(Strings.CurrencyFormat, Access.Currency));
-            SetText(SlotCountText, string.Format(Strings.SlotCountFormat, Access.CountOwnedKinds(), MinSlotCount));
         }
 
         private void EnsureSlotPool(int Count)
@@ -340,6 +465,17 @@ namespace ProjectEXO.Networking
             }
         }
 
+        /// <summary>[2026-11-08 추가] 우상단 칩: 내 슬롯 번호 "P1 나", 동료 "P2 동료" (동료 미접속이면 대기 문구).</summary>
+        private void RefreshHeader()
+        {
+            FPartyMemberInfo Local = Access.GetLocalMember();
+            FPartyMemberInfo Partner = Access.GetPartnerMember();
+            SetText(LocalChipText, Local.bPresent ? string.Format(Strings.MemberLocalFormat, Local.Slot) : Strings.Unknown);
+            SetText(PartnerChipText, Partner.bPresent ? string.Format(Strings.MemberPartnerFormat, Partner.Slot) : Strings.MemberPartnerAbsent);
+            if (LocalChipText != null) LocalChipText.color = Theme.Selected;
+            if (PartnerChipText != null) PartnerChipText.color = Partner.bPresent ? Theme.Text : Theme.TextMuted;
+        }
+
         private void RefreshDetail()
         {
             if (SelectedItemId <= 0 || !TryFindInfo(SelectedItemId, out FInventorySlotInfo Info) || Info.Item == null)
@@ -347,7 +483,6 @@ namespace ProjectEXO.Networking
                 SetText(ItemNameText, Strings.NoSelection);
                 SetText(ItemKindText, string.Empty);
                 SetText(ItemDescriptionText, string.Empty);
-                SetText(ItemCountText, string.Empty);
                 SetIcon(null);
                 if (ItemEffectRoot != null) ItemEffectRoot.SetActive(false);
                 SetAction(Strings.ActionUnavailable, false);
@@ -357,14 +492,16 @@ namespace ProjectEXO.Networking
             ItemData Item = Info.Item;
             SetText(ItemNameText, Item.DisplayName);
             SetText(ItemKindText, Strings.KindName(Item.Kind));
-            SetText(ItemDescriptionText, Item.Description);
-            SetText(ItemCountText, Info.bOwned ? string.Format(Strings.CountFormat, Info.Count) : Strings.NotOwned);
+            SetText(ItemDescriptionText, Info.bOwned || Item.Kind == EItemKind.Consumable ? Item.Description : $"{Strings.NotOwned}\n{Item.Description}");
             SetIcon(Item.Icon);
 
-            // 효과 줄: 회복약처럼 HP를 회복하는 소모품만. 값은 ItemData(DA_Item_*)에서 읽는다 — 하드코딩 없음.
-            bool bHasEffect = Item.Kind == EItemKind.Consumable && Item.HealAmount > 0f;
-            if (ItemEffectRoot != null) ItemEffectRoot.SetActive(bHasEffect);
-            if (bHasEffect) SetText(ItemEffectText, string.Format(Strings.EffectHealFormat, Mathf.RoundToInt(Item.HealAmount)));
+            // 효과 줄: 회복약처럼 HP를 회복하는 소모품만. 값은 ItemData(DA_Item_*)와 공유 수량에서 읽는다 — 하드코딩 없음.
+            bool bHeal = Item.Kind == EItemKind.Consumable && Item.HealAmount > 0f;
+            bool bEquipInfo = Item.bEquippable && Info.bOwned; // [2026-11-08 추가] DEC-054: 장비는 "보유 N · 사용 중 M"
+            if (ItemEffectRoot != null) ItemEffectRoot.SetActive(bHeal || bEquipInfo);
+            if (ItemEffectIcon != null) ItemEffectIcon.SetActive(bHeal);
+            if (bHeal) SetText(ItemEffectText, string.Format(Strings.EffectHealFormat, Mathf.RoundToInt(Item.HealAmount), Info.Count, Item.MaxStack));
+            else if (bEquipInfo) SetText(ItemEffectText, string.Format(Strings.EffectEquipFormat, Info.Count, Info.HolderCount));
 
             if (Item.Kind == EItemKind.Consumable)
             {
@@ -372,12 +509,44 @@ namespace ProjectEXO.Networking
             }
             else if (Item.Kind == EItemKind.Equipment)
             {
-                SetAction(Info.bEquippedByLocal ? Strings.ActionEquipped : Strings.ActionEquip, Info.bCanEquip);
+                string Label = Info.bEquippedByLocal ? Strings.ActionEquipped : Info.bLockedByPartner ? Strings.ActionLockedByPartner : Strings.ActionEquip;
+                SetAction(Label, Info.bCanEquip);
             }
             else
             {
                 SetAction(Strings.ActionUnavailable, false);
             }
+        }
+
+        /// <summary>[2026-11-08 추가] 상세 패널 탭 전환 + 우리 사주 페이지 채우기. 값이 없으면 "미정".</summary>
+        private void RefreshDetailTabs()
+        {
+            bool bSaju = DetailTab == EDetailTab.Saju && bSajuTabEnabled;
+            if (ItemInfoPage != null && ItemInfoPage.activeSelf == bSaju) ItemInfoPage.SetActive(!bSaju);
+            if (SajuPage != null && SajuPage.activeSelf != bSaju) SajuPage.SetActive(bSaju);
+            TintTab(ItemTabButton, ItemTabLabel, !bSaju);
+            TintTab(SajuTabButton, SajuTabLabel, bSaju);
+
+            if (!bSaju)
+            {
+                return;
+            }
+
+            FillMember(LocalMember, Access.GetLocalMember(), Strings.MemberLocalFormat);
+            FillMember(PartnerMember, Access.GetPartnerMember(), Strings.MemberPartnerFormat);
+        }
+
+        private void FillMember(FSajuMemberTexts Texts, FPartyMemberInfo Member, string TitleFormat)
+        {
+            if (Texts == null)
+            {
+                return;
+            }
+
+            SetText(Texts.Title, Member.bPresent ? string.Format(TitleFormat, Member.Slot) : (Member.bIsLocal ? Strings.Unknown : Strings.MemberPartnerAbsent));
+            SetText(Texts.Nickname, string.Format(Strings.SajuLineFormat, Strings.SajuNicknameLabel, Member.bPresent && !string.IsNullOrEmpty(Member.Nickname) ? Member.Nickname : Strings.Unknown));
+            SetText(Texts.Element, string.Format(Strings.SajuLineFormat, Strings.SajuElementLabel, Member.bPresent ? Strings.ElementName(Member.Element) : Strings.Unknown));
+            SetText(Texts.Skill, string.Format(Strings.SajuLineFormat, Strings.SajuSkillLabel, Member.bPresent ? Strings.SkillName(Member.PrimarySkill) : Strings.Unknown));
         }
 
         private void SetIcon(Sprite Icon)
@@ -396,13 +565,6 @@ namespace ProjectEXO.Networking
             {
                 ActionButton.interactable = bInteractable;
             }
-        }
-
-        private void RefreshTabs()
-        {
-            TintTab(AllTabButton, AllTabLabel, Tab == EInventoryTab.All);
-            TintTab(ConsumableTabButton, ConsumableTabLabel, Tab == EInventoryTab.Consumable);
-            TintTab(EquipmentTabButton, EquipmentTabLabel, Tab == EInventoryTab.Equipment);
         }
 
         /// <summary>선택된 탭은 밝은 황동 스프라이트 + 어두운 글씨, 나머지는 어두운 목재 스프라이트 + 옅은 글씨.</summary>

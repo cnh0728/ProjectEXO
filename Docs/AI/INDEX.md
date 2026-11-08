@@ -10,7 +10,7 @@
 | `QA_STRATEGY.md` | 검증 | 제안 | 테스트 계획·실행·결과 기록 |
 | `DOCUMENTATION_GUIDE.md` | 문서화 | 제안 | 설계 문서 작성·갱신 |
 | `REPORT_TEMPLATE.md` | 보고 | 템플릿 | 복잡하거나 위험한 작업의 상세 보고, **최적화 작업의 전·후 비교 표(DEC-039)** |
-| `DECISIONS.md` | 승인 결정 색인·기록 절차 | DEC-001~040, [2026-11-04] 카테고리 분리 | 결정을 찾을 때 먼저 열어 카테고리·ID를 확인, 새 결정을 기록할 때 (번호 충돌 규칙 포함) |
+| `DECISIONS.md` | 승인 결정 색인·기록 절차 | DEC-001~054, [2026-11-04] 카테고리 분리 | 결정을 찾을 때 먼저 열어 카테고리·ID를 확인, 새 결정을 기록할 때 (번호 충돌 규칙 포함) |
 | `Decisions/Combat.md` · `Inventory.md` · `Progression.md` · `Network.md` · `CharacterAnimation.md` · `UI.md` · `Project.md` | 승인 결정 본문 (카테고리별) | approved | 해당 영역의 결정 내용이 필요할 때 그 카테고리 파일만 연다 |
 | `RISKS.md` | 위험·개선 | 초기화 | 알려진 위험 확인·새 위험 제안 |
 | `HARNESS_BOOTSTRAP_PLAN.md` | 초기 구축 | 계획 | 하네스 초기 세팅만 수행할 때 |
@@ -25,7 +25,7 @@
 | `Design/Gameplay/Saju_StatContribution.md` | 사주 스탯 기여: 무작위 명식(8글자) 생성·스킬 5종 피해 배율·`DA_SajuStat` (DEC-050) | implemented (데이터·규칙, EditMode PASS), 전투·네트워크·저장 미연결 | 사주 배율 수치를 바꾸거나, 명식이 정하는 새 스탯을 추가하거나, 명식을 전투·동기화·저장에 연결할 때 |
 | `Design/Gameplay/Combat_Spike.md` | 전투 스파이크 | implemented, 1인 PASS, 2인 NOT RUN | 플레이어 전투 상태기계(공격·강공격·회피·패링), **무기 전략 패턴(WeaponDefinition/IWeaponStrategy, DEC-014)**, 검 판정, 락온, 적 AI·공격 재생, 적중·피격 보고 RPC, 애니메이션 클립 임포트 절차, **상태별 루트 모션(DEC-025)·무기별 애니메이션 세트·왼손 무기(DEC-026)** |
 | `Design/Gameplay/Hero_DualBlade_Clips.md` | 주인공 쌍검 애니메이션 128개·공용 아바타·쌍검 무기 에셋 카탈로그, 상태별 연결 표 | implemented (cs:14 체크인, AC_Player/AC_Enemy 연결), Play NOT RUN | 주인공·적 애니메이션 클립을 찾거나 바꿀 때, 쌍검 무기 메시·프리팹을 찾을 때, 양손검 등 새 무기 애니 세트를 같은 구조로 추가할 때 |
-| `Design/Gameplay/Inventory_Shared.md` | 2인 공유 인벤토리·아이템 SO·인벤토리 UI (DEC-023) | implemented, 컴파일·EditMode 150·Play 1인 PASS, 2인 호스트 판정 PASS + 게스트 쪽 개발자 수동 확인 "문제없음" (2026-11-04), 이어하기 복원·재접속 상세는 NOT RUN/미기록 | 인벤토리·아이템 정의(DA_Item_*)·인벤토리 UI·장착 규칙을 바꾸거나 개인/혼합형으로 전환할 때 |
+| `Design/Gameplay/Inventory_Shared.md` | 2인 공유 인벤토리·아이템 SO·인벤토리 UI (DEC-023), **§21 섹션 재구성: 물약/장비(10칸 격자, 칸 수 = `LootSlotCapacity`)·P1·P2 배지·우리 사주 탭 (DEC-052, 2026-11-08)** | implemented, 컴파일·EditMode 260·편집 모드 렌더·Play 1인·2인(잠금·호스트 되돌림) PASS (2026-11-09, §21.10~§21.11); 사망 중 점유·엽전 데이터 제거 미해결, §21 2인 NOT RUN; 2026-11-04 Play 1인·2인 PASS는 이전 레이아웃 기준. **§21.9 장비 점유 = 수량 기준(DEC-054, 장비 MaxStack 2·쌍검 2개 시작, 설명 문구 제거); 사망 중 점유·엽전 데이터 제거는 미해결(§21.5)** | 인벤토리·아이템 정의(DA_Item_*)·인벤토리 UI·장착 규칙을 바꾸거나 개인/혼합형으로 전환할 때, 섹션·배지·우리 사주 탭을 바꾸거나 장비 점유 규칙을 넣을 때 |
 | `Design/Save/Checkpoint_Snapshot.md` | 체크포인트 스냅샷 저장·복원 (Phase F) | implemented, 1인 저장·이어하기 PASS (2026-11-01), 2인 사본 NOT RUN | 저장 형식·위치·항목을 결정하거나 세이브 코드(`Assets/Scripts/Save`)를 시작할 때, 호스트 이탈 후 재개를 설계할 때 |
 | `Design/UI/Combat_HUD.md` | 1차 전투 HUD (닉네임·HP·기력, 동료 닉네임·HP·사망, 적 머리 위 HP, 동료 머리 위 이름표) | implemented, 컴파일 PASS, 2인 Play 부분 PASS·닉네임 NOT RUN (2026-11-02) | 전투 HUD를 수정하거나 보스·장비·스킬 UI를 추가할 때, HUD가 읽는 데이터 출처를 바꿀 때, MPPM 클론에서 HUD가 안 보일 때(§6.3) (DEC-021·021) |
 | `Design/Networking/Player_Nickname.md` | 플레이어 슬롯·닉네임 자동 지정·동기화, 로비 입력 확장 지점 | implemented, 컴파일·규칙 단정 PASS, 2인 Play NOT RUN (2026-11-02) | 닉네임·참가 순서를 바꾸거나 로비 닉네임 입력 UI를 추가할 때 (DEC-022) |

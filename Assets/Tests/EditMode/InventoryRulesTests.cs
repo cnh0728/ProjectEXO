@@ -126,6 +126,85 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(InventoryRules.IsOwned(1), Is.True);
         }
 
+        // [2026-11-08 추가] 탭 대신 섹션 정렬: 종류 → 섹션 (물약 → 장비 → 획득 아이템)
+        [TestCase(EItemKind.Consumable, EInventorySection.Potion)]
+        [TestCase(EItemKind.Equipment, EInventorySection.Equipment)]
+        public void TryGetSection_ConsumableAndEquipment_MapToTheirSections(EItemKind Kind, EInventorySection Expected)
+        {
+            Assert.That(InventoryRules.TryGetSection(Kind, out EInventorySection Section), Is.True);
+            Assert.That(Section, Is.EqualTo(Expected));
+        }
+
+        [Test]
+        public void TryGetSection_Currency_IsHidden()
+        {
+            Assert.That(InventoryRules.TryGetSection(EItemKind.Currency, out _), Is.False, "엽전은 인벤토리 화면에 보이지 않는다");
+        }
+
+        [Test]
+        public void TryGetSection_UnknownKind_FallsBackToLootGrid()
+        {
+            Assert.That(InventoryRules.TryGetSection((EItemKind)200, out EInventorySection Section), Is.True);
+            Assert.That(Section, Is.EqualTo(EInventorySection.Loot), "앞으로 추가될 종류는 획득 아이템 격자로");
+        }
+
+        [Test]
+        public void SectionOrder_IsPotionEquipmentLoot()
+        {
+            Assert.That((int)EInventorySection.Potion, Is.LessThan((int)EInventorySection.Equipment));
+            Assert.That((int)EInventorySection.Equipment, Is.LessThan((int)EInventorySection.Loot));
+        }
+
+        // [2026-11-08 변경] DEC-054 장비 점유 = 수량 기준: 다른 플레이어가 장착 중인 수가 보유 수량 이상이면 잠긴다 (내가 장착 중이면 예외)
+        [TestCase(2, 1, false, false, TestName = "IsEquipLocked_TwoSwordsPartnerHoldsOne_NotLocked")]
+        [TestCase(2, 2, false, true, TestName = "IsEquipLocked_TwoCopiesBothHeldByOthers_Locked")]
+        [TestCase(1, 1, false, true, TestName = "IsEquipLocked_OneBowPartnerHolds_Locked")]
+        [TestCase(1, 0, false, false, TestName = "IsEquipLocked_OneBowFree_NotLocked")]
+        [TestCase(1, 1, true, false, TestName = "IsEquipLocked_AlreadyEquippedByLocal_NotLocked")]
+        public void IsEquipLocked_CountIsNumberOfSimultaneousUsers(int Owned, int OtherHolders, bool bLocal, bool bExpected)
+        {
+            Assert.That(InventoryRules.IsEquipLocked(Owned, OtherHolders, bLocal), Is.EqualTo(bExpected));
+        }
+
+        // [2026-11-09 추가] 호스트 검증은 값이 바뀐 뒤라 자신을 포함해 센다: 활 1개를 둘이 들면 초과, 활 2개면 정상, 쌍검 2개를 둘이 들어도 정상
+        [TestCase(1, 2, true, TestName = "IsEquipOverOccupied_OneBowTwoHolders_Over")]
+        [TestCase(1, 1, false, TestName = "IsEquipOverOccupied_OneBowOneHolder_Ok")]
+        [TestCase(2, 2, false, TestName = "IsEquipOverOccupied_TwoSwordsTwoHolders_Ok")]
+        [TestCase(2, 3, true, TestName = "IsEquipOverOccupied_TwoCopiesThreeHolders_Over")]
+        public void IsEquipOverOccupied_CountsSelf_AfterValueChanged(int Owned, int Holders, bool bExpected)
+        {
+            Assert.That(InventoryRules.IsEquipOverOccupied(Owned, Holders), Is.EqualTo(bExpected));
+        }
+
+        [Test]
+        public void HostValidation_UsesOverOccupied_NotLocked_BecauseSelfIsAlreadyEquipped()
+        {
+            // 2026-11-08 2인 Play 결함 재현: 게스트가 활(보유 1, 호스트가 장착 중)을 우회 기록 → 호스트 검증 시점엔 게스트도 "장착 중"
+            // IsEquipLocked(자기 예외)는 false를 줘 되돌리지 못했고, IsEquipOverOccupied(자신 포함 2 > 1)는 되돌린다
+            Assert.That(InventoryRules.IsEquipLocked(1, 1, true), Is.False, "소유자용 함수는 자기 장착을 예외로 둔다");
+            Assert.That(InventoryRules.IsEquipOverOccupied(1, 2), Is.True, "호스트용 함수는 초과를 잡는다");
+        }
+
+        [Test]
+        public void IsEquipLocked_SimultaneousRequestsForOneBow_HostOrderDecides()
+        {
+            // 호스트가 먼저 받은 P1의 장착: 아직 아무도 안 들고 있음 → 통과. 늦게 받은 P2의 장착: P1이 들고 있어 1/1 점유 → 되돌림
+            Assert.That(InventoryRules.IsEquipLocked(1, 0, false), Is.False, "먼저 받은 요청은 승인");
+            Assert.That(InventoryRules.IsEquipLocked(1, 1, false), Is.True, "늦은 요청은 되돌림");
+            // 활을 두 개 주우면 둘 다 든다
+            Assert.That(InventoryRules.IsEquipLocked(2, 1, false), Is.False, "두 개면 두 명");
+        }
+
+        // [2026-11-08 추가] 획득 아이템 격자 칸 수 = 데이터(PartyInventory.LootSlotCapacity 10)와 UI가 같은 값
+        [TestCase(0, 10, true)]
+        [TestCase(9, 10, true)]
+        [TestCase(10, 10, false)]
+        [TestCase(50, 0, true)]
+        public void CanAddLootKind_RespectsCapacity_ZeroMeansUnlimited(int Kinds, int Capacity, bool bExpected)
+        {
+            Assert.That(InventoryRules.CanAddLootKind(Kinds, Capacity), Is.EqualTo(bExpected));
+        }
+
         [Test]
         public void WellKnownItemIds_AreStable()
         {

@@ -2,17 +2,10 @@ using System;
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
+using Unity.Netcode;
 
 namespace ProjectEXO.Networking
 {
-    /// <summary>인벤토리 목록 분류 탭.</summary>
-    public enum EInventoryTab : byte
-    {
-        All = 0,
-        Consumable = 1,
-        Equipment = 2
-    }
-
     /// <summary>UI 슬롯 한 칸에 필요한 값. UI는 NetworkList를 모르고 이 구조체만 본다.</summary>
     public struct FInventorySlotInfo
     {
@@ -22,8 +15,31 @@ namespace ProjectEXO.Networking
         public bool bOwned;
         /// <summary>로컬 플레이어가 지금 장착 중인가 (장비만).</summary>
         public bool bEquippedByLocal;
+        /// <summary>[2026-11-08 추가] 동료 플레이어가 지금 장착 중인가 (장비만, 동기화된 EquippedSlot 읽기 전용).</summary>
+        public bool bEquippedByPartner;
+        /// <summary>[2026-11-08 추가] 내·동료 참가 순서 슬롯 (1·2, 없으면 0). 배지 "P1 장착 중 / P2 사용 중"에 쓴다.</summary>
+        public int LocalSlot;
+        public int PartnerSlot;
+        /// <summary>
+        /// [2026-11-08 변경] DEC-054: 보유 수량만큼 동료가 이미 장착 중이라 내가 장착할 수 없는가 (자물쇠 + 버튼 비활성).
+        /// </summary>
+        public bool bLockedByPartner;
+        /// <summary>[2026-11-08 추가] 지금 이 장비를 장착 중인 플레이어 수 (나 + 동료). 상세 "사용 중 N".</summary>
+        public int HolderCount;
         public bool bCanUse;
         public bool bCanEquip;
+    }
+
+    /// <summary>[2026-11-08 추가] 헤더 칩·우리 사주 탭이 읽는 파티원 한 명의 값 (동기화된 NetworkVariable 읽기 전용).</summary>
+    public struct FPartyMemberInfo
+    {
+        public bool bPresent;
+        public bool bIsLocal;
+        /// <summary>참가 순서 슬롯 (1·2, 미배정 0).</summary>
+        public int Slot;
+        public string Nickname;
+        public EFiveElement Element;
+        public EPlayerSkill PrimarySkill;
     }
 
     /// <summary>
@@ -31,13 +47,16 @@ namespace ProjectEXO.Networking
     /// 인터페이스·추상 클래스 없는 평범한 클래스다. UI(InventoryView)는 이 클래스만 읽고 호출한다 —
     /// NetworkList·NetworkVariable을 직접 보거나 쓰지 않는다. 개인/혼합형 인벤토리로 바꿀 때는 이 클래스가 읽는 출처만 바꾸면 UI 프리팹을 그대로 쓴다.
     /// 요청 함수는 호스트 검증 경로(UseItemRpc, 장착 검증)로 간다. 여기서는 수량을 바꾸지 않는다.
+    /// [2026-11-08 변경] 탭(EInventoryTab)·엽전 조회 제거 → 섹션(<see cref="EInventorySection"/>)별 목록. 동료 플레이어의 장착·오행·닉네임을 읽어
+    /// 장비 배지·우리 사주 탭에 준다. 동료 값은 이벤트가 없어 UI가 열려 있는 동안 <see cref="PollRemoteState"/>로 바뀜을 감지한다 (할당 없음).
     /// </summary>
     public sealed class InventoryAccess : IDisposable
     {
         private PartyInventory Subscribed;
         private bool bSubscribedLocal;
+        private int LastRemoteSignature;
 
-        /// <summary>공유 수량이나 로컬 장착 상태가 바뀌었다 (UI 갱신 트리거).</summary>
+        /// <summary>공유 수량이나 로컬·동료 상태가 바뀌었다 (UI 갱신 트리거).</summary>
         public event Action Changed;
 
         private static PartyInventory Inventory => PartyInventory.Instance;
@@ -101,10 +120,11 @@ namespace ProjectEXO.Networking
             return Inventory != null ? Inventory.GetCount(ItemId) : 0;
         }
 
-        public int Currency => GetCount(ItemIds.Currency);
+        /// <summary>[2026-11-08 추가] 획득 아이템 격자 칸 수 (PartyInventory 데이터). 인벤토리가 아직 없으면 0 → UI는 자기 기본값을 쓴다.</summary>
+        public int LootSlotCapacity => Inventory != null ? Inventory.LootSlotCapacity : 0;
 
-        /// <summary>[2026-11-04 추가] 보유 중인 아이템 종류 수 (재화 제외). 인벤토리 하단 "수량 N / 칸 수" 표시용 — 값은 공유 인벤토리에서 읽기만 한다.</summary>
-        public int CountOwnedKinds()
+        /// <summary>[2026-11-08 변경] 섹션 안에서 보유 중인 아이템 종류 수 ("획득 아이템 N / 칸 수" 표시용). 공유 인벤토리에서 읽기만 한다.</summary>
+        public int CountOwnedKinds(EInventorySection Section)
         {
             PartyInventory Source = Inventory;
             if (Source == null || Source.ItemCatalog == null)
@@ -116,7 +136,8 @@ namespace ProjectEXO.Networking
             IReadOnlyList<ItemData> Items = Source.ItemCatalog.Items;
             for (int I = 0; I < Items.Count; I++)
             {
-                if (Items[I] != null && Items[I].Kind != EItemKind.Currency && Source.Has(Items[I].Id))
+                ItemData Item = Items[I];
+                if (Item != null && InventoryRules.TryGetSection(Item.Kind, out EInventorySection ItemSection) && ItemSection == Section && Source.Has(Item.Id))
                 {
                     Total++;
                 }
@@ -125,8 +146,8 @@ namespace ProjectEXO.Networking
             return Total;
         }
 
-        /// <summary>탭에 맞는 슬롯 목록을 <paramref name="Result"/>에 채운다 (카탈로그 순서, 미보유 항목은 흐리게 표시되도록 포함). 재화는 하단에 따로 보여 주므로 제외.</summary>
-        public void BuildSlots(EInventoryTab Tab, List<FInventorySlotInfo> Result)
+        /// <summary>섹션에 속한 아이템 목록을 <paramref name="Result"/>에 채운다 (카탈로그 순서, 미보유 항목은 흐리게 표시되도록 포함). 재화는 화면에 없다.</summary>
+        public void BuildSection(EInventorySection Section, List<FInventorySlotInfo> Result)
         {
             Result.Clear();
             PartyInventory Source = Inventory;
@@ -139,7 +160,7 @@ namespace ProjectEXO.Networking
             for (int I = 0; I < Items.Count; I++)
             {
                 ItemData Item = Items[I];
-                if (Item == null || Item.Kind == EItemKind.Currency || !MatchesTab(Item, Tab))
+                if (Item == null || !InventoryRules.TryGetSection(Item.Kind, out EInventorySection ItemSection) || ItemSection != Section)
                 {
                     continue;
                 }
@@ -159,20 +180,104 @@ namespace ProjectEXO.Networking
             Info.Count = GetCount(Item.Id);
             Info.bOwned = Info.Count > 0;
             NetworkPlayer Player = LocalPlayer;
+            NetworkPlayer Partner = FindPartner(Player);
+            Info.LocalSlot = Player != null ? Player.Slot : 0;
+            Info.PartnerSlot = Partner != null ? Partner.Slot : 0;
             Info.bEquippedByLocal = Player != null && Item.bEquippable && Player.EquippedItemId == Item.Id;
+            Info.bEquippedByPartner = Partner != null && Item.bEquippable && Partner.EquippedItemId == Item.Id;
+            // [2026-11-08 변경] DEC-054 수량 기준 점유: 동료가 장착 중인 수가 보유 수량 이상이면 잠금 (소유자 측 TryEquipSlot·호스트 검증과 같은 규칙)
+            Info.HolderCount = (Info.bEquippedByLocal ? 1 : 0) + (Info.bEquippedByPartner ? 1 : 0);
+            Info.bLockedByPartner = Info.bOwned && Item.bEquippable && InventoryRules.IsEquipLocked(Info.Count, Info.bEquippedByPartner ? 1 : 0, Info.bEquippedByLocal);
             Info.bCanUse = Info.bOwned && Item.bUsable && Item.Kind == EItemKind.Consumable && Player != null && !Player.bIsDead;
-            Info.bCanEquip = Info.bOwned && Item.bEquippable && Player != null && !Info.bEquippedByLocal && Player.HasWeaponSlotFor(Item.Id);
+            Info.bCanEquip = Info.bOwned && Item.bEquippable && Player != null && !Info.bEquippedByLocal && !Info.bLockedByPartner && Player.HasWeaponSlotFor(Item.Id);
             return Info;
         }
 
-        private static bool MatchesTab(ItemData Item, EInventoryTab Tab)
+        /// <summary>[2026-11-08 추가] 내 정보 (헤더 칩·우리 사주 탭). 없으면 bPresent=false.</summary>
+        public FPartyMemberInfo GetLocalMember()
         {
-            switch (Tab)
+            return MakeMember(LocalPlayer, true);
+        }
+
+        /// <summary>[2026-11-08 추가] 동료 정보. 접속 전이면 bPresent=false → UI는 "미정"을 보여 준다.</summary>
+        public FPartyMemberInfo GetPartnerMember()
+        {
+            return MakeMember(FindPartner(LocalPlayer), false);
+        }
+
+        private static FPartyMemberInfo MakeMember(NetworkPlayer Player, bool bIsLocal)
+        {
+            FPartyMemberInfo Member = new FPartyMemberInfo { bIsLocal = bIsLocal };
+            if (Player == null || !Player.IsSpawned)
             {
-                case EInventoryTab.Consumable: return Item.Kind == EItemKind.Consumable;
-                case EInventoryTab.Equipment: return Item.Kind == EItemKind.Equipment;
-                default: return true;
+                return Member;
             }
+
+            Member.bPresent = true;
+            Member.Slot = Player.Slot;
+            Member.Nickname = Player.Nickname.Value.ToString();
+            Member.Element = Player.Element;
+            Member.PrimarySkill = Player.PrimarySkill;
+            return Member;
+        }
+
+        /// <summary>
+        /// [2026-11-08 추가] 동료 플레이어: 스폰돼 있고 내가 소유하지 않은 플레이어 오브젝트 (CombatHud와 같은 기준). 매 호출 검색 — 플레이어는 최대 2명.
+        /// </summary>
+        private static NetworkPlayer FindPartner(NetworkPlayer Local)
+        {
+            NetworkManager Manager = NetworkManager.Singleton;
+            if (Local == null || Manager == null || Manager.SpawnManager == null)
+            {
+                return null;
+            }
+
+            IReadOnlyList<NetworkObject> Players = Manager.SpawnManager.PlayerObjects;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                NetworkObject Candidate = Players[I];
+                if (Candidate != null && Candidate.TryGetComponent(out NetworkPlayer Other) && Other.IsSpawned && !Other.IsOwner && Other != Local)
+                {
+                    return Other;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// [2026-11-08 추가] 동료 장착·오행·닉네임·슬롯과 내 오행·슬롯은 변경 이벤트가 없으므로 UI가 열려 있는 동안 매 프레임 서명을 비교한다.
+        /// 바뀌었으면 Changed를 올리고 true. 정수 몇 개 비교뿐이라 할당·GC가 없다.
+        /// </summary>
+        public bool PollRemoteState()
+        {
+            NetworkPlayer Local = LocalPlayer;
+            NetworkPlayer Partner = FindPartner(Local);
+            int Signature = 17;
+            if (Local != null)
+            {
+                Signature = Signature * 31 + Local.Slot;
+                Signature = Signature * 31 + (int)Local.Element;
+                Signature = Signature * 31 + Local.Nickname.Value.GetHashCode();
+            }
+
+            if (Partner != null)
+            {
+                Signature = Signature * 31 + Partner.GetInstanceID();
+                Signature = Signature * 31 + Partner.Slot;
+                Signature = Signature * 31 + Partner.EquippedItemId;
+                Signature = Signature * 31 + (int)Partner.Element;
+                Signature = Signature * 31 + Partner.Nickname.Value.GetHashCode();
+            }
+
+            if (Signature == LastRemoteSignature)
+            {
+                return false;
+            }
+
+            LastRemoteSignature = Signature;
+            Changed?.Invoke();
+            return true;
         }
 
         // ---- 요청 (호스트 검증 경로로 전달) ----

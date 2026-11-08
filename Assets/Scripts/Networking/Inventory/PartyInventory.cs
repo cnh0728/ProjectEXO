@@ -25,6 +25,12 @@ namespace ProjectEXO.Networking
         [SerializeField] private ItemCatalogData Catalog;
         [Tooltip("새 게임 시작 시 기본 보유 아이템 (검). 이어하기에서도 항상 보장된다.")]
         [SerializeField] private ItemData[] StartingItems = Array.Empty<ItemData>();
+        // [2026-11-08 추가] DEC-054: 시작 장비 수량 = 플레이어 수 (쌍검 2개, 두 명이 하나씩). MaxStack을 넘지 않는다.
+        [Tooltip("시작 아이템을 몇 개씩 보장할지 (두 플레이어가 하나씩 = 2). 아이템의 MaxStack을 넘지 않는다.")]
+        [SerializeField] private int StartingItemCount = 2;
+        // [2026-11-08 추가] 획득 아이템(물약·장비가 아닌 종류) 격자 칸 수. 데이터와 UI 표시가 같은 값을 쓴다 (개발자 지시: 40 → 10).
+        [Tooltip("획득 아이템 격자 칸 수 = 보유할 수 있는 획득 아이템 종류 수. 인벤토리 UI 격자도 이 값만큼 그린다. 0 이하면 제한 없음.")]
+        [SerializeField] private int LootSlots = 10;
 
         /// <summary>보유 목록. 수량 0 항목은 두지 않는다 (없으면 미보유).</summary>
         public readonly NetworkList<FInventoryEntry> Entries = new NetworkList<FInventoryEntry>();
@@ -33,6 +39,24 @@ namespace ProjectEXO.Networking
         public event Action Changed;
 
         public ItemCatalogData ItemCatalog => Catalog;
+        /// <summary>[2026-11-08 추가] 획득 아이템 격자 칸 수 (UI·규칙 공용 출처).</summary>
+        public int LootSlotCapacity => LootSlots;
+
+        /// <summary>[2026-11-08 추가] 보유 중인 획득 아이템(Loot 섹션) 종류 수.</summary>
+        public int CountLootKinds()
+        {
+            int Total = 0;
+            for (int I = 0; I < Entries.Count; I++)
+            {
+                if (Entries[I].Count > 0 && TryGetItem(Entries[I].ItemId, out ItemData Item)
+                    && InventoryRules.TryGetSection(Item.Kind, out EInventorySection Section) && Section == EInventorySection.Loot)
+                {
+                    Total++;
+                }
+            }
+
+            return Total;
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -120,7 +144,15 @@ namespace ProjectEXO.Networking
                 return false;
             }
 
-            if (!InventoryRules.TryAdd(GetCount(Item.Id), Amount, Item.MaxStack, out int NewCount))
+            int Current = GetCount(Item.Id);
+            // [2026-11-08 추가] 획득 아이템 격자 칸 수: 새 종류가 칸 수를 넘으면 거부 (월드 아이템은 남는다)
+            if (Current <= 0 && InventoryRules.TryGetSection(Item.Kind, out EInventorySection Section) && Section == EInventorySection.Loot
+                && !InventoryRules.CanAddLootKind(CountLootKinds(), LootSlotCapacity))
+            {
+                return false;
+            }
+
+            if (!InventoryRules.TryAdd(Current, Amount, Item.MaxStack, out int NewCount))
             {
                 return false;
             }
@@ -215,9 +247,16 @@ namespace ProjectEXO.Networking
             for (int I = 0; I < StartingItems.Length; I++)
             {
                 ItemData Item = StartingItems[I];
-                if (Item != null && Item.Id > 0 && GetCount(Item.Id) <= 0)
+                if (Item == null || Item.Id <= 0)
                 {
-                    ServerSetCount(Item.Id, 1);
+                    continue;
+                }
+
+                // [2026-11-08 변경] DEC-054: 시작 수량을 StartingItemCount(2)까지 보장 (옛 저장의 1개도 2개로 올린다)
+                int Wanted = Mathf.Clamp(StartingItemCount, 1, Mathf.Max(1, Item.MaxStack));
+                if (GetCount(Item.Id) < Wanted)
+                {
+                    ServerSetCount(Item.Id, Wanted);
                 }
             }
         }

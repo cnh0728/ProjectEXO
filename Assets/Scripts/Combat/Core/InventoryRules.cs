@@ -81,6 +81,59 @@ namespace ProjectEXO.Combat.Core
             return Count;
         }
 
+        /// <summary>
+        /// [2026-11-08 추가] 아이템 종류 → 인벤토리 화면 섹션 (탭 대신 한 화면 카테고리 정렬). 재화는 화면에 보이지 않으므로 false.
+        /// 소모품 → 물약 섹션, 장비 → 장비 섹션, 그 밖의 종류(앞으로 추가될 재료·열쇠 등) → 획득 아이템 격자.
+        /// </summary>
+        public static bool TryGetSection(EItemKind Kind, out EInventorySection Section)
+        {
+            switch (Kind)
+            {
+                case EItemKind.Currency:
+                    Section = EInventorySection.Loot;
+                    return false;
+                case EItemKind.Consumable:
+                    Section = EInventorySection.Potion;
+                    return true;
+                case EItemKind.Equipment:
+                    Section = EInventorySection.Equipment;
+                    return true;
+                default:
+                    Section = EInventorySection.Loot;
+                    return true;
+            }
+        }
+
+        /// <summary>
+        /// [2026-11-08 변경] DEC-054 장비 점유 = 수량 기준 (회의 결정 "두 개 줍고 두 명이 쓴다"): 보유 수량이 동시에 장착할 수 있는 인원이다.
+        /// 다른 플레이어가 장착 중인 수가 보유 수량 이상이면 나는 장착할 수 없다(자물쇠). 내가 이미 장착 중이면 잠기지 않는다.
+        /// 쌍검은 2개로 시작해 둘 다 장착, 활은 주운 수만큼. 소유자 측 장착 검사·호스트 검증·UI 자물쇠가 모두 이 함수를 쓴다.
+        /// 점유는 상대가 다른 장비로 바꾸거나(장착 해제) 접속을 끊으면(스폰 해제) 풀린다. 배타 플래그(DEC-053)는 폐기.
+        /// </summary>
+        public static bool IsEquipLocked(int OwnedCount, int OtherHolders, bool bEquippedByLocal)
+        {
+            return !bEquippedByLocal && OtherHolders >= OwnedCount;
+        }
+
+        /// <summary>
+        /// [2026-11-09 추가] 호스트 검증용 (DEC-054): 장착 값이 **이미 바뀐 뒤**에 부르므로 "내가 장착 중" 예외를 두면 안 된다.
+        /// 장착 중인 플레이어 전원(자신 포함)이 보유 수량을 넘으면 초과 점유 → 늦게 바뀐 쪽을 되돌린다.
+        /// 2026-11-08 2인 Play에서 <see cref="IsEquipLocked"/>를 호스트 검증에 그대로 쓰자 자기 예외에 걸려 되돌림이 안 되던 결함의 수정.
+        /// </summary>
+        public static bool IsEquipOverOccupied(int OwnedCount, int HoldersIncludingSelf)
+        {
+            return HoldersIncludingSelf > OwnedCount;
+        }
+
+        /// <summary>
+        /// [2026-11-08 추가] 획득 아이템 격자 칸 수 규칙: 새 종류를 더할 때 보유 종류 수가 칸 수 미만이어야 한다. 칸 수 0 이하면 제한 없음.
+        /// 칸 수의 출처는 PartyInventory.LootSlotCapacity(데이터) 하나이고 UI 격자도 같은 값을 그린다.
+        /// </summary>
+        public static bool CanAddLootKind(int CurrentKinds, int Capacity)
+        {
+            return Capacity <= 0 || CurrentKinds < Capacity;
+        }
+
         /// <summary>회복약 적용 후 HP. 최대 HP를 넘지 않고, 음수 회복량은 0으로 본다. (HP가 가득이어도 소비되는 기존 규칙은 호출자가 유지한다.)</summary>
         public static float ApplyHeal(float Health, float MaxHealth, float HealAmount)
         {

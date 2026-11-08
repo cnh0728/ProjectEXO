@@ -14,12 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
   Values:
     Id: 10
-    DisplayName: "\uAC80"
-    Description: "\uCC98\uC74C\uBD80\uD130 \uC9C0\uB2C8\uACE0 \uC788\uB294 \uADFC\uC811
-      \uBB34\uAE30\uB2E4. \uB450 \uC0AC\uB78C\uC774 \uBAA8\uB450 \uC7A5\uCC29\uD560
-      \uC218 \uC788\uB2E4."
+    DisplayName: "쌍검"
+    Description: "처음부터 지니고 있는 쌍검이다. 빠른 연속 베기에 알맞다."
     Kind: 2
     Icon: {fileID: 21300000, guid: 2ae970fdaaf19184a99a2223415c65a3, type: 3}
-    MaxStack: 1
+    MaxStack: 2
     bUsable: 0
     HealAmount: 0

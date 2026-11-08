@@ -15,11 +15,9 @@ MonoBehaviour:
   Values:
     Id: 11
     DisplayName: "\uD65C"
-    Description: "\uBA40\uB9AC\uC11C \uC801\uC744 \uB178\uB9AC\uB294 \uC6D0\uAC70\uB9AC
-      \uBB34\uAE30\uB2E4. \uD55C \uBC88 \uC5BB\uC73C\uBA74 \uB450 \uC0AC\uB78C\uC774
-      \uD568\uAED8 \uC7A5\uCC29\uD560 \uC218 \uC788\uB2E4."
+    Description: "멀리서 적을 노리는 활이다."
     Kind: 2
     Icon: {fileID: 21300000, guid: f20ac46f4448aae40bdf4f5fee626bb3, type: 3}
-    MaxStack: 1
+    MaxStack: 2
     bUsable: 0
     HealAmount: 0

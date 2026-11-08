@@ -602,6 +602,71 @@ namespace ProjectEXO.EditorTools
             return T;
         }
 
+        // ================= [2026-11-08 추가] 섹션 재구성용 추가 스프라이트 =================
+
+        /// <summary>장비 카드 자물쇠 (동료 점유 표시). 황동 몸통 + 고리, 기존 아이콘 팔레트.</summary>
+        private static Tex IconLock()
+        {
+            Tex T = new Tex(64, 64);
+            T.Render((X, Y) =>
+            {
+                Color C = new Color(0, 0, 0, 0);
+                // 고리: 중심 (32, 40) 반지름 13의 위쪽 반원 (Y가 아래로 갈수록 커지는 좌표계가 아니라 Tex는 Y 위가 큼 → 위쪽 = Y 큰 쪽)
+                float Dx = X - 32f, Dy = Y - 38f, R = Mathf.Sqrt(Dx * Dx + Dy * Dy);
+                float Shackle = Y >= 38f ? Cov(Mathf.Abs(R - 13f) - 3.2f) : Cov(Mathf.Abs(Mathf.Abs(Dx) - 13f) - 3.2f) * Cov(30f - Y);
+                C = Over(C, WithA(Hex("#6E5A36"), Shackle));
+                C = Over(C, WithA(Hex("#CDA865"), Shackle * Cov(Mathf.Abs(R - 13f) - 1.4f) * (Y >= 38f ? 1f : 0f)));
+                // 몸통: 둥근 사각 (10..54) × (8..34)
+                float Bx = Mathf.Abs(X - 32f) - 18f, By = Mathf.Abs(Y - 21f) - 9f;
+                float Sd = Mathf.Min(Mathf.Max(Bx, By), 0f) + Mathf.Sqrt(Mathf.Max(Bx, 0f) * Mathf.Max(Bx, 0f) + Mathf.Max(By, 0f) * Mathf.Max(By, 0f)) - 4f;
+                float Body = Cov(Sd);
+                Color Brassy = Color.Lerp(Hex("#7A6038"), Hex("#D8B873"), Mathf.Clamp01(0.35f + (Y - 8f) / 40f));
+                C = Over(C, WithA(Brassy, Body));
+                C = Over(C, WithA(Hex("#5E4524"), Cov(Mathf.Abs(Sd + 1.5f) - 1f) * Body));
+                // 열쇠 구멍
+                float Hole = Mathf.Min(Mathf.Sqrt(Dx * Dx + (Y - 24f) * (Y - 24f)) - 3.2f, Mathf.Max(Mathf.Abs(Dx) - 1.6f, Mathf.Abs(Y - 17f) - 5f));
+                C = Over(C, WithA(Hex("#2B211A"), Cov(Hole)));
+                return C;
+            }, 3);
+            return T;
+        }
+
+        /// <summary>물약 게이지 칸: 흰색 붓 자국(알파만 모양). 채움/빈 칸 색은 InventoryUiTheme가 틴트로 정한다.</summary>
+        private static Tex GaugeCell()
+        {
+            Tex T = new Tex(32, 44);
+            T.Render((X, Y) =>
+            {
+                float Wob = (Fbm(X * 0.18f, Y * 0.12f, 21, 2) - 0.5f) * 2.2f; // 붓 가장자리 떨림
+                float Bx = Mathf.Abs(X - 16f) - 11f + Wob * 0.5f, By = Mathf.Abs(Y - 22f) - 17f + Wob;
+                float Sd = Mathf.Min(Mathf.Max(Bx, By), 0f) + Mathf.Sqrt(Mathf.Max(Bx, 0f) * Mathf.Max(Bx, 0f) + Mathf.Max(By, 0f) * Mathf.Max(By, 0f)) - 3f;
+                float A = Cov(Sd);
+                if (A <= 0f) return new Color(0, 0, 0, 0);
+                float Grain = 0.86f + 0.14f * Fbm(X * 0.3f, Y * 0.3f, 23, 2); // 먹 농담
+                return new Color(Grain, Grain, Grain, A);
+            }, 2);
+            return T;
+        }
+
+        /// <summary>[2026-11-08 추가] 섹션 재구성에 필요한 스프라이트 2개만 생성한다 (기존 19개는 건드리지 않음).</summary>
+        [MenuItem("ProjectEXO/UI/Generate Inventory Art (Lock, Gauge)")]
+        public static void GenerateExtras()
+        {
+            Directory.CreateDirectory(SpriteDir);
+            Directory.CreateDirectory(IconDir);
+            try
+            {
+                Save(IconLock(), IconDir + "T_Icon_Lock.png", new Vector4(0, 0, 0, 0));
+                Save(GaugeCell(), SpriteDir + "T_UI_GaugeCell.png", new Vector4(0, 0, 0, 0));
+            }
+            finally
+            {
+                AssetDatabase.Refresh();
+            }
+
+            Debug.Log("[InventoryUiArtGenerator] 추가 스프라이트 2개 생성 완료 (T_Icon_Lock, T_UI_GaugeCell)");
+        }
+
         // ================= 실행 =================
 
         [MenuItem("ProjectEXO/UI/Generate Inventory Art")]

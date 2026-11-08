@@ -110,7 +110,9 @@ namespace ProjectEXO.Networking.Hud
         /// <summary>Canvas 계층이 없으면 만든다. 도메인 리로드 뒤 비직렬화 참조가 비면 남은 자식을 지우고 다시 만든다.</summary>
         private void EnsureBuilt()
         {
-            if (RootCanvas != null)
+            // [2026-11-08 변경] Play 중 도메인 리로드 뒤에는 오브젝트 참조(RootCanvas)는 살아남지만 일반 C# 객체(EnemyLayer 등)는 비므로
+            // RootCanvas만 보면 재생성을 건너뛰어 SetOnline에서 매 프레임 NullReferenceException이 났다. 비직렬화 객체도 함께 검사한다.
+            if (RootCanvas != null && EnemyLayer != null && PartnerNameplate != null && Crosshair != null)
             {
                 return;
             }

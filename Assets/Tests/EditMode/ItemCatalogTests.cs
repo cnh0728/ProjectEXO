@@ -108,9 +108,28 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Potion.bUsable, Is.True);
             Assert.That(Potion.HealAmount, Is.EqualTo(40f), "회복약 회복량 40 통일");
             Assert.That(Sword.Kind, Is.EqualTo(EItemKind.Equipment));
-            Assert.That(Sword.MaxStack, Is.EqualTo(1));
-            Assert.That(Bow.MaxStack, Is.EqualTo(1));
+            // [2026-11-08 변경] DEC-054: 장비는 2개까지 (두 플레이어가 하나씩, 수량 = 동시에 쓸 수 있는 인원)
+            Assert.That(Sword.MaxStack, Is.EqualTo(2), "쌍검 2개로 시작해 둘 다 장착");
+            Assert.That(Bow.MaxStack, Is.EqualTo(2), "활은 두 개 주우면 두 명이 쓴다");
             Assert.That(Sword.bUsable, Is.False);
+        }
+
+        [Test]
+        public void RealCatalog_EveryEquipment_HoldsOneCopyPerPlayer()
+        {
+            // DEC-054: 모든 장비의 최대 수량 = 플레이어 수(2). 1이면 한 명만 쓰고, 3 이상이면 남는 사본이 생긴다
+            ItemCatalogData Catalog = Load<ItemCatalogData>("DA_ItemCatalog");
+            int Equipment = 0;
+            foreach (ItemData Item in Catalog.Items)
+            {
+                if (Item != null && Item.Kind == EItemKind.Equipment)
+                {
+                    Assert.That(Item.MaxStack, Is.EqualTo(2), $"'{Item.name}' 장비 최대 수량은 플레이어 수 2");
+                    Equipment++;
+                }
+            }
+
+            Assert.That(Equipment, Is.GreaterThanOrEqualTo(2), "쌍검·활");
         }
 
         [Test]

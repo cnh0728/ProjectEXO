@@ -170,3 +170,9 @@ CombatHud (MonoBehaviour, 씬 오브젝트 "CombatHud")
 - 2026-11-02: 최초 구현 (DEC-021). 컴파일 PASS, 에디터·Play 검증 NOT RUN.
 - 2026-11-02: 닉네임 라벨·동료 머리 위 이름표(`WorldNameplate`), `EnsureBuilt`, TMP 확인 방식 변경, 바인딩 로그 (DEC-022). Player 2 미표시 원인 분석(§6.3). 컴파일 PASS, Play NOT RUN.
 - 2026-11-02 (3차): 로컬/동료 바인딩을 소유권(IsOwner)으로 매 프레임 검증, 바인딩·해제 로그 확장, "같은 HP 표시" 보고 분석(§6.4)·확정 절차(§7 D1~D4). 컴파일 PASS, Play NOT RUN.
+
+## [2026-11-08] Play 중 도메인 리로드 뒤 NullReferenceException 수정
+- 증상: Play 중 스크립트가 재컴파일되면 `CombatHud.SetOnline`(`EnemyLayer.HideAll()`)이 매 프레임 `NullReferenceException`을 냈다 (2026-11-08 인벤토리 작업 중 개발자 2인 Play에서 관찰).
+- 원인: `EnsureBuilt`가 `RootCanvas != null`만으로 "이미 만들어졌다"고 판단했다. 에디터의 도메인 리로드는 private 필드라도 UnityEngine.Object 참조(`RootCanvas`)는 복원하지만, 일반 C# 객체(`EnemyLayer`·`PartnerNameplate`·`Crosshair`)는 비운다. 주석의 전제("비직렬화 참조가 비면 다시 만든다")와 실제 조건이 달랐다.
+- 수정: `CombatHud.EnsureBuilt`가 네 참조를 모두 검사해 하나라도 비면 자식을 지우고 다시 만든다. 빌드·정상 Play 시작에는 영향 없음. `Inventory_Shared.md` §20.3의 "Play 종료 시 예외"도 같은 경로로 추정되나 종료 시점 재현은 하지 않았다(NOT RUN).
+- 검증: 컴파일 Error 0, EditMode 255/255 PASS(HUD 전용 테스트 없음). Play 중 재컴파일 재현은 NOT RUN.

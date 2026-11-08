@@ -2,7 +2,7 @@
 id: DESIGN-GAMEPLAY-INV-001
 area: gameplay / networking / ui
 type: feature
-status: implemented (2026-11-04) — 컴파일 Error 0, EditMode 150/150 PASS, Play 1인 호스트 PASS. 2인(MPPM)·이어하기 복원·해상도 검수 NOT RUN (§14)
+status: implemented (2026-11-04) — 컴파일 Error 0, EditMode 150/150 PASS, Play 1인 호스트 PASS. 2인(MPPM)·이어하기 복원·해상도 검수 NOT RUN (§14). **§21 섹션 재구성(2026-11-08, DEC-052)·§21.7 장비 점유(DEC-053): 컴파일 Error 0, EditMode 249/249 PASS, 편집 모드 렌더 PASS, Play 1인 PASS, 2인 NOT RUN**
 owner: unassigned
 related_code:
   - Assets/Scripts/Networking/NetworkPlayer.cs
@@ -13,14 +13,24 @@ related_code:
   - Assets/Scripts/Networking/CheckpointSaveService.cs
   - Assets/Scripts/Save/FCheckpointSnapshot.cs
   - Assets/Scripts/Networking/Hud/CombatHud.cs
+  - Assets/Scripts/Networking/Hud/Inventory/InventoryView.cs
+  - Assets/Scripts/Networking/Hud/Inventory/InventoryItemCardWidget.cs
+  - Assets/Scripts/Networking/Hud/Inventory/InventorySlotWidget.cs
+  - Assets/Scripts/Networking/Hud/Inventory/InventoryUiStrings.cs
+  - Assets/Scripts/Networking/Inventory/InventoryAccess.cs
+  - Assets/Scripts/Combat/Core/EInventorySection.cs
+  - Assets/Scripts/Combat/Core/InventoryRules.cs
+  - Assets/Editor/InventoryUiPrefabBuilder.cs
+  - Assets/Editor/InventoryUiArtGenerator.cs
   - Assets/Scripts/Gameplay/Player/PlayerInputReader.cs
   - Assets/InputSystem_Actions.inputactions
-related_decisions: [DEC-011, DEC-014, DEC-017, DEC-018, DEC-019, DEC-021, DEC-022]
-last_verified: 2026-11-04 (코드 조사만)
+related_decisions: [DEC-011, DEC-014, DEC-017, DEC-018, DEC-019, DEC-021, DEC-022, DEC-023, DEC-024, DEC-052, DEC-053, DEC-054]
+last_verified: 2026-11-08 (§21 컴파일·EditMode·편집 모드 렌더)
 read_when:
   - "공유 인벤토리·아이템 정의(DA_Item_*)·인벤토리 UI를 구현하거나 바꿀 때"
   - "개인/혼합형 인벤토리로 전환할 때"
   - "체크포인트 스냅샷 Version 2 항목을 바꿀 때"
+  - "인벤토리 섹션(물약·장비·획득 아이템)·P1/P2 배지·우리 사주 탭을 바꾸거나 장비 점유 규칙을 넣을 때 (§21)"
 ---
 
 # 2인 공유 인벤토리 시스템 및 UI (제안)
@@ -340,7 +350,126 @@ MPPM Player 2(`AutoJoin`) 활성화 → 호스트 Play 진입 → `clients=2 gat
 ### 20.3 별건: Play 종료 시 예외 (미조사)
 Play를 끝낼 때 콘솔에 `NullReferenceException`이 쌓이는 것을 확인했다(`CombatHud.SetOnline` → `EnemyLayer` null, `NetworkManager.OnApplicationQuit → OnDestroy → NetworkSceneManager.Dispose`, `NetworkObject.OnDestroy`). 스택에 `PartyInventory` 등 인벤토리 코드는 없고 NGO 종료 순서와 `CombatHud`가 원인으로 보이나, 인벤토리 작업 이전부터 있던 것인지는 **확인하지 못했다**(내 Play 세션에서는 종료 전에 콘솔을 읽었다). 별도 조사가 필요하다.
 
+## 21. 섹션 재구성 — 탭·엽전 제거, 물약/장비/획득 아이템, P1·P2 표시, 우리 사주 탭 (2026-11-08, DEC-052) — §15의 탭·엽전·단일 격자를 대체
+개발자 지시(참고 목업 첨부). **아트풍은 그대로**(기존 스프라이트·Noto KR 폰트·먹 번짐·색), **데이터·네트워크 권한·게임 규칙은 변경 없음**. 새 스프라이트는 자물쇠·게이지 칸 2개뿐이며 같은 생성기로 만들었다.
+
+### 21.1 요구사항 대비 처리
+| 요구 | 처리 | 상태 |
+|---|---|---|
+| 엽전(재화) 표시·기능 제거 | 헤더 `CurrencyIcon`/`CurrencyText`, `InventoryAccess.Currency`, `Strings.CurrencyFormat` 삭제. **개발자 결정(2026-11-08): UI 표시 제거만.** 데이터 측(`DA_Item_Currency`, `WorldItem` 자동 흡수, 스냅샷 V2 Party 항목·V1→V2 마이그레이션, `CombatDebugHud` 표시)은 그대로 두며 제거 여부는 미해결 항목(§21.5) | UI 완료 / 데이터 유지 |
+| 전체/소모품/장비 탭 제거 | `Tabs` 오브젝트·`EInventoryTab` 삭제 → 한 화면 섹션 3개 | 완료 |
+| 카테고리 순서 물약 → 장비 → 획득 아이템 | `Combat/Core/EInventorySection`(Potion=0, Equipment=1, Loot=2) + `InventoryRules.TryGetSection(EItemKind)`(소모품→물약, 장비→장비, 재화→숨김, 그 밖의 종류→획득 격자). 왼쪽 패널 `SectionStack`(VerticalLayoutGroup)에 순서대로 | 완료 (EditMode 테스트) |
+| 물약 현재/최대 + 게이지, 부활 리필 | `PF_InventoryPotionRow`: 아이콘·이름·한 줄 설명(`ItemData.ShortDescription` 신설)·게이지 칸(`T_UI_GaugeCell` 템플릿을 `MaxStack`만큼 복제, 채움 = 공유 수량)·"3/5". 리필은 DEC-023 ④ 그대로 | 완료 |
+| 장비 P1/P2 표시 | `PF_InventoryEquipCard`: 내가 장착 중 → 황동 배지 "P1 장착 중"(`BadgeLocalFormat`), 동료 장착 중 → 붉은 붓 배지 "P2 사용 중". 값은 동기화된 `EquippedSlot`·`PlayerSlot` 읽기 전용(`InventoryAccess.FindPartner`, CombatHud와 같은 기준) | 완료 |
+| 장비 점유(동료 사용 중 장착 불가·자물쇠·버튼 비활성) | **DEC-053(2026-11-08 개발자 결정 B)으로 구현.** `ItemData.bExclusiveEquip`(검 false, 활 true, 두 번째 장비 자리표시 true) + `InventoryRules.IsLockedByPartner` + 소유자 측 `TryEquipSlot` 거부 + 호스트 `ServerValidateEquip` 되돌림. UI는 `FInventorySlotInfo.bLockedByPartner` → 카드 `LockIcon`·상세 버튼 "동료 사용 중" 비활성. 상세 §21.7 | 완료 (Play NOT RUN) |
+| P1 나 / P2 동료 | 헤더 우상단 칩 2개(`LocalChip`/`PartnerChip`, `T_UI_TabIdle`). 동료 미접속이면 `MemberPartnerAbsent`("P2 대기 중") | 완료 |
+| 우리 사주 탭 (검토 중인 선택 기능) | 상세 패널 상단 `DetailTabs`(HorizontalLayoutGroup) 안 `ItemTab`/`SajuTab` + 페이지 `ItemInfoPage`/`SajuPage`. **`SajuTab` 오브젝트만 비활성화하면** `InventoryView.Awake`가 탭을 끄고 레이아웃 그룹이 남은 탭을 채운다(테스트 `Canvas_SajuTab_IsSeparateObjectUnderTabRow`). 데이터는 `NetworkPlayer.ElementValue`(오행)·`PrimarySkill`(파생)·`Nickname`·`PlayerSlot`만 읽고 없으면 "미정". `FSajuChart`(DEC-050)는 미동기화라 쓰지 않음 | 완료 |
+| [I]/[ESC] 안내 | `Footer` 유지 | 완료 |
+
+### 21.2 구조 (기준 1920×1080, 콘텐츠 86% 축소 유지)
+`InventoryCanvas` → `InventoryPanel` → `InputBlocker` / `BackgroundDimmer`(먹) / `InventoryRoot`:
+- `Header`: `Title`(소지품, KR_Serif 96) · `LocalChip`(1440,76 170×64) · `PartnerChip`(1626,76 198×64).
+- `SlotPanel`(96,330 1020×540 [2026-11-08 §21.8, 이전 196·808], `T_UI_PanelMain` α0.80) → `SectionStack`(36,24 948×492, VerticalLayoutGroup spacing 12, 자식 높이 = preferred): `PotionHeader`(40) → `PotionList`(VerticalLayoutGroup, 행 110) → `EquipmentHeader`(52) → `EquipmentRow`(GridLayoutGroup 462×92, 2열) → `LootHeader`(52: `Title` + `SlotCountText` "0 / 10") → `SlotGrid`(GridLayoutGroup 80×80, 간격 10, **10열 1행**, 칸 수 = `PartyInventory.LootSlotCapacity`). 예시 데이터 기준 486/492.
+- `DetailPanel`(1140,196 684×808, `T_UI_Hanji` α0.97) → `DetailTabs`(16,14 652×64: `ItemTab`·`SajuTab`, 선택=`T_UI_TabActive`) / `ItemInfoPage`(이름·분류 붓태그·설명·구분선·효과 줄 "체력 40 회복 · 남은 수량 3/5"·`ActionButton`) / `SajuPage`(`LocalMember`·`PartnerMember` 블록: `Title`·`Nickname`·`Element`·`Skill`, 기본 비활성).
+- `Footer` 그대로. 큰 아이콘 `IconFrame`·부제 "인벤토리"·"공유" 붓태그는 목업에 없어 제거(`InventoryView.ItemIconImage`는 선택 필드로 남김).
+- 새 프리팹: `Assets/Prefabs/UI/PF_InventoryPotionRow.prefab`, `PF_InventoryEquipCard.prefab` (공용 위젯 `InventoryItemCardWidget`: 쓰지 않는 필드는 비움). `PF_InventorySlot`은 재생성하지 않음(빌더가 있으면 그대로 사용). `PF_InventoryCanvas` 루트 fileID(씬 인스턴스 오버라이드 대상 2223008999133211056) 보존 확인.
+- 새 스프라이트(`InventoryUiArtGenerator.GenerateExtras`, 메뉴 `ProjectEXO/UI/Generate Inventory Art (Lock, Gauge)`): `Icons/T_Icon_Lock.png`(64², 황동 자물쇠), `Sprites/T_UI_GaugeCell.png`(32×44 흰 붓 자국, 색은 `InventoryUiTheme.GaugeFilled/GaugeEmpty` 틴트). 기존 19개는 건드리지 않음.
+
+### 21.3 코드·데이터 흐름
+- `InventoryAccess.BuildSection(섹션, 목록)`·`CountOwnedKinds(섹션)`·`GetLocalMember()`·`GetPartnerMember()`·`PollRemoteState()`. 동료 값(장착·오행·닉네임)은 변경 이벤트가 없어 **UI가 열려 있는 동안만** `InventoryView.LateUpdate`가 정수 서명 비교로 감지한다(할당 없음, 닫히면 멈춤). `NetworkPlayer`·`PartyInventory`는 **수정하지 않았다**.
+- `InventoryView`: 풀 3개(물약 행·장비 카드·격자 슬롯), 선택 기본값은 물약 → 장비 → 획득 순 첫 항목, 아이템을 고르면 아이템 정보 탭으로.
+- 문구·색은 전부 `InventoryUiStrings`/`InventoryUiTheme`(프리팹 직렬화): 섹션 제목·부제, 칩·배지 포맷, 탭 이름, 효과 줄 포맷, 오행/주스킬 한국어 이름 배열(`ElementNames`·`SkillNames`, enum 순서), "미정". 코드에 문구 없음(DEC-027).
+- 데이터: `FItemConfig.ShortDescription` 추가(비면 `Description`). `DA_Item_Potion` 설명·한 줄 설명 갱신, `DA_Item_Sword` 이름 "검" → "쌍검"(쌍검 무기와 일치). ID·수량·종류 변경 없음.
+
+### 21.4 검증 (2026-11-08)
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| 컴파일 | PASS | 강제 컴파일 후 콘솔 Error 0 (어셈블리 4개 재빌드 확인) |
+| EditMode 전체 | PASS | **243/243** (기존 + `InventoryRulesTests` 섹션 매핑 5개 + 신규 `InventoryUiPrefabTests` 8개) |
+| 프리팹 직렬화 참조 | PASS | `InventoryView` 필수 참조 null 0(선택 `ItemIconImage`만 비움), 카드 위젯 2종·슬롯 위젯 null 0 — 테스트가 매번 검사 |
+| 요구 오브젝트 유무·순서 | PASS | 테스트: 엽전·탭 없음, 섹션 순서 물약<장비<획득, `SajuTab`은 레이아웃 그룹 아래 형제 |
+| 레이아웃 시각 확인 | PASS(편집 모드 렌더) | 예시 데이터(물약 3/5, 쌍검 P1 장착 중, 활 자물쇠 + P2 사용 중, 빈 격자 40칸)로 1920×1080 카메라 렌더 2장(아이템 정보·우리 사주). 겹침·잘림 없음, `SectionStack` preferred 756/760. 임시 오브젝트는 삭제, 씬 dirty 아님 |
+| Play 1인 호스트 (2026-11-08, 개발자 승인 "AI가 Play 실행", 1회 진입, 씬 `LV_DEV_Gyeongbokgung` 로컬 solo 플래그) | **PASS** | 아래 상세. 입력은 `LocalUiFocus.SetInventoryOpen`·`ExecuteEvents.pointerClickHandler` 주입(키 입력 자체는 NOT RUN, 코드 변경 없음) |
+| Play 2인(MPPM): 게스트 칩·배지 갱신·배타 장비 잠금·호스트 되돌림·접속 종료 해제 | **NOT RUN** | 별도 승인 필요 — 체크리스트 §21.6 |
+
+**Play 1인 상세 (2026-11-08, 모두 기대값 일치):** 호스트 시작(`clients=1 gateStarted=True`), 시작 인벤토리 검 1·회복약 5(리필). 열기 → 칩 "P1 나 / P2 대기 중", 섹션 제목 3개, 물약 행 "회복 물약 / 부활하면 최대치까지 다시 채워짐 / 5/5" + 게이지 5칸 채움 + 선택 테두리·아이콘, 장비 카드 3개(쌍검 "P1 장착 중", 활 보유, 미정 장비 α0.4 미보유), 격자 40칸 "0 / 40", 상세 "회복 물약 / 공유 소모품 / 체력 40 회복 · 남은 수량 5/5 / 사용하기 활성", 커서 None·`timeScale` 1. 활 카드 클릭 → 상세 "활 / 장비 / 장착하기 활성·효과 줄 숨김" → 장착하기 → `EquippedSlot` 1·`RangedWeaponStrategy`, 활 카드 "P1 장착 중"으로 배지 이동, 쌍검 배지 꺼짐, 버튼 "장착 중" 비활성, 호스트 되돌림 없음(`IsSlotLockedByOther(1)=False`). 적 AI를 끈 뒤 물약 사용하기 → HP 25→**65(+40)**, 수량 5→**4**, 행 "4/5"·게이지 4/5·효과 줄 "남은 수량 4/5". 우리 사주 탭 → 페이지 전환(탭 스프라이트 Active/Idle 교대), P1 "닉네임 Player 1 / 오행 토(土) / 주스킬 원거리", P2 "P2 대기 중 / 미정 ×3". 닫기 → `blocksRaycasts` 즉시 false → 페이드 뒤 패널 비활성, `timeScale` 1, 카메라 1, 네트워크 유지. 콘솔 Error 0. 종료 후 씬 dirty 0, 폰트·씬 파일 Pending 없음.
+- 관찰 1: 스폰 지점 1.3m 옆의 적이 플레이어를 반복 처치해 첫 사용 측정이 오염됐다(사망 → 전멸 재시작 → 회복약 5로 리필·HP 25). `EnemyBrain`을 끄고 재측정했다. 사망 중에도 `EquippedSlot` 1(활)이 유지됐다 = 점유 유지(미정 항목 2의 현재 동작 확인).
+- 관찰 2: 닫은 뒤 커서가 `Locked`로 돌아가지 않고 `None`이었다. 에디터 Game View가 포커스를 갖지 않은 상태에서 Unity가 커서 잠금을 적용하지 않는 것으로 보이며(`LocalUiFocus` 코드는 이번에 변경 없음, 2026-11-04 Play에서는 Locked 확인), 포커스된 Game View·빌드에서 재확인이 필요하다.
+- 관찰 3: 콘솔 Warning "The character used for Ellipsis is not available in font asset [KR_Sans SDF]…"가 여러 건 있었다. 두 폰트 에셋 파일에는 U+2026이 들어 있어(§19) 원인은 미조사(편집 모드 렌더 중 발생 가능). 기능 영향은 없음(Truncate로 대체).
+
+### 21.5 결정 결과와 미해결 항목 (2026-11-08)
+개발자 결정(상위 세션 선택 UI): **장비 점유 = B(배타 장비 플래그, DEC-053)**, **엽전 = UI 표시 제거만**.
+- ~~미해결 1 — 두 번째 배타 장비의 실체~~ → **해소(DEC-054)**: 배타 플래그 자체를 폐기하고 모든 장비를 "수량 = 인원"으로 다루므로 별도 배타 장비 종류가 필요 없다. 새 무기는 데이터(MaxStack 2) 추가만으로 같은 규칙을 따른다. 종류가 정해지면 무기 프리팹(`PF_Weapon_*`)·`DA_Weapon_*`·`DA_AnimSet_*`·`PF_Player` 슬롯(`FWeaponSlot.Item`)·월드 아이템 프리팹을 데이터로 추가한다(새 전투 코드 없이, DEC-026·027).
+- 미해결 2 — **사망 중 점유 유지 여부**: 미정. 현재 흐름(사망해도 `EquippedSlot` 유지 → 점유 유지, 부활 뒤 그대로)을 바꾸지 않았다.
+- 미해결 3 — **엽전 데이터 제거 범위**: UI만 제거. `DA_Item_Currency`·월드 자동 흡수·스냅샷 Party 항목·V1→V2 마이그레이션·`CombatDebugHud` 표시는 유지(저장 포맷·전투 담당 코드에 걸침). 데이터까지 지우려면 별도 결정.
+
+### 21.6 Play 체크리스트 (승인 후)
+1인 호스트: I로 열림 → 물약 행 "회복 물약 … N/5" 게이지 = 수량, 사용하기 → 수량·게이지·효과 줄 감소. 쌍검 카드 "P1 장착 중", 활 미보유 반투명 → 활 줍기 → 장착하기 → 배지 이동. 획득 아이템 0 / 40. 우리 사주 탭: P1 닉네임·오행·주스킬, P2 "미정". Esc 닫힘. 2인(MPPM): 게스트 화면 칩 "P2 나 / P1 동료", 호스트가 활 장착 시 게스트 활 카드 "P1 사용 중" 배지(열려 있는 동안 갱신), 우리 사주 탭 양쪽 오행 표시, 두 플레이어 동시 활 장착(현재 규칙상 허용) 시 배지 두 개.
+
+### 21.7 장비 점유 규칙 (DEC-053, 2026-11-08) — **§21.9(DEC-054, 수량 기준)로 대체됨. 아래는 기록용**
+- **데이터:** `FItemConfig.bExclusiveEquip`(기본 false) → `ItemData.bExclusiveEquip`(장비 종류에서만 true). `DA_Item_Sword` false(공용 시작 무기), `DA_Item_Bow` true, `DA_Item_ExclusiveWeapon2` true(자리표시). `ItemCatalogTests`가 "배타 플래그는 장비에만, 배타 장비 2종 이상"을 검사한다.
+- **규칙(순수 함수):** `InventoryRules.IsLockedByPartner(bExclusive, bEquippedByPartner, bEquippedByLocal)` = 배타이고 동료가 장착 중이며 내가 장착 중이 아닐 때 true. 소유자 검사·호스트 검증·UI 자물쇠가 모두 이 함수를 쓴다(`InventoryRulesTests`).
+- **소유자 측:** `NetworkPlayer.TryEquipSlot` → `IsSlotLockedByOther(Slot)`: 슬롯 장비가 배타이고 스폰된 다른 플레이어 오브젝트(`SpawnManager.PlayerObjects`)의 `EquippedItemId`가 같으면 거부. 1·2 키와 UI 버튼 공용.
+- **호스트 측:** `ServerValidateEquip`: 미보유(기존) 또는 `IsSlotLockedByOther`면 `RevertEquipRpc`(슬롯 0 = 공용 검). 같은 장비를 두 명이 같은 틱에 요청하면 호스트가 먼저 받은 변경은 상대가 아직 안 들고 있어 통과하고, 늦게 받은 변경은 상대가 들고 있어 되돌아간다 → **먼저 받은 쪽 승인**. 권한 구조(소유자 쓰기 + 호스트 되돌림, DEC-023 ⑥)는 그대로이며 한계도 같다(악의적 클라이언트가 되돌림을 무시하면 그 화면에서만 겹쳐 보임, 피해량은 호스트 계산).
+- **점유 해제:** 동료가 다른 장비로 바꾸면(`EquippedItemId` 변경) 즉시, 접속 종료는 플레이어 오브젝트 스폰 해제로 `PlayerObjects`에서 빠져 즉시 풀린다. 이어하기 스냅샷이 두 플레이어 모두 활로 복원하는 경우도 `OnEquippedSlotChanged` → `ServerValidateEquip`가 늦게 적용된 쪽을 되돌린다.
+- **UI:** `InventoryAccess.GetSlotInfo`가 `bLockedByPartner`를 계산 → 장비 카드 `LockIcon` 켜짐·`bCanEquip` false, 상세 버튼 라벨 "동료 사용 중"(`ActionLockedByPartner`) 비활성. 동료 상태는 열려 있는 동안 `PollRemoteState`로 갱신된다.
+- **검증:** 컴파일 Error 0, EditMode 249/249 PASS(규칙 5개·카탈로그 1개 추가). Play 1인(2026-11-08): 활 장착 시 되돌림 없음·`IsSlotLockedByOther` false **PASS**. Play 2인(한쪽이 활을 들면 다른 쪽 자물쇠·버튼 비활성, 1·2 키 거부, 호스트가 늦은 요청 되돌림, 접속 종료 후 해제)은 **NOT RUN**.
+
+### 21.8 획득 칸 10개·미정 장비 제거·쌍검 공용 표기 (2026-11-08, 개발자 지시)
+- **획득 아이템 격자 40 → 10칸(1행).** 칸 수의 출처는 데이터 `PartyInventory.LootSlots`(인스펙터 `LootSlotCapacity`, 기본 10) 하나다: `ServerTryAdd`가 획득 아이템(물약·장비가 아닌 종류)의 **새 종류**를 더할 때 `InventoryRules.CanAddLootKind(보유 종류 수, 칸 수)`로 거부하고(월드 아이템 유지), UI는 `InventoryAccess.LootSlotCapacity`만큼 칸을 그리고 "N / 10"을 쓴다. `InventoryView.MinSlotCount`(10)는 인벤토리가 스폰되기 전 표시 기본값일 뿐이다. 씬의 `PartyInventory`는 새 필드가 없으므로 코드 기본값 10을 쓴다(씬 파일 변경 없음).
+- **패널 높이:** 슬롯 크기(80) 유지, 4행 → 1행으로 줄어든 270px만큼 왼쪽 `SlotPanel`·오른쪽 `DetailPanel`을 808 → **540**으로 함께 줄이고(`SectionStack` 492), 상세 페이지 내부(이름·분류·설명 124·효과·버튼 84)와 우리 사주 블록(200×2)을 압축했다. 전체 블록(제목~푸터)을 134px 내려 세로 중앙을 유지(제목 y 152, 패널 y 330, 푸터 y 880).
+- **넘침 확인:** 예시 내용(물약 1행·장비 2카드·슬롯 10칸) 기준 `SectionStack` preferred **486px ≤ 492px**(패널 안쪽), 격자 preferred 80 = 1행 — 테스트 `Canvas_SectionStack_FitsInsideSlotPanel_WithTenLootSlots`가 프리팹을 인스턴스화해 매번 검사한다. 편집 모드 렌더(`inv_round3.png`)에서도 격자가 패널 안에 있다.
+- **미정 장비 제거:** 자리표시 `DA_Item_ExclusiveWeapon2.asset`(+.meta)·카탈로그 항목 삭제. 장비 섹션은 쌍검·활 2카드. 두 번째 배타 장비는 종류 확정 후 데이터로 추가(§21.5 미해결 1 유지, `ItemCatalogTests`는 배타 장비 ≥ 1).
+- **쌍검 공용 표기:** 공용 장비(`bExclusiveEquip` 꺼짐)는 카드 배지가 "공용"(`Strings.BadgeShared`, 보유 시 항상) 하나이고 P1/P2 배지를 쓰지 않는다. 배타 장비(활)만 "P1 장착 중 / P2 사용 중" + 자물쇠. 상세 분류는 `Strings.KindNameFor(ItemData)` → 공용 장비 "공용 장비"(`KindEquipmentShared`), 활 "장비". 장비 섹션 부제 `SectionEquipmentHint` = "활은 한 번에 한 명만 사용"(인스펙터 문자열).
+- **검증:** 컴파일 Error 0, EditMode **254/254** PASS(칸 수 규칙 4개·넘침 검사 1개 추가, 배타 장비 ≥1로 조정), 프리팹 루트 fileID 보존, 편집 모드 렌더 PASS, 씬 dirty 0. Play NOT RUN(이번 변경은 레이아웃·표시·칸 수 규칙).
+
+### 21.9 장비 점유 = 수량 기준, 설명 문구 제거 (2026-11-08, 회의 결정 → DEC-054, DEC-053 대체)
+개발자 지시: "두 개 줍고 두 명이 쓴다", "둘이 함께 사용 / 활은 한 번에 한 명만 사용 / 두 사람이 모두 장착할 수 있다 같은 텍스트는 뺀다".
+- **규칙:** 장비 보유 수량 = 동시에 장착할 수 있는 인원. `InventoryRules.IsEquipLocked(OwnedCount, OtherHolders, bEquippedByLocal)` = 내가 장착 중이 아니고 다른 플레이어 장착 수 ≥ 보유 수량이면 잠김. `bExclusiveEquip`(DEC-053)은 코드·데이터에서 삭제.
+- **데이터:** `DA_Item_Sword`·`DA_Item_Bow` `MaxStack` 1 → **2**(세 개째 획득 거부, 월드 아이템 유지). `PartyInventory.StartingItemCount`(새 필드, 기본 2)로 시작 쌍검을 2개 보장(옛 저장의 1개도 2개로 올림; 씬의 `PartyInventory`는 새 필드가 없어 코드 기본값 사용, 씬 파일 변경 없음). 카탈로그 테스트가 "모든 장비 MaxStack == 2"를 검사.
+- **소유자·호스트:** 소유자 측 `NetworkPlayer.IsSlotLockedByOther`(다른 플레이어 장착 수, 자기 장착 예외)로 `TryEquipSlot` 거부. 호스트 측은 [2026-11-09] `IsSlotOverOccupied`(자신 포함 장착 인원 > 보유 수량)로 `ServerValidateEquip` 되돌림 — 값이 바뀐 뒤 검증하므로 자기 예외를 두면 안 된다(§21.10 결함). 권한 구조 DEC-023 ⑥ 유지. 동시 요청은 호스트가 먼저 받은 변경 승인. 점유 해제는 상대의 장비 교체·접속 종료(스폰 해제). **사망 중 점유 유지 여부는 여전히 미정**(현재 유지).
+- **UI:** 장비 카드 이름 아래 보유 수량 "×2"(`EquipCountFormat`), 내가 장착 중이면 "장착 중" 배지(동료 배지는 아래 보강에서 제거), 남은 사본이 없으면 자물쇠 + 상세 버튼 "동료 사용 중" 비활성. 상세 효과 줄은 장비일 때 하트 없이 "보유 N · 사용 중 M"(`EffectEquipFormat`, `InventoryView.ItemEffectIcon`으로 하트만 끔). "공용" 배지·`KindEquipmentShared`·`KindNameFor` 삭제.
+- **문구 제거:** `SectionPotionHint`·`SectionEquipmentHint` 빈 값(섹션 제목만 "물약 / 장비 / 획득 아이템"), `KindConsumable` "공유 소모품" → "소모품". 아이템 설명: 쌍검 "처음부터 지니고 있는 쌍검이다. 빠른 연속 베기에 알맞다.", 활 "멀리서 적을 노리는 활이다.", 물약 "마시면 체력을 회복하는 물약이다."(물약 행의 한 줄 "부활하면 최대치까지 다시 채워짐"은 목업 요소라 유지).
+- **[2026-11-08 보강] 배지 단순화 (개발자 지시, 2인 Play 화면에서 배지 2개가 카드를 넘침):** 장비 카드 배지는 내가 장착 중일 때 "장착 중"(`Strings.BadgeEquipped`) 하나뿐이다. 동료 배지(`PartnerBadge`)는 프리팹·위젯에서 제거. 동료가 남은 사본을 모두 쓰고 있으면 자물쇠 + 상세 버튼 "동료 사용 중" 비활성으로만 표현한다. 보유 수량 "×N"과 상세 "보유 N · 사용 중 M"은 유지.
+- **[2026-11-08 별건] `CombatHud` 리로드 가드:** Play 중 재컴파일 뒤 `CombatHud.SetOnline`이 매 프레임 NullReferenceException을 내던 원인은 `EnsureBuilt`가 `RootCanvas`(리로드에서 살아남는 오브젝트 참조)만 보고 재생성을 건너뛰어 비직렬화 객체(`EnemyLayer`·`PartnerNameplate`·`Crosshair`)가 빈 채 남았기 때문. 네 참조를 모두 검사하도록 고쳤다(§20.3 "Play 종료 시 예외"와 같은 뿌리로 추정, 종료 경로는 재확인 필요). `Design/UI/Combat_HUD.md`에 메모.
+- **검증:** 컴파일 Error 0, EditMode **255/255** PASS, 편집 모드 렌더 PASS(`inv_round5.png`, 섹션 묶음 486/492, 배지가 카드 안), 씬 dirty 0. Play(2인: 활 1개를 한쪽이 들면 다른 쪽 자물쇠·되돌림, 활 2개면 둘 다, 쌍검 둘 다 장착)는 NOT RUN.
+
+### 21.10 2인(MPPM) Play 검증과 호스트 되돌림 결함 수정 (2026-11-08~09, 개발자 승인 "AI가 2인 Play 실행", 1회 진입)
+절차: 스크립트·프리팹 변경 뒤라 Player 2를 비활성화 → 재활성화(`AutoJoin`), 메인 `AutoHost` → Play → `clients=2 gateStarted=True`. 이번에는 MCP에 클론 인스턴스(`mppm…`)도 연결돼 있어 **게스트 쪽 코드 실행·UI 읽기까지 직접** 했다(입력은 `TryEquipSlot`·`LocalUiFocus`·`ExecuteEvents` 주입). 적 AI는 꺼 두었다.
+
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| 시작 상태 | PASS | 쌍검 ×2(`StartingItemCount`), 회복약 5, 두 플레이어 모두 쌍검 장착(슬롯 0), `LootSlotCapacity` 10 |
+| 활 1개: 호스트 장착 → 게스트 `TryEquipSlot(1)` | **PASS** | 호스트 true·슬롯 1, 게스트 `IsSlotLockedByOther(1)=True`·`TryEquipSlot` false·슬롯 0 유지 |
+| 게스트 UI (활 1개, 호스트 점유) | **PASS** | 칩 "P2 나 / P1 동료", 쌍검 카드 "×2 · 장착 중", 활 카드 "×1 · 자물쇠 켜짐 · 배지 없음", 상세 "장비 / 보유 1 · 사용 중 1 / 동료 사용 중 비활성", 하트 숨김 |
+| 게스트가 소유자 검사를 우회해 `EquippedSlot=1` 직접 기록 → 호스트 되돌림 | **FAIL → 수정** | 호스트가 되돌리지 않았고 경고 로그 없음. 원인: `ServerValidateEquip`이 값이 **바뀐 뒤** `IsSlotLockedByOther`(자기 장착 예외)를 불러 게스트 자신이 "이미 장착 중"으로 보여 false. 수정: 호스트용 `InventoryRules.IsEquipOverOccupied(보유, 장착 인원 자신 포함)` + `NetworkPlayer.IsSlotOverOccupied`(2026-11-09). 같은 결함으로 **동시 요청 중재도 작동하지 않았을 것**이다. 수정 후 EditMode PASS, **Play 재검증 §21.11 PASS** |
+| 활 2개 → 둘 다 장착 | PASS | 호스트 `ServerTryAdd` 2개째 true·3개째 false(MaxStack 2), 두 플레이어 모두 활(슬롯 1), 호스트 UI 활 "×2 · 장착 중", 상세 "보유 2 · 사용 중 2 / 장착 중 비활성", 게스트 활 자물쇠 꺼짐 |
+| 호스트 쌍검 복귀 → 게스트 활 유지 | PASS | 호스트 슬롯 0, 게스트 슬롯 1 유지, 게스트 `IsSlotLockedByOther(1)=False` |
+| 우리 사주 탭(호스트 화면의 동료 값) | PASS | "P2 동료 / 닉네임 Player 2 / 오행 금(金) / 주스킬 반격" |
+| 콘솔 Error (호스트·게스트) | PASS | 0건 |
+| 종료 | PASS | Play 종료, P2 비활성화, 씬 dirty 0 |
+
+- **남은 미검증:** (되돌림은 §21.11에서 PASS) 같은 틱 동시 요청, 접속 종료 후 점유 해제, 사망 중 점유(미정).
+
+### 21.11 호스트 되돌림 수정분 2인 Play 재검증 (2026-11-09, 개발자 승인 "AI가 2인 Play 재검증", 1회 진입) — 전부 PASS
+Player 2 재시작(최신 코드) → Play → `clients=2`, 적 AI 끔. 활 1개 기준.
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| 호스트가 활 장착 중 게스트가 `EquippedSlot=1` 우회 기록 | **PASS** | 2초 내 게스트 슬롯 0·`MeleeWeaponStrategy` 복귀, 호스트 경고 "보유 수량을 넘겨 점유된 장비 슬롯 1 … (클라이언트 1, DEC-054)", 호스트는 활 유지 |
+| 정상 경로: 호스트 쌍검 복귀 → 게스트 `TryEquipSlot(1)` | PASS | `IsSlotLockedByOther(1)=False`, true, 2초 뒤에도 슬롯 1·`RangedWeaponStrategy` 유지(오탐 되돌림 없음) |
+| 게스트가 활 장착 중 호스트 자신이 우회 기록 | **PASS** | 호스트 `TryEquipSlot(1)` false → 직접 기록 → 같은 프레임에 슬롯 0 복귀(호스트는 자기 RPC를 즉시 실행), 경고 "(클라이언트 0, DEC-054)", 게스트 활 유지 |
+| 콘솔 Error (호스트·게스트) / 종료 | PASS | 0건 / Play 종료, P2 비활성화, 씬 dirty 0 |
+
+남은 미검증: 두 클라이언트의 같은 틱 동시 요청(호스트 처리 순서 의존, 2개 에디터로 재현 불가), 접속 종료 후 점유 해제, 사망 중 점유(미정).
+
 ## 변경 이력
+- 2026-11-09: §21.11 호스트 되돌림 수정분 2인 Play 재검증(승인 1회) 전부 PASS — 게스트·호스트 우회 기록 되돌림, 정상 경로 오탐 없음.
+- 2026-11-09: §21.10 2인 Play 검증(승인 1회) — 수량 기준 잠금·UI·활 2개·사주 탭 PASS, 호스트 되돌림 FAIL → `IsEquipOverOccupied`로 수정(EditMode 260/260 PASS, Play 재검증 NOT RUN).
+- 2026-11-08 (DEC-054, 회의 결정): §21.9 장비 점유를 수량 기준으로 변경(장비 MaxStack 2, 쌍검 2개 시작, 배타 플래그 삭제), 인벤토리 설명조 문구 제거. 컴파일 Error 0, EditMode **255/255** PASS, 편집 모드 렌더 PASS(`inv_round5.png`, 섹션 묶음 486/492, 배지가 카드 안), 씬 dirty 0.
+- 2026-11-08 (개발자 지시): §21.8 획득 칸 40 → 10(데이터 `LootSlotCapacity`와 동일), 패널 808 → 540, 미정 장비 자리표시 제거, 쌍검 "공용" 배지·"공용 장비" 분류, 장비 부제 "활은 한 번에 한 명만 사용". EditMode 254/254 PASS.
+- 2026-11-08: Play 1인 호스트 PASS(개발자 승인 1회) — §21.4 상세. 2인 NOT RUN.
+- 2026-11-08 (DEC-053): §21.7 장비 점유 — `bExclusiveEquip` 장비만 한 번에 한 명(소유자 거부 + 호스트 되돌림 + UI 자물쇠), 활 true·자리표시 두 번째 배타 장비 추가. 엽전은 UI 제거만으로 확정. EditMode 249/249 PASS, Play NOT RUN.
+- 2026-11-08 (DEC-052): §21 섹션 재구성 — 탭·엽전 표시 제거, 물약/장비/획득 아이템 섹션, P1·P2 칩·배지, 우리 사주 탭. 컴파일·EditMode 243/243·편집 모드 렌더 PASS, Play NOT RUN. 장비 점유 규칙·엽전 데이터 제거는 승인 대기.
 - 2026-11-04 (DEC-034, 전투 담당 AI): E로 주울 수 있는 가장 가까운 아이템에 임시 테두리 강조(`PickupHighlight`, `DA_PickupHighlight`). 로컬 표시 전용, 아이템 프리팹·`WorldItem`·인벤토리 규칙 변경 없음.
 - 2026-11-04: 최초 작성(제안). 코드 변경 없음. UVCS Pending에 이 문서만 추가.
 - 2026-11-04: DEC-023으로 구현 (§14). 컴파일·EditMode PASS, Play·2인 NOT RUN.
