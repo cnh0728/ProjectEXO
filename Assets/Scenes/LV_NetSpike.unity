@@ -724,6 +724,9 @@ GameObject:
   - component: {fileID: 751389435}
   - component: {fileID: 751389434}
   - component: {fileID: 751389433}
+  - component: {fileID: 751389439}
+  - component: {fileID: 751389438}
+  - component: {fileID: 751389437}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -819,6 +822,82 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &751389437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 751389432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!114 &751389438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 751389432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c5616c0ee87dff42ba6caffc3654411, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.HitFeedback
+  Data: {fileID: 11400000, guid: 10e82dffc6a2ec545a2b138d4f832d47, type: 2}
+  FollowCamera: {fileID: 751389433}
+  FeedbackVolume: {fileID: 751389439}
+--- !u!114 &751389439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 751389432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 100
+  blendDistance: 0
+  weight: 0
+  sharedProfile: {fileID: 11400000, guid: f4691938a116f314e98aa863c31767c0, type: 2}
 --- !u!1 &776764825
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,6 +929,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.NetworkSpikeBootstrap
   Manager: {fileID: 1747852412}
   Backend: 0
+  LevelLoader: {fileID: 0}
   DirectAddress: 127.0.0.1
   DirectPort: 7777
   AutoHostTag: AutoHost
@@ -1552,6 +1632,8 @@ MonoBehaviour:
   Catalog: {fileID: 11400000, guid: 442ccd8f0a4f7e048b1ab54e1a88f9f0, type: 2}
   StartingItems:
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
+  StartingItemCount: 2
+  LootSlots: 10
 --- !u!1 &1454944605
 GameObject:
   m_ObjectHideFlags: 0

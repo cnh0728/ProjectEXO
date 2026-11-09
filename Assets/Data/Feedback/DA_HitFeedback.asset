@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89ad2368898abc847b1e5233552c5247, type: 3}
+  m_Name: DA_HitFeedback
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.HitFeedbackData
+  Values:
+    Tuning:
+      ShakeStrengthPerDamageRatio: 2
+      ShakeMinStrength: 0.15
+      ShakeMaxStrength: 1
+      ShakeStackCap: 1.3
+      ShakeMinDuration: 0.15
+      ShakeMaxDuration: 0.25
+      ShakeDecayPower: 2
+      FlashIntensityPerDamageRatio: 2.5
+      FlashMinIntensity: 0.2
+      FlashMaxIntensity: 1
+      FlashFadeSeconds: 0.4
+      LowHealthThreshold: 0.3
+      LowHealthMinIntensity: 0.15
+      LowHealthMaxIntensity: 0.5
+      LowHealthPulsePeriod: 1
+      LowHealthPulseDepth: 0.4
+      LowHealthFadeSeconds: 0.6
+    ShakePositionMeters: 0.12
+    ShakeRotationDegrees: 1.5
+    ShakeFrequencyHz: 25
+    DefaultShakeIntensityScale: 1
+    FlashColor: {r: 0.8, g: 0.05, b: 0.05, a: 1}
+    LowHealthColor: {r: 0.55, g: 0, b: 0, a: 1}
+    VignetteFullIntensity: 0.6
+    VignetteSmoothness: 0.45
+    VolumePriority: 100

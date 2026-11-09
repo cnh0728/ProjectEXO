@@ -10,6 +10,8 @@ namespace ProjectEXO.Gameplay
     /// [2026-11-04 변경] 수치를 DA_PlayerCamera로 옮기고(DEC-027) 조준 시점(어깨 너머 줌)을 더했다 (DEC-032).
     /// 소유자가 매 프레임 <see cref="SetAiming"/>으로 조준 여부를 알려 주면 일반 ↔ 조준 시점을 부드럽게 섞는다.
     /// <see cref="TryGetAimPoint"/>는 화면 중앙(조준선) 레이가 처음 닿는 지점을 돌려준다 — 화살은 활에서 이 지점을 향해 쏜다.
+    /// [2026-11-09 변경] 피격 셰이크(<see cref="SetShakeOffset"/>): HitFeedback이 매 프레임 넘기는 위치·회전 오프셋을 추적 결과 위에 더한다.
+    /// 추적 위치는 <c>SmoothedPosition</c>에 따로 들어 흔들림이 다음 프레임 보간에 섞이지 않는다.
     /// </summary>
     public sealed class ThirdPersonFollowCamera : MonoBehaviour
     {
@@ -32,6 +34,11 @@ namespace ProjectEXO.Gameplay
         private float SwayFrequency = 1f;
         private float SwayPhase;
         private bool bWarnedMissingData;
+        // [2026-11-09 추가] 피격 셰이크 오프셋 (HitFeedback이 넘김). 위치는 카메라 로컬 축(m), 회전은 피치·요·롤(도).
+        private Vector3 ShakePositionOffset;
+        private Vector3 ShakeRotationOffset;
+        /// <summary>[2026-11-09 추가] 셰이크를 뺀 추적 위치. 보간은 이 값에서 이어 간다.</summary>
+        private Vector3 SmoothedPosition;
 
         /// <summary>이동 방향 기준으로 쓰는 카메라 Y 회전.</summary>
         public float YawDegrees => Yaw;
@@ -72,7 +79,8 @@ namespace ProjectEXO.Gameplay
             if (Target != null)
             {
                 Yaw = Target.eulerAngles.y;
-                transform.position = ComputeDesiredPosition(Config);
+                SmoothedPosition = ComputeDesiredPosition(Config); // [2026-11-09 변경] 셰이크 분리
+                transform.position = SmoothedPosition;
                 transform.rotation = Quaternion.Euler(Pitch, Yaw, 0f);
             }
         }
@@ -82,6 +90,18 @@ namespace ProjectEXO.Gameplay
             Target = null;
             InputReader = null;
             bAiming = false;
+            ShakePositionOffset = Vector3.zero; // [2026-11-09 추가]
+            ShakeRotationOffset = Vector3.zero;
+        }
+
+        /// <summary>
+        /// [2026-11-09 추가] 피격 셰이크 오프셋. HitFeedback이 매 프레임 부른다 (0,0이면 흔들림 없음).
+        /// <paramref name="LocalPositionOffset"/>은 카메라 로컬 축(m), <paramref name="RotationEulerDegrees"/>는 피치·요·롤(도). 입력 각도(Pitch/Yaw)에는 누적하지 않는다.
+        /// </summary>
+        public void SetShakeOffset(Vector3 LocalPositionOffset, Vector3 RotationEulerDegrees)
+        {
+            ShakePositionOffset = LocalPositionOffset;
+            ShakeRotationOffset = RotationEulerDegrees;
         }
 
         /// <summary>[2026-11-04 추가] 조준 시점으로 들어가거나 나온다. 소유자가 매 프레임 호출한다 (DEC-032).</summary>
@@ -168,11 +188,14 @@ namespace ProjectEXO.Gameplay
             float SwayPitch = (Mathf.PerlinNoise(SwayPhase, 0.37f) - 0.5f) * 2f * SwayAmplitude;
             float SwayYaw = (Mathf.PerlinNoise(0.71f, SwayPhase) - 0.5f) * 2f * SwayAmplitude;
 
-            Quaternion Rotation = Quaternion.Euler(Pitch + SwayPitch, Yaw + SwayYaw, 0f);
+            // [2026-11-09 변경] 피격 셰이크 회전을 더한다 (롤 포함). 셰이크가 0이면 이전과 같다.
+            Quaternion Rotation = Quaternion.Euler(Pitch + SwayPitch + ShakeRotationOffset.x, Yaw + SwayYaw + ShakeRotationOffset.y, ShakeRotationOffset.z);
             // 조준 중에는 따라붙는 지연을 없애 조준선이 흔들리지 않게 한다
             float Sharpness = Mathf.Lerp(Cfg.FollowSharpness, Cfg.FollowSharpness * 4f, AimBlend);
             float Blend = 1f - Mathf.Exp(-Sharpness * Time.deltaTime);
-            transform.position = Vector3.Lerp(transform.position, ComputeDesiredPosition(Cfg), Blend);
+            // [2026-11-09 변경] 보간은 셰이크를 뺀 SmoothedPosition에서 이어 가고, 셰이크 위치 오프셋은 카메라 로컬 축으로 마지막에 더한다
+            SmoothedPosition = Vector3.Lerp(SmoothedPosition, ComputeDesiredPosition(Cfg), Blend);
+            transform.position = SmoothedPosition + Rotation * ShakePositionOffset;
             transform.rotation = Rotation;
 
             if (ViewCamera != null)

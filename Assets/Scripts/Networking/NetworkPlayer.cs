@@ -79,6 +79,8 @@ namespace ProjectEXO.Networking
         private static readonly List<int> UsedSlotBuffer = new List<int>(4);
 
         private ThirdPersonFollowCamera FollowCamera;
+        // [2026-11-09 추가] 피격 연출(카메라 셰이크·비네팅). 씬 Main Camera에 있고 소유자만 부르므로 로컬 화면에만 나온다. 동기화 없음.
+        private HitFeedback HitFeedback;
         // [2026-11-02 추가] 연출 재생기 (사운드·이펙트). 소유자가 일으킨 큐는 다른 피어에 복제한다.
         private PlayerFeedbackPlayer Feedback;
         private MaterialPropertyBlock PropertyBlock;
@@ -203,6 +205,19 @@ namespace ProjectEXO.Networking
             Health.OnValueChanged += OnHealthChanged;
             if (Feedback != null) Feedback.CueTriggered += OnFeedbackCueTriggered; // [2026-11-02 추가]
             Combat.SetHealth(Health.Value, Time.time);
+
+            // [2026-11-09 추가] 피격 연출은 로컬 카메라의 HitFeedback에만 알린다 (소유자 전용 분기 안). 시작 체력 비율로 저체력 비네팅 상태를 맞춘다.
+            HitFeedback = FindFirstObjectByType<HitFeedback>();
+            if (HitFeedback != null)
+            {
+                HitFeedback.Clear();
+                HitFeedback.SetHealthRatio(ComputeHealthRatio(Health.Value));
+            }
+            else
+            {
+                // [2026-11-09 추가] 씬 카메라에 HitFeedback이 없으면 피격 연출이 조용히 빠진다 (사례: MPPM 클론이 옛 씬으로 Play한 호스트). 경고로 드러낸다.
+                Debug.LogWarning($"{nameof(NetworkPlayer)}: no {nameof(HitFeedback)} in scene; hit feedback (shake/vignette) will not play on this client.", this);
+            }
         }
 
         /// <summary>[2026-11-04 추가] E로 주울 대상이 바뀌면 이전 강조를 끄고 새 대상을 켠다 (DEC-034, 로컬 전용).</summary>
@@ -265,6 +280,12 @@ namespace ProjectEXO.Networking
             {
                 FollowCamera.ClearTarget();
                 FollowCamera = null;
+            }
+
+            if (HitFeedback != null)
+            {
+                HitFeedback.Clear(); // [2026-11-09 추가] 이탈 뒤 붉은 비네팅·셰이크가 남지 않게
+                HitFeedback = null;
             }
         }
 
@@ -862,6 +883,17 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            // [2026-11-09 추가] 피격 연출: HP가 줄었으면 데미지 비율로 재생, 체력 비율은 항상 갱신(저체력 비네팅·회복 페이드). 소유자 분기 안이라 동료 피격은 영향 없음.
+            if (HitFeedback != null)
+            {
+                if (Current < Previous && Previous > 0f)
+                {
+                    HitFeedback.Play(ComputeHealthRatio(Previous - Current));
+                }
+
+                HitFeedback.SetHealthRatio(ComputeHealthRatio(Current));
+            }
+
             if (Previous <= 0f && Current > 0f && Combat.bIsDead)
             {
                 // [2026-11-01 변경] 부활 위치는 호스트가 정한 RespawnPosition (동료 부활 = 제자리, 전멸 = 체크포인트)
@@ -870,6 +902,13 @@ namespace ProjectEXO.Networking
             }
 
             Combat.SetHealth(Current, Time.time);
+        }
+
+        /// <summary>[2026-11-09 추가] 체력(또는 체력 변화량)을 최대 체력 대비 비율로. 최대 체력이 0 이하면 0.</summary>
+        private float ComputeHealthRatio(float Health)
+        {
+            float MaxHealth = Combat.CombatConfig.MaxHealth;
+            return MaxHealth > 0f ? Health / MaxHealth : 0f;
         }
 
         // ---- 스파이크 보조 ----

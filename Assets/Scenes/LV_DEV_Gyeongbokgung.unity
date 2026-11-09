@@ -840,6 +840,8 @@ GameObject:
   - component: {fileID: 1612454343}
   - component: {fileID: 1612454342}
   - component: {fileID: 1612454341}
+  - component: {fileID: 1612454347}
+  - component: {fileID: 1612454346}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -979,6 +981,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1612454346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612454340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c5616c0ee87dff42ba6caffc3654411, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.HitFeedback
+  Data: {fileID: 11400000, guid: 10e82dffc6a2ec545a2b138d4f832d47, type: 2}
+  FollowCamera: {fileID: 1612454342}
+  FeedbackVolume: {fileID: 1612454347}
+--- !u!114 &1612454347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612454340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 100
+  blendDistance: 0
+  weight: 0
+  sharedProfile: {fileID: 11400000, guid: f4691938a116f314e98aa863c31767c0, type: 2}
 --- !u!1001 &1770880458
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1185,6 +1219,8 @@ MonoBehaviour:
   Catalog: {fileID: 11400000, guid: 442ccd8f0a4f7e048b1ab54e1a88f9f0, type: 2}
   StartingItems:
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
+  StartingItemCount: 2
+  LootSlots: 10
 --- !u!114 &1812629858
 MonoBehaviour:
   m_ObjectHideFlags: 0
