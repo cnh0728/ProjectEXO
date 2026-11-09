@@ -15,9 +15,11 @@ MonoBehaviour:
   Values:
     Id: 11
     DisplayName: "\uD65C"
-    Description: "멀리서 적을 노리는 활이다."
+    Description: "\uBA40\uB9AC\uC11C \uC801\uC744 \uB178\uB9AC\uB294 \uD65C\uC774\uB2E4."
+    ShortDescription: 
     Kind: 2
     Icon: {fileID: 21300000, guid: f20ac46f4448aae40bdf4f5fee626bb3, type: 3}
     MaxStack: 2
     bUsable: 0
     HealAmount: 0
+    DropPrefab: {fileID: 309981899705253367, guid: 4f9aaf0a33f15994f82b7a3623b6a560, type: 3}

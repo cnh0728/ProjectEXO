@@ -24,9 +24,19 @@ namespace ProjectEXO.Networking
             Item = GetComponent<WorldItem>();
         }
 
+        public override void OnNetworkSpawn()
+        {
+            // [2026-11-09 추가] 드롭으로 동적 스폰된 아이템은 스폰 위치를 받은 뒤 흔들림 기준을 다시 잡는다 (씬 배치 아이템은 같은 값)
+            if (Item != null)
+            {
+                Item.RefreshBasePosition();
+            }
+        }
+
         private void Update()
         {
-            if (!IsServer || !IsSpawned || bConsumed || Item == null || !Item.bAutoAbsorb)
+            // [2026-11-09 변경] 드롭 직후 쿨다운 동안은 자동 흡수하지 않는다
+            if (!IsServer || !IsSpawned || bConsumed || Item == null || !Item.bAutoAbsorb || !Item.CanBePickedUp(Time.time))
             {
                 return;
             }
@@ -51,7 +61,8 @@ namespace ProjectEXO.Networking
         [Rpc(SendTo.Server, RequireOwnership = false)]
         public void RequestPickupRpc(RpcParams Params = default)
         {
-            if (bConsumed || Item == null)
+            // [2026-11-09 변경] 드롭 직후 쿨다운 동안은 E 줍기도 받지 않는다
+            if (bConsumed || Item == null || !Item.CanBePickedUp(Time.time))
             {
                 return;
             }

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 954d7a2cb4e11e3419e3f712145f2841, type: 3}
+  m_Name: DA_ItemDropRules
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemDropRulesData
+  Values:
+    ForwardMin: 1
+    ForwardMax: 1.5
+    RandomRadius: 0.3
+    HeightAboveGround: 0.7
+    GroundMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    ObstacleMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    GroundProbeUp: 2
+    GroundProbeDown: 6
+    ObstacleRayHeight: 0.9
+    WallBackoff: 0.3
+    OverlapRadius: 0.5
+    SpreadStep: 0.4
+    MaxSpreadTries: 8
+    PickupDelaySeconds: 1.5

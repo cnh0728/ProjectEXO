@@ -28,6 +28,9 @@ namespace ProjectEXO.Networking
         public int HolderCount;
         public bool bCanUse;
         public bool bCanEquip;
+        /// <summary>[2026-11-09 추가] 지금 드롭할 수 있는 개수 (장비는 보유 − 장착 중, 물약은 보유 수량, DropPrefab이 없으면 0). 드래그 시작 가능 여부는 <see cref="bCanDrop"/>.</summary>
+        public int DroppableCount;
+        public bool bCanDrop;
     }
 
     /// <summary>[2026-11-08 추가] 헤더 칩·우리 사주 탭이 읽는 파티원 한 명의 값 (동기화된 NetworkVariable 읽기 전용).</summary>
@@ -190,6 +193,9 @@ namespace ProjectEXO.Networking
             Info.bLockedByPartner = Info.bOwned && Item.bEquippable && InventoryRules.IsEquipLocked(Info.Count, Info.bEquippedByPartner ? 1 : 0, Info.bEquippedByLocal);
             Info.bCanUse = Info.bOwned && Item.bUsable && Item.Kind == EItemKind.Consumable && Player != null && !Player.bIsDead;
             Info.bCanEquip = Info.bOwned && Item.bEquippable && Player != null && !Info.bEquippedByLocal && !Info.bLockedByPartner && Player.HasWeaponSlotFor(Item.Id);
+            // [2026-11-09 추가] 드롭: 장착 중인 개수(나 + 동료)는 뺀다. 호스트(PartyInventory.ServerTryDrop)가 같은 규칙으로 최종 판정한다
+            Info.DroppableCount = Item.bDroppable ? InventoryRules.ResolveDropAmount(Info.Count, Info.HolderCount, Item.bEquippable, Info.Count) : 0;
+            Info.bCanDrop = Info.DroppableCount > 0 && Player != null && !Player.bIsDead;
             return Info;
         }
 
@@ -287,6 +293,17 @@ namespace ProjectEXO.Networking
         {
             NetworkPlayer Player = LocalPlayer;
             return Player != null && Player.RequestUseItem(ItemId);
+        }
+
+        /// <summary>
+        /// [2026-11-09 추가] 아이템 드롭 요청 (인벤토리 드래그 드롭). 드롭 로직의 단일 진입점이다 — 지금은 UI가 항상 1개로 부르고,
+        /// 절반·전량 드롭은 이 함수에 다른 수량만 넘기면 붙는다. 아이템 ID와 수량만 호스트에 보내며(위치·차감은 호스트), 호스트가 가능 수량으로 줄인다.
+        /// 슬롯 번호가 아니라 아이템 ID를 쓰는 이유: 공유 인벤토리는 칸 번호 없이 ID·수량으로 보관한다.
+        /// </summary>
+        public bool DropItem(int ItemId, int Amount)
+        {
+            NetworkPlayer Player = LocalPlayer;
+            return Player != null && Player.RequestDropItem(ItemId, Amount);
         }
 
         /// <summary>무기 장착 요청. 1·2 키와 같은 검증(<see cref="NetworkPlayer.TryEquipSlot"/>)을 탄다.</summary>

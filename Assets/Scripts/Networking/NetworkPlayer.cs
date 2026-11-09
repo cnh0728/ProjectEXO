@@ -282,7 +282,15 @@ namespace ProjectEXO.Networking
             {
                 if (LocalUiFocus.bInventoryOpen && InputReader.bInventoryClosePressed)
                 {
-                    LocalUiFocus.SetInventoryOpen(false);
+                    // [2026-11-09 변경] 아이템을 드래그하는 중이면 Esc는 인벤토리를 닫지 않고 드래그만 취소한다
+                    if (LocalUiFocus.bItemDragging)
+                    {
+                        LocalUiFocus.RequestCancelItemDrag();
+                    }
+                    else
+                    {
+                        LocalUiFocus.SetInventoryOpen(false);
+                    }
                 }
                 else if (InputReader.bInventoryPressed)
                 {
@@ -712,6 +720,36 @@ namespace ProjectEXO.Networking
 
             Health.Value = InventoryRules.ApplyHeal(Health.Value, Combat.CombatConfig.MaxHealth, Item.HealAmount);
             NotifyItemUsedRpc();
+        }
+
+        /// <summary>
+        /// [2026-11-09 추가] 인벤토리 UI 드래그 드롭 요청. 아이템 ID와 수량만 보낸다 — 위치·차감·장비 점유 판정은 호스트가 한다.
+        /// 클라이언트 측 사전 검사는 불필요한 RPC를 줄이는 용도이고 최종 판정은 호스트의 <see cref="DropItemRpc"/> → <see cref="PartyInventory.ServerTryDrop"/>.
+        /// </summary>
+        public bool RequestDropItem(int ItemId, int Amount)
+        {
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (!IsSpawned || !IsOwner || Combat.bIsDead || ItemId <= 0 || ItemId > ushort.MaxValue || Amount <= 0 || Amount > ushort.MaxValue
+                || Inventory == null || !Inventory.IsSpawned || !Inventory.Has(ItemId))
+            {
+                return false;
+            }
+
+            DropItemRpc((ushort)ItemId, (ushort)Amount);
+            return true;
+        }
+
+        /// <summary>호스트 검증: 요청자=이 오브젝트의 소유자(RequireOwnership 기본값). 위치는 호스트가 이 플레이어의 현재 위치로 계산한다 (클라이언트가 위치를 보내지 않는다).</summary>
+        [Rpc(SendTo.Server)]
+        private void DropItemRpc(ushort ItemId, ushort Amount)
+        {
+            PartyInventory Inventory = PartyInventory.Instance;
+            if (Inventory == null || !Inventory.IsSpawned)
+            {
+                return;
+            }
+
+            Inventory.ServerTryDrop(this, ItemId, Amount);
         }
 
         /// <summary>사용 연출(사운드·이펙트)을 모든 피어에서 이 플레이어 위치에 재생한다. 표시 전용.</summary>

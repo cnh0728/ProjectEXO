@@ -12,9 +12,14 @@ namespace ProjectEXO.Combat.Data
     {
         [SerializeField] private ItemData[] Entries = System.Array.Empty<ItemData>();
 
+        // [2026-11-09 추가] 드롭 수치 에셋. 카탈로그가 PartyInventory와 같은 곳에서 참조되므로 씬 수정 없이 연결된다.
+        [Tooltip("인벤토리 아이템 드롭 수치 (DA_ItemDropRules). 비어 있으면 드롭할 수 없다.")]
+        [SerializeField] private ItemDropRulesData DropRules;
+
         private Dictionary<int, ItemData> Lookup;
 
         public IReadOnlyList<ItemData> Items => Entries;
+        public ItemDropRulesData Drop => DropRules;
 
         public bool TryGet(int Id, out ItemData Item)
         {

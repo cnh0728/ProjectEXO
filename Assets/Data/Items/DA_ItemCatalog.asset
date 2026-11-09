@@ -17,3 +17,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: da8b493043434d8478f00a9e141c7815, type: 2}
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   - {fileID: 11400000, guid: 9277244fb1daaf743bfac0cd0ea3bff9, type: 2}
+  DropRules: {fileID: 11400000, guid: b540eefaa910ba242af33f2a90fc62af, type: 2}

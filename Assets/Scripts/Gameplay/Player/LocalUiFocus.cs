@@ -25,9 +25,27 @@ namespace ProjectEXO.Gameplay
         /// <summary>열림/닫힘이 바뀔 때 (true = 열림). InventoryView가 패널을 켜고 끈다.</summary>
         public static event Action<bool> InventoryOpenChanged;
 
+        // [2026-11-09 추가] 인벤토리 아이템 드래그 중 표시. 드래그 중 Esc는 인벤토리를 닫지 않고 드래그만 취소한다 (InventoryView가 설정, NetworkPlayer가 Esc 처리에서 읽는다).
+        public static bool bItemDragging { get; private set; }
+
+        /// <summary>Esc로 드래그 취소가 요청됐다. InventoryView가 듣고 고스트를 치운다.</summary>
+        public static event Action ItemDragCancelRequested;
+
+        public static void SetItemDragging(bool bDragging)
+        {
+            bItemDragging = bDragging;
+        }
+
+        public static void RequestCancelItemDrag()
+        {
+            ItemDragCancelRequested?.Invoke();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            bItemDragging = false;
+            ItemDragCancelRequested = null;
             // 도메인 리로드를 끈 에디터 설정에서도 이전 플레이의 열림 상태가 남지 않게 한다
             bInventoryOpen = false;
             InventoryClosedFrame = -1;

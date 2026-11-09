@@ -115,6 +115,14 @@ namespace ProjectEXO.Networking
         [SerializeField] private InventoryUiStrings Strings = new InventoryUiStrings();
         [SerializeField] private InventoryUiTheme Theme = new InventoryUiTheme();
 
+        [Header("아이템 드롭 (드래그)")]
+        [Tooltip("[2026-11-09 추가] 인벤토리 패널 영역 (물약·장비·획득 아이템 패널 + 상세 패널을 감싸는 빈 RectTransform). 이 영역 밖에 놓으면 드롭한다. 비어 있으면 드롭하지 않는다.")]
+        [SerializeField] private RectTransform DropBoundary;
+        [Tooltip("[2026-11-09 추가] 드래그 고스트 이미지 한 변 크기 (캔버스 단위).")]
+        [SerializeField] private float GhostSize = 72f;
+        [Tooltip("[2026-11-09 추가] 드래그해서 놓을 때 한 번에 드롭하는 개수. 지금은 항상 1 — 절반·전량 드롭은 이 값(또는 호출 수량)만 바꿔 붙인다.")]
+        [SerializeField] private int DropAmountPerDrag = 1;
+
         private readonly List<InventoryItemCardWidget> PotionPool = new List<InventoryItemCardWidget>(4);
         private readonly List<InventoryItemCardWidget> EquipmentPool = new List<InventoryItemCardWidget>(4);
         private readonly List<InventorySlotWidget> SlotPool = new List<InventorySlotWidget>(40);
@@ -130,6 +138,12 @@ namespace ProjectEXO.Networking
         private float FadeTarget;
         /// <summary>0(닫힘)~1(열림). 먹 알파·크기·내용 알파가 모두 이 값 하나에서 계산된다.</summary>
         private float Progress;
+
+        // [2026-11-09 추가] 아이템 드래그 상태 (로컬 UI 전용)
+        private InventoryDragSource ActiveDragSource;
+        private int DragItemId;
+        private RectTransform GhostRect;
+        private Canvas GhostCanvas;
 
         private void Awake()
         {
@@ -147,12 +161,15 @@ namespace ProjectEXO.Networking
         private void OnEnable()
         {
             LocalUiFocus.InventoryOpenChanged += OnOpenChanged;
+            LocalUiFocus.ItemDragCancelRequested += CancelItemDrag; // [2026-11-09 추가] 드래그 중 Esc
             ApplyOpenState(LocalUiFocus.bInventoryOpen, true);
         }
 
         private void OnDisable()
         {
             LocalUiFocus.InventoryOpenChanged -= OnOpenChanged;
+            LocalUiFocus.ItemDragCancelRequested -= CancelItemDrag;
+            CancelItemDrag();
         }
 
         private void OnDestroy()
@@ -202,6 +219,7 @@ namespace ProjectEXO.Networking
 
             if (!bOpen)
             {
+                CancelItemDrag(); // [2026-11-09 추가] 닫히면 진행 중인 드래그를 취소한다
                 return;
             }
 
@@ -400,6 +418,7 @@ namespace ProjectEXO.Networking
                 InventoryItemCardWidget Card = Instantiate(Prefab, Root);
                 Card.name = $"{NamePrefix}_{Pool.Count:00}";
                 Card.SetClickHandler(OnSlotClicked);
+                AttachDragSource(Card.gameObject, () => Card.ItemId, Card.SetDragDim); // [2026-11-09 추가]
                 Pool.Add(Card);
             }
 
@@ -461,7 +480,167 @@ namespace ProjectEXO.Networking
                 InventorySlotWidget Slot = Instantiate(SlotPrefab, SlotGrid);
                 Slot.name = $"Slot_{SlotPool.Count:00}";
                 Slot.SetClickHandler(OnSlotClicked);
+                AttachDragSource(Slot.gameObject, () => Slot.ItemId, Slot.SetDragDim); // [2026-11-09 추가]
                 SlotPool.Add(Slot);
+            }
+        }
+
+        // ---- [2026-11-09 추가] 아이템 드래그 드롭 ----
+        // 좌클릭 드래그 → 고스트 이미지가 커서를 따라다니고 원래 칸은 반투명. 인벤토리 영역 밖에서 놓으면 DropAmountPerDrag개 드롭 요청(호스트가 스폰·차감),
+        // 영역 안·화면 밖에서 놓거나 Esc면 아무 일도 없다 (슬롯 이동 기능은 없음). 실제 드롭 로직은 InventoryAccess.DropItem 하나로 모았다.
+
+        private static void AttachDragSource(GameObject Target, Func<int> GetItemId, Action<bool> ApplyDim, InventoryView Owner)
+        {
+            InventoryDragSource Source = Target.GetComponent<InventoryDragSource>();
+            if (Source == null)
+            {
+                Source = Target.AddComponent<InventoryDragSource>();
+            }
+
+            Source.Init(Owner, GetItemId, ApplyDim);
+        }
+
+        private void AttachDragSource(GameObject Target, Func<int> GetItemId, Action<bool> ApplyDim)
+        {
+            AttachDragSource(Target, GetItemId, ApplyDim, this);
+        }
+
+        // 연결이 없으면 영역 밖 판정이 불가능하므로 드롭하지 않는다 (InventoryRoot는 전체 화면이라 대신 쓸 수 없다)
+        private RectTransform Boundary => DropBoundary;
+
+        /// <summary>드래그를 시작한다. 빈 칸이거나 드롭할 수 없는 아이템(DropPrefab 없음·장착 중인 장비·사망)이면 false.</summary>
+        public bool BeginItemDrag(InventoryDragSource Source, int ItemId, PointerEventData EventData)
+        {
+            if (Access == null || DragItemId > 0 || ItemId <= 0 || !TryFindInfo(ItemId, out FInventorySlotInfo Info) || Info.Item == null || !Info.bCanDrop)
+            {
+                return false;
+            }
+
+            Canvas OwnCanvas = GetComponentInParent<Canvas>();
+            GhostCanvas = OwnCanvas != null ? OwnCanvas.rootCanvas : null;
+            if (GhostCanvas == null)
+            {
+                return false;
+            }
+
+            DragItemId = ItemId;
+            ActiveDragSource = Source;
+            Source.SetDim(true);
+            CreateGhost(Info.Item);
+            MoveGhost(EventData);
+            LocalUiFocus.SetItemDragging(true);
+            return true;
+        }
+
+        public void UpdateItemDrag(PointerEventData EventData)
+        {
+            if (DragItemId > 0)
+            {
+                MoveGhost(EventData);
+            }
+        }
+
+        /// <summary>놓았다: 인벤토리 영역 밖(화면 안)이면 드롭 요청, 아니면 취소와 같다. Esc로 이미 취소됐으면 아무것도 하지 않는다.</summary>
+        public void EndItemDrag(PointerEventData EventData)
+        {
+            if (DragItemId <= 0)
+            {
+                return;
+            }
+
+            int ItemId = DragItemId;
+            Camera EventCamera = GhostCanvas != null && GhostCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? GhostCanvas.worldCamera : null;
+            RectTransform Area = Boundary;
+            bool bInsideScreen = EventData.position.x >= 0f && EventData.position.y >= 0f && EventData.position.x <= Screen.width && EventData.position.y <= Screen.height;
+            bool bOutside = bInsideScreen && Area != null && !RectTransformUtility.RectangleContainsScreenPoint(Area, EventData.position, EventCamera);
+            ClearItemDrag();
+            if (bOutside && Access != null)
+            {
+                Access.DropItem(ItemId, DropAmountPerDrag);
+                // 결과(수량 감소)는 호스트가 목록을 바꾼 뒤 Changed 이벤트로 돌아와 다시 그려진다
+            }
+        }
+
+        /// <summary>드래그를 취소하고 원래 상태로 되돌린다 (Esc·인벤토리 닫힘·칸 비활성화). 진행 중이 아니면 아무것도 하지 않는다.</summary>
+        public void CancelItemDrag()
+        {
+            if (DragItemId > 0)
+            {
+                ClearItemDrag();
+            }
+        }
+
+        private void ClearItemDrag()
+        {
+            DragItemId = 0;
+            if (ActiveDragSource != null)
+            {
+                ActiveDragSource.SetDim(false);
+            }
+
+            ActiveDragSource = null;
+            if (GhostRect != null)
+            {
+                Destroy(GhostRect.gameObject);
+                GhostRect = null;
+            }
+
+            LocalUiFocus.SetItemDragging(false);
+        }
+
+        /// <summary>최상위 Canvas의 마지막 자식으로 만든다 — 다른 UI에 가려지지 않고 레이캐스트도 받지 않는다. 아이콘이 없으면 이름 첫 글자.</summary>
+        private void CreateGhost(ItemData Item)
+        {
+            GameObject GhostObject = new GameObject("InventoryDragGhost", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            GhostRect = (RectTransform)GhostObject.transform;
+            GhostRect.SetParent(GhostCanvas.transform, false);
+            GhostRect.SetAsLastSibling();
+            GhostRect.sizeDelta = new Vector2(GhostSize, GhostSize);
+            CanvasGroup Group = GhostObject.GetComponent<CanvasGroup>();
+            Group.alpha = 0.85f;
+            Group.blocksRaycasts = false;
+            Group.interactable = false;
+            Image Picture = GhostObject.GetComponent<Image>();
+            Picture.raycastTarget = false;
+            Picture.preserveAspect = true;
+            if (Item.Icon != null)
+            {
+                Picture.sprite = Item.Icon;
+                return;
+            }
+
+            Picture.color = Theme.Selected;
+            GameObject LabelObject = new GameObject("Initial", typeof(RectTransform), typeof(TextMeshProUGUI));
+            RectTransform LabelRect = (RectTransform)LabelObject.transform;
+            LabelRect.SetParent(GhostRect, false);
+            LabelRect.anchorMin = Vector2.zero;
+            LabelRect.anchorMax = Vector2.one;
+            LabelRect.offsetMin = Vector2.zero;
+            LabelRect.offsetMax = Vector2.zero;
+            TextMeshProUGUI Label = LabelObject.GetComponent<TextMeshProUGUI>();
+            Label.raycastTarget = false;
+            if (ItemNameText != null)
+            {
+                Label.font = ItemNameText.font; // 프로젝트 폰트(한글)를 상세 패널 텍스트에서 빌려 쓴다
+            }
+
+            Label.alignment = TextAlignmentOptions.Center;
+            Label.fontSize = GhostSize * 0.5f;
+            Label.color = Theme.Text;
+            Label.text = string.IsNullOrEmpty(Item.DisplayName) ? "?" : Item.DisplayName.Substring(0, 1);
+        }
+
+        private void MoveGhost(PointerEventData EventData)
+        {
+            if (GhostRect == null || GhostCanvas == null)
+            {
+                return;
+            }
+
+            Camera EventCamera = GhostCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? GhostCanvas.worldCamera : null;
+            if (RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)GhostCanvas.transform, EventData.position, EventCamera, out Vector3 World))
+            {
+                GhostRect.position = World;
             }
         }
 

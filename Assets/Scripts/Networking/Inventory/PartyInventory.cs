@@ -179,6 +179,75 @@ namespace ProjectEXO.Networking
         }
 
         /// <summary>
+        /// [2026-11-09 추가] 아이템 드롭 (호스트 전용, 인벤토리 UI의 드래그 드롭이 NetworkPlayer.DropItemRpc로 요청한다).
+        /// 검증: 요청자 생존 · 카탈로그에 있고 드롭 가능(DropPrefab 있음, 재화 제외) · 수량. 장비는 <c>보유 − 장착 중</c>만 드롭할 수 있다 (자동 장착 해제 없음).
+        /// 순서: 위치 계산 → 월드 아이템 스폰 → 수량 차감. 스폰이 실패하면 수량을 건드리지 않는다. 호스트가 RPC를 도착 순서대로 처리하므로
+        /// 같은 아이템의 동시 드롭·사용에서도 수량이 0 미만이 되거나 복제되지 않는다. 요청 수량이 가능 수량보다 크면 가능 수량으로 줄인다.
+        /// </summary>
+        public bool ServerTryDrop(NetworkPlayer Requester, int ItemId, int Amount)
+        {
+            if (!IsServer || !IsSpawned || Requester == null || Requester.bIsDead || Catalog == null)
+            {
+                return false;
+            }
+
+            if (!TryGetItem(ItemId, out ItemData Item) || !Item.bDroppable)
+            {
+                return false;
+            }
+
+            ItemDropRulesData Rules = Catalog.Drop;
+            if (Rules == null)
+            {
+                Debug.LogError("[PartyInventory] DA_ItemCatalog에 ItemDropRulesData(DA_ItemDropRules)가 연결돼 있지 않아 드롭할 수 없습니다.", this);
+                return false;
+            }
+
+            int Allowed = InventoryRules.ResolveDropAmount(GetCount(ItemId), CountEquipHolders(ItemId), Item.bEquippable, Amount);
+            if (Allowed <= 0)
+            {
+                return false;
+            }
+
+            Vector3 Position = ItemDropSpawner.ComputeDropPosition(Requester.transform, Rules.Config);
+            NetworkObject Spawned = ItemDropSpawner.Spawn(Item, Allowed, Position, Rules.Config, Time.time);
+            if (Spawned == null)
+            {
+                return false;
+            }
+
+            if (!ServerTryConsume(ItemId, Allowed))
+            {
+                Spawned.Despawn(true); // 차감 실패(이론상 없음): 복제를 막기 위해 방금 만든 월드 아이템을 되돌린다
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>[2026-11-09 추가] 이 장비를 지금 장착 중인 (스폰된) 플레이어 수. 플레이어는 최대 2명이라 순회 비용은 없다.</summary>
+        private int CountEquipHolders(int ItemId)
+        {
+            if (NetworkManager == null || NetworkManager.SpawnManager == null)
+            {
+                return 0;
+            }
+
+            int Holders = 0;
+            IReadOnlyList<NetworkObject> Players = NetworkManager.SpawnManager.PlayerObjects;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                NetworkObject Candidate = Players[I];
+                if (Candidate != null && Candidate.TryGetComponent(out NetworkPlayer Player) && Player.IsSpawned && Player.EquippedItemId == ItemId)
+                {
+                    Holders++;
+                }
+            }
+
+            return Holders;
+        }
+
+        /// <summary>
         /// 부활·전멸 재시작 리필: 소모품(회복약)을 최대 중첩으로 "설정"한다 (DEC-018 ③). 더하기가 아니라서 여러 번 불려도 결과가 같고,
         /// 값이 같으면 쓰지 않으므로 중복 호출이 동기화를 낭비하지 않는다.
         /// </summary>

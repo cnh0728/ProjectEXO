@@ -27,6 +27,9 @@ namespace ProjectEXO.Combat.Data
         public bool bUsable = false;
         [Tooltip("사용 시 회복하는 HP [임시]. 회복약 기본 40 — 이 값이 유일한 출처다 (DefaultConsumableHeal 50은 폐기).")]
         public float HealAmount = 0f;
+        // [2026-11-09 추가] 인벤토리 드롭: 이 아이템을 월드에 떨굴 때 스폰할 프리팹 (NetworkObject + WorldItem이 붙은 PF_Item_*). 비어 있으면 드롭 불가.
+        [Tooltip("드롭 시 스폰할 월드 아이템 프리팹 (PF_Item_*, NetworkObject + WorldItem + NetworkWorldItem, DefaultNetworkPrefabs에 등록). 비어 있으면 드롭할 수 없다.")]
+        public GameObject DropPrefab;
         // [2026-11-08 변경] DEC-054: 장비 점유는 플래그가 아니라 보유 수량(MaxStack 2 = 두 명이 하나씩)으로 정한다. bExclusiveEquip 필드(DEC-053) 제거.
     }
 }

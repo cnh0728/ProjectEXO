@@ -32,6 +32,25 @@ namespace ProjectEXO.Networking
         private bool bSelected;
         private bool bHovering;
         private Action<int> Clicked;
+        // [2026-11-09 추가] 드래그 중 원래 슬롯을 반투명하게 보이는 상태. 다시 그려도(Bind) 유지된다.
+        private float BaseAlpha = 1f;
+        private bool bDragDim;
+        private const float DragDimFactor = 0.4f;
+
+        /// <summary>[2026-11-09 추가] 드래그 중 원래 슬롯 반투명 on/off.</summary>
+        public void SetDragDim(bool bDim)
+        {
+            bDragDim = bDim;
+            ApplyAlpha();
+        }
+
+        private void ApplyAlpha()
+        {
+            if (Group != null)
+            {
+                Group.alpha = BaseAlpha * (bDragDim ? DragDimFactor : 1f);
+            }
+        }
 
         /// <summary>이 칸이 가리키는 아이템 ID (빈 칸이면 0).</summary>
         public int ItemId => BoundItemId;
@@ -56,7 +75,8 @@ namespace ProjectEXO.Networking
         {
             BoundItemId = 0;
             bSelected = false;
-            if (Group != null) Group.alpha = 1f;
+            BaseAlpha = 1f;
+            ApplyAlpha();
             SetIcon(null, string.Empty);
             SetText(CountText, string.Empty);
             if (EquippedMarker != null) EquippedMarker.SetActive(false);
@@ -75,10 +95,8 @@ namespace ProjectEXO.Networking
 
             BoundItemId = Info.Item.Id;
             bSelected = bInSelected;
-            if (Group != null)
-            {
-                Group.alpha = Info.bOwned ? 1f : Theme.UnownedAlpha;
-            }
+            BaseAlpha = Info.bOwned ? 1f : Theme.UnownedAlpha;
+            ApplyAlpha();
 
             string Initial = string.IsNullOrEmpty(Info.Item.DisplayName) ? "?" : Info.Item.DisplayName.Substring(0, 1);
             SetIcon(Info.Item.Icon, Initial);

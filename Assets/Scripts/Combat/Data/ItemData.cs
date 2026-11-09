@@ -24,6 +24,10 @@ namespace ProjectEXO.Combat.Data
         public int MaxStack => Values.MaxStack;
         public bool bUsable => Values.bUsable;
         public float HealAmount => Values.HealAmount;
+        /// <summary>[2026-11-09 추가] 드롭 시 스폰할 월드 아이템 프리팹.</summary>
+        public GameObject DropPrefab => Values.DropPrefab;
+        /// <summary>[2026-11-09 추가] 드롭 가능한 아이템인가: 프리팹이 있어야 하고 재화(화면에 없음)는 제외한다.</summary>
+        public bool bDroppable => Values.DropPrefab != null && Values.Kind != EItemKind.Currency;
         /// <summary>장비(무기)는 소유 여부만 의미가 있고 사용·소비하지 않는다.</summary>
         public bool bEquippable => Values.Kind == EItemKind.Equipment;
 

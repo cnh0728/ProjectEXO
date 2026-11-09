@@ -134,6 +134,27 @@ namespace ProjectEXO.Combat.Core
             return Capacity <= 0 || CurrentKinds < Capacity;
         }
 
+        /// <summary>
+        /// [2026-11-09 추가] 드롭 가능 수량 (인벤토리 아이템 드롭). 물약 등 일반 아이템은 보유 수량 전부가 후보이고,
+        /// 장비는 누군가 장착 중인 개수를 뺀 나머지만 드롭할 수 있다 (<c>보유 − 장착 중</c>). 장착 해제는 하지 않으므로 장착 중인 무기는 0개가 되지 않는다.
+        /// 요청 수량(<paramref name="Requested"/>)이 후보보다 크면 후보로 줄인다 (나중에 "전량 드롭"을 붙이는 자리). 드롭 불가면 0.
+        /// </summary>
+        public static int ResolveDropAmount(int Owned, int EquippedHolders, bool bEquippable, int Requested)
+        {
+            if (Owned <= 0 || Requested <= 0)
+            {
+                return 0;
+            }
+
+            int Available = bEquippable ? Owned - (EquippedHolders < 0 ? 0 : EquippedHolders) : Owned;
+            if (Available <= 0)
+            {
+                return 0;
+            }
+
+            return Requested < Available ? Requested : Available;
+        }
+
         /// <summary>회복약 적용 후 HP. 최대 HP를 넘지 않고, 음수 회복량은 0으로 본다. (HP가 가득이어도 소비되는 기존 규칙은 호출자가 유지한다.)</summary>
         public static float ApplyHeal(float Health, float MaxHealth, float HealAmount)
         {

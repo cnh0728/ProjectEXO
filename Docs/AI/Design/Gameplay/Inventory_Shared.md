@@ -2,7 +2,7 @@
 id: DESIGN-GAMEPLAY-INV-001
 area: gameplay / networking / ui
 type: feature
-status: implemented (2026-11-04) — 컴파일 Error 0, EditMode 150/150 PASS, Play 1인 호스트 PASS. 2인(MPPM)·이어하기 복원·해상도 검수 NOT RUN (§14). **§21 섹션 재구성(2026-11-08, DEC-052)·§21.7 장비 점유(DEC-053): 컴파일 Error 0, EditMode 249/249 PASS, 편집 모드 렌더 PASS, Play 1인 PASS, 2인 NOT RUN**
+status: implemented (2026-11-04) — 컴파일 Error 0, EditMode 150/150 PASS, Play 1인 호스트 PASS. 2인(MPPM)·이어하기 복원·해상도 검수 NOT RUN (§14). **§21 섹션 재구성(2026-11-08, DEC-052)·§21.7 장비 점유(DEC-053): 컴파일 Error 0, EditMode 249/249 PASS, 편집 모드 렌더 PASS, Play 1인 PASS, 2인 PASS(개발자 직접)**
 owner: unassigned
 related_code:
   - Assets/Scripts/Networking/NetworkPlayer.cs
@@ -462,7 +462,70 @@ Player 2 재시작(최신 코드) → Play → `clients=2`, 적 AI 끔. 활 1개
 
 남은 미검증: 두 클라이언트의 같은 틱 동시 요청(호스트 처리 순서 의존, 2개 에디터로 재현 불가), 접속 종료 후 점유 해제, 사망 중 점유(미정).
 
+## 22. 아이템 드롭 (2026-11-09, DEC-055) — 구현됨, 컴파일 Error 0, EditMode 274/274 PASS, Play 1인 PASS, 2인 PASS(개발자 직접)
+인벤토리 칸을 좌클릭 드래그해 패널 밖에 놓으면 그 아이템을 **1개** 월드에 떨군다 (수량 인자는 열어 둠 — 절반·전량 드롭은 수량만 바꿔 붙인다).
+
+### 22.1 구조 (구현된 사실)
+| 계층 | 파일 | 역할 |
+|---|---|---|
+| Core | `Combat/Core/InventoryRules.cs` `ResolveDropAmount` | 드롭 가능 수량 = 일반 아이템은 보유 수량, 장비는 **보유 − 장착 중**. 0이면 드롭 불가. 요청이 많으면 가능 수량으로 줄임 |
+| Data | `FItemConfig.DropPrefab`, `ItemData.DropPrefab/bDroppable` | 프리팹이 있고 재화가 아니면 드롭 가능 (DropPrefab 없음 = 드롭 불가) |
+| Data | `FItemDropConfig`, `ItemDropRulesData` → `Assets/Data/Items/DA_ItemDropRules.asset` | 앞 거리 1~1.5m, 랜덤 반지름 0.3, 지면 위 0.7, 벽 검사·겹침 간격·쿨다운 1.5초. `DA_ItemCatalog.DropRules`가 참조 (씬 수정 없음) |
+| Gameplay | `WorldItem.SetAmount/BlockPickupUntil/CanBePickedUp/RefreshBasePosition` | 드롭 수량·줍기 쿨다운 (네트워크를 모름) |
+| Networking | `NetworkPlayer.RequestDropItem` → `DropItemRpc`(SendTo.Server, 소유자만) | 클라이언트는 **아이템 ID·수량만** 보낸다 (위치·차감은 호스트) |
+| Networking | `PartyInventory.ServerTryDrop` | 호스트 검증(생존·카탈로그·DropPrefab·장착 중 개수) → `ItemDropSpawner`로 위치 계산·스폰 → `ServerTryConsume`. 스폰 실패 시 수량 불변, 차감 실패 시 스폰 취소(복제 방지) |
+| Networking | `ItemDropSpawner` | 플레이어 앞 위치 + 벽 검사(막히면 벽 앞) + 지면 레이캐스트 + 겹치면 바깥으로 벌림. 지면·벽 검사는 NetworkObject·트리거 무시(모든 오브젝트가 Default 레이어라 레이어로 구분 불가). 허공이면 플레이어 발밑 |
+| Networking | `NetworkWorldItem` | 쿨다운 동안 자동 흡수·E 줍기 거부, 스폰 시 흔들림 기준 위치 재설정 |
+| Networking | `InventoryAccess.DropItem(itemId, amount)` | UI의 단일 진입점. `FInventorySlotInfo.DroppableCount/bCanDrop` |
+| UI | `InventoryDragSource`(코드로 붙는 어댑터), `InventoryView.Begin/Update/End/CancelItemDrag` | 고스트(최상위 Canvas 마지막 자식, 레이캐스트 차단 없음), 원래 칸 반투명(`SetDragDim`), `DropBoundary`(슬롯+상세 패널 영역, 프리팹의 빈 RectTransform) 밖이면 드롭 |
+| UI | `LocalUiFocus.bItemDragging/RequestCancelItemDrag`, `NetworkPlayer.Update` | 드래그 중 Esc = 드래그만 취소 (인벤토리는 닫히지 않음) |
+
+### 22.2 요청서와 다른 점
+- `DropItem(slotIndex, …)`이 아니라 `DropItem(itemId, amount)`: 공유 인벤토리는 칸 번호 없이 ID·수량으로 보관한다.
+- 칸 이동 기능이 없어 인벤토리 안에 놓으면 원위치. 우클릭 취소는 이번 범위에서 뺐다(Esc만).
+- `PF_Item_Sword` 신규(`PF_Item_Potion` 복제 + `SM_Sword_DualBlade.fbx` 모델 자식 + `DA_Item_Sword` 연결, 임시 눕힘 각도). `PF_Item_Bow`는 기존 것 사용. 두 프리팹 모두 `DefaultNetworkPrefabs`에 있음(NGO 자동 등록 확인).
+- 호스트 장착 검증(`ServerValidateEquip`·`RevertEquipRpc`)은 건드리지 않았다. 장착 중인 개수는 드롭하지 않으므로 평소에는 발동하지 않는다.
+
+### 22.3 체크포인트와의 상호작용 (코드 확인, 구현 아님)
+- 월드에 놓인 드롭 아이템은 저장하지 않는다 (범위 밖). 스냅샷은 `PartyInventory`의 **비소모품 수량**(엽전·검·활)만 저장하고 물약은 저장하지 않는다 (`ServerCollectSnapshot`).
+- **같은 세션 안의 재시작(전멸·부활)**: 월드 아이템은 그대로 남고 인벤토리 비소모품도 그대로 → 장비 복제·소실 없음. 물약은 재시작마다 최대(5)로 리필되고 바닥의 물약이 남으므로 **쓴 뒤 바닥 물약을 주우면 리필 위에 1개가 더 생긴다** (최대 5 상한은 유지).
+- **저장 후 새 세션 이어하기**: 드롭 시점 인벤토리(드롭 후 수량)가 저장되고 바닥 아이템은 사라진다. 씬을 다시 불러오므로 **씬에 원래 있던 월드 아이템은 다시 생긴다**. 활: 드롭한 활은 저장에 없고 씬의 활이 다시 놓이므로 사라지지 않는다(다시 주울 수 있음). **검은 `StartingItemCount`(2)까지 시작 아이템으로 항상 보장되므로** 드롭한 검이 이어하기에서 인벤토리에 복원된다(드롭한 개수가 사라지지 않고 오히려 원상복구). 물약은 이어하기 시 리필.
+- 즉 "복제"는 물약(리필 + 바닥)과 검(시작 아이템 보장) 두 경우에서 생길 수 있고, "소실"은 씬에서 주운 장비 중 저장 이후 드롭한 것이 이어하기에서 바닥에 없는 경우다. 월드 아이템 저장·정리는 별도 결정이 필요하다 (§22.5).
+
+### 22.4 검증
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| Unity 컴파일 | PASS | 신규 Error 0 (기존 CS0618 경고 3건은 이번 변경과 무관) |
+| EditMode 전체 | PASS | 274/274 — 신규 `ResolveDropAmount` 13 케이스, `RealAssets_DropPrefabs_AreConsistent`(드롭 프리팹·ItemAsset·NetworkObject·재화 제외), 프리팹 Missing 참조 검사 |
+| 신규 프리팹 점검 (MCP) | PASS | `PF_Item_Sword/Bow/Potion`: NetworkObject·NetworkWorldItem·WorldItem 존재, ItemAsset 연결, Missing 스크립트 0, 깨진 참조 0, 트리거 콜라이더, `DefaultNetworkPrefabs` 등록 |
+| Play 1인 호스트 (2026-11-09, 개발자 승인 "AI가 1인 실행", 1회 진입, `LV_DEV_Gyeongbokgung`) | **PASS** (아래) | 입력은 EventSystem `ExecuteEvents`로 begin/drag/endDrag 주입, 호스트 경로는 `DropItem`/`RequestPickupRpc` 호출. 적 오브젝트는 사망 방지를 위해 Play 중 비활성화 |
+| Play 2인(MPPM): 호스트·게스트 가시성, 게스트 드롭·줍기, 장비 규칙, 취소 동작 (§22.6 체크리스트 1~6) | **PASS** (개발자 직접 테스트 2026-11-09, "문제없음") | 개발자 보고. 세부 수치·로그는 받지 못함. 같은 틱 동시 요청은 재현 불가라 미검증 |
+| 실제 마우스 드래그(물리 입력)·고스트 시각 확인·해상도별 영역 | **NOT RUN** | 이벤트 주입으로 로직만 검증 |
+
+**Play 1인 상세 (기대값 일치):**
+- 쌍검 2개(1개 장착): UI 정보 `droppable=1` → `DropItem(10,1)` 성공, 검 2→1, 월드 아이템 +1(수량 1, 플레이어 앞 약 1.6m, 지면 위). 장착 중인 마지막 1개는 `ServerTryDrop` 거부, 카드 드래그 시작 불가(`bCanDrop=false`).
+- 쿨다운: 드롭 직후 `CanBePickedUp=false`, 그 상태의 `RequestPickupRpc`는 수량 불변. 쿨다운 후 줍기 → 검 1→2, 월드 아이템 사라짐.
+- 미장착 활 드롭(1→0)·물약 드롭(5→4) 성공, 서로 겹치면 바깥으로 벌어져 앞 1.5~2.4m 범위에 놓임. 쿨다운 후 전부 줍기 → 검 2·활 1·물약 5 복구 (물약은 최대 5라 두 번째 월드 물약은 남음).
+- UI: 물약 행 드래그 시작 시 고스트 생성·원래 칸 알파 0.4, 패널 안에 놓기 → 변화 없음(알파 1 복귀), Esc(`RequestCancelItemDrag`) → 고스트 제거·인벤토리 열린 채 유지, 이후 마우스를 놓아도 드롭 없음, 빈 칸 드래그 시작 거부, 패널 밖에 놓기 → 물약 5→4. 고스트는 프레임 끝에 제거됨(`Destroy`).
+- 사망 중 드롭: 요청자 사망 시 거부 확인(테스트 중 우연히 사망해 확인됨, 물약은 부활 리필로 5).
+- 종료: 콘솔 Error 0, 씬 dirty 0. 경고는 기존 한글 폰트 줄임표(`KR_Sans SDF`) 안내만.
+
+### 22.5 미해결 위험
+- 드롭 아이템 영속화(이어하기) 없음 — §22.3. 재시작 시 바닥 아이템 정리·저장 여부는 개발자 결정.
+- 동시성: 파트너가 같은 순간 장착해 보유 수량을 넘기면 기존 호스트 되돌림이 파트너를 슬롯 0으로 돌린다 (무기 0개 상태는 생기지 않음). 2인 동시 재현은 NOT RUN.
+- 드롭 위치는 호스트 기준 지면·벽 검사라 지형 콜라이더가 없는 곳에서는 플레이어 발밑에 놓인다. `Gyeongbokgung` 씬의 실제 지면 검사는 Play에서 확인해야 한다.
+- 동료가 죽은 상태의 드롭, 인벤토리를 연 채 사망하는 경우는 미검증(호스트가 사망한 요청자를 거부한다).
+
+### 22.6 Play 체크리스트 (개발자 직접 또는 승인 후 AI)
+1. 물약 0→줍기→`I`→물약 행을 드래그해 패널 밖(좌측/아래 빈 곳)에 놓기 → 플레이어 앞 1~1.5m에 물약, 수량 −1.
+2. 1.5초 안에는 줍기 불가, 이후 E → 수량 복구.
+3. 쌍검 2개 중 1개만 장착(다른 1개는 미장착) → 쌍검 드롭 가능(수량 1). 둘 다 장착 → 카드를 드래그해도 고스트가 뜨지 않음.
+4. 미장착 활 드롭 가능, 다시 줍기 → 복구.
+5. 빈 칸 드래그 무시, 패널 안에 놓기·Esc → 아무 일 없음(Esc 시 인벤토리는 닫히지 않음).
+6. 2인: 호스트가 드롭 → 게스트 화면에도 보임·게스트가 E로 줍기. 게스트가 드롭 → 호스트에도 보임.
+
 ## 변경 이력
+- 2026-11-09 (DEC-055, 개발자 지시): §22 인벤토리 아이템 드롭(드래그 1개). 컴파일 Error 0, EditMode 274/274 PASS, 프리팹 MCP 점검 PASS, Play 1인 PASS(개발자 승인 1회), 2인 NOT RUN.
 - 2026-11-09: §21.11 호스트 되돌림 수정분 2인 Play 재검증(승인 1회) 전부 PASS — 게스트·호스트 우회 기록 되돌림, 정상 경로 오탐 없음.
 - 2026-11-09: §21.10 2인 Play 검증(승인 1회) — 수량 기준 잠금·UI·활 2개·사주 탭 PASS, 호스트 되돌림 FAIL → `IsEquipOverOccupied`로 수정(EditMode 260/260 PASS, Play 재검증 NOT RUN).
 - 2026-11-08 (DEC-054, 회의 결정): §21.9 장비 점유를 수량 기준으로 변경(장비 MaxStack 2, 쌍검 2개 시작, 배타 플래그 삭제), 인벤토리 설명조 문구 제거. 컴파일 Error 0, EditMode **255/255** PASS, 편집 모드 렌더 PASS(`inv_round5.png`, 섹션 묶음 486/492, 배지가 카드 안), 씬 dirty 0.

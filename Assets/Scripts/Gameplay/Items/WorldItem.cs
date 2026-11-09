@@ -33,6 +33,33 @@ namespace ProjectEXO.Gameplay
         public bool bAutoAbsorb => ItemAsset != null && ItemAsset.Kind == EItemKind.Currency;
         public float InteractRadius => bAutoAbsorb ? AbsorbRadius : PickupRadius;
 
+        // [2026-11-09 추가] 인벤토리 드롭: 드롭 직후 줍기·자동 획득을 막는 시각(초, 호출자가 넘기는 시간 기준). 호스트만 쓴다.
+        private float PickupBlockedUntil;
+
+        /// <summary>[2026-11-09 추가] 드롭으로 만든 월드 아이템의 수량을 정한다 (호스트가 스폰 직전에 부른다).</summary>
+        public void SetAmount(int InAmount)
+        {
+            Amount = InAmount < 1 ? 1 : InAmount;
+        }
+
+        /// <summary>[2026-11-09 추가] 흔들림 기준 위치를 지금 위치로 다시 잡는다 (네트워크로 스폰된 드롭 아이템이 스폰 위치를 받은 뒤 부른다).</summary>
+        public void RefreshBasePosition()
+        {
+            BasePosition = transform.position;
+        }
+
+        /// <summary>[2026-11-09 추가] 이 시각(<paramref name="Now"/> 기준 초)까지 줍기를 막는다.</summary>
+        public void BlockPickupUntil(float Until)
+        {
+            PickupBlockedUntil = Until;
+        }
+
+        /// <summary>[2026-11-09 추가] 드롭 직후 쿨다운이 지났는가.</summary>
+        public bool CanBePickedUp(float Now)
+        {
+            return Now >= PickupBlockedUntil;
+        }
+
         private void Awake()
         {
             BasePosition = transform.position;

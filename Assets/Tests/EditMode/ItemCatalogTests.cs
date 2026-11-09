@@ -132,6 +132,38 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Equipment, Is.GreaterThanOrEqualTo(2), "쌍검·활");
         }
 
+        // ---- [2026-11-09 추가] 아이템 드롭 데이터 ↔ 프리팹 어긋남 검사 (DEC-027) ----
+
+        [Test]
+        public void RealAssets_DropPrefabs_AreConsistent()
+        {
+            ItemCatalogData Catalog = Load<ItemCatalogData>("DA_ItemCatalog");
+            Assert.That(Catalog.Drop, Is.Not.Null, "DA_ItemCatalog에 DA_ItemDropRules가 연결돼 있어야 드롭할 수 있다");
+            ProjectEXO.Combat.Data.FItemDropConfig Rules = Catalog.Drop.Config;
+            Assert.That(Rules.ForwardMin, Is.GreaterThan(0f));
+            Assert.That(Rules.ForwardMax, Is.GreaterThanOrEqualTo(Rules.ForwardMin));
+            Assert.That(Rules.PickupDelaySeconds, Is.GreaterThan(0f), "드롭 직후 자동 획득 쿨다운");
+
+            foreach (ItemData Item in Catalog.Items)
+            {
+                if (Item == null) continue;
+                if (Item.Kind == EItemKind.Currency)
+                {
+                    Assert.That(Item.bDroppable, Is.False, $"'{Item.name}' 재화는 드롭 대상이 아니다");
+                    continue;
+                }
+
+                // 물약·검·활은 모두 드롭 프리팹이 있어야 한다. 프리팹은 이 아이템을 가리키는 WorldItem + NetworkObject를 가져야 한다
+                Assert.That(Item.DropPrefab, Is.Not.Null, $"'{Item.name}'에 DropPrefab이 없다 (드롭 불가)");
+                Assert.That(Item.DropPrefab.GetComponent<Unity.Netcode.NetworkObject>(), Is.Not.Null, $"'{Item.DropPrefab.name}'에 NetworkObject 없음");
+                ProjectEXO.Networking.NetworkWorldItem Network = Item.DropPrefab.GetComponent<ProjectEXO.Networking.NetworkWorldItem>();
+                Assert.That(Network, Is.Not.Null, $"'{Item.DropPrefab.name}'에 NetworkWorldItem 없음");
+                ProjectEXO.Gameplay.WorldItem World = Item.DropPrefab.GetComponent<ProjectEXO.Gameplay.WorldItem>();
+                Assert.That(World, Is.Not.Null, $"'{Item.DropPrefab.name}'에 WorldItem 없음");
+                Assert.That(World.Item, Is.SameAs(Item), $"'{Item.DropPrefab.name}'의 ItemAsset이 '{Item.name}'과 다르다 (주우면 다른 아이템이 들어간다)");
+            }
+        }
+
         [Test]
         public void RealCatalog_IsValid_AndContainsEveryItemAsset()
         {

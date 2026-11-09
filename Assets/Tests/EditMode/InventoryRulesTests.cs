@@ -205,6 +205,26 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(InventoryRules.CanAddLootKind(Kinds, Capacity), Is.EqualTo(bExpected));
         }
 
+        // ---- [2026-11-09 추가] 아이템 드롭 수량 규칙 (보유 − 장착 중, 장착 해제 없음) ----
+
+        [TestCase(5, 0, false, 1, 1)]   // 물약 5개 → 1개 드롭
+        [TestCase(1, 0, false, 1, 1)]   // 마지막 1개 → 슬롯이 비워진다
+        [TestCase(0, 0, false, 1, 0)]   // 없는 아이템
+        [TestCase(5, 0, false, 99, 5)]  // 요청이 많으면 보유 수량으로 줄인다 (전량 드롭 자리)
+        [TestCase(5, 0, false, 0, 0)]   // 요청 0
+        [TestCase(2, 1, true, 1, 1)]    // 쌍검 2개 중 1개만 장착 → 미장착 1개 드롭 가능
+        [TestCase(2, 2, true, 1, 0)]    // 쌍검 2개 모두 장착 → 드롭 불가
+        [TestCase(1, 1, true, 1, 0)]    // 하나뿐인 장착 무기 → 드롭 불가 (무기가 0개가 되지 않는다)
+        [TestCase(1, 0, true, 1, 1)]    // 미장착 활 1개 → 드롭 가능
+        [TestCase(2, 0, true, 2, 2)]    // 미장착 장비 전량
+        [TestCase(2, 1, true, 2, 1)]    // 장착 중 1개는 빼고 1개만
+        [TestCase(2, 5, true, 1, 0)]    // 장착자 수가 보유보다 많아도(되돌림 대기 중) 음수 없이 0
+        [TestCase(2, -1, true, 1, 1)]   // 음수 장착자 수는 0으로 본다
+        public void ResolveDropAmount_ProtectsEquippedCopies(int Owned, int Holders, bool bEquippable, int Requested, int Expected)
+        {
+            Assert.That(InventoryRules.ResolveDropAmount(Owned, Holders, bEquippable, Requested), Is.EqualTo(Expected));
+        }
+
         [Test]
         public void WellKnownItemIds_AreStable()
         {
