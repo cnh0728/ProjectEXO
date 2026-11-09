@@ -32,6 +32,7 @@
 | 코드 구조 | `Assets/Scripts/{Combat/Core, Combat/Data, Gameplay/{Player,Combat,Enemy,Camera}, Networking, Networking/Hud, Session, Save}`, `Assets/Tests/EditMode`, asmdef 접두사 `ProjectEXO`. 아트는 `Assets/Art/Characters/Hero`. `Networking/Hud`는 1차 전투 HUD(uGUI+TMP, 2026-11-02, DEC-021) | `Design/Architecture/InitialSetup_Handoff.md` §5, `Design/UI/Combat_HUD.md` |
 | 전투 스파이크 | `PF_Player`(Humanoid SK_Hero) + `PF_Enemy`(호스트 소유). 조작(DEC-010): LMB 탭 일반/홀드 강공격·활, RMB 패링, Shift 회피, T 락온(캐릭터 방향 고정), 1/2 무기, E 줍기, R 사용(재화 자동 흡수, 장비 줍기로 슬롯 해금). 장비 시스템(손 소켓+무기 프리팹), 한조식 투사체, 락온 시야각·사망 시 자동 전환, 검 궤적 판정, 공격자/피해자 클라이언트 판정 → 호스트 피해 반영. 클립은 SwordSlash 1개(VARCO 다운로드 대기). 1차 1인 스모크 PASS, DEC-010 개정분·2인은 NOT RUN | `Design/Gameplay/Combat_Spike.md` |
 | 네트워크 스파이크 | `LV_NetSpike` 씬 + `PF_Player`. 세션(UGS Relay/Direct) → 2명 게이트 → 소유자 권한 이동·애니메이션 동기화. 1인 스모크 PASS, 2인 Multiplayer Play Mode PASS(개발자 수행, 2026-10-30) | `Design/Networking/NetSpike_SessionMovement.md` |
+| 정식 게임 흐름 | `LV_MainMenu`(빌드 0: 설정·로비·로딩·엔딩 UI, NetworkManager, `GameFlowController`) → 호스트가 NGO 씬 관리로 `LV_Game_Gyeongbokgung`(LV_DEV 사본, NetworkManager 없음) 로드 → `LevelEndTrigger`로 엔딩 → 메인 복귀. 세션은 기존 UGS Relay/Direct. 컴파일·EditMode PASS, Play NOT RUN (2026-11-08, DEC-057) | `Design/UI/Game_Flow.md` |
 | 네이밍 | `NAMING_CONVENTION.md` approved (Unreal 스타일) | DEC-008 |
 
 ## 아직 확인해야 할 항목

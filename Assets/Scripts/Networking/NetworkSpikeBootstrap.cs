@@ -13,13 +13,7 @@ namespace ProjectEXO.Networking
     /// </summary>
     public sealed class NetworkSpikeBootstrap : MonoBehaviour
     {
-        public enum ESessionBackend : byte
-        {
-            /// <summary>UnityTransport 직접 연결. Multiplayer Play Mode / LAN 검증용.</summary>
-            Direct = 0,
-            /// <summary>Unity Multiplayer Services + Relay. 출시 경로. UGS 프로젝트 연결 필요.</summary>
-            UnityGamingServices = 1
-        }
+        // [2026-11-08 변경] ESessionBackend는 Networking/ESessionBackend.cs로 이동 (GameFlowController와 공유)
 
         [SerializeField] private NetworkManager Manager;
         [SerializeField] private ESessionBackend Backend = ESessionBackend.Direct;
