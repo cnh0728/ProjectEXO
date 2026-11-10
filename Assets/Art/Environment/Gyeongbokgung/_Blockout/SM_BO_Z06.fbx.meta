@@ -3,7 +3,12 @@ guid: 2409b4489c074fe4392df53bc14ab521
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Jeondol
+    second: {fileID: 2100000, guid: c21b53048e3782446921c1000ecac90e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

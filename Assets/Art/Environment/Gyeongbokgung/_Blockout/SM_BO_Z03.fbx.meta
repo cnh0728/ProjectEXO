@@ -7,8 +7,198 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MI_KHL_AngelRafter
+    second: {fileID: 2100000, guid: c27f9112234db2f46972c687a717adad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Buyeon
+    second: {fileID: 2100000, guid: 58c4eb7e1d9fb1d4db8f6f9d0c3f5d4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Ceiling
+    second: {fileID: 2100000, guid: 1f3a51299684b38479ab69e666bfe41c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Changbang01A
+    second: {fileID: 2100000, guid: 5d666127dde896e4891b4158fda385ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Changbang01B
+    second: {fileID: 2100000, guid: 31e5dabd73ae1a049acc97353e7227c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Doorpaper01A
+    second: {fileID: 2100000, guid: ac6b99ae71761324bb3666df7193cac8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Floor01A
+    second: {fileID: 2100000, guid: 7265e80809f2a394e8de12b314410c26, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Floor02A
+    second: {fileID: 2100000, guid: 3bf622e8f8b987e4b9564d5e106d6d02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Gable
+    second: {fileID: 2100000, guid: 2a4e6ab8acd4e944384ebd7334ae0ac2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Giwa01A
+    second: {fileID: 2100000, guid: aca72210cf32b284d98a5d16246b22d5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Giwa02A
+    second: {fileID: 2100000, guid: 1e05753620da12741a349dc95430cc36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Gongpoes
+    second: {fileID: 2100000, guid: 99ca3770a05dcd34fbd880c3fa4436cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Green_wood
+    second: {fileID: 2100000, guid: b5167125817d54145a409d6c0231e504, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Greenwoo01A
+    second: {fileID: 2100000, guid: 07037e07f6c4af14ba46ea9c9281f02b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Land01A
+    second: {fileID: 2100000, guid: 1585507510366f045b9c056995eafe7a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Land02A
+    second: {fileID: 2100000, guid: 8651bd5f8f2b18749938cb853c67d864, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Metal
+    second: {fileID: 2100000, guid: 2efa664f21ef7fb499e6eb9f82674c98, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Pillar01A
+    second: {fileID: 2100000, guid: e6c93e3477c3665478184bb43638c66a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Redpillar
+    second: {fileID: 2100000, guid: 57e5c2b75764c824ba1c8752068c2e9c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Redwood
+    second: {fileID: 2100000, guid: 303af2e8a5990324cb1f0f5bd7dd2598, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Roof01A
+    second: {fileID: 2100000, guid: c9c4b0c436020044c8f9294ec1c31277, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Rooformament01A
+    second: {fileID: 2100000, guid: d49d80c82b225b94bba9f39d15822fc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Rooformament01B
+    second: {fileID: 2100000, guid: 4e27b25463b37d6468e3d842a1a6be00, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Rooformament01C
+    second: {fileID: 2100000, guid: b657988355b0f5d42b7dde83651a908f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Roofstone
+    second: {fileID: 2100000, guid: d7da8e533a4141e4c88276f0fa7b2bc4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Soro
+    second: {fileID: 2100000, guid: a64eea8ead87e8643a2fcf7cb2c9fe0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Stair
+    second: {fileID: 2100000, guid: 611ee4f24e3657b43a1b06054e96fd95, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Stela
+    second: {fileID: 2100000, guid: f970432b5c3daff4c87999b188640199, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Stone
+    second: {fileID: 2100000, guid: c40b4132ca652604595f5c84aeb856ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Wall
+    second: {fileID: 2100000, guid: 41e8fa1cd8ed26043804caa98571f9cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_WhiteWall01A
+    second: {fileID: 2100000, guid: b6c03e2f7d819b04583a9efd61b08551, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Windowframe
+    second: {fileID: 2100000, guid: 5cbf8002f5523a64ca34e799295d7980, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MI_KHL_Yeonhwadae
+    second: {fileID: 2100000, guid: 881f214a627b1ac40b72fcec1a45a94d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_LV_ForestSoil
     second: {fileID: 2100000, guid: b160a2aede2d5f0409c520dc6dcbe6fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_GateLeaf_Temp
+    second: {fileID: 2100000, guid: b09d639dfa6de0a49b913b956ef54f68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_GateWood_Temp
+    second: {fileID: 2100000, guid: a2f13828c74f33b47b9593c65f0a8625, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Masato
+    second: {fileID: 2100000, guid: cd1a0b535e2241c4f80c3c09453481f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_PineLeaf_Temp
+    second: {fileID: 2100000, guid: d4a49291d1a61d543ba078252c0ff259, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_PineTrunk_Temp
+    second: {fileID: 2100000, guid: 8103b9bca5e04a4409102abf24bf8e61, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -24,6 +214,66 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_LV_Wall
     second: {fileID: 2100000, guid: c72870ace667e4943ba6a6079c6072b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Blossom
+    second: {fileID: 2100000, guid: 094eb6d07e48b8d499673a1d1d9eec16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Bulb
+    second: {fileID: 2100000, guid: 2ce49045f4121924ead15e5cc3a01b78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Bush
+    second: {fileID: 2100000, guid: b29f6257fac592c42ad5d8ec8d6ff601, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_CherryBark
+    second: {fileID: 2100000, guid: 5164004f698ecc946ba857b33b2540ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Ivy
+    second: {fileID: 2100000, guid: 276ff13b5b644ca4fa0cc64c761bcb19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_LanternCap
+    second: {fileID: 2100000, guid: deb389d2c54953f4f91bca108e2c6614, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_LanternPaper
+    second: {fileID: 2100000, guid: a6820f98c4b44854e9592e5159e267f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Petal
+    second: {fileID: 2100000, guid: ee3c2b1f5f4c2cf408c050f6a4d94659, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Wire
+    second: {fileID: 2100000, guid: 19ddf5662d356ef4d984371fe7c534e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LV_Z03_Wood
+    second: {fileID: 2100000, guid: 51f048e6d6da505499b3d21f3ce86153, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Procedural eevee water
+    second: {fileID: 2100000, guid: 443e39f067e5d1347bbbd334bb731932, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Realistic Dynamic Ocean Water
+    second: {fileID: 2100000, guid: f01a3b5d23bc1804881f556991364e26, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

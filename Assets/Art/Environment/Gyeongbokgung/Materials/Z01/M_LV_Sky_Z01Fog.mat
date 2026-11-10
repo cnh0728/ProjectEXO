@@ -33,11 +33,11 @@ Material:
     - _Exposure: 1
     - _FogBottom: -0.02
     - _FogPower: 1
-    - _FogTop: 0.12
+    - _FogTop: 0.25
     - _Rotation: 0
     - _UseSceneFog: 1
     m_Colors:
     - _FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-    - _Tint: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+    - _Tint: {r: 0.42, g: 0.5, b: 0.52, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

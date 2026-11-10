@@ -90,7 +90,27 @@
 | `EXO/LV/SkyPanoramicFog` | 하늘 재질 | 360도 HDR 하늘 + 지평선 근처를 씬 포그 색으로 섞음 (Unity 포그는 하늘에 안 걸려서) |
 | `EXO/LV/GroundMaskBlend` | `Z01_Floor` (`M_LV_Bakseok_Z01Ruin`) | 박석 위에 흙 얼룩·물웅덩이·불탄 자국을 마스크로 섞음. 마스크는 월드 좌표 기준 |
 
+| `EXO/LV/WaterInteractive` | 경회루 연못 물 `SM_BO_Z03/Z03_Pond` (`Materials/Z03/M_LV_Z03_Water.mat`) | 반투명 물. 깊이 색·잔물결·하늘 반사 + **발자국(상호작용) 텍스처** 를 받아 물결·거품 |
+
 - `GroundMaskBlend`의 그림자·깊이·베이크 패스는 URP Lit 것을 그대로 씁니다. SRP Batcher 묶음에서는 빠집니다.
+
+### 물 셰이더 발자국 연결 (개발)
+
+| 값 | 내용 |
+|---|---|
+| `_InteractionTex` | 연못을 위에서 본 텍스처 (RenderTexture 권장, 256~512). **R = 물결 높이 0~1** (0 = 잔잔), **G = 거품 0~1** (선택). 퍼지는 물결을 시뮬레이션해서 써도 되고, 발자국 자리만 칠해도 됨 |
+| `_InteractionRect` | 텍스처가 덮는 월드 범위 (xMin, zMin, 가로, 세로). 경회루 연못: (-168.51, 28.31, 97.82, 108.21) |
+| `_InteractionStrength` | 물결 세기 (기본 1.5) |
+
+```
+var mat = pondRenderer.sharedMaterial;   // M_LV_Z03_Water
+mat.SetTexture("_InteractionTex", footprintRT);
+mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f));
+```
+
+- 텍스처가 비어 있으면 잔물결만 보입니다. 2026-11-10 시험 텍스처로 물결·거품이 나오는 것을 확인했습니다.
+- 물 표면 `Z03_Pond` 는 충돌 없음(물속으로 걸어 들어감), 바닥 `Z03_PondBed` 가 걷는 면입니다.
+- 지평선 바닥판 `BO_HorizonGround` 는 -5 m 로 내림 (전에는 -0.6 m 라 연못·금천 물을 덮고 있었음).
 - `Z01_Floor`의 재질은 FBX가 아니라 씬에서 바꿔 끼운 것입니다 (어도 연석과 같은 FBX 재질을 쓰기 때문).
 
 ---
