@@ -11,7 +11,9 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `_Blockout/` | 구역별 블록아웃 FBX (`SM_BO_Z01~Z06`, `SM_BO_Z01_Mood`). 최종 에셋 아님. 디테일 모델로 교체 예정 |
+| `_Blockout/` | 구역별 블록아웃 FBX (`SM_BO_Z01~Z06`). 최종 에셋 아님. 디테일 모델로 교체 예정 |
+| `_Blockout/Colliders/` | 문 충돌 대체 메시 (`COL_*`). 아래 3번 "임시 통로" 참고 |
+| `Tools/` | 에디터 전용 도구 (`ArtWalkCamera`, 아래 10번). 빌드에 안 들어감 |
 | `Models/Architecture/` | 전각, 문, 담장, 계단, 다리 |
 | `Models/Props/` | 등롱, 석물, 잔해, 소품 |
 | `Models/Foliage/` | 나무, 덤불, 덩굴 |
@@ -28,17 +30,19 @@
 
 | 씬 | 용도 |
 |---|---|
-| `Assets/Scenes/LV_ART_Gyeongbokgung.unity` | 전체 블록아웃 + Z01 라이팅·아트 확인용. 팀 요청으로 `Assets/Scenes/`에 둠 |
+| `Assets/Scenes/LV_ART_Gyeongbokgung.unity` | 전체 블록아웃 + Z01~Z06 라이팅·아트 확인용. 팀 요청으로 `Assets/Scenes/`에 둠. `LV_DEV_Gyeongbokgung`·`LV_Game_Gyeongbokgung`이 이 씬을 additive로 불러오므로 여기서 바꾸면 두 씬에도 그대로 보임 |
 | `Assets/Scenes/LV_ART_Gyeongbokgung/` | 위 씬의 라이트 베이크 결과 (LightingData, 라이트맵). 다시 베이크하면 덮어써짐 |
 
 ### 씬 구성 (Hierarchy)
 
 | 오브젝트 | 내용 |
 |---|---|
-| `BO_Gyeongbokgung` | 블록아웃 FBX 7개의 부모. **Rotation (0, 180, 0)**, 자식은 모두 위치·회전 0, 스케일 1 |
-| `BO_Z01_TempWalls` | Z01 임시 담장 4개 (Z03 담장 메쉬 복제). 행각 모델이 들어오면 삭제 |
+| `BO_Gyeongbokgung` | 블록아웃 FBX 6개(`SM_BO_Z01~Z06`)의 부모. **Rotation (0, 180, 0)**, 자식은 모두 위치·회전 0, 스케일 1 |
 | `BO_HorizonGround` | 지도 밖 3 km 바닥판 (포그에 묻혀 지평선을 채움). 콜라이더·그림자·베이크 없음 |
-| `LT_Z01` | Z01 조명: 달빛, 불빛 5개, 포스트 볼륨, 라이트 프로브 |
+| `LT_Z01` ~ `LT_Z06` | 구역별 조명. 라이트, 라이트 프로브(`Zxx_LightProbes`), 반사 프로브(`Zxx_CourtReflection`, `Z03_PondReflection`) |
+| `FX_Z01` ~ `FX_Z05` | 구역별 안개·연기·불티 파티클 (Z05 아래에 Z06 내부 붉은 안개 포함) |
+| `Z01_Mood_Volume` | 전역 포스트 볼륨 (prio 10) |
+| `Z01_Local_Volume`, `Z02~Z06_Mood_Volume` | 구역별 로컬 포스트 볼륨 (prio 11). 프로필은 `Settings/VP_LV_Zxx_*` |
 | `Main Camera` | Z01 스폰 기준 게임 카메라 (높이 31 m, 아래로 55도, 40 mm) |
 
 ### 좌표
@@ -53,31 +57,46 @@
 
 | 코드 | 구역 | 블록아웃 FBX | 상태 |
 |---|---|---|---|
-| Z01 | 광화문 마당 (스폰, 신목) | `SM_BO_Z01`, `SM_BO_Z01_Mood` | Unity 라이팅·재질 1차 완료. 행각은 임시 담장 |
-| Z02 | 흥례문 마당 (잡몹 1) | `SM_BO_Z02` | 블록아웃 + 협생문. 흥례문·행각 미포함 |
-| Z03 | 경회루 (미니보스 1) | `SM_BO_Z03` | 블록아웃 + 경회루. 경회루 원본 재질 미연결 |
-| Z04 | 수정전 일대 (잡몹 2) | `SM_BO_Z04` | 블록아웃만. 수정전 미포함 |
-| Z05 | 근정전 마당 (미니보스 2) | `SM_BO_Z05` | 블록아웃만. 행각·근정전 미포함 |
-| Z06 | 근정전 내부 (최종보스) | `SM_BO_Z06` | 내부 블록아웃 (대기 상태만) |
+| Z01 | 광화문 마당 (스폰, 신목) | `SM_BO_Z01` | 광화문·행각 포함. 라이팅·재질 완료 (2026-11-10 회색 톤으로 다시 잡음) |
+| Z02 | 흥례문 마당 (잡몹 1) | `SM_BO_Z02` | 흥례문·협생문·근정문·행각 포함. 라이팅·재질 완료 |
+| Z03 | 경회루 (미니보스 1) | `SM_BO_Z03` | 경회루 포함. 라이팅·재질·물 셰이더 완료 |
+| Z04 | 수정전 일대 (잡몹 2) | `SM_BO_Z04` | 수정전 포함. 라이팅·재질 완료 |
+| Z05 | 근정전 마당 (미니보스 2) | `SM_BO_Z05` | 근정전·행각 포함. 라이팅·재질 완료 |
+| Z06 | 근정전 내부 (최종보스) | `SM_BO_Z06` | 내부 블록아웃 (대기 상태만). 라이팅 완료 |
 
-- 행각·근정전·근정문·흥례문·수정전은 삼각형이 많아(합계 약 1,000만) 줄인 뒤 따로 넣을 예정입니다.
+- 2026-11-11 (cs:36) 기준입니다. 모든 구역이 아직 블록아웃 단계이고, 모델은 디테일 모델로 바뀔 수 있습니다.
+- **나무(Foliage) 에셋은 아직 배치하지 않았습니다.** 지금 보이는 나무·덤불은 블록아웃용입니다.
 - 노랑(볼륨)·주황노랑(체크포인트)·청록(세이프존) 상자는 게임플레이 표시용입니다. Unity에서 투명 트리거가 될 예정이라 에셋으로 바꾸지 않습니다. Z01에서는 렌더러만 꺼 두었습니다.
+
+### 임시 통로 (확인용, 2026-11-11)
+
+구역을 잇는 구간 중 문이 닫혀 있는 곳은 걸어서 이어지는지 확인하려고 **충돌을 임시로 없앴습니다.** 게임에서 막아야 하는 곳이면 개발에서 따로 막아야 합니다.
+
+| 문 | 바꾼 것 |
+|---|---|
+| 흥례문 (Z01 → Z02) | 충돌 메시를 문짝 없는 `_Blockout/Colliders/COL_HNM_Heungnyemun` 으로 교체 |
+| 근정문 (Z02 → Z05 쪽) | 충돌 메시를 문짝 없는 `_Blockout/Colliders/COL_GJM_Haenggak_South` 로 교체 |
+| 근정전 G05 (Z05 → Z06) | 문짝 `SM_LV_G05_Door_L/R` 을 안쪽으로 90도 열고, G05 차단 박스의 MeshCollider를 끔 |
+
+- 모두 씬 오버라이드입니다. 블록아웃 FBX를 다시 내보내도 씬에 남아 있는지 확인해야 합니다.
 
 ---
 
-## 4. Z01 라이팅
+## 4. 라이팅 (Z01~Z06)
 
 | 항목 | 위치 | 내용 |
 |---|---|---|
-| 라이트 베이크 설정 | `Settings/LS_LV_Z01_Blockout.lighting` | Baked Indirect (직접광은 실시간, 간접광만 베이크), Progressive GPU, 2 texel/m |
-| 포스트 볼륨 | `Settings/VP_LV_Z01_Mood.asset` | ACES, 노출 +0.35, 대비 +18, 채도 -25, 블룸, 비네트 |
-| 주변광·포그·하늘 지정 | 씬 (Lighting 창 → Environment) | 주변광 Flat, 포그 Linear 30~160 m |
+| 라이트 베이크 설정 | `Settings/LS_LV_Z01_Blockout.lighting` | Baked Indirect (직접광은 실시간, 간접광만 베이크), Progressive GPU, 2 texel/m. 씬 전체에 하나 |
+| 전역 포스트 볼륨 | `Settings/VP_LV_Z01_Mood.asset` | ACES, 노출 +0.35, 대비 +18, 채도 -25, 블룸, 비네트 |
+| 구역 포스트 볼륨 | `Settings/VP_LV_Z01_Local`, `VP_LV_Z02~Z06_Mood` | 구역마다 색 보정이 다름 (로컬 볼륨, prio 11) |
+| 주변광·포그·하늘 지정 | 씬 (Lighting 창 → Environment) | 주변광 Flat, 포그 Linear 8~105 m, 색 (0.24, 0.40, 0.44) |
 | 하늘 | `Materials/Z01/M_LV_Sky_Z01Fog.mat` | 블렌더에서 렌더한 360도 하늘 (`Textures/Z01/T_LV_Sky_Z01_4K.exr`) |
 
 ### 꼭 알아둘 것
 
-- **베이크 대상은 Z01만** 입니다 (`SM_BO_Z01`, 임시 담장 = 라이트맵, `SM_BO_Z01_Mood` = 라이트 프로브). Z02~Z06은 Static이 아니라 실시간 조명만 받습니다.
-- Z01의 정적 메쉬나 조명을 바꾸면 Lighting 창에서 **Generate Lighting** 을 다시 눌러야 합니다 (약 1분).
+- 2026-11-10에 **전 구역 라이팅을 넣고 라이트맵을 다시 구웠습니다.** Z01은 라이트맵, Z02~Z06은 라이트 프로브로 간접광을 받습니다 (블록아웃 렌더러 ContributeGI 켬, ReceiveGI = LightProbes).
+- 정적 메쉬나 조명을 바꾸면 Lighting 창에서 **Generate Lighting** 을 다시 눌러야 합니다. 결과는 `Assets/Scenes/LV_ART_Gyeongbokgung/` 에 덮어써집니다.
+- 포그·주변광은 씬 전체 설정이라 한 구역만 바꿀 수 없습니다. 구역별 차이는 로컬 볼륨과 안개 파티클로 냅니다.
 - 포그 색을 크게 바꾸면 하늘 지평선에 띠가 생깁니다. 하늘 텍스처의 지평선 색이 지금 포그 색 기준으로 렌더되어 있기 때문입니다. 레벨 아트에 알려 주세요.
 - 포그 강도는 Lighting 창 → Environment → Other Settings 의 Fog Start / End 로 조절합니다.
 
@@ -89,8 +108,8 @@
 |---|---|---|
 | `EXO/LV/SkyPanoramicFog` | 하늘 재질 | 360도 HDR 하늘 + 지평선 근처를 씬 포그 색으로 섞음 (Unity 포그는 하늘에 안 걸려서) |
 | `EXO/LV/GroundMaskBlend` | `Z01_Floor` (`M_LV_Bakseok_Z01Ruin`) | 박석 위에 흙 얼룩·물웅덩이·불탄 자국을 마스크로 섞음. 마스크는 월드 좌표 기준 |
-
-| `EXO/LV/WaterInteractive` | 경회루 연못 물 `SM_BO_Z03/Z03_Pond` (`Materials/Z03/M_LV_Z03_Water.mat`) | 반투명 물. 깊이 색·잔물결·하늘 반사 + **발자국(상호작용) 텍스처** 를 받아 물결·거품 |
+| `EXO/LV/WaterInteractive` | 경회루 연못 물 `SM_BO_Z03/Z03_Pond` (`Materials/Z03/M_LV_Z03_Water.mat`) | 반투명 물. 깊이 색·잔물결·굴절·바닥 물빛 무늬·하늘 반사·가장자리 거품 + **발자국(상호작용) 텍스처** 를 받아 물결·거품. 셰이더 그래프가 아니라 코드(HLSL). URP Depth·Opaque Texture 필요 |
+| `EXO/LV/GlowNoFog` | 불 헤일로, 광선 카드, Z05 하늘 빛, Z06 배경 | 씬 포그를 안 받는 발광 카드. 가산/알파, 빌보드, 거리·측면 페이드 |
 
 - `GroundMaskBlend`의 그림자·깊이·베이크 패스는 URP Lit 것을 그대로 씁니다. SRP Batcher 묶음에서는 빠집니다.
 
@@ -158,7 +177,7 @@ mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f)
 
 - 이용 조건: 자료 출처 표시는 반드시 **"국가유산청"** 으로 표기합니다.
 - 게임 크레딧, 트레일러·스크린샷 등 외부 공개물에 표기가 들어가야 합니다 (`Docs/AI/RISKS.md` R-002).
-- 해당 에셋: `_Blockout/SM_BO_Z01`(광화문 `SM_GHM_*`), `SM_BO_Z02`(협생문), `SM_BO_Z03`(경회루), `Textures/Gwanghwamun/`, `Materials/Gwanghwamun/`. 보류 중인 흥례문·행각·근정문·근정전·수정전도 같은 출처입니다.
+- 해당 에셋: `_Blockout/SM_BO_Z01`(광화문 `SM_GHM_*`), `SM_BO_Z02`(협생문), `SM_BO_Z03`(경회루), `Textures/Gwanghwamun/`, `Materials/Gwanghwamun/`. 2026-11-11 (cs:36)에 들어간 흥례문·행각·근정문·근정전·수정전(`SM_BO_Z02`, `SM_BO_Z04`, `SM_BO_Z05`)도 같은 출처입니다.
 
 ---
 
@@ -171,6 +190,23 @@ mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f)
 
 ---
 
+## 10. 걷기 확인 도구 (`Tools/ArtWalkCamera.cs`)
+
+- 아트씬(`LV_ART_*`)에서 Play Mode에 들어가면 저절로 생깁니다. 씬에 플레이어가 있으면 안 생기고, 씬 파일은 바꾸지 않습니다.
+- 에디터 전용(`#if UNITY_EDITOR`)이라 빌드에 안 들어갑니다. 개발 씬에는 끼어들지 않습니다.
+- 몸체는 플레이어 마네킹(`SK_Mannequin`, `AC_Player`)을 읽어서 씁니다. 없으면 1.8 m 캡슐.
+
+| 키 | 동작 |
+|---|---|
+| WASD, 마우스 | 이동, 시점 (왼쪽 클릭으로 커서 잠금, Esc로 풀기) |
+| Shift | 달리기 |
+| Space | 점프 (공중 점프 1회) |
+| V | 삼인칭 / 일인칭 |
+| F | 비행 (충돌 무시). 비행 중 E/Q 위아래 |
+| R | 시작 지점으로 복귀 (-20 m 아래로 떨어져도 자동 복귀) |
+
+---
+
 ## 변경 기록
 
 | 날짜 | 내용 | 작성 |
@@ -178,3 +214,4 @@ mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f)
 | 2026-11-06 | 폴더 생성, 최초 작성 | 레벨 아트 |
 | 2026-11-06 | 씬 위치 정정(`Assets/Scenes/LV_ART_Gyeongbokgung`), 구역 표·좌표·Z01 라이팅·전용 셰이더·성능 메모·원본 파일 추가, 광화문 텍스처 1024로 축소 | 레벨 아트 |
 | 2026-11-06 | 8번에 출처 표시(국가유산청) 추가 | 레벨 아트 |
+| 2026-11-11 | cs:36 기준으로 갱신: 구역 상태(건물 포함, 전 구역 라이팅), 임시 통로(문 충돌 제거), 나무 미배치, 씬 구성·라이팅·포그 값, GlowNoFog 셰이더, 걷기 확인 도구(10번). `SM_BO_Z01_Mood`·임시 담장 삭제 반영 | 레벨 아트 |
