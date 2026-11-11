@@ -14,7 +14,7 @@ related_code:
   - Assets/Scripts/Networking/NetworkSpikeBootstrap.cs
   - Assets/Scripts/Networking/ProjectEXO.Networking.asmdef
   - Assets/Scenes/LV_NetSpike.unity
-related_decisions: [DEC-021, DEC-022]
+related_decisions: [DEC-021, DEC-022, DEC-058]
 last_verified: 2026-11-02
 read_when:
   - "전투 HUD(플레이어·동료·적 게이지)를 수정하거나 보스 HUD·장비·스킬 UI를 추가할 때"
@@ -164,6 +164,7 @@ CombatHud (MonoBehaviour, 씬 오브젝트 "CombatHud")
 - MPPM 클론은 디스크 변경을 자동으로 가져오지 않을 수 있다(§6.3). 변경 후 Player 2 재활성화가 필요하다.
 
 ## 변경 이력
+- 2026-11-11 (DEC-058): 적 HP 바(`EnemyBars`)·동료 이름표(`PartnerNameplate`)를 하위 Canvas `WorldMarkers` 아래로 옮김 — 매 프레임 움직여도 HUD 나머지는 다시 배칭되지 않는다. 배치 2→4(예상), 그리는 순서·좌표·비주얼 동일(편집 모드 렌더 픽셀 차이 0). `SetOnline`이 하위 Canvas도 함께 켜고 끈다. 자세한 근거·측정은 `UI_Batching.md`. 컴파일 Error 0, EditMode 299/299 PASS, Play 1인 호스트 PASS(적 바 위치가 루트 기준 투영과 일치, 세션 나가기 시 두 Canvas 모두 꺼짐 — `UI_Batching.md` §6.1). 2인 이름표 NOT RUN.
 - 2026-11-04 (DEC-037): 활 차징 게이지 — 점 + 고정 바깥 원(40px, 두께 2px) + 반투명 연한 원(차징 0에서 바깥 원 크기 → 점 크기로 축소, 완충이면 숨김). `AimCrosshair.Tick(bShow, ChargeRatio)`, `CombatHud`는 `Charging` 상태일 때만 `ChargeRatio`를 넘기고 아니면 1(숨김). 인스펙터 "활 조준점"에 원 지름·두께·원 색·게이지 색 추가. 컴파일 PASS, EditMode 164/164, 개발자 Play 테스트(이상 보고 없음).
 - 2026-11-04 (DEC-035): 활 조준선을 화면 중앙 점 하나로 단순화(`AimCrosshair`, 인스펙터 "활 조준점": 크기 4px·흰색). 네 줄·당김 막대·낙차 표시 제거.
 - 2026-11-04 (DEC-032): 활 조준선 `AimCrosshair` 추가 — 로컬 플레이어가 활을 당기는 동안(`PlayerCombatController.bIsAiming`) 화면 중앙 네 줄+점, 당길수록 간격 16→3px, 아래 당김 막대(완충 시 금색). 레이아웃·색은 `CombatHud` 인스펙터 "활 조준선". 표시 전용, 동기화 없음. Play NOT RUN.

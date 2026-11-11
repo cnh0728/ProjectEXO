@@ -76,6 +76,7 @@
 | DEC-055 | 2026-11-09 | 인벤토리 아이템 드롭 (드래그 1개, 호스트 스폰, 장착 중 개수 드롭 불가) | [아이템·인벤토리](Decisions/Inventory.md) | UI·HUD, 네트워크·세션 | approved (구현됨, 컴파일·EditMode 274/274 PASS; Play·2인 NOT RUN) |
 | DEC-056 | 2026-11-09 | 플레이어 피격 연출: 카메라 셰이크 + 피격 비네팅 + 저체력 비네팅 (로컬 전용, 전용 Volume weight 겹치기, `DA_HitFeedback`) | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 네트워크(소유자 분기), 전투(HP) | approved (구현됨, 컴파일·EditMode 292/292 PASS; 2인 Play 로그·픽셀 검증 PASS 2026-11-09, 클론 화면 직접 관찰 NOT RUN) |
 | DEC-057 | 2026-11-08 | 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩) | [네트워크·세션](Decisions/Network.md) | UI | approved (지시), Play NOT RUN |
+| DEC-058 | 2026-11-11 | UI 배칭: Sprite Packer V2 켜기, `SA_UI_Inventory` 아틀라스(`SA_` 접두사), HUD 적 HP 바·이름표 하위 Canvas 분리 | [UI·HUD](Decisions/UI.md) | 아이템·인벤토리, 프로젝트(ProjectSettings·네이밍) | approved (구현됨, EditMode 299/299 PASS, Play 1인 PASS; 2인 NOT RUN) |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.

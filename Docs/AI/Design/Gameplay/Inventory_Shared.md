@@ -525,6 +525,7 @@ Player 2 재시작(최신 코드) → Play → `clients=2`, 적 AI 끔. 활 1개
 6. 2인: 호스트가 드롭 → 게스트 화면에도 보임·게스트가 E로 줍기. 게스트가 드롭 → 호스트에도 보임.
 
 ## 변경 이력
+- 2026-11-11 (DEC-058): 인벤토리 스프라이트를 Sprite Atlas `Assets/Art/UI/Atlases/SA_UI_Inventory`로 묶음(`T_UI_InkWash` 제외, `Art/UI/Icons`는 폴더 단위). 프리팹·스프라이트 참조 변경 없음. 연 상태 UI 배치 25→4, 편집 모드 렌더 픽셀 차이 최대 2/255. 새 9-slice 스프라이트는 아틀라스에 직접 추가해야 한다 — `Design/UI/UI_Batching.md` §8. Play 1인 PASS(실제 데이터 6 배치, 이미지 33/34가 아틀라스 사용, 화면 깨짐 없음), 2인 NOT RUN.
 - 2026-11-09 (DEC-055, 개발자 지시): §22 인벤토리 아이템 드롭(드래그 1개). 컴파일 Error 0, EditMode 274/274 PASS, 프리팹 MCP 점검 PASS, Play 1인 PASS(개발자 승인 1회), 2인 NOT RUN.
 - 2026-11-09: §21.11 호스트 되돌림 수정분 2인 Play 재검증(승인 1회) 전부 PASS — 게스트·호스트 우회 기록 되돌림, 정상 경로 오탐 없음.
 - 2026-11-09: §21.10 2인 Play 검증(승인 1회) — 수량 기준 잠금·UI·활 2개·사주 탭 PASS, 호스트 되돌림 FAIL → `IsEquipOverOccupied`로 수정(EditMode 260/260 PASS, Play 재검증 NOT RUN).

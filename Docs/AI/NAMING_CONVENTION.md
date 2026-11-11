@@ -33,6 +33,7 @@ Unreal 스타일을 Unity/C#에 응용한 규칙이며 개발자 승인(DEC-008)
 - `VFX_`: Visual Effects
 - `SFX_`: Sound Effects
 - `DA_`: Data Asset
+- `SA_`: Sprite Atlas (`Assets/Art/UI/Atlases/`, [2026-11-11 추가] DEC-058)
 
 ## 직렬화 안전성
 직렬화 필드 이름을 바꿀 때는 `FormerlySerializedAs` 등 데이터 보존 수단을 검토하고, 씬·프리팹 참조를 확인한다. 이 규칙은 DEC-008로 승인되었다. 변경이 필요하면 기존 기록을 지우지 말고 새 결정으로 대체한다.

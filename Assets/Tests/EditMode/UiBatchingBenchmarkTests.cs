@@ -1,0 +1,503 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Text;
+using NUnit.Framework;
+using ProjectEXO.Combat.Data;
+using ProjectEXO.Networking;
+using ProjectEXO.Networking.Hud;
+using UnityEditor;
+using UnityEditor.Profiling;
+using UnityEditorInternal;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace ProjectEXO.Tests.EditMode
+{
+    /// <summary>
+    /// [2026-11-11 추가] UI 배칭 전·후 비교 (DEC-039): 인벤토리 Sprite Atlas·HUD 하위 Canvas 분리 작업의 측정 도구.
+    /// 측정 대상 Canvas를 Screen Space - Camera로 바꿔 1920×1080 RenderTexture에 직접 렌더하고,
+    /// 에디터 Profiler의 UI 모듈 데이터(Canvas별 배치 수·배치가 끊긴 이유)를 읽는다. Frame Debugger·Game View 통계는 편집 모드에서 이 Canvas만 따로 잡지 못해 쓰지 않는다.
+    /// 배치 수 = 이 Canvas(하위 Canvas 포함)가 내는 UI 드로우 배치 수. 카메라 클리어·월드 렌더는 포함하지 않는다.
+    /// HUD는 적 HP 바·이름표를 매 프레임 움직이며 메인 스레드 "Canvas.BuildBatch" 시간 평균도 잰다 (편집 모드·다른 Canvas 포함 값이라 같은 조건 상대 비교용).
+    /// 결과는 Debug.Log로 남기고 실패 조건은 측정 불가(Inconclusive)뿐이다. 비주얼 비교용 PNG는 Temp/UiBatching/에 저장한다.
+    /// </summary>
+    [Category("Benchmark")]
+    public sealed class UiBatchingBenchmarkTests
+    {
+        private const string InventoryCanvasPath = "Assets/Prefabs/UI/PF_InventoryCanvas.prefab";
+        private const string SlotPath = "Assets/Prefabs/UI/PF_InventorySlot.prefab";
+        private const string PotionRowPath = "Assets/Prefabs/UI/PF_InventoryPotionRow.prefab";
+        private const string EquipCardPath = "Assets/Prefabs/UI/PF_InventoryEquipCard.prefab";
+        private const string PotionPath = "Assets/Data/Items/DA_Item_Potion.asset";
+        private const string SwordPath = "Assets/Data/Items/DA_Item_Sword.asset";
+        private const string BowPath = "Assets/Data/Items/DA_Item_Bow.asset";
+        private const string CurrencyPath = "Assets/Data/Items/DA_Item_Currency.asset";
+
+        private const string InventoryProbeName = "__UiBatchProbe_Inventory";
+        private const string HudProbeName = "__UiBatchProbe_Hud";
+        private const int RenderWidth = 1920;
+        private const int RenderHeight = 1080;
+        private const int UiLayer = 5;
+        private const int SettleFrames = 4;
+        private const int LootSlotCount = 10;
+        private const int EnemyBarCount = 4;
+        private const int MoveFrames = 60;
+        private const string OutputFolder = "Temp/UiBatching";
+
+        private struct FBatchReport
+        {
+            public bool bFound;
+            public int TotalBatches;
+            public int CanvasCount;
+            public int Vertices;
+            public string Detail;
+        }
+
+        // ---------- 인벤토리 ----------
+
+        /// <summary>예시 내용: 물약 1행(3/5), 장비 카드 2장(쌍검 장착·선택, 활 자물쇠), 획득 칸 10칸(앞 2칸 아이템). 인벤토리를 연 상태.</summary>
+        [UnityTest]
+        public IEnumerator InventoryCanvas_OpenWithSampleItems_ReportsBatchCount()
+        {
+            GameObject CanvasObject = Object.Instantiate(Load<GameObject>(InventoryCanvasPath));
+            CanvasObject.name = InventoryProbeName;
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                PrepareInventory(CanvasObject.transform);
+                Canvas Target = CanvasObject.GetComponent<Canvas>();
+                AttachToCamera(Target, ProbeCamera);
+
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                FBatchReport Report = ReadBatchReport(InventoryProbeName);
+                SavePng(ProbeCamera, "Inventory");
+                if (!Report.bFound)
+                {
+                    Assert.Inconclusive("Profiler UI 데이터에서 인벤토리 Canvas를 찾지 못했다 (측정 불가)");
+                }
+
+                Debug.Log($"[UiBatchingBenchmark] Inventory open: batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} packer={EditorSettings.spritePackerMode}\n{Report.Detail}");
+                Assert.That(Report.TotalBatches, Is.GreaterThan(0));
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                Object.DestroyImmediate(CanvasObject);
+            }
+        }
+
+        private static void PrepareInventory(Transform Root)
+        {
+            InventoryView View = Root.GetComponent<InventoryView>();
+            InventoryUiTheme Theme = (InventoryUiTheme)GetPrivateField(View, "Theme");
+            InventoryUiStrings Strings = (InventoryUiStrings)GetPrivateField(View, "Strings");
+
+            FindDeep(Root, "InventoryPanel").gameObject.SetActive(true);
+            // 열림 애니메이션이 끝난 상태: 패널·먹·내용 알파 1
+            foreach (string Name in new[] { "InventoryPanel", "BackgroundDimmer", "InventoryRoot" })
+            {
+                CanvasGroup Group = FindDeep(Root, Name).GetComponent<CanvasGroup>();
+                if (Group != null) Group.alpha = 1f;
+            }
+
+            ItemData Potion = Load<ItemData>(PotionPath);
+            ItemData Sword = Load<ItemData>(SwordPath);
+            ItemData Bow = Load<ItemData>(BowPath);
+            ItemData Currency = Load<ItemData>(CurrencyPath);
+
+            GameObject PotionRow = Object.Instantiate(Load<GameObject>(PotionRowPath), FindDeep(Root, "PotionList"));
+            PotionRow.GetComponent<InventoryItemCardWidget>().Bind(new FInventorySlotInfo { Item = Potion, Count = 3, bOwned = true, bCanUse = true }, false, Theme, Strings);
+
+            Transform EquipRow = FindDeep(Root, "EquipmentRow");
+            GameObject SwordCard = Object.Instantiate(Load<GameObject>(EquipCardPath), EquipRow);
+            SwordCard.GetComponent<InventoryItemCardWidget>().Bind(new FInventorySlotInfo { Item = Sword, Count = 2, bOwned = true, bEquippedByLocal = true, LocalSlot = 1, HolderCount = 1, bCanEquip = true }, true, Theme, Strings);
+            GameObject BowCard = Object.Instantiate(Load<GameObject>(EquipCardPath), EquipRow);
+            BowCard.GetComponent<InventoryItemCardWidget>().Bind(new FInventorySlotInfo { Item = Bow, Count = 1, bOwned = true, bEquippedByPartner = true, PartnerSlot = 2, bLockedByPartner = true, HolderCount = 1 }, false, Theme, Strings);
+
+            Transform Grid = FindDeep(Root, "SlotGrid");
+            for (int I = 0; I < LootSlotCount; I++)
+            {
+                InventorySlotWidget Slot = Object.Instantiate(Load<GameObject>(SlotPath), Grid).GetComponent<InventorySlotWidget>();
+                if (I == 0) Slot.Bind(new FInventorySlotInfo { Item = Potion, Count = 2, bOwned = true }, false, Theme);
+                else if (I == 1) Slot.Bind(new FInventorySlotInfo { Item = Currency, Count = 12, bOwned = true }, false, Theme);
+                else Slot.BindEmpty(Theme);
+            }
+
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Root);
+        }
+
+        // ---------- 전투 HUD ----------
+
+        /// <summary>HUD를 코드로 만든 뒤(CombatHud.Build) 적 HP 바 4개·동료 이름표를 켜고, 매 프레임 위치를 옮기며 잰다.</summary>
+        [UnityTest]
+        public IEnumerator CombatHud_WithMovingEnemyBarsAndNameplate_ReportsBatchCountAndBuildTime()
+        {
+            GameObject HudObject = new GameObject("__UiBatchProbe_HudOwner");
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                CombatHud Hud = HudObject.AddComponent<CombatHud>();
+                MethodInfo Build = typeof(CombatHud).GetMethod("Build", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(Build, Is.Not.Null, "CombatHud.Build를 찾지 못했다");
+                Build.Invoke(Hud, null);
+
+                Canvas Target = HudObject.GetComponentInChildren<Canvas>(true);
+                Target.gameObject.name = HudProbeName;
+                AttachToCamera(Target, ProbeCamera);
+
+                List<RectTransform> Movers = PrepareHud(Target.transform);
+                Assert.That(Movers.Count, Is.EqualTo(EnemyBarCount + 1), "적 HP 바·이름표를 모두 켜지 못했다 (TMP 리소스 확인)");
+
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                int FirstMoveFrame = ProfilerDriver.lastFrameIndex + 1;
+                for (int Frame = 0; Frame < MoveFrames; Frame++)
+                {
+                    for (int I = 0; I < Movers.Count; I++)
+                    {
+                        Movers[I].anchoredPosition = new Vector2(-600f + I * 300f + Mathf.Sin(Frame * 0.2f + I) * 40f, 120f + Mathf.Cos(Frame * 0.15f + I) * 30f);
+                    }
+
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                yield return null;
+                int LastMoveFrame = ProfilerDriver.lastFrameIndex;
+                FBatchReport Report = ReadBatchReport(HudProbeName);
+                float BuildMs = AverageMarkerMs("Canvas.BuildBatch", FirstMoveFrame, LastMoveFrame, out int Frames);
+                SavePng(ProbeCamera, "Hud");
+                if (!Report.bFound)
+                {
+                    Assert.Inconclusive("Profiler UI 데이터에서 HUD Canvas를 찾지 못했다 (측정 불가)");
+                }
+
+                Debug.Log($"[UiBatchingBenchmark] CombatHud (enemy bars {EnemyBarCount} + nameplate, moving): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
+                          $"Canvas.BuildBatch avg={BuildMs:F4} ms over {Frames} frames\n{Report.Detail}");
+                Assert.That(Report.TotalBatches, Is.GreaterThan(0));
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                Object.DestroyImmediate(HudObject);
+            }
+        }
+
+        /// <summary>적 HP 바(풀링된 비활성 바)를 켜고 동료 이름표를 보이게 한다. 움직일 루트 목록을 돌려준다.</summary>
+        private static List<RectTransform> PrepareHud(Transform CanvasRoot)
+        {
+            List<RectTransform> Movers = new List<RectTransform>();
+            Transform EnemyBars = FindDeep(CanvasRoot, "EnemyBars");
+            if (EnemyBars != null)
+            {
+                for (int I = 0; I < EnemyBars.childCount && Movers.Count < EnemyBarCount; I++)
+                {
+                    RectTransform Bar = (RectTransform)EnemyBars.GetChild(I);
+                    Bar.gameObject.SetActive(true);
+                    Transform Fill = Bar.Find("Fill");
+                    if (Fill != null) ((RectTransform)Fill).anchorMax = new Vector2(0.6f, 1f);
+                    Movers.Add(Bar);
+                }
+            }
+
+            Transform Nameplate = FindDeep(CanvasRoot, "PartnerNameplate");
+            if (Nameplate != null)
+            {
+                Nameplate.gameObject.SetActive(true);
+                foreach (UnityEngine.UI.Graphic Label in Nameplate.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                {
+                    SetTextIfEmpty(Label, "Player2");
+                }
+
+                Movers.Add((RectTransform)Nameplate);
+            }
+
+            foreach (UnityEngine.UI.Graphic Graphic in CanvasRoot.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+            {
+                SetTextIfEmpty(Graphic, "Player1 100/100");
+            }
+
+            return Movers;
+        }
+
+        /// <summary>테스트 asmdef가 TMP를 참조하지 않으므로 TMP 글자는 리플렉션으로 채운다 (text 속성이 있는 Graphic만).</summary>
+        private static void SetTextIfEmpty(UnityEngine.UI.Graphic Target, string Value)
+        {
+            PropertyInfo TextProperty = Target.GetType().GetProperty("text", BindingFlags.Instance | BindingFlags.Public);
+            if (TextProperty == null || TextProperty.PropertyType != typeof(string) || !TextProperty.CanWrite)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty((string)TextProperty.GetValue(Target)))
+            {
+                TextProperty.SetValue(Target, Value);
+            }
+        }
+
+        // ---------- 공통: 렌더 ----------
+
+        private static Camera CreateProbeCamera()
+        {
+            GameObject CameraObject = new GameObject("__UiBatchProbe_Camera");
+            CameraObject.transform.position = new Vector3(0f, -10000f, 0f);
+            Camera Result = CameraObject.AddComponent<Camera>();
+            Result.enabled = false;
+            Result.clearFlags = CameraClearFlags.SolidColor;
+            Result.backgroundColor = new Color(0.2f, 0.25f, 0.2f, 1f);
+            Result.cullingMask = 1 << UiLayer;
+            Result.targetTexture = new RenderTexture(RenderWidth, RenderHeight, 24);
+            return Result;
+        }
+
+        private static void DestroyProbeCamera(Camera ProbeCamera)
+        {
+            if (ProbeCamera == null) return;
+            RenderTexture Texture = ProbeCamera.targetTexture;
+            ProbeCamera.targetTexture = null;
+            if (Texture != null)
+            {
+                Texture.Release();
+                Object.DestroyImmediate(Texture);
+            }
+
+            Object.DestroyImmediate(ProbeCamera.gameObject);
+        }
+
+        private static void AttachToCamera(Canvas Target, Camera ProbeCamera)
+        {
+            Target.renderMode = RenderMode.ScreenSpaceCamera;
+            Target.worldCamera = ProbeCamera;
+            Target.planeDistance = 10f;
+            foreach (Transform Child in Target.GetComponentsInChildren<Transform>(true))
+            {
+                Child.gameObject.layer = UiLayer;
+            }
+        }
+
+        private static void RenderOnce(Camera ProbeCamera)
+        {
+            Canvas.ForceUpdateCanvases();
+            ProbeCamera.Render();
+        }
+
+        private static void SavePng(Camera ProbeCamera, string Label)
+        {
+            RenderOnce(ProbeCamera);
+            RenderTexture Previous = RenderTexture.active;
+            RenderTexture.active = ProbeCamera.targetTexture;
+            Texture2D Image = new Texture2D(RenderWidth, RenderHeight, TextureFormat.RGB24, false);
+            Image.ReadPixels(new Rect(0, 0, RenderWidth, RenderHeight), 0, 0);
+            Image.Apply();
+            RenderTexture.active = Previous;
+            System.IO.Directory.CreateDirectory(OutputFolder);
+            string Path = $"{OutputFolder}/{Label}_{EditorSettings.spritePackerMode}.png";
+            System.IO.File.WriteAllBytes(Path, Image.EncodeToPNG());
+            Object.DestroyImmediate(Image);
+            Debug.Log($"[UiBatchingBenchmark] saved {Path}");
+        }
+
+        // ---------- 공통: Profiler UI 데이터 ----------
+
+        private struct FProfilerState
+        {
+            public bool bEnabled;
+            public bool bProfileEditor;
+            public bool bUi;
+            public bool bUiDetails;
+        }
+
+        private static FProfilerState BeginProfiler()
+        {
+            FProfilerState Saved = new FProfilerState
+            {
+                bEnabled = ProfilerDriver.enabled,
+                bProfileEditor = ProfilerDriver.profileEditor,
+                bUi = ProfilerDriver.IsAreaEnabled(UnityEngine.Profiling.ProfilerArea.UI),
+                bUiDetails = ProfilerDriver.IsAreaEnabled(UnityEngine.Profiling.ProfilerArea.UIDetails),
+            };
+            ProfilerDriver.profileEditor = true;
+            ProfilerDriver.SetAreaEnabled(UnityEngine.Profiling.ProfilerArea.UI, true);
+            ProfilerDriver.SetAreaEnabled(UnityEngine.Profiling.ProfilerArea.UIDetails, true);
+            ProfilerDriver.enabled = true;
+            return Saved;
+        }
+
+        private static void EndProfiler(FProfilerState Saved)
+        {
+            ProfilerDriver.enabled = Saved.bEnabled;
+            ProfilerDriver.profileEditor = Saved.bProfileEditor;
+            ProfilerDriver.SetAreaEnabled(UnityEngine.Profiling.ProfilerArea.UI, Saved.bUi);
+            ProfilerDriver.SetAreaEnabled(UnityEngine.Profiling.ProfilerArea.UIDetails, Saved.bUiDetails);
+        }
+
+        /// <summary>가장 최근 프레임부터 거꾸로 찾아, 이름이 같은 루트 Canvas와 그 하위 Canvas의 배치 수·끊긴 이유를 모은다.</summary>
+        private static FBatchReport ReadBatchReport(string RootName)
+        {
+            MethodInfo NameByOffset = typeof(ProfilerProperty).GetMethod("GetUISystemProfilerNameByOffset", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (NameByOffset == null)
+            {
+                return default;
+            }
+
+            int Last = ProfilerDriver.lastFrameIndex;
+            int First = Mathf.Max(ProfilerDriver.firstFrameIndex, Last - 120);
+            for (int Frame = Last; Frame >= First; Frame--)
+            {
+                ProfilerProperty Property = new ProfilerProperty();
+                try
+                {
+                    Property.SetRoot(Frame, HierarchyFrameDataView.columnDontSort, 0);
+                    UISystemProfilerInfo[] Infos = Property.GetUISystemProfilerInfo();
+                    if (Infos == null || Infos.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    FBatchReport Report = Collect(Infos, Property, NameByOffset, RootName);
+                    if (Report.bFound && Report.TotalBatches > 0)
+                    {
+                        Report.Detail = $"frame {Frame}\n" + Report.Detail;
+                        return Report;
+                    }
+                }
+                finally
+                {
+                    Property.Cleanup();
+                }
+            }
+
+            return default;
+        }
+
+        private static FBatchReport Collect(UISystemProfilerInfo[] Infos, ProfilerProperty Property, MethodInfo NameByOffset, string RootName)
+        {
+            // 배열은 Canvas 항목 뒤에 그 Canvas의 배치 항목이 이어진다. 하위 Canvas는 parentId가 상위 Canvas의 objectInstanceId다.
+            HashSet<int> Owned = new HashSet<int>();
+            FBatchReport Report = default;
+            StringBuilder Detail = new StringBuilder();
+            Dictionary<string, int> Reasons = new Dictionary<string, int>();
+            bool bInOwnedCanvas = false;
+            for (int I = 0; I < Infos.Length; I++)
+            {
+                UISystemProfilerInfo Info = Infos[I];
+                if (!Info.isBatch)
+                {
+                    string Name = (string)NameByOffset.Invoke(Property, new object[] { Info.objectNameOffset });
+                    bool bRoot = Name == RootName;
+                    bInOwnedCanvas = bRoot || Owned.Contains(Info.parentId);
+                    if (!bInOwnedCanvas)
+                    {
+                        continue;
+                    }
+
+                    Owned.Add(Info.objectInstanceId);
+                    Report.bFound = true;
+                    Report.CanvasCount++;
+                    if (bRoot)
+                    {
+                        Report.TotalBatches = Info.totalBatchCount;
+                        Report.Vertices = Info.totalVertexCount;
+                    }
+
+                    Detail.AppendLine($"  canvas '{Name}' batches={Info.batchCount} (incl. nested {Info.totalBatchCount}) verts={Info.vertexCount}");
+                    continue;
+                }
+
+                if (!bInOwnedCanvas)
+                {
+                    continue;
+                }
+
+                string Reason = Info.batchBreakingReason.ToString();
+                Reasons.TryGetValue(Reason, out int Count);
+                Reasons[Reason] = Count + 1;
+            }
+
+            foreach (KeyValuePair<string, int> Pair in Reasons)
+            {
+                Detail.AppendLine($"  break reason {Pair.Key}: {Pair.Value}");
+            }
+
+            Report.Detail = Detail.ToString();
+            return Report;
+        }
+
+        /// <summary>프레임 구간의 메인 스레드 마커 시간 합의 프레임 평균 (ms). 마커가 없는 프레임은 0으로 센다.</summary>
+        private static float AverageMarkerMs(string MarkerName, int FirstFrame, int LastFrame, out int Frames)
+        {
+            Frames = 0;
+            double Sum = 0;
+            FirstFrame = Mathf.Max(FirstFrame, ProfilerDriver.firstFrameIndex);
+            for (int Frame = FirstFrame; Frame <= LastFrame; Frame++)
+            {
+                using (RawFrameDataView View = ProfilerDriver.GetRawFrameDataView(Frame, 0))
+                {
+                    if (View == null || !View.valid)
+                    {
+                        continue;
+                    }
+
+                    Frames++;
+                    int MarkerId = View.GetMarkerId(MarkerName);
+                    if (MarkerId == FrameDataView.invalidMarkerId)
+                    {
+                        continue;
+                    }
+
+                    for (int Sample = 0; Sample < View.sampleCount; Sample++)
+                    {
+                        if (View.GetSampleMarkerId(Sample) == MarkerId)
+                        {
+                            Sum += View.GetSampleTimeMs(Sample);
+                        }
+                    }
+                }
+            }
+
+            return Frames > 0 ? (float)(Sum / Frames) : 0f;
+        }
+
+        // ---------- 공통: 도우미 ----------
+
+        private static T Load<T>(string Path) where T : Object
+        {
+            T Asset = AssetDatabase.LoadAssetAtPath<T>(Path);
+            Assert.That(Asset, Is.Not.Null, $"{Path} 에셋이 없습니다");
+            return Asset;
+        }
+
+        private static object GetPrivateField(object Target, string Name)
+        {
+            FieldInfo Field = Target.GetType().GetField(Name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(Field, Is.Not.Null, $"{Target.GetType().Name}.{Name} 필드를 찾지 못했다");
+            return Field.GetValue(Target);
+        }
+
+        private static Transform FindDeep(Transform Root, string Name)
+        {
+            if (Root.name == Name) return Root;
+            for (int I = 0; I < Root.childCount; I++)
+            {
+                Transform Found = FindDeep(Root.GetChild(I), Name);
+                if (Found != null) return Found;
+            }
+
+            return null;
+        }
+    }
+}

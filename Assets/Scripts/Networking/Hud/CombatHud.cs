@@ -75,6 +75,8 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private Color CrosshairChargeColor = new Color(1f, 1f, 1f, 0.3f);
 
         private Canvas RootCanvas;
+        // [2026-11-11 추가] 매 프레임 위치가 바뀌는 적 HP 바·동료 이름표 전용 하위 Canvas. 이 레이어가 움직여도 HUD 나머지(닉네임·게이지)는 다시 배칭되지 않는다.
+        private Canvas WorldMarkerCanvas;
         private AimCrosshair Crosshair;
         private TextMeshProUGUI NicknameLabel;
         private TextMeshProUGUI PartnerNicknameLabel;
@@ -112,7 +114,8 @@ namespace ProjectEXO.Networking.Hud
         {
             // [2026-11-08 변경] Play 중 도메인 리로드 뒤에는 오브젝트 참조(RootCanvas)는 살아남지만 일반 C# 객체(EnemyLayer 등)는 비므로
             // RootCanvas만 보면 재생성을 건너뛰어 SetOnline에서 매 프레임 NullReferenceException이 났다. 비직렬화 객체도 함께 검사한다.
-            if (RootCanvas != null && EnemyLayer != null && PartnerNameplate != null && Crosshair != null)
+            // [2026-11-11 변경] 하위 Canvas(WorldMarkerCanvas)도 함께 검사한다
+            if (RootCanvas != null && WorldMarkerCanvas != null && EnemyLayer != null && PartnerNameplate != null && Crosshair != null)
             {
                 return;
             }
@@ -151,8 +154,13 @@ namespace ProjectEXO.Networking.Hud
             PartnerGauge = new HudGauge(CanvasRect, "PartnerGauge", new Vector2(TopLeftMargin.x, Y), new Vector2(PartnerBarWidth, PartnerBarHeight),
                 PartnerHealthColor, BackgroundColor, DeadColor, TextColor, SmallFontSize, "ALLY");
 
-            EnemyLayer = new EnemyHealthBarLayer(CanvasRect, EnemyBarSize, EnemyHealthColor, BackgroundColor, EnemyBarInitialPool);
-            PartnerNameplate = new WorldNameplate(CanvasRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
+            // [2026-11-11 변경] 적 HP 바·동료 이름표는 매 프레임 위치가 바뀌므로 하위 Canvas "WorldMarkers"에 둔다 (UI 배칭 작업, 개발자 승인).
+            // 하위 Canvas가 없으면 바가 움직일 때마다 HUD Canvas 전체가 다시 배칭된다. 대신 하위 Canvas는 따로 그려져 배치가 +2 (이미지·글자) 된다.
+            // WorldMarkers는 루트 Canvas를 꽉 채우는 stretch Rect(피벗 중앙)라 스크린 → 로컬 좌표 변환 결과가 루트 Canvas 기준과 같다. 그리는 순서(게이지 위, 조준선 아래)도 그대로다.
+            RectTransform WorldMarkerRect = HudWidgets.CreateStretchRect(CanvasRect, "WorldMarkers");
+            WorldMarkerCanvas = WorldMarkerRect.gameObject.AddComponent<Canvas>();
+            EnemyLayer = new EnemyHealthBarLayer(WorldMarkerRect, EnemyBarSize, EnemyHealthColor, BackgroundColor, EnemyBarInitialPool);
+            PartnerNameplate = new WorldNameplate(WorldMarkerRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
             Crosshair = new AimCrosshair(CanvasRect, CrosshairDotSize, CrosshairColor, CrosshairRingDiameter, CrosshairRingThickness, CrosshairRingColor, CrosshairChargeColor);
         }
 
@@ -193,6 +201,13 @@ namespace ProjectEXO.Networking.Hud
             if (RootCanvas.enabled != bOnline)
             {
                 RootCanvas.enabled = bOnline;
+            }
+
+            // [2026-11-11 추가] 하위 Canvas도 같이 끈다. 루트만 꺼도 하위가 루트로 승격되지 않음(isRootCanvas=false)을 편집 모드에서 확인했지만,
+            // 표시 여부를 이 함수 한 곳에서 명시적으로 맞춰 둔다.
+            if (WorldMarkerCanvas.enabled != bOnline)
+            {
+                WorldMarkerCanvas.enabled = bOnline;
             }
 
             if (!bOnline)

@@ -10,7 +10,7 @@
 | `QA_STRATEGY.md` | 검증 | 제안 | 테스트 계획·실행·결과 기록 |
 | `DOCUMENTATION_GUIDE.md` | 문서화 | 제안 | 설계 문서 작성·갱신 |
 | `REPORT_TEMPLATE.md` | 보고 | 템플릿 | 복잡하거나 위험한 작업의 상세 보고, **최적화 작업의 전·후 비교 표(DEC-039)** |
-| `DECISIONS.md` | 승인 결정 색인·기록 절차 | DEC-001~057, [2026-11-04] 카테고리 분리 | 결정을 찾을 때 먼저 열어 카테고리·ID를 확인, 새 결정을 기록할 때 (번호 충돌 규칙 포함) |
+| `DECISIONS.md` | 승인 결정 색인·기록 절차 | DEC-001~058, [2026-11-04] 카테고리 분리 | 결정을 찾을 때 먼저 열어 카테고리·ID를 확인, 새 결정을 기록할 때 (번호 충돌 규칙 포함) |
 | `Decisions/Combat.md` · `Inventory.md` · `Progression.md` · `Network.md` · `CharacterAnimation.md` · `UI.md` · `Project.md` | 승인 결정 본문 (카테고리별) | approved | 해당 영역의 결정 내용이 필요할 때 그 카테고리 파일만 연다 |
 | `RISKS.md` | 위험·개선 | 초기화 | 알려진 위험 확인·새 위험 제안 |
 | `HARNESS_BOOTSTRAP_PLAN.md` | 초기 구축 | 계획 | 하네스 초기 세팅만 수행할 때 |
@@ -30,6 +30,7 @@
 | `Design/Save/Checkpoint_Snapshot.md` | 체크포인트 스냅샷 저장·복원 (Phase F) | implemented, 1인 저장·이어하기 PASS (2026-11-01), 2인 사본 NOT RUN | 저장 형식·위치·항목을 결정하거나 세이브 코드(`Assets/Scripts/Save`)를 시작할 때, 호스트 이탈 후 재개를 설계할 때 |
 | `Design/UI/Combat_HUD.md` | 1차 전투 HUD (닉네임·HP·기력, 동료 닉네임·HP·사망, 적 머리 위 HP, 동료 머리 위 이름표) | implemented, 컴파일 PASS, 2인 Play 부분 PASS·닉네임 NOT RUN (2026-11-02) | 전투 HUD를 수정하거나 보스·장비·스킬 UI를 추가할 때, HUD가 읽는 데이터 출처를 바꿀 때, MPPM 클론에서 HUD가 안 보일 때(§6.3) (DEC-021·021) |
 | `Design/UI/Game_Flow.md` | 정식 게임 흐름: 메인 화면(설정)·로비(릴레이 참가 코드)·로딩 화면(글귀·시네마틱 자리)·엔딩·메인 복귀, 새 씬 `LV_MainMenu`(빌드 0)·`LV_Game_Gyeongbokgung` (DEC-057) | implemented, 컴파일·EditMode PASS, Play·2인 NOT RUN (2026-11-08) | 메인·로비·로딩·엔딩 UI나 씬 전환·플레이어 스폰 시점·종료 조건을 바꿀 때, 로딩 글귀(`DA_LoadingTips`)를 추가할 때, 정식 레벨 씬을 다시 만들 때 |
+| `Design/UI/UI_Batching.md` | UI 배칭: Sprite Packer V2·`SA_UI_Inventory` 아틀라스(`SA_` 접두사)·HUD 적 HP 바·이름표 하위 Canvas `WorldMarkers`, 배치 측정 도구 `UiBatchingBenchmarkTests` (DEC-058) | implemented, 인벤토리 25→4 배치·비주얼 동일·EditMode 299/299 PASS·Play 1인 PASS, 2인 NOT RUN (2026-11-11) | **UI 스프라이트를 추가할 때(어느 아틀라스에 넣을지)**, 인벤토리·HUD 프리팹 계층이나 Canvas 구성을 바꿀 때, HUD에 스프라이트 UI(보스 바·퀵슬롯)를 추가할 때, UI 드로우콜을 다시 잴 때 |
 | `Design/Networking/Player_Nickname.md` | 플레이어 슬롯·닉네임 자동 지정·동기화, 로비 입력 확장 지점 | implemented, 컴파일·규칙 단정 PASS, 2인 Play NOT RUN (2026-11-02) | 닉네임·참가 순서를 바꾸거나 로비 닉네임 입력 UI를 추가할 때 (DEC-022) |
 | `Design/Architecture/InitialSetup_Handoff.md` | 코드 구조·세팅 인계 | approved, 단계 A·B·C·D·E 완료, F 대기 | 폴더·asmdef 추가, 테스트 세팅, 규칙 코어, 네트워크 스파이크를 시작할 때 |
 
