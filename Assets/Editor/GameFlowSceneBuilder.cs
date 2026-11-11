@@ -34,7 +34,6 @@ namespace ProjectEXO.EditorTools
         private const string FontPath = "Assets/Art/UI/Fonts/KR_Sans SDF.asset";
         // [2026-11-11 추가] 명식 입력·결과 창 (DEC-059)
         private const string SajuUiPath = "Assets/Data/UI/DA_SajuUi.asset";
-        private const string SajuStatPath = "Assets/Data/Combat/DA_SajuStat.asset";
         private const string SajuPanelName = "SajuPanel";
         private const string LobbySajuTextName = "LobbySajuText";
         /// <summary>NGO가 만든 DefaultNetworkPrefabs 목록 (LV_DEV의 NetworkManager가 쓰는 것과 같다).</summary>
@@ -361,13 +360,60 @@ namespace ProjectEXO.EditorTools
         }
 
         // ---------- [2026-11-11 추가] 명식 입력·결과 창 (DEC-059 ⑧) ----------
-        // 색은 DA_SajuUi의 오방색 토큰에서 읽는다. 한지·먹 번짐 텍스처는 외부 에셋 없이 단색 판 + 얇은 테두리로 대신한다(임시).
+        // [2026-11-11 변경] 개발자 시안 톤으로 다시 구성: 왼쪽 정렬 제목·얇은 구분선·여백, 왼쪽 명식표(일주 기둥 강조) + 오른쪽 배율 목록, 어두운 판 위의 색 글자.
+        // 배칭(DEC-058 방식): 이미지는 전부 SA_UI_Inventory 아틀라스에 이미 들어 있는 스프라이트만 쓰고(스프라이트 없는 Image·uGUI 기본 스프라이트·Outline 없음),
+        // 글꼴은 KR_Serif 하나만 쓴다 → 텍스처 1장 + 폰트 머티리얼 1개. 외부 에셋 추가 없음. 색은 DA_SajuUi의 토큰에서 읽는다.
+
+        private const string SerifFontPath = "Assets/Art/UI/Fonts/KR_Serif SDF.asset";
+        private const string UiSpriteFolder = "Assets/Art/UI/Sprites/";
+        // 아래 스프라이트는 모두 SA_UI_Inventory에 패킹돼 있다 (UI_Batching.md). 다른 텍스처를 섞으면 배치가 끊긴다.
+        private const string PanelSpriteName = "T_UI_PanelMain";   // 금박 모서리의 먹빛 판 (화면 바탕·일주 기둥)
+        private const string CellSpriteName = "T_UI_Slot";         // 어두운 칸 (기둥·배율 줄·드롭다운·보조 버튼)
+        private const string BrushSpriteName = "T_UI_BrushButton"; // 붉은 붓 자국 (확인·고한다)
+        private const string TagSpriteName = "T_UI_BrushTag";      // 작은 붓 자국 (일주 꼬리표)
+        private const string LineSpriteName = "T_UI_Divider";      // 흰 선 (구분선, 색을 입혀 쓴다)
+        private const string FrameSpriteName = "T_UI_SlotSelected"; // 테두리만 있는 판 (단색 #D9B36C, 색을 입혀 일주 강조 테두리로 쓴다)
+        // [2026-11-11 추가] 금색 UI 포인트를 쓰지 않는다 (개발자 지시). 인벤토리용 스프라이트에는 금빛이 구워져 있으므로 곱하는 색으로 중화한다.
+        // 곱셈이라 밝게는 못 만들고, 목표색 ÷ 구워진 색(1을 넘으면 1)만 가능하다. 아래 두 색은 스프라이트 픽셀을 실제로 읽은 값이다.
+        /// <summary>T_UI_Slot의 테두리 색 (#5E4E33). 이 색이 테두리·구분선 색(#4A443B)에 가깝게 되도록 곱한다 → 약 #4A4433.</summary>
+        private static readonly Color CellBorderBaked = new Color32(0x5E, 0x4E, 0x33, 0xFF);
+        private static readonly Color CellBorderTarget = new Color32(0x4A, 0x44, 0x3B, 0xFF);
+        // 목표색을 그대로 맞추면(0.79, 0.87, 1.0) 판의 먹빛 바탕까지 푸르게 떠 보인다 (렌더로 확인). 파랑 쪽을 덜 살려 테두리 약 #4A422F, 바탕은 무채색에 가깝게 둔다.
+        private static readonly Color CellTint = Color.Lerp(TintToward(CellBorderTarget, CellBorderBaked), new Color(0.79f, 0.79f, 0.79f, 1f), 0.45f);
+        /// <summary>T_UI_SlotSelected의 단색 (#D9B36C).</summary>
+        private static readonly Color FrameBaked = new Color32(0xD9, 0xB3, 0x6C, 0xFF);
+        // 올려 둠·누름 표시는 색을 입히지 않고 어둡게만 한다 (청색은 예전 木 색과 같은 계열이라 오행 색과 헷갈린다)
+        private static readonly Color HoverTint = new Color(0.82f, 0.82f, 0.82f, 1f);
+        private static readonly Color PressedTint = new Color(0.62f, 0.62f, 0.62f, 1f);
+        private const float BackdropOverscan = 64f;
+
+        private static Color TintToward(Color Target, Color Baked)
+        {
+            return new Color(Mathf.Clamp01(Target.r / Baked.r), Mathf.Clamp01(Target.g / Baked.g), Mathf.Clamp01(Target.b / Baked.b), 1f);
+        }
+
+        private static Color FrameTintFor(Color Target) => TintToward(Target, FrameBaked);
+        private const float SajuFrameWidth = 1680f;
+        private const float SajuFrameHeight = 940f;
+        // 페이지 내용이 실제로 차지하는 크기 (가운데 정렬 기준)
+        private const float InputContentWidth = 900f;
+        private const float InputContentHeight = 520f;
+        // [2026-11-11 변경] 결과 창 = 기둥 묶음(880) + 간격 + 차트 묶음(620), 아래에 하단 묶음(요약 띠·버튼, 가운데). 좁은 화면 배치는 BuildSajuPanel 끝에서 계산한다.
+        private const float PillarBlockWidth = 880f;
+        private const float ChartBlockWidth = 620f;
+        private const float ResultBlockHeight = 524f;
+        private const float FooterBlockHeight = 224f;
+        private const float ResultWideWidth = 1560f;
+        private const float ResultWideHeight = 924f;
+        private const string SajuStatPath = "Assets/Data/Combat/DA_SajuStat.asset";
+        private const string SolidSpriteName = "T_UI_GaugeCell";    // 가운데가 불투명한 밝은 단색 (레이더 차트의 '흰 텍스처' 대용)
 
         /// <summary>캔버스에 명식 창을 (다시) 만들고, 로비 패널에 일주 표시 줄이 없으면 넣은 뒤 GameFlowView에 연결한다.</summary>
         private static void InstallSajuUi(Transform Canvas, SerializedObject ViewSo, TMP_DefaultControls.Resources Res, DefaultControls.Resources UiRes)
         {
             SajuUiData Ui = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
             TMP_FontAsset Font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            TMP_FontAsset SerifFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SerifFontPath);
 
             Transform Old = Canvas.Find(SajuPanelName);
             if (Old != null)
@@ -375,7 +421,7 @@ namespace ProjectEXO.EditorTools
                 Object.DestroyImmediate(Old.gameObject);
             }
 
-            SajuSetupView Saju = BuildSajuPanel(Canvas, Res, Ui, Font);
+            SajuSetupView Saju = BuildSajuPanel(Canvas, Res, Ui, SerifFont != null ? SerifFont : Font);
             // 메인·로비 위, 로딩·엔딩 아래
             Transform Loading = Canvas.Find("LoadingPanel");
             if (Loading != null)
@@ -387,13 +433,12 @@ namespace ProjectEXO.EditorTools
 
             GameObject Lobby = ViewSo.FindProperty("LobbyPanel").objectReferenceValue as GameObject;
             Transform LobbyColumn = Lobby != null ? Lobby.transform.Find("Column") : null;
-            if (LobbyColumn != null)
+            // [2026-11-11 변경] 로비의 "나의 일주 …" 줄은 없앴다 (개발자 지시). 예전에 넣어 둔 줄이 씬에 남아 있으면 지운다 —
+            // 로비 열은 세로 레이아웃 그룹이라 줄이 빠지면 제목과 "방 만들기" 사이는 다른 항목과 같은 간격으로 저절로 맞춰진다.
+            Transform OldLobbySaju = LobbyColumn != null ? LobbyColumn.Find(LobbySajuTextName) : null;
+            if (OldLobbySaju != null)
             {
-                Transform Existing = LobbyColumn.Find(LobbySajuTextName);
-                TextMeshProUGUI LobbySaju = Existing != null ? Existing.GetComponent<TextMeshProUGUI>() : Text(LobbyColumn, Res, LobbySajuTextName, string.Empty, 26f, 44f);
-                LobbySaju.transform.SetSiblingIndex(Mathf.Min(1, LobbyColumn.childCount - 1)); // 제목 바로 아래
-                StyleText(LobbySaju, Font, Ui.GoldYellow);
-                ViewSo.FindProperty("LobbySajuText").objectReferenceValue = LobbySaju;
+                Object.DestroyImmediate(OldLobbySaju.gameObject);
             }
 
             Saju.gameObject.SetActive(false);
@@ -401,9 +446,17 @@ namespace ProjectEXO.EditorTools
 
         private static SajuSetupView BuildSajuPanel(Transform Canvas, TMP_DefaultControls.Resources Res, SajuUiData Ui, TMP_FontAsset Font)
         {
-            // 화면 전체를 덮는 먹색 배경 (뒤의 메인 화면 입력을 막는다)
+            // 화면 전체를 덮는 먹빛 판 (뒤의 메인 화면 입력을 막는다). 9-slice라 금박 모서리가 화면 네 귀에 놓인다.
             GameObject Root = Panel(SajuPanelName, Canvas);
-            Root.GetComponent<Image>().color = Ui.InkBlack;
+            Image RootImage = Root.GetComponent<Image>();
+            // [2026-11-11 변경] 금색 UI 포인트를 쓰지 않는다 (개발자 지시): 바탕 스프라이트의 금박 모서리·테두리(9-slice 가장자리 48)가
+            // 화면 밖으로 나가도록 바탕 그림만 화면보다 크게 그린다. 입력을 막는 영역(Root)은 화면 크기 그대로다.
+            RootImage.sprite = null;
+            RootImage.color = Color.clear;
+            Image Backdrop = Plate("Backdrop", Root.transform, PanelSpriteName, Color.white);
+            Stretch(Backdrop.rectTransform);
+            Backdrop.rectTransform.offsetMin = new Vector2(-BackdropOverscan, -BackdropOverscan);
+            Backdrop.rectTransform.offsetMax = new Vector2(BackdropOverscan, BackdropOverscan);
             CanvasGroup Group = Root.AddComponent<CanvasGroup>();
             AudioSource Sfx = Root.AddComponent<AudioSource>();
             Sfx.playOnAwake = false;
@@ -414,141 +467,275 @@ namespace ProjectEXO.EditorTools
             So.FindProperty("Group").objectReferenceValue = Group;
             So.FindProperty("Sfx").objectReferenceValue = Sfx;
 
-            // 족자: 먹 회색 판 + 금박 테두리 + 위아래 축(軸)
-            GameObject Scroll = Box("Scroll", Root.transform, Ui.InkGray, Ui.GoldYellow, 2f);
-            Anchor((RectTransform)Scroll.transform, new Vector2(0.5f, 0.5f), new Vector2(1120f, 900f), Vector2.zero);
-            Rod("RodTop", Scroll.transform, Ui.GoldYellow, 1f);
-            Rod("RodBottom", Scroll.transform, Ui.GoldYellow, 0f);
+            // 내용은 화면 가운데의 고정 크기 틀 안에 놓는다 (16:9가 아니어도 틀째로 가운데에 남는다)
+            GameObject Frame = new GameObject("Frame", typeof(RectTransform));
+            Frame.transform.SetParent(Root.transform, false);
+            Anchor((RectTransform)Frame.transform, new Vector2(0.5f, 0.5f), new Vector2(SajuFrameWidth, SajuFrameHeight), Vector2.zero);
 
             // ---- 입력 창 ----
-            GameObject InputPage = Page("InputPage", Scroll.transform);
-            RectTransform InputColumn = Column(InputPage.transform, 720f);
-            So.FindProperty("InputTitleText").objectReferenceValue = StyleText(Text(InputColumn, Res, "Title", Ui.InputTitle, 52f, 96f), Font, Ui.PaperWhite);
-            So.FindProperty("InputGuideText").objectReferenceValue = StyleText(Text(InputColumn, Res, "Guide", Ui.InputGuide, 24f, 96f), Font, Ui.PaperWhite);
-            RectTransform DateRow = Row("DateRow", InputColumn, 64f, 10f);
+            // [2026-11-11 변경] 페이지마다 내용 크기만큼의 컨테이너(앵커·피벗 0.5, 0.5)를 두고 그 안에 놓는다 — 내용이 왼쪽 위로 치우치지 않고 화면 가운데에 온다 (개발자 지시).
+            // 컨테이너 안의 배치·간격은 그대로이고, 해상도가 바뀌어도 CanvasScaler(1920×1080 기준)와 함께 가운데에 남는다.
+            GameObject InputPage = Page("InputPage", Frame.transform, InputContentWidth, InputContentHeight);
+            SajuHeader(InputPage.transform, Res, Ui, Font, Ui.InputEyebrow, Ui.InputTitle, So.FindProperty("InputEyebrowText"), So.FindProperty("InputTitleText"));
+            TextMeshProUGUI Guide = SajuLabel(InputPage.transform, Res, "Guide", Ui.InputGuide, 28f, Ui.BodyText, Font, TextAlignmentOptions.TopLeft);
+            TopLeft(Guide.rectTransform, 0f, 172f, InputContentWidth, 90f);
+            So.FindProperty("InputGuideText").objectReferenceValue = Guide;
+
+            RectTransform DateRow = Row("DateRow", InputPage.transform, 76f, 12f);
             DateRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false; // 드롭다운만 늘어나고 "년/월/일" 글자는 제 너비
+            TopLeft(DateRow, 0f, 292f, 780f, 76f);
             So.FindProperty("YearDropdown").objectReferenceValue = DateDropdown(DateRow, Res, "YearDropdown", 2f, Ui, Font);
-            So.FindProperty("YearLabelText").objectReferenceValue = RowLabel(DateRow, Res, "YearLabel", Ui.YearLabel, Font, Ui.PaperWhite);
+            So.FindProperty("YearLabelText").objectReferenceValue = RowLabel(DateRow, Res, "YearLabel", Ui.YearLabel, Font, Ui.BodyText);
             So.FindProperty("MonthDropdown").objectReferenceValue = DateDropdown(DateRow, Res, "MonthDropdown", 1f, Ui, Font);
-            So.FindProperty("MonthLabelText").objectReferenceValue = RowLabel(DateRow, Res, "MonthLabel", Ui.MonthLabel, Font, Ui.PaperWhite);
+            So.FindProperty("MonthLabelText").objectReferenceValue = RowLabel(DateRow, Res, "MonthLabel", Ui.MonthLabel, Font, Ui.BodyText);
             So.FindProperty("DayDropdown").objectReferenceValue = DateDropdown(DateRow, Res, "DayDropdown", 1f, Ui, Font);
-            So.FindProperty("DayLabelText").objectReferenceValue = RowLabel(DateRow, Res, "DayLabel", Ui.DayLabel, Font, Ui.PaperWhite);
-            Spacer(InputColumn, 20f);
-            So.FindProperty("SubmitButton").objectReferenceValue = InkButton(InputColumn, Res, "SubmitButton", Ui.SubmitLabel, Ui.SealRed, Ui.PaperWhite, Ui, Font);
-            So.FindProperty("RandomButton").objectReferenceValue = InkButton(InputColumn, Res, "RandomButton", Ui.RandomLabel, Ui.InkBlack, Ui.PaperWhite, Ui, Font);
-            So.FindProperty("BackButton").objectReferenceValue = InkButton(InputColumn, Res, "BackButton", Ui.BackLabel, Ui.InkBlack, Ui.PaperWhite, Ui, Font);
+            So.FindProperty("DayLabelText").objectReferenceValue = RowLabel(DateRow, Res, "DayLabel", Ui.DayLabel, Font, Ui.BodyText);
+
+            Button Submit = SpriteButton(InputPage.transform, Res, "SubmitButton", Ui.SubmitLabel, BrushSpriteName, 34f, Ui, Font);
+            TopLeft((RectTransform)Submit.transform, 0f, 418f, 340f, 100f);
+            Button RandomButton = SpriteButton(InputPage.transform, Res, "RandomButton", Ui.RandomLabel, CellSpriteName, 28f, Ui, Font);
+            TopLeft((RectTransform)RandomButton.transform, 364f, 432f, 300f, 72f);
+            Button Back = SpriteButton(InputPage.transform, Res, "BackButton", Ui.BackLabel, CellSpriteName, 28f, Ui, Font);
+            TopLeft((RectTransform)Back.transform, 680f, 432f, 220f, 72f);
+            So.FindProperty("SubmitButton").objectReferenceValue = Submit;
+            So.FindProperty("RandomButton").objectReferenceValue = RandomButton;
+            So.FindProperty("BackButton").objectReferenceValue = Back;
             So.FindProperty("InputPage").objectReferenceValue = InputPage;
 
-            // ---- 결과 창 (기획안 9장: 일간·주스킬 → 스킬 5종 배율 → 8글자) ----
-            GameObject ResultPage = Page("ResultPage", Scroll.transform);
-            RectTransform ResultColumn = Column(ResultPage.transform, 1000f);
-            So.FindProperty("ResultTitleText").objectReferenceValue = StyleText(Text(ResultColumn, Res, "Title", Ui.ResultTitle, 44f, 64f), Font, Ui.PaperWhite);
-            So.FindProperty("DayMasterText").objectReferenceValue = StyleText(Text(ResultColumn, Res, "DayMasterText", string.Empty, 32f, 50f), Font, Ui.GoldYellow);
+            // ---- 결과 창: 왼쪽 명식표 + 오른쪽 오행 분포 차트, 아래 가운데에 일간·주스킬 요약과 버튼 ----
+            // [2026-11-11 변경] 오행 분포 레이더 차트 추가 (개발자 지시). 기둥은 왼쪽으로 옮기고 차트를 오른쪽에 둔다. 요약 띠와 버튼은 화면에서의 위치 그대로(가운데).
+            // 내용을 묶음 세 개(기둥·차트·하단)로 나누고 묶음마다 넓은 화면/좁은 화면 자리를 SajuSetupView에 넘긴다 — 좁으면 차트가 기둥 아래로 내려간다.
+            GameObject ResultPage = Page("ResultPage", Frame.transform, ResultWideWidth, ResultWideHeight);
+            SajuHeader(ResultPage.transform, Res, Ui, Font, Ui.ResultEyebrow, Ui.ResultTitle, So.FindProperty("ResultEyebrowText"), So.FindProperty("ResultTitleText"));
 
-            So.FindProperty("SkillSectionTitleText").objectReferenceValue = StyleText(Text(ResultColumn, Res, "SkillSectionTitle", Ui.SkillSectionTitle, 22f, 30f), Font, Ui.PaperWhite);
-            RectTransform SkillRow = Row("SkillRow", ResultColumn, 96f, 12f);
-            SerializedProperty SkillRows = So.FindProperty("SkillRows");
-            SkillRows.arraySize = 5;
-            for (int I = 0; I < 5; I++)
-            {
-                GameObject Cell = Box("Skill" + I, SkillRow, Ui.InkBlack, Ui.PaperWhite, 1f);
-                Cell.AddComponent<LayoutElement>().flexibleWidth = 1f;
-                RectTransform CellColumn = Stack(Cell.transform, 2f, 6f);
-                SerializedProperty RowProp = SkillRows.GetArrayElementAtIndex(I);
-                RowProp.FindPropertyRelative("Name").objectReferenceValue = StyleText(Text(CellColumn, Res, "Name", string.Empty, 19f, 26f), Font, Ui.PaperWhite);
-                RowProp.FindPropertyRelative("Value").objectReferenceValue = StyleText(Text(CellColumn, Res, "Value", string.Empty, 30f, 36f), Font, Ui.PaperWhite);
-                RowProp.FindPropertyRelative("PrimaryMark").objectReferenceValue = StyleText(Text(CellColumn, Res, "PrimaryMark", string.Empty, 17f, 20f), Font, Ui.GoldYellow);
-            }
+            // -- 기둥 묶음 --
+            RectTransform PillarBlock = Block("PillarBlock", ResultPage.transform, PillarBlockWidth, ResultBlockHeight);
+            TextMeshProUGUI PillarSection = SajuLabel(PillarBlock, Res, "PillarSectionTitle", Ui.PillarSectionTitle, 22f, Ui.BodyText, Font, TextAlignmentOptions.Left);
+            TopLeft(PillarSection.rectTransform, 0f, 0f, 400f, 30f);
+            So.FindProperty("PillarSectionTitleText").objectReferenceValue = PillarSection;
 
-            RectTransform PillarRow = Row("PillarRow", ResultColumn, 392f, 18f);
+            // 화면 순서 시/일/월/연. 일주만 더 크고 높게, 금박 모서리 판 + 꼬리표.
+            const float PillarTop = 46f;
+            const float DayHeight = 470f;
+            const float SideHeight = 380f;
+            float[] PillarX = { 0f, 210f, 480f, 690f };
+            float[] PillarWidth = { 190f, 250f, 190f, 190f };
             SerializedProperty Pillars = So.FindProperty("Pillars");
             Pillars.arraySize = 4;
             for (int I = 0; I < 4; I++)
             {
-                bool bDayPillar = I == 1; // 화면 순서 시/일/월/연 — 일주만 금박 테두리
-                GameObject PillarBox = Box("Pillar" + I, PillarRow, Ui.InkBlack, bDayPillar ? Ui.GoldYellow : Ui.InkGray, bDayPillar ? 3f : 1f);
-                PillarBox.AddComponent<LayoutElement>().flexibleWidth = 1f;
-                RectTransform PillarColumn = Stack(PillarBox.transform, 6f, 12f);
-                SerializedProperty PillarProp = Pillars.GetArrayElementAtIndex(I);
-                string Title = I < Ui.PillarTitles.Length ? Ui.PillarTitles[I] : string.Empty;
-                PillarProp.FindPropertyRelative("Title").objectReferenceValue = StyleText(Text(PillarColumn, Res, "Title", Title, 24f, 32f), Font, bDayPillar ? Ui.GoldYellow : Ui.PaperWhite);
-                Glyph(PillarColumn, Res, "Stem", PillarProp.FindPropertyRelative("Stem"), Ui, Font);
-                Glyph(PillarColumn, Res, "Branch", PillarProp.FindPropertyRelative("Branch"), Ui, Font);
-                // 모든 기둥에 같은 높이의 줄을 둬 정렬을 맞추고, 일주의 것만 "본명" 표시로 쓴다
-                TextMeshProUGUI Badge = StyleText(Text(PillarColumn, Res, bDayPillar ? "BirthDayPillarBadge" : "BadgeSpacer", bDayPillar ? Ui.BirthDayPillarBadge : string.Empty, 20f, 26f), Font, Ui.GoldYellow); // 작은 글자는 적색이 어두운 판에서 잘 안 보여 금색
+                bool bDayPillar = I == 1;
+                float Height = bDayPillar ? DayHeight : SideHeight;
+                Image Card = Plate("Pillar" + I, PillarBlock, CellSpriteName, CellTint);
+                TopLeft(Card.rectTransform, PillarX[I], PillarTop + (DayHeight - Height) * 0.5f, PillarWidth[I], Height);
                 if (bDayPillar)
                 {
-                    So.FindProperty("BirthDayPillarBadge").objectReferenceValue = Badge;
+                    // 일주 강조: 금박 모서리 판 대신 인장 적색 테두리 (금색은 土 색과 헷갈려 쓰지 않는다)
+                    Image DayFrame = Plate("DayFrame", Card.transform, FrameSpriteName, FrameTintFor(Ui.SealRed));
+                    Stretch(DayFrame.rectTransform);
                 }
+
+                RectTransform CardStack = Stack(Card.transform, 2f, 16f);
+                if (bDayPillar)
+                {
+                    CardStack.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(16, 16, 40, 24); // 위쪽은 꼬리표 자리
+                }
+
+                SerializedProperty PillarProp = Pillars.GetArrayElementAtIndex(I);
+                string Title = I < Ui.PillarTitles.Length ? Ui.PillarTitles[I] : string.Empty;
+                PillarProp.FindPropertyRelative("Title").objectReferenceValue = StyleText(Text(CardStack, Res, "Title", Title, 20f, 30f), Font, Ui.BodyText);
+                Glyph(CardStack, Res, "Stem", PillarProp.FindPropertyRelative("Stem"), Ui, Font, bDayPillar);
+                Glyph(CardStack, Res, "Branch", PillarProp.FindPropertyRelative("Branch"), Ui, Font, bDayPillar);
             }
 
-            RectTransform ButtonRow = Row("ButtonRow", ResultColumn, 112f, 48f);
-            ButtonRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            Button Reinput = InkButton(ButtonRow, Res, "ReinputButton", Ui.ReinputLabel, Ui.InkBlack, Ui.PaperWhite, Ui, Font);
-            Reinput.GetComponent<LayoutElement>().preferredWidth = 260f;
-            // 확인 = 붉은 낙관(정사각 인장)
-            Button Confirm = InkButton(ButtonRow, Res, "ConfirmButton", Ui.ConfirmLabel, Ui.SealRed, Ui.PaperWhite, Ui, Font);
-            LayoutElement ConfirmLayout = Confirm.GetComponent<LayoutElement>();
-            ConfirmLayout.preferredWidth = 112f;
-            ConfirmLayout.preferredHeight = 112f;
-            Confirm.GetComponentInChildren<TMP_Text>().fontSize = 34f;
+            // 일주 꼬리표: 기둥 위 가장자리에 걸친 붓 자국. 생년월일에서 온 일주면 "본명" 문구가 들어간다.
+            Image Tag = Plate("DayPillarTag", PillarBlock, TagSpriteName, Color.white);
+            TopLeft(Tag.rectTransform, PillarX[1] - 10f, PillarTop - 28f, PillarWidth[1] + 20f, 56f);
+            TextMeshProUGUI TagText = SajuLabel(Tag.transform, Res, "Text", Ui.DayPillarTag, 20f, Ui.TitleText, Font, TextAlignmentOptions.Center);
+            Stretch(TagText.rectTransform);
+            So.FindProperty("DayPillarTagText").objectReferenceValue = TagText;
+
+            // -- 차트 묶음: 오행 분포 레이더 + 축 라벨(오행·대응 스킬·글자 수 / 배율). 범례는 없다 (결핍은 축 라벨의 회색으로만) --
+            RectTransform ChartBlock = Block("ChartBlock", ResultPage.transform, ChartBlockWidth, ResultBlockHeight);
+            TextMeshProUGUI ChartSection = SajuLabel(ChartBlock, Res, "ChartSectionTitle", Ui.ChartSectionTitle, 22f, Ui.BodyText, Font, TextAlignmentOptions.Left);
+            TopLeft(ChartSection.rectTransform, 0f, 0f, 400f, 30f);
+            So.FindProperty("ChartSectionTitleText").objectReferenceValue = ChartSection;
+
+            const float RadarRadius = 150f;
+            Vector2 RadarCenter = new Vector2(ChartBlockWidth * 0.5f, 268f); // 묶음 왼쪽 위 기준, Y는 아래로
+            GameObject RadarGo = new GameObject("Radar", typeof(RectTransform), typeof(CanvasRenderer), typeof(RadarChartGraphic));
+            RadarGo.transform.SetParent(ChartBlock, false);
+            TopLeft((RectTransform)RadarGo.transform, RadarCenter.x - RadarRadius, RadarCenter.y - RadarRadius, RadarRadius * 2f, RadarRadius * 2f);
+            RadarChartGraphic Radar = RadarGo.GetComponent<RadarChartGraphic>();
+            Radar.raycastTarget = false;
+            SerializedObject RadarSo = new SerializedObject(Radar);
+            // 차트 색은 정점 색으로 넣고 텍스처는 아틀라스의 불투명한 한 점만 쓴다 → 주변 이미지와 같은 배치
+            RadarSo.FindProperty("AtlasSprite").objectReferenceValue = UiSprite(SolidSpriteName);
+            RadarSo.FindProperty("GridColor").colorValue = Ui.LineColor;
+            RadarSo.ApplyModifiedPropertiesWithoutUndo();
+            So.FindProperty("Radar").objectReferenceValue = Radar;
+
+            const float AxisLabelWidth = 250f;
+            const float AxisLabelGap = 20f;
+            SerializedProperty AxisLabels = So.FindProperty("AxisLabels");
+            AxisLabels.arraySize = RadarChartGraphic.AxisCount;
+            for (int I = 0; I < RadarChartGraphic.AxisCount; I++)
+            {
+                Vector2 Direction = RadarChartGraphic.AxisDirection(I);
+                Vector2 Tip = new Vector2(RadarCenter.x + Direction.x * (RadarRadius + AxisLabelGap), RadarCenter.y - Direction.y * (RadarRadius + AxisLabelGap));
+                // 위쪽 축은 라벨을 가운데 정렬로 위에, 오른쪽 축은 왼쪽 정렬로 오른쪽에, 왼쪽 축은 오른쪽 정렬로 왼쪽에 둔다
+                TextAlignmentOptions Alignment = Direction.x > 0.1f ? TextAlignmentOptions.Left : Direction.x < -0.1f ? TextAlignmentOptions.Right : TextAlignmentOptions.Center;
+                float X = Direction.x > 0.1f ? Tip.x : Direction.x < -0.1f ? Tip.x - AxisLabelWidth : Tip.x - AxisLabelWidth * 0.5f;
+                float Y = Mathf.Abs(Direction.x) > 0.1f ? Tip.y - 28f : Tip.y - 58f;
+                TextMeshProUGUI AxisName = SajuLabel(ChartBlock, Res, "Axis" + I + "Name", string.Empty, 22f, Ui.TitleText, Font, Alignment);
+                TopLeft(AxisName.rectTransform, X, Y, AxisLabelWidth, 30f);
+                TextMeshProUGUI AxisMultiplier = SajuLabel(ChartBlock, Res, "Axis" + I + "Multiplier", string.Empty, 19f, Ui.TitleText, Font, Alignment);
+                TopLeft(AxisMultiplier.rectTransform, X, Y + 30f, AxisLabelWidth, 26f);
+                SerializedProperty AxisProp = AxisLabels.GetArrayElementAtIndex(I);
+                AxisProp.FindPropertyRelative("Name").objectReferenceValue = AxisName;
+                AxisProp.FindPropertyRelative("Multiplier").objectReferenceValue = AxisMultiplier;
+            }
+
+            // -- 하단 묶음: 일간·주스킬 요약 띠 + 버튼 --
+            RectTransform FooterBlock = Block("FooterBlock", ResultPage.transform, PillarBlockWidth, FooterBlockHeight);
+            Image Summary = Plate("DayMasterStrip", FooterBlock, CellSpriteName, CellTint);
+            TopLeft(Summary.rectTransform, 0f, 0f, PillarBlockWidth, 100f);
+            TextMeshProUGUI Chip = SajuLabel(Summary.transform, Res, "DayMasterChip", string.Empty, 52f, Ui.TitleText, Font, TextAlignmentOptions.Center);
+            TopLeft(Chip.rectTransform, 20f, 14f, 72f, 72f);
+            TextMeshProUGUI DayMaster = SajuLabel(Summary.transform, Res, "DayMasterText", string.Empty, 28f, Ui.BodyText, Font, TextAlignmentOptions.Left);
+            TopLeft(DayMaster.rectTransform, 112f, 14f, 750f, 72f);
+            So.FindProperty("DayMasterChipText").objectReferenceValue = Chip;
+            So.FindProperty("DayMasterText").objectReferenceValue = DayMaster;
+
+            // 확인 = 붉은 붓 자국(낙관 자리)을 가운데에, 다시 입력 = 어두운 칸을 오른쪽 끝에 작게 (개발자 지시)
+            Button Confirm = SpriteButton(FooterBlock, Res, "ConfirmButton", Ui.ConfirmLabel, BrushSpriteName, 34f, Ui, Font);
+            TopLeft((RectTransform)Confirm.transform, 0f, 124f, 330f, 100f);
+            ((RectTransform)Confirm.transform).pivot = new Vector2(0.5f, 0.5f); // 도장 연출이 가운데에서 커졌다 줄어들게
+            ((RectTransform)Confirm.transform).anchoredPosition = new Vector2(PillarBlockWidth * 0.5f, -174f);
+            Button Reinput = SpriteButton(FooterBlock, Res, "ReinputButton", Ui.ReinputLabel, CellSpriteName, 20f, Ui, Font);
+            TopLeft((RectTransform)Reinput.transform, PillarBlockWidth - 150f, 150f, 150f, 48f);
             So.FindProperty("ReinputButton").objectReferenceValue = Reinput;
             So.FindProperty("ConfirmButton").objectReferenceValue = Confirm;
             So.FindProperty("ResultPage").objectReferenceValue = ResultPage;
+
+            // 넓은 화면: 기둥 왼쪽 · 차트 오른쪽 · 하단은 가운데. 좁은 화면: 기둥 → 차트 → 하단을 세로로 쌓는다.
+            const float BlocksTop = 160f;
+            const float NarrowGap = 10f;
+            So.FindProperty("ResultPageRect").objectReferenceValue = (RectTransform)ResultPage.transform;
+            So.FindProperty("WidePageSize").vector2Value = new Vector2(ResultWideWidth, ResultWideHeight);
+            So.FindProperty("NarrowPageSize").vector2Value = new Vector2(PillarBlockWidth, BlocksTop + ResultBlockHeight * 2f + NarrowGap * 2f + FooterBlockHeight);
+            So.FindProperty("NarrowBelowCanvasWidth").floatValue = ResultWideWidth + 120f;
+            SerializedProperty Blocks = So.FindProperty("ResultBlocks");
+            Blocks.arraySize = 3;
+            SetResultBlock(Blocks.GetArrayElementAtIndex(0), PillarBlock, new Vector2(0f, BlocksTop), new Vector2(0f, BlocksTop));
+            SetResultBlock(Blocks.GetArrayElementAtIndex(1), ChartBlock,
+                new Vector2(ResultWideWidth - ChartBlockWidth, BlocksTop),
+                new Vector2((PillarBlockWidth - ChartBlockWidth) * 0.5f, BlocksTop + ResultBlockHeight + NarrowGap));
+            SetResultBlock(Blocks.GetArrayElementAtIndex(2), FooterBlock,
+                new Vector2((ResultWideWidth - PillarBlockWidth) * 0.5f, ResultWideHeight - FooterBlockHeight),
+                new Vector2(0f, BlocksTop + ResultBlockHeight * 2f + NarrowGap * 2f));
 
             So.ApplyModifiedPropertiesWithoutUndo();
             ResultPage.SetActive(false);
             return View;
         }
 
-        /// <summary>글자 하나: 오행 색 판(밝은 테두리 — 水의 흑색 판이 배경에 묻히지 않게) + 큰 한자, 그 아래 "한글 · 오행 이름".</summary>
-        private static void Glyph(Transform Parent, TMP_DefaultControls.Resources Res, string Name, SerializedProperty Prop, SajuUiData Ui, TMP_FontAsset Font)
+        /// <summary>[2026-11-11 추가] 결과 창 묶음 하나 (페이지 왼쪽 위 기준으로 놓는 빈 컨테이너). 자리는 SajuSetupView가 화면 너비에 따라 정한다.</summary>
+        private static RectTransform Block(string Name, Transform Parent, float Width, float Height)
         {
-            GameObject Plate = Box(Name + "Plate", Parent, Ui.InkGray, Ui.PaperWhite, 1.5f);
-            Plate.AddComponent<LayoutElement>().preferredHeight = 108f;
-            TextMeshProUGUI Hanja = StyleText(Text(Plate.transform, Res, "Hanja", string.Empty, 76f, 108f), Font, Ui.PaperWhite);
-            Object.DestroyImmediate(Hanja.GetComponent<LayoutElement>());
-            Stretch(Hanja.rectTransform);
-            TextMeshProUGUI Reading = StyleText(Text(Parent, Res, Name + "Reading", string.Empty, 20f, 28f), Font, Ui.PaperWhite);
-            Prop.FindPropertyRelative("Plate").objectReferenceValue = Plate.GetComponent<Image>();
+            GameObject Go = new GameObject(Name, typeof(RectTransform));
+            Go.transform.SetParent(Parent, false);
+            RectTransform Rt = (RectTransform)Go.transform;
+            TopLeft(Rt, 0f, 0f, Width, Height);
+            return Rt;
+        }
+
+        /// <summary>묶음의 넓은 화면/좁은 화면 자리 (TopLeft와 같은 기준: Y는 아래로 갈수록 커진다).</summary>
+        private static void SetResultBlock(SerializedProperty Prop, RectTransform Root, Vector2 Wide, Vector2 Narrow)
+        {
+            Prop.FindPropertyRelative("Root").objectReferenceValue = Root;
+            Prop.FindPropertyRelative("WidePosition").vector2Value = new Vector2(Wide.x, -Wide.y);
+            Prop.FindPropertyRelative("NarrowPosition").vector2Value = new Vector2(Narrow.x, -Narrow.y);
+            Root.anchoredPosition = new Vector2(Wide.x, -Wide.y);
+        }
+
+        /// <summary>페이지 머리: 작은 금색 글자 + 큰 제목 + 얇은 구분선 (왼쪽 정렬).</summary>
+        private static void SajuHeader(Transform Page, TMP_DefaultControls.Resources Res, SajuUiData Ui, TMP_FontAsset Font, string Eyebrow, string Title,
+            SerializedProperty EyebrowProp, SerializedProperty TitleProp)
+        {
+            TextMeshProUGUI EyebrowText = SajuLabel(Page, Res, "Eyebrow", Eyebrow, 22f, Ui.BodyText, Font, TextAlignmentOptions.Left);
+            TopLeft(EyebrowText.rectTransform, 0f, 0f, 800f, 32f);
+            TextMeshProUGUI TitleText = SajuLabel(Page, Res, "Title", Title, 60f, Ui.TitleText, Font, TextAlignmentOptions.Left);
+            TopLeft(TitleText.rectTransform, 0f, 38f, 880f, 84f);
+            Image Divider = Plate("Divider", Page, LineSpriteName, Ui.LineColor);
+            RectTransform Rt = Divider.rectTransform;
+            Rt.anchorMin = new Vector2(0f, 1f);
+            Rt.anchorMax = new Vector2(1f, 1f);
+            Rt.pivot = new Vector2(0.5f, 1f);
+            Rt.sizeDelta = new Vector2(0f, 2f);
+            Rt.anchoredPosition = new Vector2(0f, -138f);
+            EyebrowProp.objectReferenceValue = EyebrowText;
+            TitleProp.objectReferenceValue = TitleText;
+        }
+
+        /// <summary>글자 하나: 오행 색의 큰 한자 + 그 아래 "한글 · 오행 이름" (색은 런타임에 SajuSetupView가 입힌다).</summary>
+        private static void Glyph(Transform Parent, TMP_DefaultControls.Resources Res, string Name, SerializedProperty Prop, SajuUiData Ui, TMP_FontAsset Font, bool bLarge)
+        {
+            TextMeshProUGUI Hanja = StyleText(Text(Parent, Res, Name + "Hanja", string.Empty, bLarge ? 124f : 84f, bLarge ? 150f : 110f), Font, Ui.TitleText);
+            TextMeshProUGUI Reading = StyleText(Text(Parent, Res, Name + "Reading", string.Empty, 20f, 30f), Font, Ui.TitleText);
             Prop.FindPropertyRelative("Hanja").objectReferenceValue = Hanja;
             Prop.FindPropertyRelative("Reading").objectReferenceValue = Reading;
         }
 
-        /// <summary>단색 판 + 얇은 테두리.</summary>
-        private static GameObject Box(string Name, Transform Parent, Color Fill, Color Border, float BorderWidth)
+        private static Sprite UiSprite(string Name)
         {
-            GameObject Go = new GameObject(Name, typeof(RectTransform), typeof(Image), typeof(Outline));
-            Go.transform.SetParent(Parent, false);
-            Go.GetComponent<Image>().color = Fill;
-            Outline Line = Go.GetComponent<Outline>();
-            Line.effectColor = Border;
-            Line.effectDistance = new Vector2(BorderWidth, BorderWidth);
-            Line.useGraphicAlpha = false;
-            return Go;
+            Sprite Result = AssetDatabase.LoadAssetAtPath<Sprite>(UiSpriteFolder + Name + ".png");
+            if (Result == null)
+            {
+                throw new System.Exception($"UI 스프라이트가 없다: {UiSpriteFolder}{Name}.png");
+            }
+
+            return Result;
         }
 
-        /// <summary>족자 위아래의 축. 판보다 조금 넓은 가로 막대.</summary>
-        private static void Rod(string Name, Transform Parent, Color Color, float AnchorY)
+        /// <summary>아틀라스 스프라이트 판. 9-slice 테두리가 있으면 Sliced. 입력을 받지 않는다.</summary>
+        private static Image Plate(string Name, Transform Parent, string SpriteName, Color Tint)
         {
             GameObject Go = new GameObject(Name, typeof(RectTransform), typeof(Image));
             Go.transform.SetParent(Parent, false);
-            Go.GetComponent<Image>().color = Color;
-            Go.GetComponent<Image>().raycastTarget = false;
-            RectTransform Rt = (RectTransform)Go.transform;
-            Rt.anchorMin = new Vector2(0f, AnchorY);
-            Rt.anchorMax = new Vector2(1f, AnchorY);
-            Rt.pivot = new Vector2(0.5f, 0.5f);
-            Rt.sizeDelta = new Vector2(48f, 14f);
-            Rt.anchoredPosition = Vector2.zero;
+            Image Result = Go.GetComponent<Image>();
+            Result.sprite = UiSprite(SpriteName);
+            Result.type = Result.sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
+            Result.color = Tint;
+            Result.raycastTarget = false;
+            return Result;
         }
 
-        /// <summary>부모를 가득 채우는 빈 페이지 (입력/결과 전환 단위).</summary>
-        private static GameObject Page(string Name, Transform Parent)
+        /// <summary>부모의 왼쪽 위를 기준으로 놓는다 (Y는 아래로 갈수록 커진다).</summary>
+        private static void TopLeft(RectTransform Rt, float X, float Y, float Width, float Height)
+        {
+            Rt.anchorMin = Rt.anchorMax = Rt.pivot = new Vector2(0f, 1f);
+            Rt.sizeDelta = new Vector2(Width, Height);
+            Rt.anchoredPosition = new Vector2(X, -Y);
+        }
+
+        /// <summary>레이아웃 그룹 밖에 직접 놓는 글자.</summary>
+        private static TextMeshProUGUI SajuLabel(Transform Parent, TMP_DefaultControls.Resources Res, string Name, string Content, float Size, Color Color, TMP_FontAsset Font, TextAlignmentOptions Alignment)
+        {
+            TextMeshProUGUI T = StyleText(Text(Parent, Res, Name, Content, Size, Size), Font, Color);
+            Object.DestroyImmediate(T.GetComponent<LayoutElement>());
+            T.alignment = Alignment;
+            T.textWrappingMode = TextWrappingModes.NoWrap;
+            T.overflowMode = TextOverflowModes.Overflow;
+            return T;
+        }
+
+        /// <summary>내용 크기만큼의 페이지 컨테이너 (입력/결과 전환 단위). 부모 가운데에 놓인다 — 앵커·피벗 (0.5, 0.5).</summary>
+        private static GameObject Page(string Name, Transform Parent, float Width, float Height)
         {
             GameObject Go = new GameObject(Name, typeof(RectTransform));
             Go.transform.SetParent(Parent, false);
-            Stretch((RectTransform)Go.transform);
+            Anchor((RectTransform)Go.transform, new Vector2(0.5f, 0.5f), new Vector2(Width, Height), Vector2.zero);
             return Go;
         }
 
@@ -556,11 +743,12 @@ namespace ProjectEXO.EditorTools
         {
             Rt.anchorMin = Vector2.zero;
             Rt.anchorMax = Vector2.one;
+            Rt.pivot = new Vector2(0.5f, 0.5f);
             Rt.offsetMin = Vector2.zero;
             Rt.offsetMax = Vector2.zero;
         }
 
-        /// <summary>세로 열 안의 가로 줄. 자식은 같은 높이로 늘어난다.</summary>
+        /// <summary>가로 줄. 자식은 같은 높이로 늘어난다.</summary>
         private static RectTransform Row(string Name, Transform Parent, float Height, float Spacing)
         {
             GameObject Go = new GameObject(Name, typeof(RectTransform), typeof(HorizontalLayoutGroup));
@@ -594,13 +782,6 @@ namespace ProjectEXO.EditorTools
             return (RectTransform)Go.transform;
         }
 
-        private static void Spacer(Transform Parent, float Height)
-        {
-            GameObject Go = new GameObject("Spacer", typeof(RectTransform));
-            Go.transform.SetParent(Parent, false);
-            Go.AddComponent<LayoutElement>().preferredHeight = Height;
-        }
-
         private static TextMeshProUGUI StyleText(TextMeshProUGUI T, TMP_FontAsset Font, Color Color)
         {
             if (Font != null)
@@ -614,37 +795,98 @@ namespace ProjectEXO.EditorTools
 
         private static TextMeshProUGUI RowLabel(Transform Parent, TMP_DefaultControls.Resources Res, string Name, string Content, TMP_FontAsset Font, Color Color)
         {
-            TextMeshProUGUI T = StyleText(Text(Parent, Res, Name, Content, 28f, 64f), Font, Color);
+            TextMeshProUGUI T = StyleText(Text(Parent, Res, Name, Content, 30f, 76f), Font, Color);
             T.alignment = TextAlignmentOptions.MidlineLeft;
             LayoutElement Layout = T.GetComponent<LayoutElement>();
-            Layout.preferredWidth = 44f;
+            Layout.preferredWidth = 48f;
             Layout.flexibleWidth = 0f;
             return T;
         }
 
-        /// <summary>먹색 드롭다운. 고른 항목·올려 둔 항목은 청색(선택 상태 색).</summary>
+        /// <summary>
+        /// 어두운 칸 모양의 드롭다운. 닫힌 상태에서 그려지는 것은 칸(아틀라스) + 글자뿐이다 — uGUI 기본 화살표 이미지는 텍스처가 달라 배치를 끊으므로 글자로 바꿨다.
+        /// 펼친 목록(Template)은 열려 있는 동안만 그려지고 스크롤 마스크를 쓰므로 그때는 배치가 늘어난다.
+        /// </summary>
         private static TMP_Dropdown DateDropdown(Transform Parent, TMP_DefaultControls.Resources Res, string Name, float Flex, SajuUiData Ui, TMP_FontAsset Font)
         {
-            TMP_Dropdown D = Place<TMP_Dropdown>(TMP_DefaultControls.CreateDropdown(Res), Parent, Name, 64f);
+            TMP_Dropdown D = Place<TMP_Dropdown>(TMP_DefaultControls.CreateDropdown(Res), Parent, Name, 76f);
             D.GetComponent<LayoutElement>().flexibleWidth = Flex;
-            D.GetComponent<Image>().color = Ui.InkBlack;
-            D.ClearOptions(); // 항목은 런타임에 SajuSetupView가 DA_SajuUi의 연도 범위로 채운다
-            D.captionText.fontSize = 28f;
-            D.itemText.fontSize = 26f;
-            D.template.GetComponent<Image>().color = Ui.InkBlack;
+            Image Background = D.GetComponent<Image>();
+            Background.sprite = UiSprite(CellSpriteName);
+            Background.type = Image.Type.Sliced;
+            Background.color = CellTint;
+            D.ClearOptions(); // 항목은 런타임에 SajuSetupView가 채운다 (연도는 현재 연도 → DA_SajuUi.MinYear 최신순)
+            D.captionText.fontSize = 32f;
+            D.captionText.margin = new Vector4(12f, 0f, 36f, 0f);
+            D.itemText.fontSize = 28f;
+
+            Transform Arrow = D.transform.Find("Arrow");
+            if (Arrow != null)
+            {
+                RectTransform ArrowRect = (RectTransform)Arrow;
+                Vector2 Min = ArrowRect.anchorMin, Max = ArrowRect.anchorMax, Pivot = ArrowRect.pivot, Pos = ArrowRect.anchoredPosition;
+                Object.DestroyImmediate(Arrow.gameObject);
+                const string ArrowGlyph = "▼";
+                if (Font != null && Font.sourceFontFile != null && Font.sourceFontFile.HasCharacter(ArrowGlyph[0]))
+                {
+                    TextMeshProUGUI ArrowText = SajuLabel(D.transform, Res, "Arrow", ArrowGlyph, 16f, Ui.BodyText, Font, TextAlignmentOptions.Center);
+                    RectTransform Rt = ArrowText.rectTransform;
+                    Rt.anchorMin = Min;
+                    Rt.anchorMax = Max;
+                    Rt.pivot = Pivot;
+                    Rt.sizeDelta = new Vector2(24f, 24f);
+                    Rt.anchoredPosition = Pos;
+                }
+            }
+
+            // [2026-11-11 추가] 펼친 목록: uGUI 기본값은 항목 높이 20이라 28pt 글자가 겹쳐 보였고 스크롤바가 흰색이었다 (Play 확인에서 발견).
+            // 항목 높이를 글자에 맞추고 스크롤바를 먹빛·금색으로 바꾼다.
+            const float ItemHeight = 46f;
+            D.template.sizeDelta = new Vector2(D.template.sizeDelta.x, ItemHeight * 7f);
+            Transform ItemTransform = D.template.Find("Viewport/Content/Item");
+            if (ItemTransform != null)
+            {
+                RectTransform ItemRect = (RectTransform)ItemTransform;
+                ItemRect.sizeDelta = new Vector2(ItemRect.sizeDelta.x, ItemHeight);
+                RectTransform ContentRect = (RectTransform)ItemTransform.parent;
+                ContentRect.sizeDelta = new Vector2(ContentRect.sizeDelta.x, ItemHeight); // 런타임에 항목 수만큼 늘어난다
+                Transform Checkmark = ItemTransform.Find("Item Checkmark");
+                if (Checkmark != null && Checkmark.TryGetComponent(out Image CheckImage))
+                {
+                    CheckImage.color = Ui.BodyText;
+                }
+            }
+
+            Transform ScrollbarTransform = D.template.Find("Scrollbar");
+            if (ScrollbarTransform != null)
+            {
+                if (ScrollbarTransform.TryGetComponent(out Image ScrollbarBackground)) ScrollbarBackground.color = Ui.InkBlack;
+                Transform Handle = ScrollbarTransform.Find("Sliding Area/Handle");
+                if (Handle != null && Handle.TryGetComponent(out Image HandleImage)) HandleImage.color = Ui.BodyText;
+                RectTransform ScrollbarRect = (RectTransform)ScrollbarTransform;
+                ScrollbarRect.sizeDelta = new Vector2(12f, ScrollbarRect.sizeDelta.y);
+            }
+
+            // [2026-11-11 추가] 펼칠 때 고른 항목(연도 기본값 2000 등)이 보이도록 스크롤 위치를 맞춘다. 목록은 Template의 복제본이라 컴포넌트도 따라간다.
+            D.template.gameObject.AddComponent<DropdownScrollToSelected>();
+
+            Image TemplateBackground = D.template.GetComponent<Image>();
+            TemplateBackground.sprite = UiSprite(CellSpriteName);
+            TemplateBackground.type = Image.Type.Sliced;
+            TemplateBackground.color = CellTint;
             ColorBlock Colors = D.colors;
-            Colors.highlightedColor = Ui.SelectBlue;
-            Colors.selectedColor = Ui.SelectBlue;
-            Colors.pressedColor = Ui.SelectBlue;
+            Colors.highlightedColor = HoverTint;
+            Colors.selectedColor = HoverTint;
+            Colors.pressedColor = PressedTint;
             D.colors = Colors;
             Toggle Item = D.template.GetComponentInChildren<Toggle>(true);
             if (Item != null)
             {
                 ColorBlock ItemColors = Item.colors;
                 ItemColors.normalColor = Ui.InkBlack;
-                ItemColors.highlightedColor = Ui.SelectBlue;
-                ItemColors.selectedColor = Ui.SelectBlue;
-                ItemColors.pressedColor = Ui.SelectBlue;
+                ItemColors.highlightedColor = Ui.LineColor;
+                ItemColors.selectedColor = Ui.LineColor;
+                ItemColors.pressedColor = Ui.LineColor;
                 Item.colors = ItemColors;
                 if (Item.targetGraphic is Image ItemBackground)
                 {
@@ -654,26 +896,35 @@ namespace ProjectEXO.EditorTools
 
             foreach (TMP_Text T in D.GetComponentsInChildren<TMP_Text>(true))
             {
-                StyleText((TextMeshProUGUI)T, Font, Ui.PaperWhite);
+                if (T.name != "Arrow")
+                {
+                    StyleText((TextMeshProUGUI)T, Font, Ui.TitleText);
+                }
             }
 
             return D;
         }
 
-        /// <summary>단색 버튼 + 금박 테두리. 올려 두면 청색.</summary>
-        private static Button InkButton(Transform Parent, TMP_DefaultControls.Resources Res, string Name, string Label, Color Fill, Color TextColorValue, SajuUiData Ui, TMP_FontAsset Font)
+        /// <summary>아틀라스 스프라이트 버튼 (붉은 붓 자국 = 주 버튼, 어두운 칸 = 보조 버튼). 올려 두면 청색 기운.</summary>
+        private static Button SpriteButton(Transform Parent, TMP_DefaultControls.Resources Res, string Name, string Label, string SpriteName, float FontSize, SajuUiData Ui, TMP_FontAsset Font)
         {
-            Button B = Button(Parent, Res, Name, Label);
-            B.GetComponent<Image>().color = Fill;
-            Outline Line = B.gameObject.AddComponent<Outline>();
-            Line.effectColor = Ui.GoldYellow;
-            Line.effectDistance = new Vector2(1.5f, 1.5f);
-            Line.useGraphicAlpha = false;
+            GameObject Go = TMP_DefaultControls.CreateButton(Res);
+            Go.name = Name;
+            Go.transform.SetParent(Parent, false);
+            Button B = Go.GetComponent<Button>();
+            Image Background = Go.GetComponent<Image>();
+            Background.sprite = UiSprite(SpriteName);
+            Background.type = Background.sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
+            Background.color = SpriteName == CellSpriteName ? CellTint : Color.white;
             ColorBlock Colors = B.colors;
-            Colors.highlightedColor = Color.Lerp(Color.white, Ui.SelectBlue, 0.6f);
-            Colors.selectedColor = Colors.highlightedColor;
+            Colors.highlightedColor = HoverTint;
+            Colors.selectedColor = HoverTint;
+            Colors.pressedColor = PressedTint;
             B.colors = Colors;
-            StyleText((TextMeshProUGUI)B.GetComponentInChildren<TMP_Text>(), Font, TextColorValue);
+            TextMeshProUGUI T = (TextMeshProUGUI)B.GetComponentInChildren<TMP_Text>();
+            T.text = Label;
+            T.fontSize = FontSize;
+            StyleText(T, Font, Ui.TitleText);
             return B;
         }
 

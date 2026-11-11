@@ -33,8 +33,7 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private SajuSetupView SajuSetup;
 
         [Header("로비")]
-        [Tooltip("내 일주·오행·주스킬 한 줄. 확정된 명식이 없으면 비운다.")]
-        [SerializeField] private TMP_Text LobbySajuText;
+        // [2026-11-11 변경] 로비의 "나의 일주 …" 줄(LobbySajuText) 제거 (개발자 지시 — 로비에 일주·오행을 표시하지 않는다).
         [SerializeField] private GameObject LobbyPanel;
         [SerializeField] private Button HostButton;
         [SerializeField] private TMP_InputField JoinCodeInput;
@@ -100,15 +99,6 @@ namespace ProjectEXO.Networking.Flow
         public void SetMainStatus(string Message)
         {
             MainStatusText.text = Message ?? string.Empty;
-        }
-
-        /// <summary>[2026-11-11 추가] 로비 상단의 내 일주·오행 한 줄.</summary>
-        public void SetLobbySaju(string Summary)
-        {
-            if (LobbySajuText != null)
-            {
-                LobbySajuText.text = Summary ?? string.Empty;
-            }
         }
 
         public void SetLoading(bool bVisible, string Tip)

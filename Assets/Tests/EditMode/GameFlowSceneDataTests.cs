@@ -90,16 +90,18 @@ namespace ProjectEXO.Tests.EditMode
         // ---------- [2026-11-11 추가] 명식 입력·결과 창 (DEC-059 ⑧) ----------
 
         private const string SajuUiPath = "Assets/Data/UI/DA_SajuUi.asset";
-        private const string SajuStatPath = "Assets/Data/Combat/DA_SajuStat.asset";
-        private const string FontPath = "Assets/Art/UI/Fonts/KR_Sans SDF.asset";
+        // 명식 창은 KR_Serif, 로비의 일주 줄은 KR_Sans를 쓴다
+        private static readonly string[] FontPaths = { "Assets/Art/UI/Fonts/KR_Serif SDF.asset", "Assets/Art/UI/Fonts/KR_Sans SDF.asset" };
 
         [Test]
         public void SajuUiData_ArraysMatchRuleCounts_AndYearRangeIsValid()
         {
             SajuUiData Ui = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
             Assert.That(Ui, Is.Not.Null, $"{SajuUiPath}가 없다 (ProjectEXO/Flow/Add Saju Panel To Main Menu 미실행).");
-            Assert.That(Ui.ElementPlateColors.Length, Is.EqualTo(5), "오행 판 색 5개");
             Assert.That(Ui.ElementGlyphColors.Length, Is.EqualTo(5), "오행 글자색 5개");
+            Assert.That(Ui.ElementHanja.Length, Is.EqualTo(5), "오행 한자 5개");
+            Assert.That(Ui.ElementHangul.Length, Is.EqualTo(5), "오행 한글 5개");
+            Assert.That(Ui.RadarAxisMax, Is.GreaterThan(0));
             Assert.That(Ui.ElementNames.Length, Is.EqualTo(5));
             Assert.That(Ui.ElementSkillNames.Length, Is.EqualTo(5));
             Assert.That(Ui.StemHanja.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.StemCount));
@@ -107,44 +109,118 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Ui.BranchHanja.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.BranchCount));
             Assert.That(Ui.BranchHangul.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.BranchCount));
             Assert.That(Ui.PillarTitles.Length, Is.EqualTo(4), "기둥 제목은 시/일/월/연 4개");
+            // [2026-11-11 변경] 연도 범위 = MinYear ~ 현재 연도(MaxYear 0 이하) 또는 MaxYear
             Assert.That(Ui.MinYear, Is.GreaterThan(0));
-            Assert.That(Ui.MaxYear, Is.GreaterThanOrEqualTo(Ui.MinYear));
-            Assert.That(Ui.DefaultYear, Is.InRange(Ui.MinYear, Ui.MaxYear));
+            int MaxYear = Ui.ResolveMaxYear(System.DateTime.Now.Year);
+            Assert.That(MaxYear, Is.GreaterThanOrEqualTo(Ui.MinYear));
+            Assert.That(Ui.DefaultYear, Is.InRange(Ui.MinYear, MaxYear));
+            Assert.That(Ui.ResolveMaxYear(2026), Is.EqualTo(Ui.MaxYear > 0 ? Ui.MaxYear : 2026), "MaxYear가 0 이하면 현재 연도까지");
+            Assert.That(Ui.ResolveMaxYear(Ui.MinYear - 50), Is.GreaterThanOrEqualTo(Ui.MinYear), "시계가 잘못돼도 범위가 뒤집히지 않는다");
+            // [2026-11-11 추가] 확정된 오행 색 토큰 (개발자 지시). 밸런스 수치가 아니라 약속된 값이라 그대로 고정한다.
+            string[] Expected = { "6FA287", "D0603F", "CFA24A", "E4E0D6", "7A92C4" };
+            for (int I = 0; I < 5; I++)
+            {
+                Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(Ui.ElementGlyphColors[I]), Is.EqualTo(Expected[I]), $"오행 {I} 색 토큰");
+                // 오행 색은 UI 글자색·선 색과 겹치면 안 된다 (金의 백색 ↔ 본문 글자 등)
+                foreach (UnityEngine.Color Other in new[] { Ui.TitleText, Ui.BodyText, Ui.LineColor, Ui.SealRed })
+                {
+                    Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(Other), Is.Not.EqualTo(Expected[I]), $"오행 {I} 색이 UI 색과 같다");
+                }
+            }
+
+            Assert.That(Ui.AbsentElementAlpha, Is.InRange(0.05f, 1f));
+            Assert.That(Ui.WeakMultiplierAlpha, Is.InRange(0.05f, 1f));
+            Assert.That(Ui.PrimaryLabelScale, Is.GreaterThanOrEqualTo(1f));
+
             for (int I = 0; I < 5; I++)
             {
                 Assert.That(Ui.ElementNames[I], Is.Not.Empty, "오행은 색만으로 구분하지 않는다 — 이름이 비면 안 된다");
-                // 판 색과 글자색이 같으면 글자가 안 보인다 (水의 흑색 판 등)
-                Assert.That(Ui.ElementPlateColors[I], Is.Not.EqualTo(Ui.ElementGlyphColors[I]), $"오행 {I}: 판 색과 글자색이 같다");
+                // [2026-11-11 변경] 어두운 판 위의 색 글자: 글자색이 먹빛 바탕보다 충분히 밝아야 읽힌다 (水를 흑색 그대로 쓰면 안 보인다)
+                float Glyph = Ui.ElementGlyphColors[I].grayscale;
+                Assert.That(Glyph - Ui.InkBlack.grayscale, Is.GreaterThan(0.25f), $"오행 {I}: 글자색이 바탕과 너무 가깝다 (밝기 {Glyph:0.00})");
             }
+        }
+
+        // [2026-11-11 추가] 연도 드롭다운: 최신순 목록 번호 ↔ 연도, 펼쳤을 때 고른 항목이 보이는 스크롤 위치
+        [Test]
+        public void YearDropdown_NewestFirstIndexMapping_RoundTripsAndClamps()
+        {
+            const int Min = 1900, Max = 2026;
+            Assert.That(SajuSetupView.YearToIndex(2026, Min, Max), Is.EqualTo(0), "현재 연도가 맨 위");
+            Assert.That(SajuSetupView.YearToIndex(2000, Min, Max), Is.EqualTo(26));
+            Assert.That(SajuSetupView.YearToIndex(1900, Min, Max), Is.EqualTo(126), "1900이 맨 아래");
+            Assert.That(SajuSetupView.YearToIndex(2100, Min, Max), Is.EqualTo(0), "미래 연도는 현재 연도로");
+            Assert.That(SajuSetupView.YearToIndex(1800, Min, Max), Is.EqualTo(126));
+            for (int Year = Min; Year <= Max; Year++)
+            {
+                Assert.That(SajuSetupView.IndexToYear(SajuSetupView.YearToIndex(Year, Min, Max), Min, Max), Is.EqualTo(Year));
+            }
+
+            // 연도를 바꾸면 일 목록 길이가 달라져야 한다: 윤년 2월 29일, 평년 28일, 100으로만 나뉘는 해는 평년
+            Assert.That(ProjectEXO.Combat.Core.SajuChartRules.GetDaysInSolarMonth(SajuSetupView.IndexToYear(26, Min, Max), 2), Is.EqualTo(29), "2000년 2월");
+            Assert.That(ProjectEXO.Combat.Core.SajuChartRules.GetDaysInSolarMonth(SajuSetupView.IndexToYear(25, Min, Max), 2), Is.EqualTo(28), "2001년 2월");
+            Assert.That(ProjectEXO.Combat.Core.SajuChartRules.GetDaysInSolarMonth(SajuSetupView.IndexToYear(126, Min, Max), 2), Is.EqualTo(28), "1900년 2월");
+        }
+
+        [Test]
+        public void DropdownScroll_SelectedItem_IsInsideViewport()
+        {
+            // 연도 127개 × 46 = 5842 높이, 보이는 영역 322(7칸). 기본값 2000년(번호 26)이 화면 안에 들어와야 한다.
+            const int Count = 127;
+            const float ItemHeight = 46f, Content = Count * ItemHeight, Viewport = 322f;
+            foreach (int Selected in new[] { 0, 3, 26, 63, 120, 126 })
+            {
+                float Normalized = DropdownScrollToSelected.ComputeNormalizedPosition(Selected, Count, Content, Viewport);
+                Assert.That(Normalized, Is.InRange(0f, 1f));
+                float Top = (1f - Normalized) * (Content - Viewport); // 보이는 영역의 위쪽 끝 (내용 기준)
+                float ItemTop = Selected * ItemHeight;
+                Assert.That(ItemTop, Is.GreaterThanOrEqualTo(Top - 0.01f), $"항목 {Selected}의 위쪽이 화면 밖");
+                Assert.That(ItemTop + ItemHeight, Is.LessThanOrEqualTo(Top + Viewport + 0.01f), $"항목 {Selected}의 아래쪽이 화면 밖");
+            }
+
+            Assert.That(DropdownScrollToSelected.ComputeNormalizedPosition(0, Count, Content, Viewport), Is.EqualTo(1f), "첫 항목이면 맨 위");
+            Assert.That(DropdownScrollToSelected.ComputeNormalizedPosition(126, Count, Content, Viewport), Is.EqualTo(0f).Within(0.0001f), "마지막 항목이면 맨 아래");
+            Assert.That(DropdownScrollToSelected.ComputeNormalizedPosition(5, 12, 12 * ItemHeight, 12 * ItemHeight), Is.EqualTo(1f), "스크롤할 것이 없으면 맨 위");
+            Assert.That(DropdownScrollToSelected.ComputeNormalizedPosition(0, 0, 0f, Viewport), Is.EqualTo(1f));
         }
 
         [Test]
         public void SajuUiData_AllGlyphs_ExistInUiFont()
         {
             SajuUiData Ui = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
-            // 테스트 asmdef는 TextMeshPro를 참조하지 않으므로 폰트 에셋의 직렬화 필드에서 원본 폰트를 꺼낸다
-            UnityEngine.Object FontAsset = AssetDatabase.LoadMainAssetAtPath(FontPath);
             Assert.That(Ui, Is.Not.Null);
-            Assert.That(FontAsset, Is.Not.Null, $"{FontPath}가 없다.");
-            SerializedProperty SourceFont = new SerializedObject(FontAsset).FindProperty("m_SourceFontFile");
-            Assert.That(SourceFont, Is.Not.Null, "TMP 폰트 에셋에 m_SourceFontFile 필드가 없다 (TMP 버전 변경?).");
-            var Source = SourceFont.objectReferenceValue as UnityEngine.Font;
-            Assert.That(Source, Is.Not.Null, "동적 폰트의 원본 폰트 참조가 없다 (한자 글리프를 런타임에 만들 수 없다).");
 
             var Text = new System.Text.StringBuilder();
-            foreach (string[] Group in new[] { Ui.StemHanja, Ui.StemHangul, Ui.BranchHanja, Ui.BranchHangul, Ui.ElementNames, Ui.ElementSkillNames, Ui.PillarTitles })
+            foreach (string[] Group in new[] { Ui.StemHanja, Ui.StemHangul, Ui.BranchHanja, Ui.BranchHangul, Ui.ElementNames, Ui.ElementSkillNames, Ui.ElementHanja, Ui.ElementHangul, Ui.PillarTitles })
             {
                 foreach (string S in Group) Text.Append(S);
             }
 
-            Text.Append(Ui.InputTitle).Append(Ui.ResultTitle).Append(Ui.BirthDayPillarBadge);
-            var Missing = new System.Text.StringBuilder();
-            foreach (char C in Text.ToString())
+            Text.Append(Ui.InputEyebrow).Append(Ui.InputTitle).Append(Ui.ResultEyebrow).Append(Ui.ResultTitle).Append(Ui.DayPillarTag).Append(Ui.BirthDayPillarBadge);
+            // 차트 문구: 형식 문자열의 자리 표시({0} 등)를 뺀 글자 (× · □ — 등)
+            foreach (string Format in new[] { Ui.ChartSectionTitle, Ui.AxisLabelFormat, Ui.MultiplierFormat, Ui.PrimaryMultiplierFormat })
             {
-                if (!char.IsWhiteSpace(C) && !Source.HasCharacter(C)) Missing.Append(C);
+                Text.Append(Regex.Replace(Format, @"\{[^}]*\}", string.Empty));
             }
 
-            Assert.That(Missing.ToString(), Is.Empty, "KR_Sans 원본 폰트에 없는 글자");
+            foreach (string FontPath in FontPaths)
+            {
+                // 테스트 asmdef는 TextMeshPro를 참조하지 않으므로 폰트 에셋의 직렬화 필드에서 원본 폰트를 꺼낸다
+                UnityEngine.Object FontAsset = AssetDatabase.LoadMainAssetAtPath(FontPath);
+                Assert.That(FontAsset, Is.Not.Null, $"{FontPath}가 없다.");
+                SerializedProperty SourceFont = new SerializedObject(FontAsset).FindProperty("m_SourceFontFile");
+                Assert.That(SourceFont, Is.Not.Null, "TMP 폰트 에셋에 m_SourceFontFile 필드가 없다 (TMP 버전 변경?).");
+                var Source = SourceFont.objectReferenceValue as UnityEngine.Font;
+                Assert.That(Source, Is.Not.Null, $"{FontPath}: 동적 폰트의 원본 폰트 참조가 없다 (한자 글리프를 런타임에 만들 수 없다).");
+
+                var Missing = new System.Text.StringBuilder();
+                foreach (char C in Text.ToString())
+                {
+                    if (!char.IsWhiteSpace(C) && !Source.HasCharacter(C)) Missing.Append(C);
+                }
+
+                Assert.That(Missing.ToString(), Is.Empty, $"{FontPath} 원본 폰트에 없는 글자");
+            }
         }
 
         [Test]
@@ -153,7 +229,9 @@ namespace ProjectEXO.Tests.EditMode
             string Text = ReadScene(MenuScenePath);
             Match ViewRef = Regex.Match(Text, @"\n  SajuSetup: \{fileID: (\d+)\}");
             Assert.That(ViewRef.Success && ViewRef.Groups[1].Value != "0", Is.True, "GameFlowView.SajuSetup이 비어 있다 (명식 창이 씬에 없다).");
-            Assert.That(Regex.IsMatch(Text, @"\n  LobbySajuText: \{fileID: [1-9]\d*\}"), Is.True, "GameFlowView.LobbySajuText가 비어 있다.");
+            // [2026-11-11 변경] 로비의 일주 줄과 차트 범례는 없앴다 — 씬에 남아 있으면 안 된다
+            Assert.That(Text.Contains("m_Name: LobbySajuText"), Is.False, "로비에 일주 표시 줄(LobbySajuText)이 남아 있다.");
+            Assert.That(Text.Contains("m_Name: AbsenceLegend"), Is.False, "오행 분포 차트에 범례 오브젝트(AbsenceLegend)가 남아 있다.");
 
             int Marker = Text.IndexOf("::ProjectEXO.Networking.Flow.SajuSetupView", System.StringComparison.Ordinal);
             Assert.That(Marker, Is.GreaterThan(0), "LV_MainMenu에 SajuSetupView가 없다.");
@@ -161,10 +239,10 @@ namespace ProjectEXO.Tests.EditMode
             string Block = End > 0 ? Text.Substring(Marker, End - Marker) : Text.Substring(Marker);
             Assert.That(Block.Contains("{fileID: 0}"), Is.False, "SajuSetupView에 비어 있는 참조가 있다:\n" + Block);
 
-            // 화면에 보이는 배율과 실제 피해가 같으려면 전투(PF_Player)와 같은 DA_SajuStat를 써야 한다
-            string StatGuid = AssetDatabase.AssetPathToGUID(SajuStatPath);
-            string UiGuid = AssetDatabase.AssetPathToGUID(SajuUiPath);
+            // 차트 축 라벨의 배율과 실제 피해가 같으려면 전투(PF_Player)와 같은 DA_SajuStat를 써야 한다
+            string StatGuid = AssetDatabase.AssetPathToGUID("Assets/Data/Combat/DA_SajuStat.asset");
             Assert.That(Block.Contains($"SajuStat: {{fileID: 11400000, guid: {StatGuid}"), Is.True, "SajuSetupView.SajuStat가 DA_SajuStat가 아니다.");
+            string UiGuid = AssetDatabase.AssetPathToGUID(SajuUiPath);
             Assert.That(Block.Contains($"UiData: {{fileID: 11400000, guid: {UiGuid}"), Is.True, "SajuSetupView.UiData가 DA_SajuUi가 아니다.");
         }
 

@@ -260,6 +260,32 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(SajuChartRules.TryUnpack(SajuChartRules.Pack(OutOfRange, false), out _, out _), Is.False, "범위 밖 글자");
         }
 
+        // ---------- [2026-11-11 추가] 오행 분포: 명식 8글자(일간 포함)의 오행별 글자 수 ----------
+
+        [Test]
+        public void CountElement_CountsAllEightCharacters_IncludingDayMaster()
+        {
+            // 개발자가 준 확인용 명식 (시/일/월/연): 壬戌 / 戊午 / 乙巳 / 壬寅 → 목 2 · 화 2 · 토 2 · 금 0 · 수 2
+            FSajuChart Chart = SajuChartRules.Build(FindSexagenary(Stem('壬'), Branch('寅')), Branch('巳'), FindSexagenary(Stem('戊'), Branch('午')), Branch('戌'));
+            Assert.That(Chart.MonthStem, Is.EqualTo(Stem('乙')), "壬년 巳월은 乙巳");
+            Assert.That(Chart.HourStem, Is.EqualTo(Stem('壬')), "戊일 戌시는 壬戌");
+            Assert.That(SajuChartRules.CountElement(Chart, EFiveElement.Wood), Is.EqualTo(2));
+            Assert.That(SajuChartRules.CountElement(Chart, EFiveElement.Fire), Is.EqualTo(2));
+            Assert.That(SajuChartRules.CountElement(Chart, EFiveElement.Earth), Is.EqualTo(2));
+            Assert.That(SajuChartRules.CountElement(Chart, EFiveElement.Metal), Is.EqualTo(0));
+            Assert.That(SajuChartRules.CountElement(Chart, EFiveElement.Water), Is.EqualTo(2));
+
+            // 어떤 명식이든 다섯 오행의 합은 8
+            var Random = new System.Random(8);
+            for (int I = 0; I < 500; I++)
+            {
+                FSajuChart Any = SajuChartRules.Generate(Random);
+                int Sum = 0;
+                for (int E = (int)EFiveElement.Wood; E <= (int)EFiveElement.Water; E++) Sum += SajuChartRules.CountElement(Any, (EFiveElement)E);
+                Assert.That(Sum, Is.EqualTo(8), Any.ToString());
+            }
+        }
+
         // ---------- STEP 2 배율 산출 (기획안 5장) ----------
 
         [Test]

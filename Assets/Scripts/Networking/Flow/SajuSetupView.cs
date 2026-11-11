@@ -13,20 +13,21 @@ namespace ProjectEXO.Networking.Flow
     /// [2026-11-11 추가] 명식 입력 창 + 사주팔자 결과 창 (DEC-059 ⑧). 메인 화면의 "게임 시작"과 로비 사이에 뜬다.
     /// - 입력: 양력 연/월/일 드롭다운만 (없는 날짜는 일 목록에서 빠진다). 태어난 시·성별·음력은 받지 않는다.
     ///   "고한다" = 일주는 생년월일, 나머지는 무작위. "운명에 맡긴다" = 전부 무작위 (기획안 원안).
-    /// - 결과 (기획안 9장): 일간·주스킬 → 스킬 5종 배율(소수 둘째 자리, 주스킬 표시) → 8글자(왼쪽부터 시/일/월/연).
+    /// - 결과: 8글자 명식표(왼쪽부터 시/일/월/연) + 일간·주스킬 한 줄.
+    ///   [2026-11-11 변경] 스킬 5종 배율은 5줄 목록 대신 오행 분포 레이더 차트의 축 라벨(오행·대응 스킬·글자 수·배율)로 보여 준다 (개발자 지시, DEC-059).
     ///   음양·계산 과정은 보여 주지 않는다. 오행은 색과 함께 항상 이름을 적는다.
+    ///   [2026-11-11 변경] 개발자 시안 톤: 왼쪽 명식표(일주 기둥 강조·꼬리표) + 오른쪽 배율 목록, 어두운 판 위의 색 글자.
     /// - 확인(낙관)을 누르면 명식이 확정된다: <see cref="LocalPlayerProfile.ConfirmedSajuChart"/> + PlayerPrefs(8글자 값만).
     ///   <b>생년월일은 어디에도 남기지 않는다</b> — 일주 계산에 쓰고 버린다. 네트워크 전송·호스트 검증은 <c>NetworkPlayer</c>가 맡는다.
     /// - 이미 확정된 명식이 있으면 결과 창을 바로 띄우고 "다시 입력"을 준다.
-    /// 계층은 에디터 메뉴 ProjectEXO/Flow/Add Saju Panel To Main Menu 가 만든다. 색·문구는 <see cref="SajuUiData"/>, 배율 수치는 <see cref="SajuStatData"/>.
+    /// 계층은 에디터 메뉴 ProjectEXO/Flow/Add Saju Panel To Main Menu 가 만든다. 색·문구는 <see cref="SajuUiData"/>.
     /// </summary>
     public sealed class SajuSetupView : MonoBehaviour
     {
-        /// <summary>글자 하나 = 색 판 + 큰 한자 + 작은 읽기(한글 · 오행 이름).</summary>
+        /// <summary>글자 하나 = 오행 색의 큰 한자 + 작은 읽기(한글 · 오행 이름). [2026-11-11 변경] 색 판 제거 — 어두운 판 위의 색 글자 (개발자 시안).</summary>
         [Serializable]
         public sealed class FGlyphWidgets
         {
-            public Image Plate;
             public TMP_Text Hanja;
             public TMP_Text Reading;
         }
@@ -40,18 +41,25 @@ namespace ProjectEXO.Networking.Flow
             public FGlyphWidgets Branch = new FGlyphWidgets();
         }
 
-        /// <summary>스킬 한 줄 = 이름(오행) + 배율 + 주스킬 표시.</summary>
+        /// <summary>[2026-11-11 추가] 레이더 차트 축 하나의 라벨 = 첫 줄 "火 화(강공격) 2" + 둘째 줄 배율 "×1.17".</summary>
         [Serializable]
-        public sealed class FSkillRowWidgets
+        public sealed class FAxisLabelWidgets
         {
             public TMP_Text Name;
-            public TMP_Text Value;
-            public TMP_Text PrimaryMark;
+            public TMP_Text Multiplier;
+        }
+
+        /// <summary>[2026-11-11 추가] 결과 창 묶음 하나의 자리 (페이지 왼쪽 위 기준, 넓은 화면 / 좁은 화면).</summary>
+        [Serializable]
+        public sealed class FResultBlock
+        {
+            public RectTransform Root;
+            public Vector2 WidePosition;
+            public Vector2 NarrowPosition;
         }
 
         private const string PrefConfirmedChart = "Saju.ConfirmedChart";
         private const int PillarCount = 4;
-        private const int ElementCount = 5;
 
         [Header("데이터")]
         [SerializeField] private SajuUiData UiData;
@@ -64,6 +72,7 @@ namespace ProjectEXO.Networking.Flow
 
         [Header("입력 창")]
         [SerializeField] private GameObject InputPage;
+        [SerializeField] private TMP_Text InputEyebrowText;
         [SerializeField] private TMP_Text InputTitleText;
         [SerializeField] private TMP_Text InputGuideText;
         [SerializeField] private TMP_Dropdown YearDropdown;
@@ -78,17 +87,35 @@ namespace ProjectEXO.Networking.Flow
 
         [Header("결과 창")]
         [SerializeField] private GameObject ResultPage;
+        [SerializeField] private TMP_Text ResultEyebrowText;
         [SerializeField] private TMP_Text ResultTitleText;
+        [SerializeField] private TMP_Text PillarSectionTitleText;
+        [Tooltip("일간 오행 한자 한 글자 (오행 색).")]
+        [SerializeField] private TMP_Text DayMasterChipText;
         [SerializeField] private TMP_Text DayMasterText;
         [Tooltip("화면 순서: 시주 / 일주 / 월주 / 연주 (기획안 4-8).")]
         [SerializeField] private FPillarWidgets[] Pillars = new FPillarWidgets[PillarCount];
-        [Tooltip("일주가 생년월일에서 왔을 때만 켜는 '본명' 표시.")]
-        [SerializeField] private TMP_Text BirthDayPillarBadge;
-        [SerializeField] private TMP_Text SkillSectionTitleText;
-        [Tooltip("순서: 목, 화, 토, 금, 수 (기획안 5-1).")]
-        [SerializeField] private FSkillRowWidgets[] SkillRows = new FSkillRowWidgets[ElementCount];
+        [Tooltip("일주 기둥 위의 꼬리표. 생년월일에서 온 일주면 '본명' 문구로 바뀐다.")]
+        [SerializeField] private TMP_Text DayPillarTagText;
         [SerializeField] private Button ConfirmButton;
         [SerializeField] private Button ReinputButton;
+
+        // [2026-11-11 추가] 오행 분포 레이더 차트 (개발자 지시). 축 순서 = 목, 화, 토, 금, 수 (위에서 시계 방향, 상생 순서).
+        [Header("결과 창 — 오행 분포 차트")]
+        [SerializeField] private TMP_Text ChartSectionTitleText;
+        [SerializeField] private RadarChartGraphic Radar;
+        [SerializeField] private FAxisLabelWidgets[] AxisLabels = new FAxisLabelWidgets[RadarChartGraphic.AxisCount];
+
+        // 16:9보다 좁은 화면에서는 차트를 기둥 아래로 내린다. 그래도 넘치면 페이지를 통째로 줄인다 (겹치지 않게).
+        [Header("결과 창 — 배치 (넓은 화면 / 좁은 화면)")]
+        [SerializeField] private RectTransform ResultPageRect;
+        [SerializeField] private Vector2 WidePageSize;
+        [SerializeField] private Vector2 NarrowPageSize;
+        [Tooltip("캔버스 너비가 이보다 좁으면 좁은 화면 배치를 쓴다 (캔버스 단위, 1920×1080 기준).")]
+        [SerializeField] private float NarrowBelowCanvasWidth = 1680f;
+        [Tooltip("페이지와 화면 가장자리 사이에 남길 여백 (캔버스 단위).")]
+        [SerializeField] private Vector2 PageMargin = new Vector2(60f, 50f);
+        [SerializeField] private FResultBlock[] ResultBlocks = Array.Empty<FResultBlock>();
 
         /// <summary>확인(낙관) 연출이 끝나 명식이 확정됐다 → 로비로.</summary>
         public event Action Confirmed;
@@ -99,12 +126,23 @@ namespace ProjectEXO.Networking.Flow
         private readonly List<string> OptionBuffer = new List<string>(256);
         private ulong PendingChart;
         private bool bBound;
+        // 연도 목록의 양 끝 (Bind 때 DA_SajuUi와 현재 연도로 정한다)
+        private int MinYearValue;
+        private int MaxYearValue;
         // 연출: 타임스탬프 비교만 쓴다 (코루틴 없음). 0보다 작으면 꺼져 있음.
         private float FadeStartedAt = -1f;
         private float FadeFrom;
         private float FadeTo;
         private bool bDeactivateAfterFade;
         private float StampStartedAt = -1f;
+        // 레이더 차트: 창이 다 드러난 뒤(페이드 끝) 펼친다
+        private bool bRadarPending;
+        private float RadarStartedAt = -1f;
+        private readonly float[] RadarValues = new float[RadarChartGraphic.AxisCount];
+        private readonly Color[] RadarDotColors = new Color[RadarChartGraphic.AxisCount];
+        // 축 라벨의 원래 글자 크기 (주스킬 축만 PrimaryLabelScale배로 키웠다가 되돌릴 수 있게 Bind 때 기억한다)
+        private readonly float[] AxisNameBaseSizes = new float[RadarChartGraphic.AxisCount];
+        private readonly float[] AxisMultiplierBaseSizes = new float[RadarChartGraphic.AxisCount];
 
         public bool bIsOpen => gameObject.activeSelf;
 
@@ -173,21 +211,6 @@ namespace ProjectEXO.Networking.Flow
             return false;
         }
 
-        /// <summary>로비 상단에 보여 줄 한 줄 (일주·일간 오행·주스킬). 확정된 명식이 없으면 빈 문자열.</summary>
-        public string BuildLobbySummary()
-        {
-            if (UiData == null || !TryGetConfirmedChart(out ulong Packed) || !SajuChartRules.TryUnpack(Packed, out FSajuChart Chart, out _))
-            {
-                return string.Empty;
-            }
-
-            EFiveElement Element = Chart.DayMasterElement;
-            return string.Format(UiData.LobbySummaryFormat,
-                UiData.GetStemHanja(Chart.DayStem) + UiData.GetBranchHanja(Chart.DayBranch),
-                UiData.GetStemHangul(Chart.DayStem) + UiData.GetBranchHangul(Chart.DayBranch),
-                UiData.GetElementName(Element), UiData.GetSkillName(Element));
-        }
-
         // ---------- 바인딩 ----------
 
         private void Bind()
@@ -203,6 +226,13 @@ namespace ProjectEXO.Networking.Flow
                 Debug.LogError($"{nameof(SajuSetupView)}: {nameof(UiData)}(DA_SajuUi) 또는 {nameof(SajuStat)}(DA_SajuStat)가 비어 있다. 명식 화면이 제대로 표시되지 않는다.", this);
             }
 
+            for (int I = 0; I < RadarChartGraphic.AxisCount; I++)
+            {
+                FAxisLabelWidgets Label = I < AxisLabels.Length ? AxisLabels[I] : null;
+                AxisNameBaseSizes[I] = Label != null && Label.Name != null ? Label.Name.fontSize : 0f;
+                AxisMultiplierBaseSizes[I] = Label != null && Label.Multiplier != null ? Label.Multiplier.fontSize : 0f;
+            }
+
             SubmitButton.onClick.AddListener(OnSubmitBirthDate);
             RandomButton.onClick.AddListener(OnLeaveToFate);
             BackButton.onClick.AddListener(OnBack);
@@ -216,6 +246,10 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
+            SetText(InputEyebrowText, UiData.InputEyebrow);
+            SetText(ResultEyebrowText, UiData.ResultEyebrow);
+            SetText(PillarSectionTitleText, UiData.PillarSectionTitle);
+            SetText(ChartSectionTitleText, UiData.ChartSectionTitle);
             SetText(InputTitleText, UiData.InputTitle);
             SetText(InputGuideText, UiData.InputGuide);
             SetText(YearLabelText, UiData.YearLabel);
@@ -225,8 +259,6 @@ namespace ProjectEXO.Networking.Flow
             SetButtonLabel(RandomButton, UiData.RandomLabel);
             SetButtonLabel(BackButton, UiData.BackLabel);
             SetText(ResultTitleText, UiData.ResultTitle);
-            SetText(SkillSectionTitleText, UiData.SkillSectionTitle);
-            SetText(BirthDayPillarBadge, UiData.BirthDayPillarBadge);
             SetButtonLabel(ConfirmButton, UiData.ConfirmLabel);
             SetButtonLabel(ReinputButton, UiData.ReinputLabel);
             for (int I = 0; I < Pillars.Length && I < UiData.PillarTitles.Length; I++)
@@ -237,20 +269,23 @@ namespace ProjectEXO.Networking.Flow
             BuildDateOptions();
         }
 
+        /// <summary>
+        /// [2026-11-11 변경] 연도 목록 = 현재 연도 → 최소 연도(1900)의 최신순 (개발자 지시). 미래 연도는 없다.
+        /// 목록 번호 0이 가장 늦은 연도이므로 연도 ↔ 번호 변환은 <see cref="YearToIndex"/>·<see cref="IndexToYear"/> 한 곳에서 한다.
+        /// </summary>
         private void BuildDateOptions()
         {
-            int MinYear = Mathf.Min(UiData.MinYear, UiData.MaxYear);
-            int MaxYear = Mathf.Max(UiData.MinYear, UiData.MaxYear);
+            MinYearValue = UiData.MinYear;
+            MaxYearValue = UiData.ResolveMaxYear(DateTime.Now.Year);
 
             OptionBuffer.Clear();
-            for (int Year = MinYear; Year <= MaxYear; Year++)
+            for (int Year = MaxYearValue; Year >= MinYearValue; Year--)
             {
                 OptionBuffer.Add(Year.ToString());
             }
 
             YearDropdown.ClearOptions();
             YearDropdown.AddOptions(OptionBuffer);
-            YearDropdown.SetValueWithoutNotify(Mathf.Clamp(UiData.DefaultYear, MinYear, MaxYear) - MinYear);
 
             OptionBuffer.Clear();
             for (int Month = 1; Month <= 12; Month++)
@@ -260,11 +295,37 @@ namespace ProjectEXO.Networking.Flow
 
             MonthDropdown.ClearOptions();
             MonthDropdown.AddOptions(OptionBuffer);
-            MonthDropdown.SetValueWithoutNotify(0);
-            RebuildDayOptions();
+            ResetDateSelection();
         }
 
-        private int SelectedYear => Mathf.Min(UiData.MinYear, UiData.MaxYear) + YearDropdown.value;
+        /// <summary>
+        /// [2026-11-11 추가] 날짜 선택을 기본값(기본 연도 1월 1일)으로 되돌린다. 생년월일은 어디에도 저장하지 않으므로
+        /// 입력 창은 처음 열 때도, 확정된 명식에서 "다시 입력"으로 올 때도 항상 여기서 시작한다.
+        /// </summary>
+        private void ResetDateSelection()
+        {
+            YearDropdown.SetValueWithoutNotify(YearToIndex(UiData.DefaultYear, MinYearValue, MaxYearValue));
+            YearDropdown.RefreshShownValue();
+            MonthDropdown.SetValueWithoutNotify(0);
+            MonthDropdown.RefreshShownValue();
+            RebuildDayOptions();
+            DayDropdown.SetValueWithoutNotify(0);
+            DayDropdown.RefreshShownValue();
+        }
+
+        /// <summary>연도 → 최신순 목록 번호 (0 = 가장 늦은 연도). 범위를 벗어난 연도는 가까운 끝으로 맞춘다.</summary>
+        public static int YearToIndex(int Year, int MinYear, int MaxYear)
+        {
+            return MaxYear - Mathf.Clamp(Year, MinYear, MaxYear);
+        }
+
+        /// <summary>최신순 목록 번호 → 연도.</summary>
+        public static int IndexToYear(int Index, int MinYear, int MaxYear)
+        {
+            return Mathf.Clamp(MaxYear - Index, MinYear, MaxYear);
+        }
+
+        private int SelectedYear => IndexToYear(YearDropdown.value, MinYearValue, MaxYearValue);
         private int SelectedMonth => MonthDropdown.value + 1;
         private int SelectedDay => DayDropdown.value + 1;
 
@@ -295,6 +356,11 @@ namespace ProjectEXO.Networking.Flow
         {
             InputPage.SetActive(true);
             ResultPage.SetActive(false);
+            // [2026-11-11 추가] 입력 창은 항상 기본 날짜에서 시작한다 (생년월일을 기억하지 않는다)
+            if (bBound && UiData != null)
+            {
+                ResetDateSelection();
+            }
         }
 
         private void OnSubmitBirthDate()
@@ -370,32 +436,118 @@ namespace ProjectEXO.Networking.Flow
             FillPillar(1, Chart.DayStem, Chart.DayBranch);
             FillPillar(2, Chart.MonthStem, Chart.MonthBranch);
             FillPillar(3, Chart.YearStem, Chart.YearBranch);
-            if (BirthDayPillarBadge != null)
+            SetText(DayPillarTagText, bBirthDayPillar ? UiData.BirthDayPillarBadge : UiData.DayPillarTag);
+            if (DayMasterChipText != null)
             {
-                BirthDayPillarBadge.gameObject.SetActive(bBirthDayPillar);
+                DayMasterChipText.text = UiData.GetElementHanja(DayMaster);
+                DayMasterChipText.color = UiData.GetGlyphColor(DayMaster);
             }
 
+            FillElementChart(Chart, DayMaster);
+            ApplyResultLayout();
+        }
+
+        /// <summary>
+        /// [2026-11-11 추가] 오행 분포 차트. 축마다 "오행 한자 + 한글(대응 스킬) + 글자 수"와 그 스킬의 피해 배율을 적는다.
+        /// 글자 수는 명식 8글자(일간 포함)에서 센 실제 값이고, 그래프는 <see cref="SajuUiData.RadarAxisMax"/>에서 끝에 붙는다.
+        /// [2026-11-11 변경] 색 규칙 (개발자 지시): 라벨은 항상 그 오행의 색이다. 글자 수 0이면 같은 색의 불투명도를 낮추고,
+        /// 1 미만인 배율 숫자도 같은 색의 불투명도를 낮춘다(회색으로 바꾸지 않는다). 주스킬은 색이 아니라 굵게 + 크기 + "주스킬" 태그로 강조한다.
+        /// 범례는 없다 — 결핍 오행은 라벨이 흐려지는 것으로만 드러난다.
+        /// </summary>
+        private void FillElementChart(in FSajuChart Chart, EFiveElement DayMaster)
+        {
             FFiveElementValues Multipliers = SajuStat != null ? SajuStat.Compute(ESajuStatKind.SkillDamageMultiplier, Chart) : default;
-            for (int I = 0; I < SkillRows.Length && I < ElementCount; I++)
+            for (int I = 0; I < RadarChartGraphic.AxisCount; I++)
             {
-                FSkillRowWidgets Row = SkillRows[I];
-                if (Row == null)
+                EFiveElement Element = (EFiveElement)((int)EFiveElement.Wood + I);
+                int Count = SajuChartRules.CountElement(Chart, Element);
+                float Multiplier = Multipliers.Get(Element);
+                bool bPrimary = Element == DayMaster;
+                RadarValues[I] = Mathf.Clamp01((float)Count / Mathf.Max(1, UiData.RadarAxisMax));
+                RadarDotColors[I] = UiData.GetGlyphColor(Element);
+                FAxisLabelWidgets Label = I < AxisLabels.Length ? AxisLabels[I] : null;
+                if (Label == null)
                 {
                     continue;
                 }
 
-                EFiveElement Element = (EFiveElement)((int)EFiveElement.Wood + I);
-                bool bPrimary = Element == DayMaster;
-                SetText(Row.Name, $"{UiData.GetSkillName(Element)}  {UiData.GetElementName(Element)}");
-                SetText(Row.Value, string.Format(UiData.MultiplierFormat, Multipliers.Get(Element)));
-                if (Row.PrimaryMark != null)
+                Color ElementColor = UiData.GetGlyphColor(Element);
+                float Scale = bPrimary ? UiData.PrimaryLabelScale : 1f;
+                if (Label.Name != null)
                 {
-                    Row.PrimaryMark.text = bPrimary ? UiData.PrimarySkillMark : string.Empty;
+                    Label.Name.text = string.Format(UiData.AxisLabelFormat, UiData.GetElementHanja(Element), UiData.GetElementHangul(Element), UiData.GetSkillName(Element), Count);
+                    Label.Name.color = WithAlpha(ElementColor, Count == 0 ? UiData.AbsentElementAlpha : 1f);
+                    Label.Name.fontStyle = bPrimary ? FontStyles.Bold : FontStyles.Normal;
+                    Label.Name.fontSize = AxisNameBaseSizes[I] * Scale;
                 }
 
-                Color RowColor = bPrimary ? UiData.GoldYellow : UiData.PaperWhite;
-                if (Row.Name != null) Row.Name.color = RowColor;
-                if (Row.Value != null) Row.Value.color = RowColor;
+                if (Label.Multiplier != null)
+                {
+                    string Number = string.Format(UiData.MultiplierFormat, Multiplier);
+                    Label.Multiplier.text = bPrimary ? string.Format(UiData.PrimaryMultiplierFormat, Number) : Number;
+                    Label.Multiplier.color = WithAlpha(ElementColor, Multiplier < 1f ? UiData.WeakMultiplierAlpha : 1f);
+                    Label.Multiplier.fontStyle = bPrimary ? FontStyles.Bold : FontStyles.Normal;
+                    Label.Multiplier.fontSize = AxisMultiplierBaseSizes[I] * Scale;
+                }
+            }
+
+            if (Radar != null)
+            {
+                // 면·테두리는 특정 오행 색을 쓰지 않는다. 오행 색은 꼭짓점 점과 라벨에만.
+                Radar.SetData(RadarValues, RadarDotColors, UiData.RadarFillColor, UiData.RadarOutlineColor);
+                // 플레이 중에는 창이 다 드러난 뒤 펼친다. 편집 모드(렌더 확인·측정)에서는 바로 다 펼친 모습.
+                bool bAnimate = Application.isPlaying && UiData.RadarUnfoldSeconds > 0f;
+                Radar.Progress = bAnimate ? 0f : 1f;
+                bRadarPending = bAnimate;
+                RadarStartedAt = -1f;
+            }
+        }
+
+        private static Color WithAlpha(Color Source, float Alpha)
+        {
+            return new Color(Source.r, Source.g, Source.b, Source.a * Alpha);
+        }
+
+        /// <summary>
+        /// [2026-11-11 추가] 결과 창 묶음을 캔버스 너비에 맞게 놓는다. 넓으면 기둥 왼쪽·차트 오른쪽, 좁으면 차트를 기둥 아래로.
+        /// 그래도 화면보다 크면 페이지를 통째로 줄여 어떤 해상도에서도 겹치거나 잘리지 않게 한다.
+        /// </summary>
+        private void ApplyResultLayout()
+        {
+            if (ResultPageRect == null || ResultBlocks == null)
+            {
+                return;
+            }
+
+            Rect Canvas = ((RectTransform)transform).rect;
+            if (Canvas.width <= 0f || Canvas.height <= 0f)
+            {
+                return;
+            }
+
+            bool bNarrow = Canvas.width < NarrowBelowCanvasWidth;
+            Vector2 PageSize = bNarrow ? NarrowPageSize : WidePageSize;
+            ResultPageRect.sizeDelta = PageSize;
+            for (int I = 0; I < ResultBlocks.Length; I++)
+            {
+                FResultBlock Block = ResultBlocks[I];
+                if (Block != null && Block.Root != null)
+                {
+                    Block.Root.anchoredPosition = bNarrow ? Block.NarrowPosition : Block.WidePosition;
+                }
+            }
+
+            float Fit = Mathf.Min(1f, (Canvas.width - PageMargin.x * 2f) / PageSize.x, (Canvas.height - PageMargin.y * 2f) / PageSize.y);
+            Fit = Mathf.Max(0.1f, Fit);
+            ResultPageRect.localScale = new Vector3(Fit, Fit, 1f);
+        }
+
+        /// <summary>해상도·창 크기가 바뀌면 배치를 다시 고른다.</summary>
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled && ResultPage != null && ResultPage.activeSelf)
+            {
+                ApplyResultLayout();
             }
         }
 
@@ -417,15 +569,16 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            if (Glyph.Plate != null) Glyph.Plate.color = UiData.GetPlateColor(Element);
+            Color ElementColor = UiData.GetGlyphColor(Element);
             if (Glyph.Hanja != null)
             {
                 Glyph.Hanja.text = Hanja;
-                Glyph.Hanja.color = UiData.GetGlyphColor(Element);
+                Glyph.Hanja.color = ElementColor;
             }
 
             // 색만으로 구분하지 않도록 오행 이름을 항상 같이 적는다
             SetText(Glyph.Reading, string.Format(UiData.GlyphReadingFormat, Hangul, UiData.GetElementName(Element)));
+            if (Glyph.Reading != null) Glyph.Reading.color = ElementColor;
         }
 
         // ---------- 연출 ----------
@@ -446,6 +599,23 @@ namespace ProjectEXO.Networking.Flow
                         gameObject.SetActive(false);
                         return;
                     }
+                }
+            }
+
+            // [2026-11-11 추가] 레이더 차트: 페이드가 끝난 뒤(= 기둥 글자가 다 드러난 뒤) 중심에서 펼친다
+            if (bRadarPending && FadeStartedAt < 0f)
+            {
+                bRadarPending = false;
+                RadarStartedAt = Now;
+            }
+
+            if (RadarStartedAt >= 0f && Radar != null && UiData != null)
+            {
+                float RadarT = UiData.RadarUnfoldSeconds > 0f ? Mathf.Clamp01((Now - RadarStartedAt) / UiData.RadarUnfoldSeconds) : 1f;
+                Radar.Progress = 1f - (1f - RadarT) * (1f - RadarT); // 빠르게 나가서 부드럽게 멈춘다
+                if (RadarT >= 1f)
+                {
+                    RadarStartedAt = -1f;
                 }
             }
 

@@ -197,6 +197,24 @@ namespace ProjectEXO.Combat.Core
             return (int)(Packed >> (PackedBitsPerCharacter * (int)Position)) & 0xF;
         }
 
+        /// <summary>
+        /// [2026-11-11 추가] 명식 8글자(일간 포함) 가운데 이 오행인 글자 수. 사주 화면의 오행 분포 표시용 (개발자 지시).
+        /// 배율 계산(<see cref="SajuStatCalculator"/>)은 일간을 뺀 7글자에 위치 가중치를 쓰므로 이 개수와는 다른 값이다.
+        /// </summary>
+        public static int CountElement(in FSajuChart Chart, EFiveElement Element)
+        {
+            int Count = 0;
+            for (int Position = (int)ESajuPosition.YearStem; Position <= (int)ESajuPosition.HourBranch; Position++)
+            {
+                if (Chart.GetElementAt((ESajuPosition)Position) == Element)
+                {
+                    Count++;
+                }
+            }
+
+            return Count;
+        }
+
         /// <summary>실제 사주에서 나올 수 있는 명식인가 (음양 짝·월간·시간 규칙). 저장·수신 값 검증용.</summary>
         public static bool IsValid(in FSajuChart Chart)
         {

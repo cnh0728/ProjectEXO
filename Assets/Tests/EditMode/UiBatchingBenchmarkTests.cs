@@ -197,6 +197,99 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // ---------- [2026-11-11 추가] 명식 입력·결과 창 (LV_MainMenu의 SajuPanel, DEC-059) ----------
+
+        private const string MenuScenePath = "Assets/Scenes/LV_MainMenu.unity";
+        private const string SajuPanelName = "SajuPanel";
+        private const string SajuProbeName = "__UiBatchProbe_Saju";
+
+        /// <summary>
+        /// 씬의 SajuPanel 사본을 임시 Canvas(1920×1080 기준)에 올려 입력 창·결과 창 각각의 배치 수를 잰다.
+        /// 결과 창 내용은 기획안 4-7 명식(己卯 / 乙巳 / 丙申 / 辛巳, 본명 표시). 씬은 저장하지 않는다 (열려 있지 않으면 잠깐 Additive로 열었다 닫는다).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SajuPanel_InputAndResultPages_ReportBatchCount()
+        {
+            UnityEngine.SceneManagement.Scene MenuScene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(MenuScenePath);
+            bool bOpenedHere = !MenuScene.isLoaded;
+            if (bOpenedHere)
+            {
+                if (!System.IO.File.Exists(MenuScenePath)) Assert.Ignore($"{MenuScenePath}가 없다.");
+                MenuScene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(MenuScenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            }
+
+            GameObject ProbeObject = null;
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                Transform Source = null;
+                foreach (GameObject Root in MenuScene.GetRootGameObjects())
+                {
+                    Source = FindDeep(Root.transform, SajuPanelName);
+                    if (Source != null) break;
+                }
+
+                if (Source == null) Assert.Ignore("LV_MainMenu에 SajuPanel이 없다 (ProjectEXO/Flow/Add Saju Panel To Main Menu 미실행).");
+
+                ProbeObject = new GameObject(SajuProbeName, typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+                UnityEngine.UI.CanvasScaler Scaler = ProbeObject.GetComponent<UnityEngine.UI.CanvasScaler>();
+                Scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                Scaler.referenceResolution = new Vector2(RenderWidth, RenderHeight);
+                Scaler.matchWidthOrHeight = 0.5f;
+                GameObject Panel = Object.Instantiate(Source.gameObject, ProbeObject.transform, false);
+                Panel.name = SajuPanelName;
+                Panel.SetActive(true);
+                AttachToCamera(ProbeObject.GetComponent<Canvas>(), ProbeCamera);
+
+                Component View = Panel.GetComponent("SajuSetupView");
+                Assert.That(View, Is.Not.Null, "SajuPanel에 SajuSetupView가 없다");
+                BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                View.GetType().GetMethod("Bind", Flags).Invoke(View, null);
+                CanvasGroup Group = Panel.GetComponent<CanvasGroup>();
+                if (Group != null) Group.alpha = 1f;
+
+                // 입력 창
+                View.GetType().GetMethod("ShowInput", Flags).Invoke(View, null);
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                FBatchReport InputReport = ReadBatchReport(SajuProbeName);
+                SavePng(ProbeCamera, "SajuInput");
+
+                // 결과 창
+                ProjectEXO.Combat.Core.FSajuChart Chart = ProjectEXO.Combat.Core.SajuChartRules.Build(17, ProjectEXO.Combat.Core.EEarthlyBranch.Sin, 41, ProjectEXO.Combat.Core.EEarthlyBranch.Myo);
+                View.GetType().GetMethod("ShowResult", Flags).Invoke(View, new object[] { ProjectEXO.Combat.Core.SajuChartRules.Pack(Chart, true) });
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                FBatchReport ResultReport = ReadBatchReport(SajuProbeName);
+                SavePng(ProbeCamera, "SajuResult");
+
+                if (!InputReport.bFound || !ResultReport.bFound)
+                {
+                    Assert.Inconclusive("Profiler UI 데이터에서 명식 창 Canvas를 찾지 못했다 (측정 불가)");
+                }
+
+                Debug.Log($"[UiBatchingBenchmark] SajuPanel input: batches={InputReport.TotalBatches} verts={InputReport.Vertices} packer={EditorSettings.spritePackerMode}\n{InputReport.Detail}");
+                Debug.Log($"[UiBatchingBenchmark] SajuPanel result: batches={ResultReport.TotalBatches} verts={ResultReport.Vertices} packer={EditorSettings.spritePackerMode}\n{ResultReport.Detail}");
+                Assert.That(ResultReport.TotalBatches, Is.GreaterThan(0));
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                if (ProbeObject != null) Object.DestroyImmediate(ProbeObject);
+                if (bOpenedHere) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(MenuScene, true);
+            }
+        }
+
         /// <summary>적 HP 바(풀링된 비활성 바)를 켜고 동료 이름표를 보이게 한다. 움직일 루트 목록을 돌려준다.</summary>
         private static List<RectTransform> PrepareHud(Transform CanvasRoot)
         {

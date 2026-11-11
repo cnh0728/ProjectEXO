@@ -282,12 +282,7 @@ namespace ProjectEXO.Networking.Flow
         {
             StateValue = NewState;
             View.ShowPanel(NewState);
-            if (NewState == EGameFlowState.Lobby)
-            {
-                // [2026-11-11 추가] 로비 상단에 내 일주·오행 표시 (DEC-059)
-                View.SetLobbySaju(View.Saju != null ? View.Saju.BuildLobbySummary() : string.Empty);
-            }
-
+            // [2026-11-11 변경] 로비 상단의 내 일주·오행 표시 제거 (개발자 지시). 명식 자체는 NetworkPlayer가 계속 동기화한다.
             if (NewState != EGameFlowState.InGame)
             {
                 SetCursorLocked(false);
