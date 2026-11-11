@@ -107,7 +107,7 @@ WaterRippleSystem (씬당 1개): LateUpdate 고정 스텝(1/60s, 프레임당 �
   | AddDisplacement 0.8 / 1.0 | −0.79 | 0.05~0.25초 (1.58m), 1.0~1.35초 (1.45m) | 0.68 | 0.5 |
 
   - 약 1초 뒤 한 번 더 파이는 것은 가운데로 되돌아온 물이 넘쳐 다시 빠지는 출렁임이다. 감쇠가 0.993/스텝이라 약하게 남는다.
-- **테스트 연못 주의 (`LV_ART`, 체크인 제외):**
+- **연못 깊이 주의 (`LV_ART`):**
   - 보이는 바닥 `Z03_PondBed`는 수면 아래 **1.62m**다.
   - 걷는 콜라이더 `Z03_Pond`는 0.25m다.
   - 실제로 얕은 곳은 물가 턱 `Z03_Ledge`(0.20m, 폭 약 2m)뿐이며, 연못의 9%다.
@@ -167,7 +167,7 @@ WaterRippleSystem (씬당 1개): LateUpdate 고정 스텝(1/60s, 프레임당 �
 | `PF_Player.prefab`, `PF_Enemy.prefab` | `SK_Mannequin`에 `FootWaterEmitter` (적은 Feedback 없이 물결만. 같은 클립을 써서 수신기가 없으면 이벤트마다 에러) |
 | 이동 FBX 18개 `.meta` (`Hero/Models/DualBlade/Locomotion/A_Hero_DualBlade_Run_*`·`RunStrafe_*` 9, `Archer/Locomotion/A_Hero_Archer_Run01`·`8Way_Run_*` 9) | `Footstep` 이벤트 (클립당 왼발 1·오른발 1) |
 | `Assets/Tests/EditMode/FootContactMathTests.cs`, `WaterRippleDataTests.cs` | 판정 수학, DA 범위·안정 조건, 큐 항목, 프리팹 연결, Locomotion 클립 양발 이벤트 |
-| 테스트 연결 (체크인 제외): `LV_ART_Gyeongbokgung`의 `Z03_WaterRipple`, `SH_LV_LakeWater.shader` include | `Design/Level/Z03_LakeWater.md` |
+| 연못 연결 ([2026-11-11] 체크인 제외 해제): `LV_ART_Gyeongbokgung`의 `Z03_WaterRipple`, `SH_LV_LakeWater.shader` include·테셀레이션, `Materials/Z03_dst/M_LV_LakeWater.mat` | `Design/Level/Z03_LakeWater.md` |
 
 ## 5. 검증
 | 항목 | 상태 | 근거 |

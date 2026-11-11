@@ -33,6 +33,7 @@
 | `Design/UI/UI_Batching.md` | UI 배칭: Sprite Packer V2·`SA_UI_Inventory` 아틀라스(`SA_` 접두사)·HUD 적 HP 바·이름표 하위 Canvas `WorldMarkers`, 배치 측정 도구 `UiBatchingBenchmarkTests` (DEC-058), **§9 명식 창 배칭: 입력 5→2·결과 3→2 배치, `SA_UI_Inventory` 재사용 (2026-11-11)** | implemented, 인벤토리 25→4 배치·비주얼 동일·EditMode 299/299 PASS·Play 1인 PASS, 2인 NOT RUN (2026-11-11) | **UI 스프라이트를 추가할 때(어느 아틀라스에 넣을지)**, 인벤토리·HUD 프리팹 계층이나 Canvas 구성을 바꿀 때, HUD에 스프라이트 UI(보스 바·퀵슬롯)를 추가할 때, UI 드로우콜을 다시 잴 때 |
 | `Design/Networking/Player_Nickname.md` | 플레이어 슬롯·닉네임 자동 지정·동기화, 로비 입력 확장 지점 | implemented, 컴파일·규칙 단정 PASS, 2인 Play NOT RUN (2026-11-02) | 닉네임·참가 순서를 바꾸거나 로비 닉네임 입력 UI를 추가할 때 (DEC-022) |
 | `Design/Gameplay/Water_Ripple_Footstep.md` | 상호작용 물결(파동 시뮬레이션 RT, `AddImpulse`·`AddDisplacement` API, 물 셰이더 include)·마른 바닥·테셀레이션 수면 꺼짐(설정 토글)·발소리 애님 이벤트·수면 진입 첨벙 | implemented, 컴파일·EditMode 322/322·편집 모드 시뮬·화면 PASS, Play NOT RUN, 사운드 비어 있음 (2026-11-11) | 물결을 일으키는 코드(보스 잔해 등)를 넣을 때, 아트 물 셰이더에 물결·테셀레이션을 붙일 때, 이동 클립을 바꿔 발소리 이벤트를 다시 찍을 때, 발소리·물보라 큐를 바꿀 때 |
+| `Design/Level/Z03_LakeWater.md` | 경회루 연못(Z03) 밤 호수 수면 셰이더 `SH_LV_LakeWater`(씬 깊이 색·달빛 반사·물결 include·테셀레이션)와 `LV_ART` 연결 | implemented, 편집 모드 캡처 PASS, Play NOT RUN (2026-11-11 체크인 제외 해제) | 연못 물 모양·색·반사를 바꿀 때, 연못 바닥 깊이를 손볼 때 |
 | `Design/Architecture/InitialSetup_Handoff.md` | 코드 구조·세팅 인계 | approved, 단계 A·B·C·D·E 완료, F 대기 | 폴더·asmdef 추가, 테스트 세팅, 규칙 코어, 네트워크 스파이크를 시작할 때 |
 
 ## 경로별 규칙 (`.claude/rules/`)
