@@ -297,6 +297,8 @@ namespace ProjectEXO.EditorTools
             So.FindProperty("VolumeSlider").objectReferenceValue = LabeledSlider(SettingsColumn, Res, UiRes, "VolumeSlider", "소리 크기");
             So.FindProperty("FullscreenToggle").objectReferenceValue = Toggle(SettingsColumn, Res, UiRes, "FullscreenToggle", "전체 화면");
             So.FindProperty("ResolutionDropdown").objectReferenceValue = LabeledDropdown(SettingsColumn, Res, "ResolutionDropdown", "해상도");
+            // [2026-11-11 추가] 물결 수면 테셀레이션 (기본 켬은 GameFlowController가 PlayerPrefs 기본값으로 정한다)
+            So.FindProperty("WaterTessellationToggle").objectReferenceValue = Toggle(SettingsColumn, Res, UiRes, "WaterTessellationToggle", "물결 수면 입체 표현 (테셀레이션)");
             So.FindProperty("SettingsCloseButton").objectReferenceValue = Button(SettingsColumn, Res, "SettingsCloseButton", "닫기");
             So.FindProperty("SettingsPanel").objectReferenceValue = Settings;
 

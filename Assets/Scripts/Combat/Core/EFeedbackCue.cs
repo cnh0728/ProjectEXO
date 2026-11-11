@@ -18,6 +18,14 @@ namespace ProjectEXO.Combat.Core
         /// <summary>소모품(물약) 사용.</summary>
         ItemUse = 5,
         /// <summary>[2026-11-04 추가] 활시위 당기기 시작 (충전 연출, DEC-033). 충전이 끝나거나 취소되면 멈춘다.</summary>
-        BowDraw = 6
+        BowDraw = 6,
+        /// <summary>[2026-11-10 추가] 마른 바닥 발소리 (클립 애니메이션 이벤트 Footstep, FootWaterEmitter).</summary>
+        Footstep = 7,
+        /// <summary>[2026-11-10 추가] 물에 잠긴 발의 발소리.</summary>
+        FootstepWater = 8,
+        /// <summary>[2026-11-10 추가] 발이 수면을 뚫고 들어가는 순간의 첨벙 (큰 물보라).</summary>
+        WaterSplash = 9,
+        /// <summary>[2026-11-10 추가] 물속 보행(발이 물 밖으로 안 나온 걸음)의 작은 물보라.</summary>
+        WaterWade = 10
     }
 }

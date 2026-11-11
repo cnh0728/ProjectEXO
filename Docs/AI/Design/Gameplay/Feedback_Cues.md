@@ -63,6 +63,12 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 | AttackHit | `SFX_Player_AttackHit_1~3.wav` ("sword hit", 0.70/0.53/0.64s) | `PF_FX_HitSpark` 주황 불꽃 + 플래시 | **적중 지점** |
 | ItemUse | `SFX_Player_ItemUse_1~3.wav` ("heal potion", 1.21/0.47/0.32s) | `PF_FX_HealGlow` 초록 입자 상승 (플레이어에 붙음) | 플레이어 |
 | BowDraw | `SFX_Player_BowDraw_1.wav` ("bow draw", 0.81s, 트림 없음 — 연속음이라 원본 그대로. 원본·미연결 후보 1.32s는 `Raw/VARCO_Bow_draw_1~2.wav`) | 없음 | 플레이어 (충전 진입 재생·이탈 정지) |
+| [2026-11-10] Footstep | **비어 있음** (VARCO 로그인 없음) | 없음 | 발바닥 (`FootWaterEmitter`, 클립 이벤트 `Footstep`) |
+| [2026-11-10] FootstepWater | **비어 있음** | 없음 | 수면 위 발 위치 |
+| [2026-11-10] WaterSplash | **비어 있음** | `PF_FX_WaterSplash_L` 큰 물보라 | 수면 진입 지점 |
+| [2026-11-10] WaterWade | 없음 (발소리는 FootstepWater가 냄) | `PF_FX_WaterSplash_S` 작은 물보라 | 물속 보행 걸음 |
+
+- [2026-11-10] 발소리·물 큐 4개는 `Design/Gameplay/Water_Ripple_Footstep.md`. 애니메이션 이벤트 함수는 `PlayCue`가 아니라 `Footstep(int 발)`이며 `FootWaterEmitter`가 받는다(표면 판정이 필요해서).
 
 - **사운드는 VARCO Sound(sound.varco.ai, 개발자 로그인 세션)에서 텍스트 프롬프트로 생성**했다(2026-11-02, 프로젝트 5개 × 테이크 3개, 음악 Off). 원본은 2~7초로 길고 여러 번 울리는 테이크가 있어, 각 테이크의 **첫 이벤트만 자동 트림**(온셋 −30 dB, 종료 −38 dB 120 ms 유지, 큐별 상한, 페이드아웃, −1 dBFS 정규화)해 넣었다. 트림 전 원본은 `Assets/Audio/Player/Raw/VARCO_*.wav`(48 kHz mono)에 두어 담당자가 다시 자를 수 있다. 청취 검수는 AI가 못 하므로 **개발자가 들어 보고 마음에 안 드는 테이크를 Clips에서 빼면 된다**(테이크가 여러 개면 무작위 재생). VARCO Sound 웹의 다운로드 API는 `?original=true`를 붙여야 WAV 원본이고 기본은 MP3 미리듣기였다.
 - 이펙트는 URP 기본 파티클 머티리얼(`ParticlesUnlit`) 복사본 2개(`M_FX_ParticleSoft` 알파, `M_FX_ParticleAdditive` 가산)로 만든 ParticleSystem 프리팹. 텍스처·메시 없음.

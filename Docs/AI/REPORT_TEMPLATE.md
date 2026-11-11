@@ -41,7 +41,7 @@
 - 작업 전후 Pending Changes:
 - 충돌·잠금 위험:
 - 체크인 권장 목록 / 제외 목록(이유):
-- 권장 영문 Changeset 설명:
+- 권장 한글 Changeset 설명:
 - Update·Merge·Checkin: 개발자 직접 (AI 미실행, DEC-038)
 
 ## 다음 단계

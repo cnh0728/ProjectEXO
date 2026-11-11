@@ -13,7 +13,7 @@
 |---|---|---|
 | 상태 조회 (`cm status`·`diff`·`cat`·`ls`·`history`·`find`, `cm wi`) | 한다 (읽기 전용) | — |
 | Update (서버 최신 받기), Merge·충돌 해결 | **하지 않는다.** 서버에 새 변경세트가 있으면 알리고, 겹치는 파일과 양쪽 변경 요약을 보고 | GUI 또는 `cm`으로 직접 |
-| 체크인 항목 고르기 | 권장 목록(경로)·제외 목록과 이유·영문 Changeset 설명 초안을 보고 | 확인 후 직접 Checkin |
+| 체크인 항목 고르기 | 권장 목록(경로)·제외 목록과 이유·**한글** Changeset 설명 초안을 보고 ([2026-11-11] 개발자 지시: 설명은 항상 한글) | 확인 후 직접 Checkin |
 | `cm add`·`cm undo`·잠금·Pending Changes 정리 | **하지 않는다.** 필요하면 대상과 이유를 보고 | 직접 |
 | 손으로 하는 3-way 병합(`git merge-file` 등으로 파일 덮어쓰기) | **하지 않는다** | GUI 병합 도구로 직접 |
 
@@ -33,7 +33,7 @@
 - 새 `.meta`, GUID 및 추적되지 않는 파일
 - 씬·프리팹·직렬화 참조의 변경과 충돌 위험
 - 작업 전부터 있던 변경과 이번 작업에서 발생한 변경의 구분
-- 권장 영문 Changeset 설명
+- 권장 한글 Changeset 설명 ([2026-11-11 변경] 영문 → 한글, 개발자 지시)
 
 ## 체크인 제외 — 로컬 전용 변경 (2026-11-04, 개발자 지시, DEC-036)
 Checkin할 항목을 고를 때 아래는 **포함하지 않는다**. Pending Changes에 남아 있어도 정상이며, 되돌리거나 폐기하지 않는다(로컬 환경용).
@@ -46,6 +46,7 @@ Checkin할 항목을 고를 때 아래는 **포함하지 않는다**. Pending Ch
 | [2026-11-07] `M_Archer_Face.mat`, `M_Archer_ArrowFX.mat`, `M_Mannequin_Body.mat`, `M_Mannequin_ChestLogo.mat`, `Mobile_RPAsset.asset` | Unity 자동 재직렬화(`_EMISSION` 키워드 정리, 소수점 정밀도, URP 에셋 버전 12→13) | 개발자 PC의 `hidden_changes.conf`로 숨김 |
 | [2026-11-07] `Assets/_Recovery/`(+`.meta`) | Unity 비정상 종료 시 자동 생성되는 복구 씬 | `ignore.conf`. '추가됨'은 개발자 승인으로 `cm undo`(파일은 디스크에 남음) |
 | [2026-11-07] `Assets/_Test/`(+`_Test.meta`), `.archify/`, `hidden_changes.conf` | 폐기 예정 테스트 폴더 / 도구 캐시 / 개인 설정 | `ignore.conf`(체크인됨). `_Test`의 '추가됨'은 개발자 지시로 `cm undo`(파일은 디스크에 남음) |
+| [2026-11-10] 경회루 연못 테스트 물: `Assets/Scenes/LV_ART_Gyeongbokgung.unity`, `Assets/Art/Environment/Gyeongbokgung/Shaders/SH_LV_LakeWater.shader`, `_Blockout/SM_BO_HorizonGround_Z03Hole.asset` (모두 `.meta` 포함), `Docs/AI/Design/Level/` | 개발자 지시: 나중에 제대로 된 물 셰이더로 교체할 **테스트용** 아트 맵 변경 (`Docs/AI/Design/Level/Z03_LakeWater.md`). [2026-11-11 변경] 연못 재질 폴더 `Materials/Z03_dst/`(`M_LV_LakeWater.mat`)는 개발자 지시로 제외에서 빼고 체크인한다 | 위 경로는 체크인 권장 목록에서 뺀다. **`LV_ART_Gyeongbokgung.unity`에 다른 실제 작업이 섞이면** 씬 파일 일부만 체크인할 수 없으므로 체크인 전에 개발자에게 알린다 |
 
 - [2026-11-07] 숨김(`hidden_changes.conf`)은 **변경됨** 상태만 숨긴다. 체크아웃(CO) 상태면 계속 보이므로 내용을 백업 → `cm unco` → 복원해 "변경됨"으로 바꿔 숨겼다. 숨긴 파일을 서버에서 누가 바꾸면 Update 때 병합 확인이 뜬다. 다시 보이게 하려면 `hidden_changes.conf`에서 해당 줄을 지운다.
 - VARCO Sound로 만든 **결과물(`.wav`와 `.meta`)은 체크인한다** — 플러그인 없이도 재생된다.
@@ -56,4 +57,4 @@ Checkin할 항목을 고를 때 아래는 **포함하지 않는다**. Pending Ch
 Checkin, Branch 전환·Update·Merge, Pending Changes 폐기(`undo`), 항목 추가(`add`), 잠금·잠금 해제는 개발자가 한다 (DEC-038). AI는 개발자가 명시적으로 지시한 명령만 그 1회 실행한다.
 
 ## 보고
-작업 전후 Pending Changes, 충돌·잠금 위험, 변경 파일, **체크인 권장 목록·제외 목록(이유 포함)**, 권장 영문 Changeset 설명을 보고한다. Checkin은 "개발자 직접"으로 적는다.
+작업 전후 Pending Changes, 충돌·잠금 위험, 변경 파일, **체크인 권장 목록·제외 목록(이유 포함)**, 권장 한글 Changeset 설명을 보고한다. Checkin은 "개발자 직접"으로 적는다.

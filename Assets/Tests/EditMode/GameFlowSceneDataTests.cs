@@ -64,6 +64,15 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // [2026-11-11 추가] 설정 패널 물결 테셀레이션 토글이 연결돼 있어야 한다 (비면 GameFlowController.BindView에서 NullReference)
+        [Test]
+        public void MainMenuScene_SettingsHasWaterTessellationToggle()
+        {
+            string Text = ReadScene(MenuScenePath);
+            Match M = Regex.Match(Text, @"WaterTessellationToggle: \{fileID: (\d+)\}");
+            Assert.That(M.Success && M.Groups[1].Value != "0", Is.True, "GameFlowView.WaterTessellationToggle이 비어 있다.");
+        }
+
         [Test]
         public void GameScene_HasNoNetworkManagerOrBootstrap_AndHasEndTrigger()
         {

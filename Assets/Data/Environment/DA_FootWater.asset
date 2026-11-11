@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0e150facb572124a8420190338f8953, type: 3}
+  m_Name: DA_FootWater
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.FootWaterData
+  Config:
+    SoleOffset: 0.12
+    MinStepInterval: 0.12
+    EntryMinDownSpeed: 0.4
+    EntryStrengthPerSpeed: 0.02
+    EntryMaxStrength: 0.08
+    EntryRadius: 0.22
+    EntryGraceSeconds: 0.4
+    HeavyEntryMinDownSpeed: 4
+    HeavyEntryStrengthPerSpeed: 0.016
+    HeavyEntryMaxStrength: 0.12
+    HeavyEntryRadius: 0.3
+    WadeStrength: 0.012
+    WadeRadius: 0.25
+    BodyProbes:
+    - Bone: 0
+      Radius: 0.14
+      StrengthScale: 1
+      bEntrySplash: 1
+    - Bone: 7
+      Radius: 0.13
+      StrengthScale: 0.9
+      bEntrySplash: 1
+    - Bone: 8
+      Radius: 0.15
+      StrengthScale: 0.9
+      bEntrySplash: 1
+    - Bone: 10
+      Radius: 0.11
+      StrengthScale: 0.6
+      bEntrySplash: 1
+    - Bone: 17
+      Radius: 0.05
+      StrengthScale: 0.4
+      bEntrySplash: 1
+    - Bone: 18
+      Radius: 0.05
+      StrengthScale: 0.4
+      bEntrySplash: 1
+    - Bone: 3
+      Radius: 0.06
+      StrengthScale: 0.35
+      bEntrySplash: 1
+    - Bone: 4
+      Radius: 0.06
+      StrengthScale: 0.35
+      bEntrySplash: 1
+    - Bone: 5
+      Radius: 0.07
+      StrengthScale: 0.35
+      bEntrySplash: 0
+    - Bone: 6
+      Radius: 0.07
+      StrengthScale: 0.35
+      bEntrySplash: 0
+    WakeMinSpeed: 0.6
+    WakeSpacing: 0.3
+    WakeStrengthPerSpeed: 0.003
+    WakeMaxStrength: 0.015
+    BodyRadiusScale: 1.5
+    BakePlantThreshold: 0.03
+    BakeLiftThreshold: 0.08
+    BakeSampleRate: 60

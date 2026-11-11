@@ -95,3 +95,47 @@ MonoBehaviour:
     LocalOffset: {x: 0, y: 0.2, z: 0}
     bAlignToPlayerForward: 0
     MinInterval: 0.05
+  - Cue: 7
+    Clips: []
+    Volume: 0.55
+    PitchMin: 0.9
+    PitchMax: 1.1
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.1
+  - Cue: 8
+    Clips: []
+    Volume: 0.6
+    PitchMin: 0.9
+    PitchMax: 1.1
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.1
+  - Cue: 9
+    Clips: []
+    Volume: 0.8
+    PitchMin: 0.9
+    PitchMax: 1.1
+    VfxPrefab: {fileID: 3957353328027408294, guid: b7f151718cb4d5f4b9bb5ba81263ffc9, type: 3}
+    VfxLifetime: 1.2
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.08
+  - Cue: 10
+    Clips: []
+    Volume: 0.5
+    PitchMin: 0.9
+    PitchMax: 1.1
+    VfxPrefab: {fileID: 94425429460317694, guid: 7ec638f8d770de5439bcf0c21a48fd5f, type: 3}
+    VfxLifetime: 0.8
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.1
