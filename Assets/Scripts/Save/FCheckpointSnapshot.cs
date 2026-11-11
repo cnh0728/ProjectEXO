@@ -10,8 +10,13 @@ namespace ProjectEXO.Save
     [Serializable]
     public struct FPlayerSnapshot
     {
-        /// <summary>EFiveElement 값 (0 = None).</summary>
+        /// <summary>EFiveElement 값 (0 = None). [2026-11-11 변경] 명식이 있으면 일간 오행을 같이 적을 뿐, 읽을 때는 <see cref="SajuChart"/>가 우선이다.</summary>
         public int Element;
+        /// <summary>
+        /// [2026-11-11 추가] 확정 명식 8글자 + "본명" 표시 (<c>SajuChartRules.Pack</c> 형식, DEC-059). 0 = 없음.
+        /// 이 필드가 없던 파일은 0으로 읽히고, 그때는 플레이어가 이번에 확정한 명식(없으면 새 무작위)을 쓴다. 필드 추가뿐이라 Version은 올리지 않았다.
+        /// </summary>
+        public long SajuChart;
         /// <summary>플레이어별 장착 슬롯 (공유 인벤토리와 무관하게 플레이어마다 독립).</summary>
         public int EquippedSlot;
         // [2026-11-04 변경] 아래 3개는 Version 1 파일을 읽기 위한 레거시 필드다 (공유 인벤토리 도입, DESIGN-GAMEPLAY-INV-001).

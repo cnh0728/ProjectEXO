@@ -1,5 +1,6 @@
 // execute_code action:"execute" (2인 세션, 호스트 메인 에디터). 게스트 적중은 호스트 수신 경로로 직접 넣는다. 로그 키 exo_t8. 27초 뒤 읽기.
-// 기대: 게스트 반격 144·MarkPlaced(mark=1, cdG≈7.5) → 호스트 3타 완성 post 68.75 (cdH 0) → 호스트 3타 표식(mark=0) → 게스트 쿨타임 중 완성 → 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 −37.5
+// [2026-11-11 변경] 반격 피해 144 → 200.8 (주스킬 +20% → 게스트 명식 반격 배율 1.673, DEC-059)
+// 기대: 게스트 반격 200.8·MarkPlaced(mark=1, cdG≈7.5) → 호스트 3타 완성 post 68.75 (cdH 0) → 호스트 3타 표식(mark=0) → 게스트 쿨타임 중 완성 → 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 −37.5
 var Sb = new System.Text.StringBuilder();
 var Nm = Unity.Netcode.NetworkManager.Singleton;
 ProjectEXO.Networking.NetworkPlayer Host = null, Guest = null;

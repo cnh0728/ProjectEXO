@@ -225,6 +225,28 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Third.Version, Is.EqualTo(2));
         }
 
+        // [2026-11-11 추가] 명식 8글자 저장 (DEC-059). 필드 추가뿐이라 Version은 2 그대로다.
+        [Test]
+        public void RoundTrip_SajuChart_IsPreserved_AndOldFilesReadAsNoChart()
+        {
+            FSajuChart Chart = SajuChartRules.Build(17, EEarthlyBranch.Sin, 41, EEarthlyBranch.Myo); // 기획안 4-7 예시: 辛巳 / 丙申 / 乙巳 / 己卯
+            long Packed = unchecked((long)SajuChartRules.Pack(Chart, true));
+            FCheckpointSnapshot Snapshot = MakeTwoPlayers();
+            Snapshot.Players[0].SajuChart = Packed;
+
+            Assert.That(SnapshotSerializer.TryFromJson(SnapshotSerializer.ToJson(Snapshot), out FCheckpointSnapshot Loaded, out ESnapshotLoadError Error), Is.True, Error.ToString());
+            Assert.That(Loaded.Players[0].SajuChart, Is.EqualTo(Packed));
+            Assert.That(SajuChartRules.TryUnpack(unchecked((ulong)Loaded.Players[0].SajuChart), out FSajuChart LoadedChart, out bool bBirth), Is.True);
+            Assert.That(LoadedChart.ToString(), Is.EqualTo(Chart.ToString()));
+            Assert.That(bBirth, Is.True);
+            Assert.That(Loaded.Players[1].SajuChart, Is.EqualTo(0L), "명식을 넣지 않은 플레이어");
+
+            // 명식 필드가 없던 파일(V1·V2)은 0 = 명식 없음으로 읽힌다 → 호스트가 저장값을 건너뛰고 새로 확정한 명식을 쓴다
+            Assert.That(SnapshotSerializer.TryFromJson(V1TwoPlayerJson, out FCheckpointSnapshot Old, out _), Is.True);
+            Assert.That(Old.Players[0].SajuChart, Is.EqualTo(0L));
+            Assert.That(SajuChartRules.TryUnpack(unchecked((ulong)Old.Players[0].SajuChart), out _, out _), Is.False);
+        }
+
         [Test]
         public void LoadV2_WithStrayLegacyPlayerCurrency_IsNotMerged()
         {

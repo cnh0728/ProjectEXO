@@ -72,7 +72,7 @@ namespace ProjectEXO.Combat.Data
     /// <summary>
     /// [2026-11-07 추가] 사주 스탯 기여 수치 ScriptableObject (DA_SajuStat, DEC-050, 기획안 "사주 스탯 기여 기획안" 2026-11-05 초안).
     /// 기획자가 위치 가중치(7-2)와 채널별 계수(7-1)를 인스펙터에서 기입한다. 계산은 <see cref="SajuStatCalculator"/>.
-    /// [미연결] 전투 피해 공식은 아직 기존 주스킬 +20%(`FCoopRuleConfig.PrimarySkillDamageBonus`)를 쓴다. 연결은 별도 결정.
+    /// [2026-11-11 변경] 전투에 연결됨: PF_Player의 NetworkPlayer가 이 에셋을 참조하고, 호스트가 HP 피해 공식의 "스킬 피해 보정"으로 읽는다 (DEC-059 ⑦).
     /// </summary>
     [CreateAssetMenu(fileName = "DA_SajuStat", menuName = "ProjectEXO/Combat/Saju Stat Data")]
     public sealed class SajuStatData : ScriptableObject

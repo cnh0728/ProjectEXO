@@ -66,10 +66,7 @@ namespace ProjectEXO.Combat.Core
             return Skill != EPlayerSkill.None && GetPrimarySkill(Element) == Skill;
         }
 
-        /// <summary>스킬 피해 보정 (§7.1, §9: 주스킬 +20%, 비주스킬 0%). 같은 종류 보정은 호출자가 합산한다.</summary>
-        public static float GetSkillDamageBonus(EFiveElement Element, EPlayerSkill Skill, float PrimarySkillBonusRate)
-        {
-            return IsPrimarySkill(Element, Skill) ? PrimarySkillBonusRate : 0f;
-        }
+        // [2026-11-11 변경] GetSkillDamageBonus(주스킬 +20%, 비주스킬 0%) 제거: 스킬 피해 보정은 명식의 스킬 5종 배율이다
+        // (SajuStatCalculator + DA_SajuStat, DEC-059 ⑦).
     }
 }

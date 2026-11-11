@@ -87,6 +87,87 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // ---------- [2026-11-11 추가] 명식 입력·결과 창 (DEC-059 ⑧) ----------
+
+        private const string SajuUiPath = "Assets/Data/UI/DA_SajuUi.asset";
+        private const string SajuStatPath = "Assets/Data/Combat/DA_SajuStat.asset";
+        private const string FontPath = "Assets/Art/UI/Fonts/KR_Sans SDF.asset";
+
+        [Test]
+        public void SajuUiData_ArraysMatchRuleCounts_AndYearRangeIsValid()
+        {
+            SajuUiData Ui = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
+            Assert.That(Ui, Is.Not.Null, $"{SajuUiPath}가 없다 (ProjectEXO/Flow/Add Saju Panel To Main Menu 미실행).");
+            Assert.That(Ui.ElementPlateColors.Length, Is.EqualTo(5), "오행 판 색 5개");
+            Assert.That(Ui.ElementGlyphColors.Length, Is.EqualTo(5), "오행 글자색 5개");
+            Assert.That(Ui.ElementNames.Length, Is.EqualTo(5));
+            Assert.That(Ui.ElementSkillNames.Length, Is.EqualTo(5));
+            Assert.That(Ui.StemHanja.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.StemCount));
+            Assert.That(Ui.StemHangul.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.StemCount));
+            Assert.That(Ui.BranchHanja.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.BranchCount));
+            Assert.That(Ui.BranchHangul.Length, Is.EqualTo(ProjectEXO.Combat.Core.SajuChartRules.BranchCount));
+            Assert.That(Ui.PillarTitles.Length, Is.EqualTo(4), "기둥 제목은 시/일/월/연 4개");
+            Assert.That(Ui.MinYear, Is.GreaterThan(0));
+            Assert.That(Ui.MaxYear, Is.GreaterThanOrEqualTo(Ui.MinYear));
+            Assert.That(Ui.DefaultYear, Is.InRange(Ui.MinYear, Ui.MaxYear));
+            for (int I = 0; I < 5; I++)
+            {
+                Assert.That(Ui.ElementNames[I], Is.Not.Empty, "오행은 색만으로 구분하지 않는다 — 이름이 비면 안 된다");
+                // 판 색과 글자색이 같으면 글자가 안 보인다 (水의 흑색 판 등)
+                Assert.That(Ui.ElementPlateColors[I], Is.Not.EqualTo(Ui.ElementGlyphColors[I]), $"오행 {I}: 판 색과 글자색이 같다");
+            }
+        }
+
+        [Test]
+        public void SajuUiData_AllGlyphs_ExistInUiFont()
+        {
+            SajuUiData Ui = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
+            // 테스트 asmdef는 TextMeshPro를 참조하지 않으므로 폰트 에셋의 직렬화 필드에서 원본 폰트를 꺼낸다
+            UnityEngine.Object FontAsset = AssetDatabase.LoadMainAssetAtPath(FontPath);
+            Assert.That(Ui, Is.Not.Null);
+            Assert.That(FontAsset, Is.Not.Null, $"{FontPath}가 없다.");
+            SerializedProperty SourceFont = new SerializedObject(FontAsset).FindProperty("m_SourceFontFile");
+            Assert.That(SourceFont, Is.Not.Null, "TMP 폰트 에셋에 m_SourceFontFile 필드가 없다 (TMP 버전 변경?).");
+            var Source = SourceFont.objectReferenceValue as UnityEngine.Font;
+            Assert.That(Source, Is.Not.Null, "동적 폰트의 원본 폰트 참조가 없다 (한자 글리프를 런타임에 만들 수 없다).");
+
+            var Text = new System.Text.StringBuilder();
+            foreach (string[] Group in new[] { Ui.StemHanja, Ui.StemHangul, Ui.BranchHanja, Ui.BranchHangul, Ui.ElementNames, Ui.ElementSkillNames, Ui.PillarTitles })
+            {
+                foreach (string S in Group) Text.Append(S);
+            }
+
+            Text.Append(Ui.InputTitle).Append(Ui.ResultTitle).Append(Ui.BirthDayPillarBadge);
+            var Missing = new System.Text.StringBuilder();
+            foreach (char C in Text.ToString())
+            {
+                if (!char.IsWhiteSpace(C) && !Source.HasCharacter(C)) Missing.Append(C);
+            }
+
+            Assert.That(Missing.ToString(), Is.Empty, "KR_Sans 원본 폰트에 없는 글자");
+        }
+
+        [Test]
+        public void MainMenuScene_SajuPanel_IsWired_AndUsesCombatSajuStatAsset()
+        {
+            string Text = ReadScene(MenuScenePath);
+            Match ViewRef = Regex.Match(Text, @"\n  SajuSetup: \{fileID: (\d+)\}");
+            Assert.That(ViewRef.Success && ViewRef.Groups[1].Value != "0", Is.True, "GameFlowView.SajuSetup이 비어 있다 (명식 창이 씬에 없다).");
+            Assert.That(Regex.IsMatch(Text, @"\n  LobbySajuText: \{fileID: [1-9]\d*\}"), Is.True, "GameFlowView.LobbySajuText가 비어 있다.");
+
+            int Marker = Text.IndexOf("::ProjectEXO.Networking.Flow.SajuSetupView", System.StringComparison.Ordinal);
+            Assert.That(Marker, Is.GreaterThan(0), "LV_MainMenu에 SajuSetupView가 없다.");
+            int End = Text.IndexOf("\n--- !u!", Marker, System.StringComparison.Ordinal);
+            string Block = End > 0 ? Text.Substring(Marker, End - Marker) : Text.Substring(Marker);
+            Assert.That(Block.Contains("{fileID: 0}"), Is.False, "SajuSetupView에 비어 있는 참조가 있다:\n" + Block);
+
+            // 화면에 보이는 배율과 실제 피해가 같으려면 전투(PF_Player)와 같은 DA_SajuStat를 써야 한다
+            string StatGuid = AssetDatabase.AssetPathToGUID(SajuStatPath);
+            string UiGuid = AssetDatabase.AssetPathToGUID(SajuUiPath);
+            Assert.That(Block.Contains($"SajuStat: {{fileID: 11400000, guid: {StatGuid}"), Is.True, "SajuSetupView.SajuStat가 DA_SajuStat가 아니다.");
+            Assert.That(Block.Contains($"UiData: {{fileID: 11400000, guid: {UiGuid}"), Is.True, "SajuSetupView.UiData가 DA_SajuUi가 아니다.");
+        }
+
         [Test]
         public void LoadingTips_AssetExists_AndHasAtLeastOneTip()
         {

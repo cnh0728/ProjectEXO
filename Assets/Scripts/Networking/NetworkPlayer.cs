@@ -46,8 +46,15 @@ namespace ProjectEXO.Networking
         // [2026-11-04 변경] 인벤토리(재화·소모품·무기 보유)는 플레이어가 아니라 공유 PartyInventory가 가진다 (DESIGN-GAMEPLAY-INV-001).
         // InitialUnlockedWeaponMask·ConsumableSlotCapacity 필드 제거: 시작 무기는 PartyInventory.StartingItems, 최대 수량은 ItemData.MaxStack.
 
-        [Header("사주 [임시 개발용] — 생년월일은 로컬에서만 쓰고 오행만 동기화 (DEC-004)")]
-        // [2026-10-31 추가] Phase B. 실제 입력 UI가 생기기 전까지 인스펙터 값으로 대신한다.
+        // [2026-11-11 추가] 명식 → 스킬 5종 피해 배율 수치 (DA_SajuStat, 기획안 7장). 호스트가 HP 피해 공식의 "스킬 피해 보정"으로 읽는다 (DEC-059 ⑦).
+        [Header("사주")]
+        [SerializeField] private SajuStatData SajuStat;
+        private bool bLoggedMissingSajuStat;
+
+        [Header("사주 [개발 씬 전용] — 확정 명식이 없을 때만 쓰는 일주 (DEC-059)")]
+        // [2026-11-11 변경] 정식 흐름은 메인 화면에서 확정한 명식(LocalPlayerProfile.ConfirmedSajuChart)을 쓴다.
+        // 메인 화면을 거치지 않는 개발 씬(LV_DEV_*, /combat-smoke)은 확정 명식이 없으므로, 아래 날짜로 일주만 정하고 나머지는 무작위로 뽑는다.
+        // 일간이 예전 임시식과 같아 스모크의 오행 기대값(2000-01-01: 호스트 무/토, 게스트 경/금)이 그대로 유지된다. 생년월일은 로컬에서만 쓴다.
         [SerializeField] private int BirthYear = 2000;
         [SerializeField] private int BirthMonth = 1;
         [SerializeField] private int BirthDay = 1;
@@ -60,8 +67,12 @@ namespace ProjectEXO.Networking
         /// <summary>동료 부활 게이지(초). 호스트가 올리고 HUD가 읽는다.</summary>
         public readonly NetworkVariable<float> ReviveProgress = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> Health = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        /// <summary>[2026-10-31 추가] 소유자가 로컬 생년월일로 계산해 쓰는 오행. 호스트는 이 값으로 주스킬 보정·태세 보너스를 계산한다.</summary>
-        public readonly NetworkVariable<byte> ElementValue = new NetworkVariable<byte>((byte)EFiveElement.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>
+        /// [2026-11-11 변경] 오행 1바이트(ElementValue, 소유자 쓰기) → 명식 8바이트 (DEC-059 ⑥, 개발자 승인). <see cref="SajuChartRules.Pack"/> 형식, 0 = 아직 없음.
+        /// 소유자가 확정 명식을 <see cref="SubmitSajuChartRpc"/>로 보내면 호스트가 검증해서 쓴다 (호스트 쓰기 — 두 피어가 항상 같은 값을 본다).
+        /// 오행·주스킬·배율은 모두 이 값에서 계산하므로 따로 보내지 않는다.
+        /// </summary>
+        public readonly NetworkVariable<ulong> SajuChartValue = new NetworkVariable<ulong>(0UL, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         /// <summary>장착 슬롯. 소유자가 쓰고 모든 피어가 같은 무기 프리팹을 붙인다.</summary>
         public readonly NetworkVariable<byte> EquippedSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>
@@ -84,16 +95,52 @@ namespace ProjectEXO.Networking
         // [2026-11-02 추가] 연출 재생기 (사운드·이펙트). 소유자가 일으킨 큐는 다른 피어에 복제한다.
         private PlayerFeedbackPlayer Feedback;
         private MaterialPropertyBlock PropertyBlock;
-        // [2026-11-01 추가] 이어하기 스냅샷의 오행이 적용됐으면 생년월일 재계산으로 덮어쓰지 않는다 (Phase F, DEC-019 ④)
-        private bool bElementFromSnapshot;
+        // [2026-11-11 변경] bElementFromSnapshot 제거: 명식은 호스트가 쓰고, 이미 확정된 명식은 SubmitSajuChartRpc가 덮어쓰지 않는다 (DEC-059)
+        /// <summary>호스트가 잘못된 명식을 받았을 때 대신 뽑는 난수. 호스트에서만 만든다.</summary>
+        private static System.Random ServerSajuRandom;
 
         public PlayerCombatController CombatController => Combat;
         /// <summary>[2026-11-02 추가] 참가 순서 슬롯 (1부터, 0 = 미배정).</summary>
         public int Slot => PlayerSlot.Value;
         public bool bIsDead => Health.Value <= 0f && IsSpawned;
         /// <summary>[2026-10-31 추가] 이 플레이어의 오행 (모든 피어에서 읽기 가능).</summary>
-        public EFiveElement Element => (EFiveElement)ElementValue.Value;
+        public EFiveElement Element => TryGetSajuChart(out FSajuChart Chart, out _) ? Chart.DayMasterElement : EFiveElement.None;
         public EPlayerSkill PrimarySkill => SajuRules.GetPrimarySkill(Element);
+
+        /// <summary>
+        /// [2026-11-11 추가] 이 플레이어의 확정 명식 (모든 피어에서 읽기 가능, DEC-059). 아직 없으면 false.
+        /// <paramref name="bBirthDayPillar"/> = 일주가 생년월일에서 왔는가 ("본명" 표시).
+        /// </summary>
+        public bool TryGetSajuChart(out FSajuChart Chart, out bool bBirthDayPillar)
+        {
+            return SajuChartRules.TryUnpack(SajuChartValue.Value, out Chart, out bBirthDayPillar);
+        }
+
+        /// <summary>
+        /// [2026-11-11 추가] 이 플레이어 명식의 스킬 피해 배율 = HP 피해 공식의 "스킬 피해 보정" (기획안 5장, DEC-059 ⑦).
+        /// 주스킬 +20% 임시 규칙(FCoopRuleConfig.PrimarySkillDamageBonus)을 대체한다. 명식에서 매번 다시 계산하므로 동기화하지 않는다 (모든 피어 같은 값).
+        /// 명식이 아직 없거나 5종이 아닌 스킬이면 1. 수치 에셋이 빠졌으면 Error 로그 후 1.
+        /// </summary>
+        public float GetSkillDamageMultiplier(EPlayerSkill Skill)
+        {
+            if (!TryGetSajuChart(out FSajuChart Chart, out _))
+            {
+                return 1f;
+            }
+
+            if (SajuStat == null)
+            {
+                if (!bLoggedMissingSajuStat)
+                {
+                    bLoggedMissingSajuStat = true;
+                    Debug.LogError($"{nameof(NetworkPlayer)}: {nameof(SajuStat)}(DA_SajuStat) is not assigned; skill damage multipliers fall back to 1.", this);
+                }
+
+                return 1f;
+            }
+
+            return SajuStat.GetSkillDamageMultiplier(Chart, Skill);
+        }
         /// <summary>[2026-10-31 추가] 호스트가 배율을 구할 때 쓰는 복제된 장비 정의 (DEC-014).</summary>
         public WeaponDefinition CurrentWeaponDefinition => Equipment != null ? Equipment.CurrentDefinition : null;
         /// <summary>HUD용: 지금 E로 주울 수 있는 가장 가까운 아이템 (소유자만 갱신).</summary>
@@ -163,12 +210,9 @@ namespace ProjectEXO.Networking
             Local = this; // [2026-11-04 추가] 인벤토리 UI가 참조하는 로컬 플레이어
             LocalStateChanged?.Invoke();
 
-            // [2026-10-31 추가] 생년월일 → 오행은 로컬에서 한 번만 계산하고 결과만 동기화한다 (Combat_Player.md §5.1, §11-8)
-            if (!bElementFromSnapshot)
-            {
-                int DayOffset = bDebugVaryBirthDayByClient ? (int)(OwnerClientId * 2) : 0;
-                ElementValue.Value = (byte)SajuRules.ComputeElement(BirthYear, BirthMonth, BirthDay + DayOffset);
-            }
+            // [2026-11-11 변경] 오행 직접 쓰기 → 확정 명식 8글자를 호스트에 보낸다 (DEC-059). 생년월일은 보내지 않는다.
+            // 이어하기로 이미 명식이 정해졌으면 호스트가 이 요청을 무시한다.
+            SubmitSajuChartRpc(ResolveLocalSajuChart());
 
             // [2026-11-02 추가] 로비 확장 지점: 로컬 프로필에 요청 닉네임이 있으면 호스트에 보낸다 (지금은 비어 있어 보내지 않음, DEC-022 ③)
             if (PlayerIdentityRules.TryNormalizeNickname(LocalPlayerProfile.RequestedNickname, out string Requested))
@@ -275,7 +319,6 @@ namespace ProjectEXO.Networking
             AnimatorDriver.SetTriggerSink(null);
             NearbyPickup = null;
             SetPickupHighlight(null);
-            bElementFromSnapshot = false;
             if (FollowCamera != null)
             {
                 FollowCamera.ClearTarget();
@@ -842,19 +885,69 @@ namespace ProjectEXO.Networking
             int Slot = Snapshot.EquippedSlot;
             ItemData SlotItem = Equipment != null ? Equipment.GetSlotItem(Slot) : null;
             if (Slot < 0 || Slot >= 8 || SlotItem == null || Party.GetCount(SlotItem.Id) <= 0) Slot = 0; // 보유하지 않은 슬롯이면 기본 무기
-            byte Element = Snapshot.Element > (int)EFiveElement.None && Snapshot.Element <= (int)EFiveElement.Water ? (byte)Snapshot.Element : (byte)EFiveElement.None;
-            ApplySnapshotOwnerValuesRpc(Element, (byte)Slot);
+            // [2026-11-11 변경] 저장 당시 명식 유지 (DEC-019 ④ → DEC-059). 명식은 호스트 소유라 여기서 바로 쓴다.
+            // 명식 필드가 없는 옛 파일(0)이나 깨진 값은 건너뛴다 — 그때는 소유자가 보낸 확정 명식(없으면 새 무작위)이 그대로 쓰인다. 옛 Element 값만으로는 명식을 되살릴 수 없다.
+            ulong SavedChart = unchecked((ulong)Snapshot.SajuChart);
+            if (SajuChartRules.TryUnpack(SavedChart, out _, out _))
+            {
+                SajuChartValue.Value = SavedChart;
+            }
+
+            ApplySnapshotOwnerValuesRpc((byte)Slot);
+        }
+
+        // ---- [2026-11-11 추가] 명식 확정 (DEC-059) ----
+
+        /// <summary>
+        /// 소유자가 호스트에 보낼 명식. 메인 화면에서 확정한 값이 있으면 그것, 없으면(개발 씬) 인스펙터 날짜로 일주만 정하고 나머지는 무작위.
+        /// 인스펙터 날짜가 없는 날짜면 전부 무작위 (기획안 원안).
+        /// </summary>
+        private ulong ResolveLocalSajuChart()
+        {
+            ulong Confirmed = LocalPlayerProfile.ConfirmedSajuChart;
+            if (SajuChartRules.TryUnpack(Confirmed, out _, out _))
+            {
+                return Confirmed;
+            }
+
+            System.Random Random = new System.Random(System.Guid.NewGuid().GetHashCode());
+            if (!SajuChartRules.IsValidSolarDate(BirthYear, BirthMonth, BirthDay))
+            {
+                return SajuChartRules.Pack(SajuChartRules.Generate(Random), false);
+            }
+
+            int DayOffset = bDebugVaryBirthDayByClient ? (int)(OwnerClientId * 2) : 0;
+            int DayPillar = SajuChartRules.ComputeDaySexagenaryIndex(BirthYear, BirthMonth, BirthDay) + DayOffset;
+            // [2026-11-11 변경] 개발 씬은 일주 번호를 시드로 써서 매번 같은 명식이 나오게 한다 — 배율이 피해에 들어가므로 /combat-smoke 피해 기대값이 고정돼야 한다.
+            return SajuChartRules.Pack(SajuChartRules.GenerateWithDayPillar(new System.Random(DayPillar), DayPillar), true);
+        }
+
+        /// <summary>
+        /// 호스트: 명식은 한 번만 확정한다 (사망·재도전·재접속에도 유지 — 기획안 8장·11-2). 이미 있으면 무시.
+        /// 받은 값이 유효한 60갑자가 아니거나 월간·시간이 규칙(4-4·4-5 표)과 다르면 버리고 호스트가 새로 뽑는다.
+        /// </summary>
+        [Rpc(SendTo.Server)]
+        private void SubmitSajuChartRpc(ulong Packed, RpcParams Params = default)
+        {
+            // 자기 플레이어의 명식만 낼 수 있다
+            if (Params.Receive.SenderClientId != OwnerClientId || SajuChartRules.TryUnpack(SajuChartValue.Value, out _, out _))
+            {
+                return;
+            }
+
+            if (!SajuChartRules.TryUnpack(Packed, out _, out _))
+            {
+                Debug.LogWarning($"{nameof(NetworkPlayer)}: client {OwnerClientId} sent an invalid saju chart (0x{Packed:X}); host generated a random one instead.", this);
+                ServerSajuRandom ??= new System.Random(System.Guid.NewGuid().GetHashCode());
+                Packed = SajuChartRules.Pack(SajuChartRules.Generate(ServerSajuRandom), false);
+            }
+
+            SajuChartValue.Value = Packed;
         }
 
         [Rpc(SendTo.Owner)]
-        private void ApplySnapshotOwnerValuesRpc(byte Element, byte Slot)
+        private void ApplySnapshotOwnerValuesRpc(byte Slot)
         {
-            if (Element != (byte)EFiveElement.None)
-            {
-                ElementValue.Value = Element; // 저장 당시 오행 유지 (DEC-019 ④)
-                bElementFromSnapshot = true;
-            }
-
             if (Equipment != null && Slot < Equipment.SlotCount)
             {
                 EquippedSlot.Value = Slot;

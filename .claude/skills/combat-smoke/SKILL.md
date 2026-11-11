@@ -41,15 +41,23 @@ description: ProjectEXO 전투 스모크를 Unity MCP로 자동 실행한다 (1�
 
 게스트의 입력은 원격 조종이 안 되므로, 게스트 적중은 호스트 수신 경로 `NetworkEnemy.ServerApplyMeleeHit(게스트 NetworkPlayer, 메시지)`를 직접 호출해 넣는다 (RPC 핸들러가 하는 일과 같음). 게스트 화면의 표시는 AI가 볼 수 없으므로 `NOT RUN`으로 남긴다.
 
-## 기대값 (임시 수치 기준: 공격력 100, 일반 0.8/0.9/1.3, 완충 강공격 2.5, 반격 1.2, 주스킬 +20%, 태세 25 +0.25/인, 그로기 8s ×1.5, 활 20% = 속도 23.4·배율 0.32, 발화 3발·틱 0.2/1s)
+## 기대값 (임시 수치 기준: 공격력 100, 일반 0.8/0.9/1.3, 완충 강공격 2.5, 반격 1.2, 스킬 피해 보정 = 명식 배율(아래), 태세 25 +0.25/인, 그로기 8s ×1.5, 활 20% = 속도 23.4·배율 0.32, 발화 3발·틱 0.2/1s)
+
+[2026-11-11 변경] 주스킬 +20%가 명식의 스킬 5종 배율로 바뀌었다 (DEC-059 ⑦). 개발 씬은 확정 명식이 없어 `PF_Player` 인스펙터 날짜(2000-01-01, 클라이언트마다 +2일)와 일주 번호 시드로 **항상 같은 명식**이 나온다. `DA_SajuStat` 수치나 인스펙터 날짜를 바꾸면 아래 피해 기대값도 다시 계산해야 한다 (피해 = 예전 무보정 피해 × 배율). **아래 피해 수치는 계산값이며 이 변경 뒤 스모크는 아직 돌리지 않았다.**
+
+| 플레이어 | 명식 (시/일/월/연) | 일반 | 강 | 원거리 | 반격 | 회피 |
+|---|---|---|---|---|---|---|
+| 호스트 (토, 주스킬 원거리) | 戊午 / 戊午 / 癸未 / 庚申 | 0.804 | 1.143 | 1.867 | 0.938 | 0.880 |
+| 게스트 (금, 주스킬 반격) | 丙戌 / 庚申 / 壬寅 / 壬戌 | 1.041 | 0.952 | 1.012 | 1.673 | 1.046 |
+
 | 시나리오 | 확인 항목 | 기대 |
 |---|---|---|
-| 10 검 | 1타 중 클릭 무시, 유예 안 재클릭 → 2타·3타(`m=True`), 3타 뒤 클릭 → 1타 | 적 HP 300→220→130→0 (80/90/130) |
+| 10 검 | 1타 중 클릭 무시, 유예 안 재클릭 → 2타·3타(`m=True`), 3타 뒤 클릭 → 1타 | 적 HP 300→235.7→163.3→58.8 (64.3/72.4/104.5 = 80/90/130 × 0.804). **3타로 죽지 않는다** (예전 300→0) |
 | 10 검 | 홀드 0.25s → `[Charging]`, 완충 release → `HeavyAttack m=True ch=100`, 회피 중 클릭 → `[DodgeAttack]` | 로그에 상태 전이 |
-| 11 활 | 검 락온 → 걸림, 완충 강공격 피해 250, 활 교체 → `RangedWeaponStrategy canLock=False lock=False`, 0.5s 당김 → `FIRE v≈31.5`, 적중 `ch=50` → 피해 **51**(=100×0.425×1.2, 호스트 오행 토 = 원거리 주스킬 +20%; 적 HP 50이면 0), 활로 회피 중 클릭 → `[DodgeAttack]`, 검 복귀 → `canLock=True` | 로그 |
-| 20 Phase B 1인 ([2026-11-04] 적 HP 5000 고정·시작 시 락온 — 6타 600이 기본 HP 300을 넘고, 루트 이동 연타가 빗나가지 않게) | 3타 → `MarkPlaced mark=0 post=100 cd≈7.6`; 쿨타임 중 3타 → `IgnoredCooldown`; 6초 뒤 `mark=-1`; 가짜 표식+완충 ×4 → `CoopCompleted` 75→50→25→0 → `Groggy`; 그로기 중 1타 120; 8초 뒤 `Normal post=100`; 활 3발 → `ign=True MarkPlaced`, 피해 38.4, 틱 24×5; 활 회피 중 클릭 → `[DodgeAttack]` | 로그 |
-| 40 연출 1인 | 점프 → `{CUE Jump}` + 보이스 `SFX_Player_Jump_*` + `PF_FX_JumpDust`; 1타 적중 → `{CUE AttackHit @적중점}` + `HitSpark`, 적 HP −80; 패링 중 가짜 궤적 → `{CUE ParrySuccess}` + state Counter + `ParrySpark`; 회피 0.12s 궤적 → `{CUE PerfectDodge}` + `PF_FX_PerfectDodge`(사운드는 짧아 스냅에 안 잡힐 수 있음); 물약 → `SFX_Player_ItemUse_*` + `PF_FX_HealGlow(attached)`, 개수 −1 | 로그 |
-| 30 2인 1차 | 게스트 반격 → `dmg=144 MarkPlaced mark=1 cdG≈7.5`; 호스트 3타 완성 → `post=68.75 cdH=0`; 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 → `post` −37.5, `ign=True`, 틱 24 | 로그 |
+| 11 활 | 검 락온 → 걸림, 완충 강공격 피해 285.8(=250×1.143), 활 교체 → `RangedWeaponStrategy canLock=False lock=False`, 0.5s 당김 → `FIRE v≈31.5`, 적중 `ch=50` → 피해 **79.4**(=100×0.425×1.867, 호스트 오행 토 = 원거리 주스킬; 적 HP가 그보다 적으면 0), 활로 회피 중 클릭 → `[DodgeAttack]`, 검 복귀 → `canLock=True` | 로그 |
+| 20 Phase B 1인 ([2026-11-04] 적 HP 5000 고정·시작 시 락온 — 6타 600이 기본 HP 300을 넘고, 루트 이동 연타가 빗나가지 않게) | 3타 → `MarkPlaced mark=0 post=100 cd≈7.6`; 쿨타임 중 3타 → `IgnoredCooldown`; 6초 뒤 `mark=-1`; 가짜 표식+완충 ×4 → `CoopCompleted` 75→50→25→0 → `Groggy`; 그로기 중 1타 96.5(=120×0.804); 8초 뒤 `Normal post=100`; 활 3발 → `ign=True MarkPlaced`, 피해 59.7(=32×1.867), 틱 37.3×5(=20×1.867); 활 회피 중 클릭 → `[DodgeAttack]` | 로그 |
+| 40 연출 1인 | 점프 → `{CUE Jump}` + 보이스 `SFX_Player_Jump_*` + `PF_FX_JumpDust`; 1타 적중 → `{CUE AttackHit @적중점}` + `HitSpark`, 적 HP −64.3(=80×0.804); 패링 중 가짜 궤적 → `{CUE ParrySuccess}` + state Counter + `ParrySpark`; 회피 0.12s 궤적 → `{CUE PerfectDodge}` + `PF_FX_PerfectDodge`(사운드는 짧아 스냅에 안 잡힐 수 있음); 물약 → `SFX_Player_ItemUse_*` + `PF_FX_HealGlow(attached)`, 개수 −1 | 로그 |
+| 30 2인 1차 | 게스트 반격 → `dmg=200.8(=120×1.673) MarkPlaced mark=1 cdG≈7.5`; 호스트 3타 완성 → `post=68.75 cdH=0`; 게스트 표식(주스킬) → 호스트 활 3발 발화 완성 → `post` −37.5, `ign=True`, 틱 37.3 | 로그 |
 | 31 2인 2차 | 게스트 표식 → 호스트 완성 → `post=0 Groggy brain=Groggy`; 그로기 중 게스트 보고 → `IgnoredGroggy`, `cdG` 계속 감소; 종료 → `post=100 Normal`; 호스트 표식(`cdH≈7.4`) → 게스트가 `cdG` 남은 채 완성 → `CoopCompleted` −31.25 | 로그 |
 
 [2026-11-04] 10·11·20 스크립트는 `NetworkManager.LocalClient.PlayerObject`로 호스트 자신의 플레이어를 고른다 (MPPM Player 2가 접속해 있으면 첫 `NetworkPlayer`가 게스트일 수 있음). 40은 팀원 cs:17 변경과 병합 후 같은 방식으로 바꾼다.

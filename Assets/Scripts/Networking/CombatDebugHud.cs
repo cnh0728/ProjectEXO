@@ -58,6 +58,12 @@ namespace ProjectEXO.Networking
                 // [2026-10-31 추가] Phase B: 오행·주스킬·내 표식 쿨타임(호스트에서만 값이 있음)
                 string Cooldown = Manager.IsServer ? $"  표식 쿨타임 {NetworkEnemy.SharedMarkCooldowns.GetRemaining(Local.OwnerClientId, Time.time):0.0}s" : string.Empty;
                 GUILayout.Label($"오행: {Local.Element}  주스킬: {Local.PrimarySkill}{Cooldown}");
+                // [2026-11-11 추가] 명식과 스킬 5종 피해 배율 (DEC-059). 개발용 표시 — 정식 사주 화면은 별도.
+                if (Local.TryGetSajuChart(out FSajuChart Chart, out bool bBirthDayPillar))
+                {
+                    GUILayout.Label($"명식: {Chart}{(bBirthDayPillar ? "  (본명 일주)" : string.Empty)}");
+                    GUILayout.Label($"배율  일반 {Local.GetSkillDamageMultiplier(EPlayerSkill.LightAttack):0.00}  강 {Local.GetSkillDamageMultiplier(EPlayerSkill.HeavyAttack):0.00}  원거리 {Local.GetSkillDamageMultiplier(EPlayerSkill.Ranged):0.00}  반격 {Local.GetSkillDamageMultiplier(EPlayerSkill.Counter):0.00}  회피 {Local.GetSkillDamageMultiplier(EPlayerSkill.DodgeAttack):0.00}");
+                }
                 // [2026-10-30 추가] 인벤토리·줍기 안내 (DEC-011)
                 // [2026-11-04 변경] 공유 인벤토리에서 읽는다 (재화·회복약·활은 두 플레이어 공용, DESIGN-GAMEPLAY-INV-001)
                 PartyInventory Inventory = PartyInventory.Instance;

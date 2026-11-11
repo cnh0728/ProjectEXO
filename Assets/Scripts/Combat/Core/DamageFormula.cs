@@ -9,6 +9,7 @@ namespace ProjectEXO.Combat.Core
         /// <summary>
         /// HP 피해 = 공격력 × 공격 동작별 기본 배율 × (1 + 스킬 피해 보정 합) × 적 상태 배율.
         /// 같은 종류의 증가율은 합산해서 <paramref name="SkillBonusRateSum"/>으로 넣는다 (예: +20% → 0.2).
+        /// [2026-11-11 변경] 스킬 피해 보정은 명식의 스킬 배율이다 (DEC-059 ⑦). 호출자가 "배율 − 1"을 넣어 (1 + 합) = 배율이 되게 한다 (예: 배율 1.57 → 0.57, 0.82 → −0.18).
         /// 검증 예: 100 × 1.2 × (1 + 0.2) × 1.0 = 144.
         /// </summary>
         public static float ComputeHpDamage(float AttackPower, float MotionMultiplier, float SkillBonusRateSum, float EnemyStateMultiplier)

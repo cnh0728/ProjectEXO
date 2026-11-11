@@ -334,7 +334,9 @@ namespace ProjectEXO.Networking
                 NetworkPlayer P = PlayerBuffer[I];
                 Players[I] = new FPlayerSnapshot
                 {
-                    Element = P.ElementValue.Value,
+                    // [2026-11-11 변경] 명식 8글자를 저장한다 (DEC-059). Element는 사람이 읽기 쉽게 일간 오행을 같이 적을 뿐이다.
+                    Element = (int)P.Element,
+                    SajuChart = unchecked((long)P.SajuChartValue.Value),
                     EquippedSlot = P.EquippedSlot.Value // [2026-11-04 변경] 재화·무기 보유는 공유 Party로 이동 (Version 2)
                 };
             }

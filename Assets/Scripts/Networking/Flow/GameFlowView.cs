@@ -28,7 +28,13 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private TMP_Dropdown ResolutionDropdown;
         [SerializeField] private Button SettingsCloseButton;
 
+        // [2026-11-11 추가] 명식 입력·결과 창 (DEC-059). 메인 화면 "게임 시작"과 로비 사이에 뜨는 오버레이. 로직은 SajuSetupView가 가진다.
+        [Header("명식 입력·결과 (메인 화면 위 오버레이)")]
+        [SerializeField] private SajuSetupView SajuSetup;
+
         [Header("로비")]
+        [Tooltip("내 일주·오행·주스킬 한 줄. 확정된 명식이 없으면 비운다.")]
+        [SerializeField] private TMP_Text LobbySajuText;
         [SerializeField] private GameObject LobbyPanel;
         [SerializeField] private Button HostButton;
         [SerializeField] private TMP_InputField JoinCodeInput;
@@ -63,6 +69,8 @@ namespace ProjectEXO.Networking.Flow
         public Button Start => StartButton;
         public Button Leave => LeaveButton;
         public Button Return => ReturnButton;
+        /// <summary>[2026-11-11 추가] 명식 입력·결과 창. 씬에 아직 없으면 null (그때는 바로 로비로 간다).</summary>
+        public SajuSetupView Saju => SajuSetup;
 
         /// <summary>메인·로비·엔딩 중 하나만 켠다. 로딩은 오버레이라 별도(<see cref="SetLoading"/>).</summary>
         public void ShowPanel(EGameFlowState State)
@@ -70,6 +78,12 @@ namespace ProjectEXO.Networking.Flow
             MainMenuPanel.SetActive(State == EGameFlowState.MainMenu);
             SettingsPanel.SetActive(false); // 화면이 바뀌면 설정 패널은 닫힌 상태로
             LobbyPanel.SetActive(State == EGameFlowState.Lobby);
+            // [2026-11-11 추가] 명식 창은 로비로 넘어갈 때만 스스로 사라지게 두고(확인 연출), 그 밖의 전환에서는 바로 닫는다
+            if (SajuSetup != null && State != EGameFlowState.Lobby)
+            {
+                SajuSetup.Close(true);
+            }
+
             bool bEnding = State == EGameFlowState.Ending;
             if (EndingPanel.activeSelf != bEnding)
             {
@@ -86,6 +100,15 @@ namespace ProjectEXO.Networking.Flow
         public void SetMainStatus(string Message)
         {
             MainStatusText.text = Message ?? string.Empty;
+        }
+
+        /// <summary>[2026-11-11 추가] 로비 상단의 내 일주·오행 한 줄.</summary>
+        public void SetLobbySaju(string Summary)
+        {
+            if (LobbySajuText != null)
+            {
+                LobbySajuText.text = Summary ?? string.Empty;
+            }
         }
 
         public void SetLoading(bool bVisible, string Tip)

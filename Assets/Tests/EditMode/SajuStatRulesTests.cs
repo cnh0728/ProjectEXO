@@ -137,6 +137,129 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(SajuChartRules.IsValid(Broken), Is.False, "음양 짝 위반");
         }
 
+        // ---------- [2026-11-11 추가] 본명 일주: 양력 생년월일 → 일주, 나머지 기둥 무작위 (명식 출처 절충안) ----------
+
+        [Test]
+        public void DayPillar_ReferenceDates_MatchKnownPillars()
+        {
+            // 기준일 1900-01-01 = 甲戌, 검증일 2000-01-01 = 戊午
+            Assert.That(SajuChartRules.ComputeDaySexagenaryIndex(1900, 1, 1), Is.EqualTo(FindSexagenary(Stem('甲'), Branch('戌'))));
+            Assert.That(SajuChartRules.ComputeDaySexagenaryIndex(2000, 1, 1), Is.EqualTo(FindSexagenary(Stem('戊'), Branch('午'))));
+        }
+
+        [Test]
+        public void DayPillar_ConsecutiveDays_AdvanceByOne_AndStemMatchesLegacyRule()
+        {
+            // 1900-01-01부터 하루씩: 60갑자가 1씩 돌고(월·연·윤년 경계 포함), 일간은 기존 임시식(SajuRules.ComputeDayStem)과 같다
+            int Expected = SajuChartRules.ComputeDaySexagenaryIndex(1900, 1, 1);
+            int Count = 0;
+            for (int Year = 1900; Year <= 2100; Year++)
+            {
+                for (int Month = 1; Month <= 12; Month++)
+                {
+                    int Days = SajuChartRules.GetDaysInSolarMonth(Year, Month);
+                    for (int Day = 1; Day <= Days; Day++)
+                    {
+                        int Index = SajuChartRules.ComputeDaySexagenaryIndex(Year, Month, Day);
+                        if (Index != Expected || Index % 10 != (int)SajuRules.ComputeDayStem(Year, Month, Day))
+                        {
+                            Assert.Fail($"{Year}-{Month}-{Day}: {Index}, 기대 {Expected}, 임시식 일간 {SajuRules.ComputeDayStem(Year, Month, Day)}");
+                        }
+
+                        Expected = (Expected + 1) % SajuChartRules.SexagenaryCount;
+                        Count++;
+                    }
+                }
+            }
+
+            Assert.That(Count, Is.EqualTo(73414), "1900-01-01 ~ 2100-12-31 날 수 (윤년 49회)");
+        }
+
+        [Test]
+        public void SolarDate_NonexistentDates_AreRejected()
+        {
+            Assert.That(SajuChartRules.IsValidSolarDate(2000, 2, 29), Is.True, "400으로 나뉘는 해는 윤년");
+            Assert.That(SajuChartRules.IsValidSolarDate(1900, 2, 29), Is.False, "100으로만 나뉘는 해는 평년");
+            Assert.That(SajuChartRules.IsValidSolarDate(2024, 2, 29), Is.True);
+            Assert.That(SajuChartRules.IsValidSolarDate(2023, 2, 29), Is.False);
+            Assert.That(SajuChartRules.IsValidSolarDate(2001, 2, 30), Is.False);
+            Assert.That(SajuChartRules.IsValidSolarDate(2001, 4, 31), Is.False);
+            Assert.That(SajuChartRules.IsValidSolarDate(2001, 12, 31), Is.True);
+            Assert.That(SajuChartRules.IsValidSolarDate(2001, 13, 1), Is.False);
+            Assert.That(SajuChartRules.IsValidSolarDate(2001, 0, 1), Is.False);
+            Assert.That(SajuChartRules.IsValidSolarDate(2001, 1, 0), Is.False);
+        }
+
+        [Test]
+        public void GenerateWithDayPillar_ManySeeds_KeepsDayPillar_AndAlwaysValid()
+        {
+            var Random = new System.Random(20261111);
+            var OtherPillars = new HashSet<int>();
+            for (int Day = 0; Day < SajuChartRules.SexagenaryCount; Day++)
+            {
+                SajuChartRules.GetPillar(Day, out EHeavenlyStem DayStem, out EEarthlyBranch DayBranch);
+                for (int I = 0; I < 50; I++)
+                {
+                    FSajuChart Chart = SajuChartRules.GenerateWithDayPillar(Random, Day);
+                    Assert.That(Chart.DayStem, Is.EqualTo(DayStem), $"일주 {Day}");
+                    Assert.That(Chart.DayBranch, Is.EqualTo(DayBranch), $"일주 {Day}");
+                    Assert.That(SajuChartRules.IsValid(Chart), Is.True, Chart.ToString());
+                    OtherPillars.Add(((int)Chart.YearStem * 12 + (int)Chart.YearBranch) * 144 + (int)Chart.MonthBranch * 12 + (int)Chart.HourBranch);
+                }
+            }
+
+            Assert.That(OtherPillars.Count, Is.GreaterThan(1000), "연·월·시주는 실제로 무작위여야 한다");
+        }
+
+        // ---------- [2026-11-11 추가] 명식 8바이트 전송·저장 형식 (DEC-059 ⑥) ----------
+
+        [Test]
+        public void Pack_AllGeneratedCharts_RoundTripWithBirthFlag()
+        {
+            var Random = new System.Random(59);
+            for (int I = 0; I < 2000; I++)
+            {
+                FSajuChart Chart = SajuChartRules.Generate(Random);
+                bool bBirth = (I & 1) == 0;
+                ulong Packed = SajuChartRules.Pack(Chart, bBirth);
+
+                Assert.That(Packed, Is.Not.EqualTo(0UL), "0은 '명식 없음'으로 쓴다");
+                Assert.That(SajuChartRules.TryUnpack(Packed, out FSajuChart Loaded, out bool bLoadedBirth), Is.True, Chart.ToString());
+                Assert.That(Loaded.ToString(), Is.EqualTo(Chart.ToString()));
+                Assert.That(bLoadedBirth, Is.EqualTo(bBirth));
+            }
+        }
+
+        [Test]
+        public void TryUnpack_EmptyBrokenOrUnknownBits_AreRejected()
+        {
+            // 호스트 수신 검증: 없는 값, 60갑자가 아닌 기둥, 월간·시간이 4-4/4-5 표와 다른 값, 모르는 비트
+            FSajuChart Good = SajuChartRules.Build(FindSexagenary(Stem('辛'), Branch('巳')), Branch('申'), FindSexagenary(Stem('乙'), Branch('巳')), Branch('卯'));
+            ulong Packed = SajuChartRules.Pack(Good, true);
+            Assert.That(SajuChartRules.TryUnpack(Packed, out _, out bool bBirth), Is.True);
+            Assert.That(bBirth, Is.True);
+
+            Assert.That(SajuChartRules.TryUnpack(0UL, out _, out _), Is.False, "명식 없음");
+            Assert.That(SajuChartRules.TryUnpack(Packed | 1UL << 40, out _, out _), Is.False, "모르는 비트");
+            Assert.That(SajuChartRules.TryUnpack(ulong.MaxValue, out _, out _), Is.False);
+
+            FSajuChart WrongMonthStem = Good;
+            WrongMonthStem.MonthStem = Stem('丁'); // 辛년 申월은 丙申이어야 한다
+            Assert.That(SajuChartRules.TryUnpack(SajuChartRules.Pack(WrongMonthStem, false), out _, out _), Is.False, "월간 규칙 위반");
+
+            FSajuChart WrongHourStem = Good;
+            WrongHourStem.HourStem = Stem('甲'); // 乙일 卯시는 己卯여야 한다
+            Assert.That(SajuChartRules.TryUnpack(SajuChartRules.Pack(WrongHourStem, false), out _, out _), Is.False, "시간 규칙 위반");
+
+            FSajuChart WrongYinYang = Good;
+            WrongYinYang.DayBranch = Branch('午'); // 乙(음) + 午(양)
+            Assert.That(SajuChartRules.TryUnpack(SajuChartRules.Pack(WrongYinYang, false), out _, out _), Is.False, "60갑자에 없는 기둥");
+
+            FSajuChart OutOfRange = Good;
+            OutOfRange.YearBranch = (EEarthlyBranch)13; // 4비트에는 들어가지만 지지 12개를 벗어난 값
+            Assert.That(SajuChartRules.TryUnpack(SajuChartRules.Pack(OutOfRange, false), out _, out _), Is.False, "범위 밖 글자");
+        }
+
         // ---------- STEP 2 배율 산출 (기획안 5장) ----------
 
         [Test]
@@ -259,6 +382,21 @@ namespace ProjectEXO.Tests.EditMode
             {
                 Assert.That(Weight, Is.GreaterThanOrEqualTo(0f), "위치 가중치는 음수가 될 수 없다");
             }
+        }
+
+        // [2026-11-11 추가] 전투 연결 (DEC-059 ⑦): PF_Player가 DA_SajuStat를 참조하지 않으면 배율이 조용히 1로 떨어진다
+        [Test]
+        public void PlayerPrefab_NetworkPlayer_ReferencesSajuStatAsset()
+        {
+            var Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Player.prefab");
+            Assert.That(Prefab, Is.Not.Null, "PF_Player 프리팹이 없다");
+            var Player = Prefab.GetComponent<ProjectEXO.Networking.NetworkPlayer>();
+            Assert.That(Player, Is.Not.Null, "PF_Player에 NetworkPlayer가 없다");
+
+            SerializedProperty Property = new SerializedObject(Player).FindProperty("SajuStat");
+            Assert.That(Property, Is.Not.Null, "NetworkPlayer.SajuStat 필드가 없다");
+            var Expected = AssetDatabase.LoadAssetAtPath<SajuStatData>("Assets/Data/Combat/DA_SajuStat.asset");
+            Assert.That(Property.objectReferenceValue, Is.SameAs(Expected), "PF_Player의 SajuStat가 DA_SajuStat를 가리키지 않는다");
         }
     }
 }

@@ -51,13 +51,22 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void SkillDamageBonus_OnlyForPrimarySkill()
+        public void SkillDamageMultiplier_EntersHpFormulaAsSkillCorrection()
         {
-            Assert.That(SajuRules.GetSkillDamageBonus(EFiveElement.Metal, EPlayerSkill.Counter, 0.2f), Is.EqualTo(0.2f));
-            Assert.That(SajuRules.GetSkillDamageBonus(EFiveElement.Metal, EPlayerSkill.LightAttack, 0.2f), Is.EqualTo(0f));
-            Assert.That(SajuRules.GetSkillDamageBonus(EFiveElement.None, EPlayerSkill.None, 0.2f), Is.EqualTo(0f));
-            // §7.1 검증 예: 금 특화 반격 100 × 1.2 × (1 + 0.2) = 144
-            Assert.That(DamageFormula.ComputeHpDamage(100f, 1.2f, SajuRules.GetSkillDamageBonus(EFiveElement.Metal, EPlayerSkill.Counter, 0.2f), 1f), Is.EqualTo(144f).Within(0.0001f));
+            // [2026-11-11 변경] 주스킬 +20%·비주스킬 0% 규칙(GetSkillDamageBonus)이 명식의 스킬 5종 배율로 대체됐다 (DEC-059 ⑦).
+            // 기획안 5-6 명식(己卯 / 乙巳 / 丙申 / 辛巳): 일반공격(주스킬) 1.570, 회피공격 0.820. 호스트는 "배율 − 1"을 보정 합으로 넣는다.
+            FSajuChart Chart = SajuChartRules.Build(17, EEarthlyBranch.Sin, 41, EEarthlyBranch.Myo);
+            FFiveElementValues Multipliers = SajuStatCalculator.Compute(Chart, FSajuPositionWeights.Default, FSajuChannelCoefficients.SkillDamageDefault);
+            float Primary = Multipliers.Get(EFiveElement.Wood);
+            float Weak = Multipliers.Get(EFiveElement.Water);
+            Assert.That(Primary, Is.EqualTo(1.57f).Within(0.0001f));
+            Assert.That(Weak, Is.EqualTo(0.82f).Within(0.0001f));
+
+            // HP 피해 = 공격력 × 동작 배율 × 스킬 피해 보정 × 상태 배율: 100 × 1.2 × 1.57 = 188.4, 100 × 1.2 × 0.82 = 98.4 (1 미만 배율은 피해를 줄인다)
+            Assert.That(DamageFormula.ComputeHpDamage(100f, 1.2f, Primary - 1f, 1f), Is.EqualTo(188.4f).Within(0.01f));
+            Assert.That(DamageFormula.ComputeHpDamage(100f, 1.2f, Weak - 1f, 1f), Is.EqualTo(98.4f).Within(0.01f));
+            // 명식이 없을 때의 배율 1은 보정 없음
+            Assert.That(DamageFormula.ComputeHpDamage(100f, 1.2f, 1f - 1f, 1f), Is.EqualTo(120f).Within(0.0001f));
         }
     }
 }

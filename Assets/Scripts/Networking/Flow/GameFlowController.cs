@@ -152,7 +152,13 @@ namespace ProjectEXO.Networking.Flow
 
         private void BindView()
         {
-            View.Play.onClick.AddListener(() => SetState(EGameFlowState.Lobby));
+            // [2026-11-11 변경] 게임 시작 → 명식 입력·결과 창 → (확인) → 로비 (DEC-059). 창이 씬에 없으면 예전처럼 바로 로비.
+            View.Play.onClick.AddListener(OnPlayClicked);
+            if (View.Saju != null)
+            {
+                View.Saju.Confirmed += () => SetState(EGameFlowState.Lobby);
+            }
+
             View.Quit.onClick.AddListener(() => Application.Quit());
             View.Host.onClick.AddListener(() => RunSession(() => Service.CreateAsync()));
             View.Join.onClick.AddListener(() => RunSession(() => Service.JoinAsync(View.JoinCode.text)));
@@ -165,6 +171,26 @@ namespace ProjectEXO.Networking.Flow
             View.Volume.onValueChanged.AddListener(_ => SaveSettings());
             View.Fullscreen.onValueChanged.AddListener(_ => SaveSettings());
             View.Resolution.onValueChanged.AddListener(_ => SaveSettings());
+        }
+
+        /// <summary>[2026-11-11 추가] 메인 화면에 있을 때만 명식 창을 연다 (확인 연출 중 다시 눌러도 겹쳐 열리지 않게).</summary>
+        private void OnPlayClicked()
+        {
+            if (StateValue != EGameFlowState.MainMenu)
+            {
+                return;
+            }
+
+            if (View.Saju == null)
+            {
+                SetState(EGameFlowState.Lobby);
+                return;
+            }
+
+            if (!View.Saju.bIsOpen)
+            {
+                View.Saju.Open();
+            }
         }
 
         private void LoadSettings()
@@ -256,6 +282,12 @@ namespace ProjectEXO.Networking.Flow
         {
             StateValue = NewState;
             View.ShowPanel(NewState);
+            if (NewState == EGameFlowState.Lobby)
+            {
+                // [2026-11-11 추가] 로비 상단에 내 일주·오행 표시 (DEC-059)
+                View.SetLobbySaju(View.Saju != null ? View.Saju.BuildLobbySummary() : string.Empty);
+            }
+
             if (NewState != EGameFlowState.InGame)
             {
                 SetCursorLocked(false);

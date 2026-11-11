@@ -9,5 +9,13 @@ namespace ProjectEXO.Gameplay
     {
         /// <summary>로비에서 입력한 닉네임 요청. 비어 있으면 자동 이름.</summary>
         public static string RequestedNickname = string.Empty;
+
+        // [2026-11-11 추가] 게임 시작 때 확정한 명식 (DEC-059). 명식 입력·결과 창이 세션 참가 전에 채운다.
+        // 생년월일은 여기에도 두지 않는다 — 일주 계산에 쓰고 버리며, 남는 것은 8글자와 "본명" 표시뿐이다.
+        /// <summary>
+        /// <c>SajuChartRules.Pack</c> 형식의 확정 명식. 0이면 아직 없음 — <c>NetworkPlayer</c>가 스폰 때 대신 뽑는다
+        /// (메인 화면을 거치지 않는 개발 씬).
+        /// </summary>
+        public static ulong ConfirmedSajuChart;
     }
 }

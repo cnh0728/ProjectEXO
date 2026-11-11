@@ -19,8 +19,7 @@ namespace ProjectEXO.Combat.Core
         /// <summary>주스킬로 협동에 참여한 플레이어 1인당 더하는 비율 (오행 공통).</summary>
         public float PrimarySkillPostureBonus = 0.25f;
 
-        // 사주 피해 보정 (§7.1, §9)
-        public float PrimarySkillDamageBonus = 0.2f;
+        // [2026-11-11 변경] PrimarySkillDamageBonus(주스킬 +20% 임시값) 제거: 스킬 피해 보정은 명식의 스킬 5종 배율(DA_SajuStat)이 정한다 (DEC-059 ⑦).
 
         // 그로기·상태 배율 (§2, §9)
         public float GroggyDuration = 8f;

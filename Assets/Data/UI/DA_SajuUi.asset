@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 803406cb94e43a745bf70909c54218c5, type: 3}
+  m_Name: DA_SajuUi
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Flow.SajuUiData
+  InkBlack: {r: 0.105882354, g: 0.101960786, b: 0.09411765, a: 1}
+  InkGray: {r: 0.22745098, g: 0.21568628, b: 0.2, a: 1}
+  PaperWhite: {r: 0.9098039, g: 0.88235295, b: 0.827451, a: 1}
+  SealRed: {r: 0.61960787, g: 0.16862746, b: 0.14509805, a: 1}
+  SelectBlue: {r: 0.18431373, g: 0.3647059, b: 0.38431373, a: 1}
+  GoldYellow: {r: 0.72156864, g: 0.5372549, b: 0.18039216, a: 1}
+  ElementPlateColors:
+  - {r: 0.18431373, g: 0.3647059, b: 0.38431373, a: 1}
+  - {r: 0.61960787, g: 0.16862746, b: 0.14509805, a: 1}
+  - {r: 0.72156864, g: 0.5372549, b: 0.18039216, a: 1}
+  - {r: 0.9098039, g: 0.88235295, b: 0.827451, a: 1}
+  - {r: 0.105882354, g: 0.101960786, b: 0.09411765, a: 1}
+  ElementGlyphColors:
+  - {r: 0.9098039, g: 0.88235295, b: 0.827451, a: 1}
+  - {r: 0.9098039, g: 0.88235295, b: 0.827451, a: 1}
+  - {r: 0.105882354, g: 0.101960786, b: 0.09411765, a: 1}
+  - {r: 0.105882354, g: 0.101960786, b: 0.09411765, a: 1}
+  - {r: 0.9098039, g: 0.88235295, b: 0.827451, a: 1}
+  ElementNames:
+  - "\uBAA9(\u6728)"
+  - "\uD654(\u706B)"
+  - "\uD1A0(\u571F)"
+  - "\uAE08(\u91D1)"
+  - "\uC218(\u6C34)"
+  ElementSkillNames:
+  - "\uC77C\uBC18\uACF5\uACA9"
+  - "\uAC15\uACF5\uACA9"
+  - "\uC6D0\uAC70\uB9AC \uACF5\uACA9"
+  - "\uBC18\uACA9"
+  - "\uD68C\uD53C\uACF5\uACA9"
+  StemHanja:
+  - "\u7532"
+  - "\u4E59"
+  - "\u4E19"
+  - "\u4E01"
+  - "\u620A"
+  - "\u5DF1"
+  - "\u5E9A"
+  - "\u8F9B"
+  - "\u58EC"
+  - "\u7678"
+  StemHangul:
+  - "\uAC11"
+  - "\uC744"
+  - "\uBCD1"
+  - "\uC815"
+  - "\uBB34"
+  - "\uAE30"
+  - "\uACBD"
+  - "\uC2E0"
+  - "\uC784"
+  - "\uACC4"
+  BranchHanja:
+  - "\u5B50"
+  - "\u4E11"
+  - "\u5BC5"
+  - "\u536F"
+  - "\u8FB0"
+  - "\u5DF3"
+  - "\u5348"
+  - "\u672A"
+  - "\u7533"
+  - "\u9149"
+  - "\u620C"
+  - "\u4EA5"
+  BranchHangul:
+  - "\uC790"
+  - "\uCD95"
+  - "\uC778"
+  - "\uBB18"
+  - "\uC9C4"
+  - "\uC0AC"
+  - "\uC624"
+  - "\uBBF8"
+  - "\uC2E0"
+  - "\uC720"
+  - "\uC220"
+  - "\uD574"
+  InputTitle: "\uBA85\uC2DD(\u547D\u5F0F)\uC744 \uACE0\uD558\uB77C"
+  InputGuide: "\uD0DC\uC5B4\uB09C \uB0A0(\uC591\uB825)\uC744 \uACE0\uD558\uBA74 \uADF8\uB300\uC758
+    \uC77C\uC8FC(\u65E5\u67F1)\uAC00 \uC815\uD574\uC9C4\uB2E4.\n\uB098\uBA38\uC9C0
+    \uC5EC\uC12F \uAE00\uC790\uB294 \uD558\uB298\uC774 \uC815\uD55C\uB2E4."
+  YearLabel: "\uB144"
+  MonthLabel: "\uC6D4"
+  DayLabel: "\uC77C"
+  SubmitLabel: "\uACE0\uD55C\uB2E4"
+  RandomLabel: "\uC6B4\uBA85\uC5D0 \uB9E1\uAE34\uB2E4"
+  BackLabel: "\uB3CC\uC544\uAC04\uB2E4"
+  MinYear: 1900
+  MaxYear: 2100
+  DefaultYear: 2000
+  ResultTitle: "\uC0AC\uC8FC\uD314\uC790(\u56DB\u67F1\u516B\u5B57)"
+  DayMasterFormat: "\uC77C\uAC04 {0}({1}) \xB7 {2}  \u2192  \uC8FC\uC2A4\uD0AC {3}"
+  PillarTitles:
+  - "\uC2DC\uC8FC(\u6642\u67F1)"
+  - "\uC77C\uC8FC(\u65E5\u67F1)"
+  - "\uC6D4\uC8FC(\u6708\u67F1)"
+  - "\uC5F0\uC8FC(\u5E74\u67F1)"
+  BirthDayPillarBadge: "\uBCF8\uBA85(\u672C\u547D)"
+  GlyphReadingFormat: "{0} \xB7 {1}"
+  SkillSectionTitle: "\uC2A4\uD0AC \uD53C\uD574 \uBC30\uC728"
+  MultiplierFormat: "\xD7{0:0.00}"
+  PrimarySkillMark: "\uC8FC\uC2A4\uD0AC"
+  ConfirmLabel: "\uD655\uC778"
+  ReinputLabel: "\uB2E4\uC2DC \uC785\uB825"
+  LobbySummaryFormat: "\uB098\uC758 \uC77C\uC8FC  {0}({1})  \xB7  {2}  \xB7  \uC8FC\uC2A4\uD0AC
+    {3}"
+  FadeSeconds: 0.5
+  StampSeconds: 0.35
+  StampStartScale: 1.6
+  OpenClip: {fileID: 0}
+  ConfirmClip: {fileID: 0}

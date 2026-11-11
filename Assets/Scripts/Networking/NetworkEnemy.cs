@@ -245,7 +245,9 @@ namespace ProjectEXO.Networking
             float Now = Time.time;
 
             float Multiplier = ResolveMotionMultiplier(AttackerConfig, Attacker.CurrentWeaponDefinition, Skill, Msg.ComboIndex, Msg.bMarkCondition, Msg.ChargePercent);
-            float BonusRateSum = SajuRules.GetSkillDamageBonus(Element, Skill, RuleCfg.PrimarySkillDamageBonus);
+            // [2026-11-11 변경] 주스킬 +20% 임시값 → 공격자 명식의 스킬 피해 배율 (기획안 5장, DEC-059 ⑦).
+            // 공식의 (1 + 보정 합) 자리에 배율이 그대로 곱해지도록 배율 − 1을 넣는다. 원거리 불씨 틱도 같은 값을 쓴다.
+            float BonusRateSum = Attacker.GetSkillDamageMultiplier(Skill) - 1f;
             float StateMultiplier = CoopMarkRules.GetStateMultiplier(Rules, RuleCfg);
             float Damage = DamageFormula.ComputeHpDamage(AttackerConfig.AttackPower, Multiplier, BonusRateSum, StateMultiplier);
 

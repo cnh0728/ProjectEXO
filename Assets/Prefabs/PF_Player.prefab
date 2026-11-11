@@ -310,6 +310,7 @@ MonoBehaviour:
   HostColor: {r: 0.25, g: 0.55, b: 1, a: 1}
   GuestColor: {r: 1, g: 0.45, b: 0.3, a: 1}
   SpawnSpacing: 2.5
+  SajuStat: {fileID: 11400000, guid: 6f7f16af45af50e4da8c4a54379307ab, type: 2}
   BirthYear: 2000
   BirthMonth: 1
   BirthDay: 1

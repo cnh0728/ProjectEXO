@@ -77,6 +77,7 @@
 | DEC-056 | 2026-11-09 | 플레이어 피격 연출: 카메라 셰이크 + 피격 비네팅 + 저체력 비네팅 (로컬 전용, 전용 Volume weight 겹치기, `DA_HitFeedback`) | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 네트워크(소유자 분기), 전투(HP) | approved (구현됨, 컴파일·EditMode 292/292 PASS; 2인 Play 로그·픽셀 검증 PASS 2026-11-09, 클론 화면 직접 관찰 NOT RUN) |
 | DEC-057 | 2026-11-08 | 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩) | [네트워크·세션](Decisions/Network.md) | UI | approved (지시), Play NOT RUN |
 | DEC-058 | 2026-11-11 | UI 배칭: Sprite Packer V2 켜기, `SA_UI_Inventory` 아틀라스(`SA_` 접두사), HUD 적 HP 바·이름표 하위 Canvas 분리 | [UI·HUD](Decisions/UI.md) | 아이템·인벤토리, 프로젝트(ProjectSettings·네이밍) | approved (구현됨, EditMode 299/299 PASS, Play 1인 PASS; 2인 NOT RUN) |
+| DEC-059 | 2026-11-11 | 명식 출처 절충안: 일주(본명) = 양력 생년월일 계산, 연·월·시주(이번 생의 운) = DEC-050 무작위, 미입력 시 전부 무작위 , 게임 시작 1회 확정, 명식 8바이트 동기화·스냅샷 저장(호스트 검증) | [전투](Decisions/Combat.md) | UI(명식 입력·결과 창), 네트워크·저장(NetworkVariable 교체·스냅샷 필드) | approved (규칙·동기화·저장·전투 배율 연결 — 주스킬 +20% 대체, 메인 화면 명식 입력·결과 창 구현. EditMode 310/310 PASS, 전투 1인·2인 Play PASS, 명식 창 Play NOT RUN), 인게임 사주 화면·로비 동료 일주 미구현 |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.
