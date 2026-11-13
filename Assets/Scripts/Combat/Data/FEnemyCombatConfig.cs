@@ -26,6 +26,18 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("맞은 플레이어가 공격자 반대 방향으로 밀려나는 수평 거리(m). 밀려나는 시간은 플레이어 수치(KnockbackDuration). 패링·회피로 막으면 적용하지 않는다.")]
         public float Knockback = 0f;
 
+        // [2026-11-13 추가] 적 원거리 공격 (개발자 지시: 적 화살도 가드·패링 대상). 프리팹이 있으면 활성 구간 시작에 무기 궤적 대신 투사체 1발을 쏜다.
+        // 맞은 플레이어는 근접과 같은 판정(회피 → 패링 → 가드 → 피격, bParryable·전방 범위)을 거친다. 비어 있으면 근접 공격.
+        [Tooltip("Projectile 컴포넌트가 있는 프리팹 (예: 활 화살 프리팹). 비우면 근접 공격.")]
+        public GameObject ProjectilePrefab;
+        [Tooltip("적 루트 기준 발사 위치(로컬, m). 정면(+Z)으로 쏜다.")]
+        public Vector3 ProjectileSpawnOffset = new Vector3(0f, 1.4f, 0.6f);
+        public float ProjectileSpeed = 20f;
+        public float ProjectileGravity = 0f;
+        public float ProjectileRadius = 0.1f;
+        public float ProjectileLifetime = 3f;
+
+        public bool bIsRanged => ProjectilePrefab != null;
         public float TotalDuration => Windup + Active + Recovery;
     }
 
@@ -57,6 +69,15 @@ namespace ProjectEXO.Combat.Data
         [Header("공격 [임시]")]
         public float AttackCooldown = 2.0f;
         public float ParriedStaggerDuration = 1.2f;
+        // [2026-11-14 추가] 개발자 지시 "잡기 예고 — 임시로 빌보드 이미지": 패링·가드 불가 공격(bParryable=false)의 준비 동작 동안 적 머리 위에 띄운다.
+        // 정식 연출이 정해지면 이미지만 바꾸거나 이 데이터를 교체한다. 비우면 예고 없음.
+        [Header("가드 불가 예고 [임시] — 빌보드 이미지")]
+        [Tooltip("패링·가드 불가 공격 준비 동안 적 머리 위에 띄울 이미지. 비우면 표시하지 않는다.")]
+        public Sprite UnparryableWarningSprite;
+        [Tooltip("적 루트 기준 표시 높이(m).")]
+        public float UnparryableWarningHeight = 2.4f;
+        [Tooltip("표시 크기(m, 이미지 긴 변 기준).")]
+        public float UnparryableWarningSize = 0.7f;
         public float BladeLength = 1.1f;
         public float BladeRadius = 0.18f;
 

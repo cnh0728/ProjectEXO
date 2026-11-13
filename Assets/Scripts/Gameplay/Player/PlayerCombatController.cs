@@ -13,8 +13,9 @@ namespace ProjectEXO.Gameplay
         Charging = 2,
         HeavyAttack = 3,
         Dodge = 4,
-        Parry = 5,
-        Counter = 6,
+        /// <summary>[2026-11-13 변경] Parry → Guard. 우클릭을 누르는 동안 가드, 올린 직후 패링 창. 값 5 유지.</summary>
+        Guard = 5,
+        // [2026-11-13 삭제] Counter = 6: 패링 자동 반격 제거 (개발자 지시). 값 6은 비워 둔다.
         DodgeAttack = 7,
         HitStun = 8,
         Dead = 9,
@@ -32,7 +33,10 @@ namespace ProjectEXO.Gameplay
         /// <summary>좌클릭 유지/뗀 프레임. 해석(탭/홀드)은 장비한 무기 전략이 한다.</summary>
         public bool bAttackHeld;
         public bool bAttackReleased;
+        /// <summary>우클릭 누른 프레임 = 가드 올리기 (패링 창 시작).</summary>
         public bool bParry;
+        /// <summary>[2026-11-13 추가] 우클릭 유지 = 가드 유지.</summary>
+        public bool bGuardHeld;
         public bool bDodge;
         public float CameraYawDegrees;
         /// <summary>조준 방향 (카메라 전방, 피치 포함). 호출자가 채운다.</summary>
@@ -55,9 +59,12 @@ namespace ProjectEXO.Gameplay
         public readonly byte ChargePercent;
         public readonly Hurtbox Target;
         public readonly Vector3 Point;
+        /// <summary>[2026-11-13 추가] 패링 성공 뒤 강화된 공격. 호스트가 반격 배율·'반격' 표식 조건·금 주스킬 보너스를 적용한다.</summary>
+        public readonly bool bEmpowered;
 
-        public FAttackHitEvent(uint InAttackInstanceId, EPlayerSkill InSkill, byte InComboIndex, bool bInMarkCondition, byte InChargePercent, Hurtbox InTarget, Vector3 InPoint)
+        public FAttackHitEvent(uint InAttackInstanceId, EPlayerSkill InSkill, byte InComboIndex, bool bInMarkCondition, byte InChargePercent, Hurtbox InTarget, Vector3 InPoint, bool bInEmpowered)
         {
+            bEmpowered = bInEmpowered;
             AttackInstanceId = InAttackInstanceId;
             Skill = InSkill;
             ComboIndex = InComboIndex;
@@ -75,9 +82,12 @@ namespace ProjectEXO.Gameplay
         public readonly Transform AttackerRoot;
         public readonly EIncomingAttackResult Result;
         public readonly bool bPreciseDodge;
+        /// <summary>[2026-11-13 추가] Guarded일 때 막기 직전 기력. 호스트가 같은 식(ParryRules.ResolveGuard)으로 HP 피해를 계산한다.</summary>
+        public readonly float GuardStamina;
 
-        public FIncomingAttackJudgement(uint InAttackInstanceId, Transform InAttackerRoot, EIncomingAttackResult InResult, bool bInPreciseDodge)
+        public FIncomingAttackJudgement(uint InAttackInstanceId, Transform InAttackerRoot, EIncomingAttackResult InResult, bool bInPreciseDodge, float InGuardStamina)
         {
+            GuardStamina = InGuardStamina;
             AttackInstanceId = InAttackInstanceId;
             AttackerRoot = InAttackerRoot;
             Result = InResult;
@@ -137,6 +147,10 @@ namespace ProjectEXO.Gameplay
         private bool bFacingLockedForLocomotion; // [2026-11-06 추가] DEC-045
 
         private float HitStunUntil;
+        // [2026-11-13 추가] 패링 강화: 대기 중이면 EmpowerUntil까지 시작한 첫 공격의 인스턴스 ID를 EmpoweredInstanceId로 잡는다
+        private float EmpowerUntil = float.NegativeInfinity;
+        private uint EmpoweredInstanceId;
+        private bool bGuardCanParry; // [2026-11-13 추가] 이번 가드가 새로 누른 것이라 패링 창이 있는지
         // [2026-11-07 추가] DEC-051: 적 공격에 맞아 밀려나는 넉백 (피격자 로컬, 위치는 NetworkTransform이 동기화)
         private Vector3 KnockbackDirection;
         private float KnockbackDistance;
@@ -175,7 +189,9 @@ namespace ProjectEXO.Gameplay
         public float Health { get; private set; }
         public bool bIsDead => State == EPlayerActionState.Dead;
         public bool bIsAttacking => State == EPlayerActionState.LightAttack || State == EPlayerActionState.HeavyAttack
-                                     || State == EPlayerActionState.Counter || State == EPlayerActionState.DodgeAttack;
+                                     || State == EPlayerActionState.DodgeAttack;
+        /// <summary>[2026-11-13 추가] 패링 강화가 다음 공격을 기다리는 중 (HUD용).</summary>
+        public bool bHasParryEmpower => LastTickTime <= EmpowerUntil;
         /// <summary>
         /// [2026-11-04 추가] 조준 중 (DEC-032): 조준 방향을 보며 당기는 무기(활)로 충전 중이거나 막 쏜 직후.
         /// 카메라 조준 시점·HUD 조준선이 이 값을 본다. 무기 종류로 분기하지 않고 전략의 bFacesAimWhileCharging을 쓴다.
@@ -279,6 +295,7 @@ namespace ProjectEXO.Gameplay
             Weapon?.EndWindow();
             Strategy?.CancelPending();
             KnockbackDistance = 0f; // [2026-11-07 추가] 남은 넉백 제거
+            EmpowerUntil = float.NegativeInfinity; // [2026-11-13 추가] 남은 패링 강화 제거
             ChangeState(EPlayerActionState.Idle, Time);
             // [2026-11-07 추가] 개발자 지시: 부활하면 바로 선 상태. Death 상태에 머물던 애니메이터를 기본 상태로 되돌린다.
             CurrentAnim = EPlayerAnimAction.None;
@@ -298,7 +315,6 @@ namespace ProjectEXO.Gameplay
                 // 공격 진행 중에는 다른 스킬 입력을 받지 않는다 (DEC-012). 패링·회피 캔슬만 설정 플래그로 길을 열어 둔다.
                 case EPlayerActionState.LightAttack:
                 case EPlayerActionState.HeavyAttack:
-                case EPlayerActionState.Counter:
                 case EPlayerActionState.DodgeAttack:
                 case EPlayerActionState.RangedRelease:
                     TickAction(Time, Input);
@@ -310,8 +326,8 @@ namespace ProjectEXO.Gameplay
                     if (Input.bAttack) bDodgeAttackQueued = true;
                     if (Time - StateStartTime >= Config.DodgeDuration) OnDodgeFinished(Time);
                     break;
-                case EPlayerActionState.Parry:
-                    if (Time - StateStartTime >= Config.ParryWindow + Config.ParryRecovery) ChangeState(EPlayerActionState.Idle, Time);
+                case EPlayerActionState.Guard:
+                    TickGuard(Time, Input);
                     break;
                 case EPlayerActionState.HitStun:
                     if (Time >= HitStunUntil) ChangeState(EPlayerActionState.Idle, Time);
@@ -378,7 +394,15 @@ namespace ProjectEXO.Gameplay
             if (Input.bParry && TrySpendStamina(Config.ParryStaminaCost, Time))
             {
                 Strategy?.CancelPending();
-                EnterParry(Time);
+                EnterGuard(Time);
+                return;
+            }
+
+            // [2026-11-13 추가] 개발자 지시 "우클릭 누르는 동안 가드 유지": 피격·공격·회피·착지 등으로 가드가 끊겨도 아직 누르고 있으면 가드로 돌아간다.
+            // 새로 누른 입력이 아니므로 기력 소모와 패링 창은 없다(패링은 가드를 새로 올린 직후에만). 공격 입력·대기 중에는 공격이 먼저다.
+            if (Input.bGuardHeld && !Input.bAttack && !Input.bAttackHeld && (Strategy == null || !Strategy.bHasPendingInput))
+            {
+                EnterGuard(Time, false);
                 return;
             }
 
@@ -408,11 +432,30 @@ namespace ProjectEXO.Gameplay
             if (Strategy.bCanParryWhileCharging && Input.bParry && TrySpendStamina(Config.ParryStaminaCost, Time))
             {
                 Strategy.CancelPending();
-                EnterParry(Time);
+                EnterGuard(Time);
                 return;
             }
 
             ApplyRequest(Strategy.TickCharge(Time, in Input), Time);
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 가드 유지. 우클릭을 떼면(최소 패링 창 + ParryRecovery 뒤) 대기로 돌아간다.
+        /// 공격·회피 입력은 가드를 풀고 같은 프레임에 대기 상태 처리로 넘긴다 — 패링 직후 강화 공격을 바로 낼 수 있게.
+        /// </summary>
+        private void TickGuard(float Time, in FCombatInput Input)
+        {
+            if (Input.bAttack || Input.bDodge)
+            {
+                ChangeState(EPlayerActionState.Idle, Time);
+                TickIdle(Time, Input);
+                return;
+            }
+
+            if (!Input.bGuardHeld && Time - StateStartTime >= Config.ParryWindow + Config.ParryRecovery)
+            {
+                ChangeState(EPlayerActionState.Idle, Time);
+            }
         }
 
         /// <summary>[2026-10-30 추가] 전략의 요청을 상태기계에 반영한다.</summary>
@@ -485,7 +528,7 @@ namespace ProjectEXO.Gameplay
             {
                 Weapon?.EndWindow();
                 Strategy.CancelPending();
-                EnterParry(Time);
+                EnterGuard(Time);
                 return;
             }
 
@@ -504,7 +547,9 @@ namespace ProjectEXO.Gameplay
                 if (!bWindowOpened && Elapsed >= CurrentAction.Windup)
                 {
                     bWindowOpened = true;
-                    Weapon?.BeginWindow(NextInstanceId++, false);
+                    uint InstanceId = NextInstanceId++;
+                    TryConsumeEmpower(InstanceId, Time); // [2026-11-13 추가] 패링 강화는 판정 창을 연 첫 공격이 가져간다
+                    Weapon?.BeginWindow(InstanceId, false);
                 }
 
                 if (bWindowOpened && !bWindowClosed && Elapsed >= ActiveEnd)
@@ -528,10 +573,13 @@ namespace ProjectEXO.Gameplay
             ChangeState(EPlayerActionState.Idle, Time);
         }
 
-        private void EnterParry(float Time)
+        /// <summary>[2026-11-13 변경] 패링 → 가드 올리기. 패링 창은 가드 시작부터 ParryWindow 동안이다.</summary>
+        /// <param name="bCanParry">[2026-11-13 추가] false = 누르고 있던 가드로 복귀 (패링 창 없음).</param>
+        private void EnterGuard(float Time, bool bCanParry = true)
         {
-            ChangeState(EPlayerActionState.Parry, Time);
-            PlayAnim(EPlayerAnimAction.Parry, Config.ParryWindow + Config.ParryRecovery);
+            bGuardCanParry = bCanParry;
+            ChangeState(EPlayerActionState.Guard, Time);
+            PlayAnim(EPlayerAnimAction.Guard, 0f);
         }
 
         private void EnterDodge(float Time, in FCombatInput Input)
@@ -574,31 +622,24 @@ namespace ProjectEXO.Gameplay
             ChangeState(EPlayerActionState.Idle, Time);
         }
 
-        private void EnterCounter(float Time)
+        // [2026-11-13 삭제] EnterCounter: 패링 자동 반격 제거 (개발자 지시). 대신 TryConsumeEmpower가 다음 공격 1회를 강화한다.
+
+        /// <summary>[2026-11-13 추가] 패링 강화가 남아 있으면 이 공격 인스턴스에 붙이고 소모한다. 판정 창을 연 근거리 공격·발사한 화살이 부른다.</summary>
+        private void TryConsumeEmpower(uint InstanceId, float Time)
         {
-            // 반격은 원거리 장비 중에도 사용 가능 (DEC-004). 무기 궤적은 현재 장비 마커를 쓴다.
-            BeginAction(new FActionSpec
+            if (Time <= EmpowerUntil)
             {
-                State = EPlayerActionState.Counter,
-                Windup = Config.CounterWindup,
-                Active = Config.CounterActive,
-                Recovery = Config.CounterRecovery,
-                Anim = EPlayerAnimAction.Attack3,
-                Skill = EPlayerSkill.Counter,
-                bMarkCondition = true,
-                ComboIndex = 0,
-                ChargePercent = 0,
-                bUsesWeaponTrace = true,
-            }, Time);
+                EmpoweredInstanceId = InstanceId;
+                EmpowerUntil = float.NegativeInfinity;
+            }
         }
 
         /// <param name="KnockbackFrom">[2026-11-07 추가] DEC-051: 공격자 위치. 그 반대 방향으로 <paramref name="Knockback"/>(m)만큼 밀려난다. 0이면 넉백 없음.</param>
-        private void EnterHitStun(float Time, Vector3 KnockbackFrom, float Knockback)
+        /// <param name="Duration">[2026-11-13 추가] 경직 시간. 일반 피격은 HitStunDuration, 가드 브레이크는 초과 피해에 비례.</param>
+        /// <param name="Anim">[2026-11-13 추가] 일반 피격 = Hit, 가드 브레이크 = GuardBreak.</param>
+        /// <summary>[2026-11-13 추가] 넉백 시작 (피격 경직·가드 성공 공통). 공격자 반대 방향 수평, 0이면 넉백 없음.</summary>
+        private void SetKnockback(float Time, Vector3 KnockbackFrom, float Knockback)
         {
-            Weapon?.EndWindow();
-            Strategy?.CancelPending();
-            HitStunUntil = Time + Config.HitStunDuration;
-
             Vector3 Away = transform.position - KnockbackFrom;
             Away.y = 0f;
             if (Knockback > 0f && Away.sqrMagnitude > 0.0001f)
@@ -611,9 +652,20 @@ namespace ProjectEXO.Gameplay
             {
                 KnockbackDistance = 0f;
             }
+        }
 
+        private void EnterHitStun(float Time, Vector3 KnockbackFrom, float Knockback, float Duration, EPlayerAnimAction Anim)
+        {
+            Weapon?.EndWindow();
+            Strategy?.CancelPending();
+            HitStunUntil = Time + Duration;
+
+            SetKnockback(Time, KnockbackFrom, Knockback);
             ChangeState(EPlayerActionState.HitStun, Time);
-            PlayAnim(EPlayerAnimAction.Hit, Config.HitStunDuration);
+            // [2026-11-13 변경] 가드 브레이크(그로기)는 반복 Stun 클립을 제 속도로 틀고 경직이 끝날 때까지(bIsStunned) 붙잡는다. 일반 피격은 경직 시간에 맞춰 늘린다.
+            bool bHoldStun = Anim == EPlayerAnimAction.GuardBreak;
+            PlayAnim(Anim, bHoldStun ? 0f : Duration);
+            AnimatorDriver?.SetStunned(bHoldStun);
         }
 
         private void EnterDead(float Time)
@@ -642,6 +694,17 @@ namespace ProjectEXO.Gameplay
                 }
 
                 ChargePoseChanged?.Invoke(AnimatorDriver.CurrentChargePose);
+            }
+
+            // [2026-11-13 추가] 가드 자세 유지 여부. AC_Player의 Guard 상태가 이 값이 꺼지면 빠진다 (NetworkAnimator가 동기화)
+            if ((NewState == EPlayerActionState.Guard) != (State == EPlayerActionState.Guard))
+            {
+                AnimatorDriver?.SetGuarding(NewState == EPlayerActionState.Guard);
+            }
+
+            if (State == EPlayerActionState.HitStun && NewState != EPlayerActionState.HitStun)
+            {
+                AnimatorDriver?.SetStunned(false); // [2026-11-13 추가] 경직이 끝나면 GuardBreak에서 빠진다
             }
 
             State = NewState;
@@ -736,7 +799,7 @@ namespace ProjectEXO.Gameplay
             }
 
             // [2026-11-07 추가] DEC-051: 피격 경직 중 넉백 — 공격자 반대 방향으로 감속 이동. 피격 클립이 루트 모션이면 그 이동량에 더하고, 아니면 대시 속도로 준다.
-            if (State == EPlayerActionState.HitStun)
+            if (State == EPlayerActionState.HitStun || State == EPlayerActionState.Guard) // [2026-11-13 변경] 가드 성공 밀림도 같은 경로
             {
                 float KnockbackSpeed = KnockbackMotion.ComputeSpeed(KnockbackDistance, Config.KnockbackDuration, Time - KnockbackStartTime);
                 if (KnockbackSpeed > 0f)
@@ -800,13 +863,15 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, CurrentAction.bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point));
+            bool bEmpowered = EmpoweredInstanceId != 0 && Hit.AttackInstanceId == EmpoweredInstanceId; // [2026-11-13 추가] 패링 강화
+            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, CurrentAction.bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point, bEmpowered));
         }
 
         private void OnProjectileHit(Projectile Source, FProjectileHit Hit)
         {
             // 원거리 표식 조건(발화)은 Phase B. 지금은 HP 피해만 보고한다.
-            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, EPlayerSkill.Ranged, 0, false, Hit.ChargePercent, Hit.Target, Hit.Point));
+            bool bEmpowered = EmpoweredInstanceId != 0 && Hit.AttackInstanceId == EmpoweredInstanceId; // [2026-11-13 추가] 패링 강화된 화살
+            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, EPlayerSkill.Ranged, 0, false, Hit.ChargePercent, Hit.Target, Hit.Point, bEmpowered));
         }
 
         private void OnStruck(FTraceHit Hit)
@@ -829,21 +894,51 @@ namespace ProjectEXO.Gameplay
             Vector3 Forward = transform.forward;
             bool bFromParryArc = ParryRules.IsInParryArc(Forward.x, Forward.z, ToAttacker.x, ToAttacker.z, Config.ParryFrontArcDegrees);
             EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, bFromParryArc, Time, out bool bPrecise);
+            float GuardStamina = Stamina;
 
             switch (Result)
             {
                 case EIncomingAttackResult.Parried:
-                    EnterCounter(Time);
+                    // [2026-11-13 변경] 자동 반격 제거 → 다음 공격 1회 강화. 가드는 그대로 유지하고 패링 동작만 재생한다.
+                    EmpowerUntil = Time + Config.ParryEmpowerDuration;
+                    PlayAnim(EPlayerAnimAction.Parry, 0f);
+                    break;
+                case EIncomingAttackResult.Guarded:
+                    ApplyGuardedHit(Time, AttackerPosition, in Hit);
                     break;
                 case EIncomingAttackResult.Hit:
-                    EnterHitStun(Time, AttackerPosition, Hit.Knockback); // [2026-11-07 변경] DEC-051: 적 공격 정의의 넉백 거리
+                    EnterHitStun(Time, AttackerPosition, Hit.Knockback, Config.HitStunDuration, EPlayerAnimAction.Hit); // [2026-11-07 변경] DEC-051: 적 공격 정의의 넉백 거리
                     break;
                 case EIncomingAttackResult.Dodged:
                     if (bPrecise) bPreciseDodgeHappened = true;
                     break;
             }
 
-            IncomingAttackJudged?.Invoke(new FIncomingAttackJudgement(Hit.AttackInstanceId, Hit.AttackerRoot, Result, bPrecise));
+            IncomingAttackJudged?.Invoke(new FIncomingAttackJudgement(Hit.AttackInstanceId, Hit.AttackerRoot, Result, bPrecise, GuardStamina));
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 가드로 막음: 막은 피해 × 계수만큼 기력을 깎는다. 기력을 넘은 피해가 있으면(HP는 호스트가 같은 식으로 깎는다)
+        /// 가드 브레이크 — 초과 피해에 비례한 경직 + 적 공격 넉백. 아니면 가드를 유지하고 막는 동작을 다시 재생한다.
+        /// </summary>
+        private void ApplyGuardedHit(float Time, Vector3 AttackerPosition, in FTraceHit Hit)
+        {
+            FPlayerCombatConfig Cfg = Config;
+            float Overflow = ParryRules.ResolveGuard(Hit.Damage, Stamina, Cfg.GuardStaminaPerDamage, out float StaminaCost);
+            Stamina = Mathf.Max(0f, Stamina - StaminaCost);
+            LastStaminaSpendTime = Time;
+
+            if (Overflow > 0f)
+            {
+                float Stun = ParryRules.ComputeGuardBreakStun(Overflow, Cfg.GuardBreakStunPerDamage, Cfg.GuardBreakStunMin, Cfg.GuardBreakStunMax);
+                EnterHitStun(Time, AttackerPosition, Hit.Knockback, Stun, EPlayerAnimAction.GuardBreak);
+                return;
+            }
+
+            // [2026-11-13 변경] 개발자 지시 "가드 성공 시 움찔하며 뒤로 주춤했다 원상복구": 팔은 가드 자세 그대로 몸만 반동 클립(GuardReact 레이어)
+            // + 공격자 반대 방향으로 GuardBlockPushback만큼 밀림. 효과음·이펙트는 PlayerFeedbackPlayer가 Guarded 판정에서 낸다(GuardBlock 큐).
+            SetKnockback(Time, AttackerPosition, Cfg.GuardBlockPushback);
+            AnimatorDriver?.PlayGuardHit();
         }
 
         /// <summary>
@@ -854,10 +949,12 @@ namespace ProjectEXO.Gameplay
         {
             float Elapsed = Time - StateStartTime;
             bool bDodgeInvulnerable = State == EPlayerActionState.Dodge && Elapsed >= Config.DodgeInvulnerableStart && Elapsed <= Config.DodgeInvulnerableEnd;
-            bool bParryWindow = State == EPlayerActionState.Parry && Elapsed <= Config.ParryWindow;
+            bool bGuarding = State == EPlayerActionState.Guard;
+            bool bParryWindow = bGuarding && bGuardCanParry && Elapsed <= Config.ParryWindow; // [2026-11-13 변경] 새로 올린 가드만 패링
 
             // [2026-11-06 변경] DEC-047: 전방 범위 밖 공격은 패링 창이어도 맞는다
-            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bDodgeInvulnerable, bParryWindow, bFromParryArc);
+            // [2026-11-13 변경] 가드 중이면 패링 창 밖이어도 같은 범위의 패링 가능 공격은 막는다
+            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bDodgeInvulnerable, bParryWindow, bGuarding, bFromParryArc);
             bPreciseDodge = Result == EIncomingAttackResult.Dodged && Elapsed <= Config.PreciseDodgeWindow;
             return Result;
         }
@@ -892,7 +989,8 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            if (State == EPlayerActionState.Charging)
+            // [2026-11-13 변경] 개발자 지시: 가드 중에는 기력이 차지 않는다
+            if (State == EPlayerActionState.Charging || State == EPlayerActionState.Guard)
             {
                 return;
             }
@@ -930,6 +1028,8 @@ namespace ProjectEXO.Gameplay
 
         void IWeaponHost.LaunchProjectile(Projectile Prefab, Vector3 Origin, Vector3 Velocity, float Gravity, float Radius, float Lifetime, uint InstanceId, byte ChargePercent)
         {
+            TryConsumeEmpower(InstanceId, LastTickTime); // [2026-11-13 추가] 패링 강화는 다음 화살 1발이 가져간다
+
             if (Prefab != null)
             {
                 Projectile Spawned = Instantiate(Prefab);

@@ -5,6 +5,10 @@ var Sb = new System.Text.StringBuilder();
 var Player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<ProjectEXO.Networking.NetworkPlayer>();
 var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
 var Combat = Player.CombatController;
+// [2026-11-13 변경] 공유 인벤토리(DEC-023) 이후 슬롯 값만 바꾸면 호스트 보유 검증(ServerValidateEquip)이 기본 슬롯으로 되돌린다.
+// 실제 흐름처럼 (호스트) 활을 파티 인벤토리에 넣고 소유자 검증 경로 TryEquipSlot으로 장착한다. 실패하면 로그에 false가 남는다.
+System.Func<int, bool> Equip = (Slot) => { var Item = Combat.EquipmentRef.GetSlotItem(Slot); var Inv = ProjectEXO.Networking.PartyInventory.Instance;
+    if (Item != null && Inv != null && !Inv.Has(Item.Id)) Inv.ServerTryAdd(Item, 1); return Player.TryEquipSlot(Slot); };
 var Brain = Enemy.GetComponent<ProjectEXO.Gameplay.EnemyBrain>();
 Enemy.RequestResetRpc();
 Player.RequestRespawn();
@@ -52,7 +56,7 @@ Cb = () => {
         else if (K == "dodge") { bDodge = true; }
         else if (K == "heal") { Enemy.Health.Value = ScenarioEnemyHp; }
         else if (K == "lockon") { if (Combat.bCanLockOn) Combat.LockOn.Toggle(Player.transform.position, Player.transform.forward); L("lockon->" + Combat.LockOn.bHasTarget); }
-        else if (K == "bow") { Player.EquippedSlot.Value = 1; L("bow"); }
+        else if (K == "bow") { L("bow ->" + Equip(1)); }
         else if (K == "fake") {
             var Q = new ProjectEXO.Combat.Core.FQualifiedHit(FakeId, ProjectEXO.Combat.Core.EPlayerSkill.LightAttack, true, false);
             var R = ProjectEXO.Combat.Core.CoopMarkRules.ProcessHit(Enemy.HostRules, ProjectEXO.Networking.NetworkEnemy.SharedMarkCooldowns, ref Q, Cfg, UnityEngine.Time.time);

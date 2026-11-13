@@ -14,6 +14,8 @@ namespace ProjectEXO.Networking
         /// <summary>[2026-10-30 추가] 홀드 충전 비율 0~100 (강공격·원거리). 호스트가 배율 보간에 쓴다.</summary>
         public byte ChargePercent;
         public Vector3 Point;
+        /// <summary>[2026-11-13 추가] 패링 성공 뒤 강화된 공격. 호스트가 반격 배율·'반격' 표식 조건·금 주스킬 보너스를 적용한다 (bMarkCondition처럼 소유자 보고를 믿는다).</summary>
+        public bool bEmpowered;
 
         public void NetworkSerialize<T>(BufferSerializer<T> Serializer) where T : IReaderWriter
         {
@@ -24,6 +26,7 @@ namespace ProjectEXO.Networking
             Serializer.SerializeValue(ref bMarkCondition);
             Serializer.SerializeValue(ref ChargePercent);
             Serializer.SerializeValue(ref Point);
+            Serializer.SerializeValue(ref bEmpowered);
         }
     }
 
@@ -34,6 +37,8 @@ namespace ProjectEXO.Networking
         public uint AttackInstanceId;
         public byte Result;
         public bool bPreciseDodge;
+        /// <summary>[2026-11-13 추가] Result = Guarded일 때 막기 직전 기력. 호스트가 자기 공격 데이터와 ParryRules.ResolveGuard로 HP 피해를 계산한다 (피해량은 보내지 않는다).</summary>
+        public float GuardStamina;
 
         public void NetworkSerialize<T>(BufferSerializer<T> Serializer) where T : IReaderWriter
         {
@@ -41,6 +46,7 @@ namespace ProjectEXO.Networking
             Serializer.SerializeValue(ref AttackInstanceId);
             Serializer.SerializeValue(ref Result);
             Serializer.SerializeValue(ref bPreciseDodge);
+            Serializer.SerializeValue(ref GuardStamina);
         }
     }
 

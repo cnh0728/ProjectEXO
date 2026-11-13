@@ -163,7 +163,7 @@ namespace ProjectEXO.Tests.EditMode
 
                 Assert.That(Bow.TryResolveHitImpact(EPlayerSkill.Ranged, 0, false, 100, out FHitImpact Full), Is.True);
                 Assert.That(Full.Knockback, Is.EqualTo(BowData.Config.MaxImpact.Knockback));
-                Assert.That(Bow.TryResolveHitImpact(EPlayerSkill.Counter, 0, true, 0, out FHitImpact _), Is.False, "활 반격 충격도 플레이어 수치(CounterImpact)");
+                Assert.That(Bow.TryResolveHitImpact(EPlayerSkill.Counter, 0, true, 0, out FHitImpact _), Is.False, "활은 반격 충격을 답하지 않는다 (2026-11-13 자동 반격 제거 — 강화 공격은 원래 공격 충격)");
             }
             finally
             {

@@ -225,6 +225,7 @@ namespace ProjectEXO.Networking
                 AnimatorDriver.SetTriggerSink(new NetworkAnimatorTriggerSink(NetAnimator));
                 // [2026-11-06 추가] DEC-045: 충전 클립 위치는 피어마다 스스로 진행하므로 NetworkAnimator 동기화에서 뺀다
                 NetAnimator.EnableParameterSynchronization(PlayerAnimatorDriver.ChargeTimeHash, false);
+                NetAnimator.EnableParameterSynchronization(PlayerAnimatorDriver.GuardPoseTimeHash, false); // [2026-11-13 추가] 가드 자세 위치도 장착 세트에서 각 피어가 쓴다
             }
 
             Combat.ChargePoseChanged += OnLocalChargePoseChanged; // [2026-11-06 추가] DEC-045
@@ -633,7 +634,8 @@ namespace ProjectEXO.Networking
                 ComboIndex = Hit.ComboIndex,
                 bMarkCondition = Hit.bMarkCondition,
                 ChargePercent = Hit.ChargePercent,
-                Point = Hit.Point
+                Point = Hit.Point,
+                bEmpowered = Hit.bEmpowered // [2026-11-13 추가] 패링 강화
             });
         }
 
@@ -649,7 +651,8 @@ namespace ProjectEXO.Networking
                 AttackerNetworkObjectId = AttackerObject.NetworkObjectId,
                 AttackInstanceId = Judgement.AttackInstanceId,
                 Result = (byte)Judgement.Result,
-                bPreciseDodge = Judgement.bPreciseDodge
+                bPreciseDodge = Judgement.bPreciseDodge,
+                GuardStamina = Judgement.GuardStamina // [2026-11-13 추가] 가드
             });
         }
 

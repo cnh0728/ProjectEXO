@@ -26,6 +26,8 @@ namespace ProjectEXO.Combat.Core
         /// <summary>[2026-11-10 추가] 발이 수면을 뚫고 들어가는 순간의 첨벙 (큰 물보라).</summary>
         WaterSplash = 9,
         /// <summary>[2026-11-10 추가] 물속 보행(발이 물 밖으로 안 나온 걸음)의 작은 물보라.</summary>
-        WaterWade = 10
+        WaterWade = 10,
+        /// <summary>[2026-11-13 추가] 가드로 막음 (패링 창 밖, 개발자 지시: 가드 성공 효과음·이펙트).</summary>
+        GuardBlock = 11
     }
 }

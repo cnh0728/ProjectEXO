@@ -139,3 +139,17 @@ MonoBehaviour:
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
     MinInterval: 0.1
+  - Cue: 11
+    Clips:
+    - {fileID: 8300000, guid: 4f10230f2cc9a9d4792e0f397adbf95d, type: 3}
+    - {fileID: 8300000, guid: f5f8d3889ef15ad49a2b9c429e97840b, type: 3}
+    - {fileID: 8300000, guid: a5f3a2974baaac64283f71108c8a6964, type: 3}
+    Volume: 0.7
+    PitchMin: 0.74
+    PitchMax: 0.84
+    VfxPrefab: {fileID: 7284701125384556576, guid: 769ff6e407499694b9cd0654efa63ced, type: 3}
+    VfxLifetime: 0.5
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0.1, z: 0.45}
+    bAlignToPlayerForward: 1
+    MinInterval: 0.05

@@ -216,6 +216,18 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 ## 6. 검증
 | 항목 | 상태 | 근거 |
 |---|---|---|
+| DEC-060 가드·패링 강화 (2026-11-13): 컴파일·EditMode | PASS | 콘솔 Error 0, EditMode 343/343 (새 `ParryRulesTests` 4: 가드 판정 우선순위·범위·가드 불가, 기력 충분/부족 시 피해 나누기, 브레이크 경직 비례·최소·최대 / `AnimationSetDataTests`에 `bIsGuarding` 검사) |
+| DEC-060 1인 스모크 (2026-11-13, 개발자 답변 "AI가 1인 스모크 실행" = 1회 Play 승인, `LV_NetSpike`) — 41 가드 (새 스크립트) | PASS (후방 HP 제외) | ① 가드 직후 0.07s 적중 → `Parried`, 상태 Guard 유지, `emp=True`, HP 100, 기력 85(입력 15) ② 0.55s 적중 → `Guarded`, 기력 85→45(20×2), HP 100 ③ 떼면 Idle ④ 다음 1타 `emp=True` → 적 피해 **90.0**(=80×1.2×반격 명식 0.938), `MarkPlaced`(반격 표식 조건), 강화 소모 ⑤ 기력 10에 20 피해 → `Guarded` → HP 100→**85**(호스트 계산), 기력 0, HitStun 0.75s 뒤에도 유지·0.95s 뒤 Idle ⑥ 후방 공격 → `Hit`·HitStun ⑦ 잡기(패링 창 안) → `Hit`, HP −35. Animator: 가드 → `Guard`, 떼면 `Locomotion` |
+| 〃 41-⑥ 후방 공격 HP | NOT RUN (주입 한계) | 판정·경직은 맞으나 HP 미감소 — 시나리오가 만든 가짜 공격자 오브젝트에 NetworkObject가 없어 `NetworkPlayer.OnIncomingAttackJudged`가 보고를 생략. 실제 적 공격은 적 루트가 공격자라 해당 없음 |
+| 〃 40 연출 (FTraceHit 인자 갱신) | PASS | Jump·AttackHit(−64.3)·**ParrySuccess → state Guard emp=True**(이전 Counter)·PerfectDodge·ItemUse 큐·사운드·이펙트, 3.8s 뒤 강화 만료 `emp=False` |
+| 〃 10 검 | PASS | 300→235.7→163.3→58.8 (64.3/72.4/104.5), 충전→HeavyAttack, 회피공격 |
+| 〃 11 활 | **FAIL (스크립트 결함, 수정 후 재실행 PASS)** | 강공격 285.8 PASS. `EquippedSlot=1` 뒤에도 `MeleeWeaponStrategy` 유지 → 활 구간 미실행. 원인 확인: 스크립트가 활 보유 없이 슬롯 값만 써서 호스트 `ServerValidateEquip`이 되돌림(콘솔 Warning "보유하지 않은 무기 슬롯 1" 2건 = 11·20). 게임 코드 결함 아님. 스크립트 11·20·30 수정(인벤토리 추가 + `TryEquipSlot`), 재실행 NOT RUN |
+| 〃 20 Phase B 1인 | PASS (활 구간 제외) | `MarkPlaced cd=7.7`·`IgnoredCooldown`·6s 만료·`CoopCompleted`→`Groggy`·복구 동작. 태세 수치는 DEC-051(단독 적중 그로기 축적) 이후 값이라 스킬 문서 기대표와 다름. 활 3발은 11과 같은 이유로 검으로 나감 |
+| 〃 종료 | PASS | 콘솔 Error 0, 씬 더티 없음, Player 2 미실행 |
+| DEC-060 스크립트 수정 후 재실행 (2026-11-13, 개발자 답변 "AI가 재실행" = 1회 Play 승인) — 11 활 | PASS | `equip bow ->True`, `RangedWeaponStrategy canLock=False`, 강공격 285.8, `FIRE v=31.5`·`ch=50` 적중(남은 14.3 → 0), 활 회피공격, `equip sword ->True` `canLock=True` |
+| 〃 20 활 구간 | PASS | `bow ->True`, 활 3발 직접 피해 59.7(=32×1.867) → `ign=True MarkPlaced cd=7.2`, 틱 37.3×5, 활 회피공격. 앞부분(표식·쿨타임·협동·그로기)은 첫 실행과 같음 |
+| 〃 강화 화살 (즉석 주입) | PASS (설계 확인 필요) | 활 장착 → 가드 직후 적중 `Parried` `emp=True` → 다음 화살 `emp=True` 피해 **47.8**(=42.5×1.2×반격 명식 0.938) `MarkPlaced` / 그다음 화살 `emp=False` 79.3(=42.5×원거리 1.867) `IgnoredNotQualified`. 강화 화살이 일반 화살보다 약함 — 사주 보정이 원거리(1.867) 대신 반격(0.938)으로 바뀌기 때문(DEC-060 "반격 역할 승계"의 결과) |
+| 〃 종료 | PASS | 콘솔 Error 0, 장비 되돌림 Warning 0, 씬 더티 없음 |
 | DEC-040 탐색 방식 검토·롤백 (2026-11-04): 컴파일·EditMode | PASS | 롤백 후 콘솔 Error 0, EditMode 164/164 (검토 중 추가했던 `HurtboxRegistryTests` 5·`RootMotionStopQueryBenchmarkTests` 1은 파일과 함께 삭제). `Hurtbox.cs`는 서버 cs와 동일, `PlayerCombatController.cs`는 검토 주석 2줄만 차이 |
 | DEC-040 전·후 벤치마크 (EditMode, 호출 2만 회 평균, 2회차에 40개·B안 격자 열 추가) | PASS (기록 보존) | 표는 §5. 원본 `Temp/RootMotionStopQueryBenchmark.txt`(로컬). 벤치마크 테스트 파일은 롤백과 함께 삭제돼 재측정하려면 §5 조건으로 다시 작성해야 한다 |
 | DEC-037 차징 게이지·활시위 소리 (2026-11-04): 컴파일·EditMode·큐 데이터 | PASS | 콘솔 Error 0, EditMode 164/164, `DA_PlayerFeedbackCues` Cue 6 Clips = `VARCO_Bow_draw_1`(0.81초) |
@@ -277,7 +289,7 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 5. 적 공격 직전 Shift: 피해 없음. 회피 중 LMB → 회피공격.
 6. T 락온: HUD `락온 ON`, 캐릭터가 적을 바라본 채 WASD로 스트레이프. 카메라는 마우스로 자유롭게. 다시 T로 해제, 적이 죽으면 자동 해제.
 6-1. 2 키로 활 교체(상대 화면에서도 활로 바뀌는가) → LMB 홀드 길이에 따라 화살이 더 빠르고 멀리 날아가고(포물선) 적중 시 25~60 피해. 상대 화면에도 화살이 보이는가. 1 키로 검 복귀.
-7. 사망 시 HUD `부활 (디버그)`, 적 HP 0이면 `적 리셋 (디버그)`.
+7. 사망 시 HUD `부활 (디버그)`, 적 HP 0이면 `적 리셋 (디버그)`. [2026-11-13 추가] 커서가 잠겨 있어도 **F5**로 모든 적 부활(리셋, 에디터·개발 빌드 전용, `CombatDebugHud.ReviveEnemiesKey`).
 7-1. **아이템**: 노란 구(엽전) 근처 1.5m 안에 가면 자동으로 사라지고 HUD `재화`가 10씩 오른다. 붉은 캡슐(회복약) 근처에서 HUD `[E] 줍기`가 뜨고 E → `소모품 1개`. HP가 깎인 뒤 R → +40. 활(4, 0.7, 0) 근처에서 E → HUD `활: 해금`, 그 전에는 2 키가 먹지 않는다. 상대 화면에서도 아이템이 사라지는가.
 7-2. **락온 자동 전환**: 적이 하나뿐이라 지금은 "적이 죽으면 락온 해제"만 확인 가능. `적 리셋` 후 다시 T. 카메라를 적 반대쪽으로 돌린 채 T를 누르면 락온이 걸리지 않아야 한다(시야각 ±60°).
 8. 이상 시 콘솔 Error를 알려 주면 된다. 1인 테스트는 `NetworkSessionGate.bAllowSoloForDebug`(커밋 금지).
@@ -303,6 +315,9 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - **연출:** 히트스톱·이펙트·사운드 없음. 적 경직 애니메이션은 Hit 자리 표시자.
 
 ## 변경 이력
+- 2026-11-13: 디버그 적 부활 키 F5(`CombatDebugHud`, 모든 적 리셋 RPC) 추가, HUD 조작 안내에 가드 반영. DEC-062 훈련 보스 시험용 Arrow 공격·원거리 패링 시 적 경직 없음.
+- 2026-11-13: 스모크 11·20 활 구간 FAIL 원인 = 스크립트의 슬롯 직접 쓰기(공유 인벤토리 보유 검증이 되돌림). 스크립트 11·20·30 장착 단계를 인벤토리 추가 + `TryEquipSlot`으로 수정, 재실행 11·20 PASS. 강화 화살 피해가 일반 화살보다 낮게 나오는 설계 문제 확인 → 개발자 결정: 강화 공격 사주 보정 = 원래 스킬·반격 중 큰 쪽(`NetworkEnemy.ServerApplyMeleeHit`), EditMode 343/343 PASS, Play 재확인 NOT RUN
+- 2026-11-13 (DEC-060): 가드 추가·패링 자동 반격 제거(다음 공격 강화). 1인 스모크 41(가드)·40·10 PASS, 11·20 활 구간은 장비 교체가 되돌려져 FAIL(무관 추정). 스모크 스크립트 40 `FTraceHit` 인자 갱신, 41 추가
 - 2026-11-11 (DEC-059): 스킬 피해 보정이 주스킬 +20%에서 명식의 스킬 5종 배율로 바뀜. 1인 호스트 Play PASS(`LV_NetSpike`, 개발자 승인 1회) — 상세 `Saju_StatContribution.md` §8.5. `/combat-smoke` 11·20의 활 구간은 활을 보유하지 않아 장착이 호스트에서 되돌려지므로(DEC-054) 지금 스크립트로는 검증되지 않는다(스크립트 갱신 필요, 이번 변경과 무관). 2인 MPPM Play PASS(호스트에서 읽은 값 — 게스트 명식 도착·배율·게스트 반격 200.76, §8.6), 게스트 화면 NOT RUN.
 - 2026-11-06 (DEC-044): AC_Player 상체 레이어(충전 자세)·2D 방향별 이동 블렌드, 활 충전 자세·스트레이프 클립 연결. EditMode 179/179 PASS(신규 6건), Play NOT RUN.
 - 2026-11-06 (DEC-045): 상체 레이어 가중치 방식, 충전 시작/끝 이벤트 동기화, 이동 방향값 조건화·걷기 링 삭제, 활 왼손 장착. EditMode 180/180 PASS(신규 1건, 2건 기대값 변경), Play NOT RUN.

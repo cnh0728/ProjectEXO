@@ -21,7 +21,6 @@ MonoBehaviour:
       MarkCooldown: 8
       BasePostureDamage: 25
       PrimarySkillPostureBonus: 0.25
-      PrimarySkillDamageBonus: 0.2
       GroggyDuration: 8
       StateMultiplierNormal: 1
       StateMultiplierGroggy: 1.5
@@ -37,6 +36,9 @@ MonoBehaviour:
     KnockbackDuration: 0.2
     AttackCooldown: 2
     ParriedStaggerDuration: 1.2
+    UnparryableWarningSprite: {fileID: 21300000, guid: 6301b2524f8adad42b6a96c93848e015, type: 3}
+    UnparryableWarningHeight: 2.4
+    UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
     Attacks:
@@ -51,6 +53,12 @@ MonoBehaviour:
       Damage: 20
       Range: 2.2
       Knockback: 0
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
     - Name: Grab
       AnimatorTrigger: Attack1
       Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
@@ -62,3 +70,26 @@ MonoBehaviour:
       Damage: 35
       Range: 2
       Knockback: 0
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+    - Name: Arrow
+      AnimatorTrigger: Attack0
+      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      ClipName: 
+      bParryable: 1
+      Windup: 0.8
+      Active: 0.1
+      Recovery: 0.8
+      Damage: 15
+      Range: 10
+      Knockback: 0
+      ProjectilePrefab: {fileID: 9058054285926802948, guid: c8b8aa3821a271848ae8a1cc3dbc3a9f, type: 3}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 18
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 2

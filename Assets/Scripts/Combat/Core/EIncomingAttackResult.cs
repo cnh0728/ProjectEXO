@@ -12,6 +12,8 @@ namespace ProjectEXO.Combat.Core
         /// <summary>패링 성공 (패링 가능 공격 + 판정 창 안).</summary>
         Parried = 2,
         /// <summary>회피 무적 시간에 회피.</summary>
-        Dodged = 3
+        Dodged = 3,
+        /// <summary>[2026-11-13 추가] 가드로 막음 (패링 가능 공격 + 전방 범위 + 가드 중, 패링 창 밖). 기력이 모자란 만큼은 HP로 들어오고 가드 브레이크된다.</summary>
+        Guarded = 4
     }
 }

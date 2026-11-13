@@ -45,5 +45,18 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(DamageFormula.ComputeIncomingDamage(35f), Is.EqualTo(35f));
             Assert.That(DamageFormula.ComputeIncomingDamage(-5f), Is.EqualTo(0f));
         }
+
+        // [2026-11-13 추가] 백어택 판정: 적 정면 +Z, 등 뒤 90도.
+        [Test]
+        public void IsBackAttack_BehindInsideArc_True_FrontSideOverlapOrZeroArc_False()
+        {
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 0f, -2f, 90f), Is.True);   // 정확히 뒤
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 0.9f, -1f, 90f), Is.True); // 뒤 약 42도
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 1f, -0.9f, 90f), Is.False); // 뒤 약 48도 → 범위 밖
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 2f, 0f, 90f), Is.False);   // 옆
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 0f, 2f, 90f), Is.False);   // 앞
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 0f, 0f, 90f), Is.False);   // 겹침
+            Assert.That(DamageFormula.IsBackAttack(0f, 1f, 0f, -2f, 0f), Is.False);   // 범위 0 = 끔
+        }
     }
 }

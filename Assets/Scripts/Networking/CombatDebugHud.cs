@@ -3,6 +3,7 @@ using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ProjectEXO.Networking
 {
@@ -13,6 +14,8 @@ namespace ProjectEXO.Networking
     public sealed class CombatDebugHud : MonoBehaviour
     {
         [SerializeField] private float RefreshInterval = 1f;
+        // [2026-11-13 추가] 디버그 적 부활 (개발자 지시): 커서가 잠긴 플레이 중에도 버튼 없이 모든 적을 리셋(사망 포함 → HP·상태 복구). 에디터·개발 빌드에서만.
+        [SerializeField] private Key ReviveEnemiesKey = Key.F5;
 
         private NetworkEnemy[] Enemies = System.Array.Empty<NetworkEnemy>();
         private float NextRefreshTime;
@@ -24,6 +27,26 @@ namespace ProjectEXO.Networking
             {
                 NextRefreshTime = Time.time + RefreshInterval;
                 Enemies = FindObjectsByType<NetworkEnemy>(FindObjectsSortMode.None);
+            }
+
+            Keyboard CurrentKeyboard = Keyboard.current;
+            if ((Application.isEditor || Debug.isDebugBuild) && CurrentKeyboard != null && ReviveEnemiesKey != Key.None
+                && CurrentKeyboard[ReviveEnemiesKey].wasPressedThisFrame)
+            {
+                ReviveAllEnemies();
+            }
+        }
+
+        /// <summary>[2026-11-13 추가] 스폰된 모든 적을 호스트 리셋 RPC로 되살린다 (게스트도 요청 가능, RequireOwnership=false).</summary>
+        private void ReviveAllEnemies()
+        {
+            Enemies = FindObjectsByType<NetworkEnemy>(FindObjectsSortMode.None);
+            for (int I = 0; I < Enemies.Length; I++)
+            {
+                if (Enemies[I] != null && Enemies[I].IsSpawned)
+                {
+                    Enemies[I].RequestResetRpc();
+                }
             }
         }
 
@@ -41,7 +64,7 @@ namespace ProjectEXO.Networking
             float Width = 300f;
             GUILayout.BeginArea(new Rect(Screen.width - Width - 10f, 10f, Width, 320f), GUI.skin.box);
             // [2026-10-30 변경] 조작 안내 (DEC-010)
-            GUILayout.Label("전투 (임시 HUD)  LMB 짧게 공격·홀드 충전(검: 강공격 / 활: 당기기) / RMB 패링 / Shift 회피 / T 락온 / Space 점프 / 1·2 무기 / E 줍기 / R 사용");
+            GUILayout.Label("전투 (임시 HUD)  LMB 짧게 공격·홀드 충전(검: 강공격 / 활: 당기기) / RMB 가드(올린 직후 패링) / Shift 회피 / T 락온 / Space 점프 / 1·2 무기 / E 줍기 / R 사용 / " + ReviveEnemiesKey + " 적 부활"); // [2026-11-13 변경] 가드·적 부활 키 안내
 
             if (Local != null && Local.CombatController != null)
             {

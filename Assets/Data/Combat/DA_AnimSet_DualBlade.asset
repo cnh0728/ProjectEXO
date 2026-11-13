@@ -54,3 +54,29 @@ MonoBehaviour:
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+  - Action: 9
+    Clip: {fileID: 8993902097722301239, guid: ad9bbb37c22a102438796fa6359b7cb1, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 10
+    Clip: {fileID: 8993902097722301239, guid: 1ae8fe0eac1028e458fe4d3b3ff4fe84, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  ChargeAnimation:
+    Clip: {fileID: 0}
+    StartNormalizedTime: 0
+    EndNormalizedTime: 1
+    BlendInSeconds: 0.12
+    BlendOutSeconds: 0.1
+    bAlignAimToFacing: 0
+    AimFromBone: 18
+    AimToBone: 17
+    MaxAimCorrectionDegrees: 150
+    PoseCompleteRatio: 1
+  GuardPoseNormalizedTime: 0.3
+  GuardHitBlendInSeconds: 0.05
+  GuardHitBlendOutSeconds: 0.15
+  GuardHandOffset: {x: 0, y: -0.1, z: 0.18}
+  GuardHandBlendSeconds: 0.1

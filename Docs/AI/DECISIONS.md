@@ -78,6 +78,10 @@
 | DEC-057 | 2026-11-08 | 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩) | [네트워크·세션](Decisions/Network.md) | UI | approved (지시), Play NOT RUN |
 | DEC-058 | 2026-11-11 | UI 배칭: Sprite Packer V2 켜기, `SA_UI_Inventory` 아틀라스(`SA_` 접두사), HUD 적 HP 바·이름표 하위 Canvas 분리 | [UI·HUD](Decisions/UI.md) | 아이템·인벤토리, 프로젝트(ProjectSettings·네이밍) | approved (구현됨, EditMode 299/299 PASS, Play 1인 PASS; 2인 NOT RUN) |
 | DEC-059 | 2026-11-11 | 명식 출처 절충안: 일주(본명) = 양력 생년월일 계산, 연·월·시주(이번 생의 운) = DEC-050 무작위, 미입력 시 전부 무작위 , 게임 시작 1회 확정, 명식 8바이트 동기화·스냅샷 저장(호스트 검증) | [전투](Decisions/Combat.md) | UI(명식 입력·결과 창), 네트워크·저장(NetworkVariable 교체·스냅샷 필드) | approved (규칙·동기화·저장·전투 배율 연결 — 주스킬 +20% 대체, 메인 화면 명식 입력·결과 창 구현. EditMode 310/310 PASS, 전투 1인·2인 Play PASS, 명식 창 Play NOT RUN), 인게임 사주 화면·로비 동료 일주 미구현 |
+| DEC-060 | 2026-11-13 | 가드 추가(우클릭 유지, 올린 직후 = 패링), 막은 피해 비례 기력 소모·초과분 HP + 가드 브레이크, 패링 자동 반격 제거 → 다음 공격 1회 강화(반격 역할 승계) | [전투](Decisions/Combat.md) | 네트워크(보고 메시지 필드), 캐릭터·애니메이션(AC_Player) |
+| DEC-061 | 2026-11-13 | 백어택: 적 등 뒤(기본 90도) 강공격 적중 시 피해 배수(기본 1.5), 호스트 판정 | [전투](Decisions/Combat.md) | — | approved (구현, EditMode 344/344 PASS, Play NOT RUN) |
+| DEC-062 | 2026-11-13 | 적 원거리 공격(투사체 프리팹이 있는 공격 정의)도 근접과 같은 피격 판정(회피·패링·가드) | [전투](Decisions/Combat.md) | — | approved (구현, EditMode 345/345 PASS, 원거리 패링은 적 경직 없음, 훈련 보스 시험용 Arrow, Play NOT RUN) |
+| DEC-063 | 2026-11-14 | 가드 불가 공격(잡기) 예고: 준비 동작 동안 적 머리 위 임시 빌보드 이미지 (데이터 교체 가능) | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(PF_Enemy 컴포넌트) | approved (구현, EditMode 349/349 PASS, Play NOT RUN) |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.

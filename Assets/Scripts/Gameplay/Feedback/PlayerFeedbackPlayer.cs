@@ -193,6 +193,9 @@ namespace ProjectEXO.Gameplay
                 case EIncomingAttackResult.Parried:
                     Play(EFeedbackCue.ParrySuccess, BodyCenter);
                     break;
+                case EIncomingAttackResult.Guarded:
+                    Play(EFeedbackCue.GuardBlock, BodyCenter); // [2026-11-13 추가] 가드 성공 효과음·이펙트 (가드 브레이크 포함 — 막는 소리는 난다)
+                    break;
                 case EIncomingAttackResult.Dodged:
                     if (Judgement.bPreciseDodge) Play(EFeedbackCue.PerfectDodge, BodyCenter);
                     break;

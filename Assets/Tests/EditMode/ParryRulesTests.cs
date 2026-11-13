@@ -105,5 +105,42 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(EIncomingAttackResult.Parried, ParryRules.Resolve(true, false, true, true));
             Assert.AreEqual(EIncomingAttackResult.Dodged, ParryRules.Resolve(true, true, false, false), "회피 무적은 방향과 무관");
         }
+
+        // [2026-11-13 추가] 가드: 패링 창 밖 가드 = 막음, 패링 창 우선, 범위 밖·패링 불가 = 피격
+        [Test]
+        public void Resolve_Guarding_BlocksOnlyParryableFrontAttacks()
+        {
+            Assert.AreEqual(EIncomingAttackResult.Guarded, ParryRules.Resolve(true, false, false, true, true));
+            Assert.AreEqual(EIncomingAttackResult.Parried, ParryRules.Resolve(true, false, true, true, true), "완벽한 타이밍이면 패링");
+            Assert.AreEqual(EIncomingAttackResult.Hit, ParryRules.Resolve(true, false, false, true, false), "전방 범위 밖은 가드로 못 막는다");
+            Assert.AreEqual(EIncomingAttackResult.Hit, ParryRules.Resolve(false, false, false, true, true), "패링 불가 = 가드 불가");
+            Assert.AreEqual(EIncomingAttackResult.Dodged, ParryRules.Resolve(true, true, false, true, true));
+        }
+
+        [Test]
+        public void ResolveGuard_EnoughStamina_AllBlockedStaminaScaled()
+        {
+            float Hp = ParryRules.ResolveGuard(20f, 100f, 2f, out float Cost);
+            Assert.That(Hp, Is.EqualTo(0f));
+            Assert.That(Cost, Is.EqualTo(40f));
+        }
+
+        [Test]
+        public void ResolveGuard_StaminaShort_OverflowGoesToHp()
+        {
+            // 기력 30, 계수 2 → 15만 막고 나머지 25가 HP
+            float Hp = ParryRules.ResolveGuard(40f, 30f, 2f, out float Cost);
+            Assert.That(Cost, Is.EqualTo(30f));
+            Assert.That(Hp, Is.EqualTo(25f).Within(0.0001f));
+            Assert.That(ParryRules.ResolveGuard(40f, 0f, 2f, out _), Is.EqualTo(40f), "기력 0이면 전부 HP");
+        }
+
+        [Test]
+        public void ComputeGuardBreakStun_ProportionalAndClamped()
+        {
+            Assert.That(ParryRules.ComputeGuardBreakStun(20f, 0.05f, 0.5f, 3f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(ParryRules.ComputeGuardBreakStun(1f, 0.05f, 0.5f, 3f), Is.EqualTo(0.5f), "최소");
+            Assert.That(ParryRules.ComputeGuardBreakStun(1000f, 0.05f, 0.5f, 3f), Is.EqualTo(3f), "최대");
+        }
     }
 }

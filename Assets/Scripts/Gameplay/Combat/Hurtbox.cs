@@ -16,8 +16,10 @@ namespace ProjectEXO.Gameplay
         public readonly bool bParryable;
         /// <summary>[2026-11-07 추가] DEC-051: 적 공격일 때 맞은 플레이어가 밀려나는 거리(m). 플레이어 공격은 0 (적 넉백은 호스트가 공격 데이터로 정한다).</summary>
         public readonly float Knockback;
+        /// <summary>[2026-11-13 추가] 가드: 적 공격 정의의 피해값. 피해자 소유자가 가드 기력 소모·브레이크 경직을 계산한다 (HP는 호스트가 자기 데이터로 계산). 플레이어 공격은 0.</summary>
+        public readonly float Damage;
 
-        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback)
+        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback, float InDamage)
         {
             AttackInstanceId = InAttackInstanceId;
             AttackerTeam = InAttackerTeam;
@@ -26,6 +28,7 @@ namespace ProjectEXO.Gameplay
             Point = InPoint;
             bParryable = bInParryable;
             Knockback = InKnockback;
+            Damage = InDamage;
         }
     }
 

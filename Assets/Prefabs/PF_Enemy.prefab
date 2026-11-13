@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 5707519597107116623}
   - component: {fileID: 5543319452069348885}
   - component: {fileID: 7475556904015456735}
+  - component: {fileID: 1261853271540852056}
   m_Layer: 0
   m_Name: PF_Enemy
   m_TagString: Untagged
@@ -293,6 +294,20 @@ MonoBehaviour:
   HurtCollider: {fileID: 6346713098402223351}
   Controller: {fileID: 3784177288341185888}
   CheckpointIndexOnDeath: -1
+--- !u!114 &1261853271540852056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3625312950973831448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37cdb518f9f950845a8e746fb4ecd834, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyUnparryableWarning
+  Playback: {fileID: 614282792461086611}
+  Brain: {fileID: 5707519597107116623}
 --- !u!1 &6019858971949961928
 GameObject:
   m_ObjectHideFlags: 0

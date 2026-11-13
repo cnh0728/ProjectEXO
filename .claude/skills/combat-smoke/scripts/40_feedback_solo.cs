@@ -34,7 +34,7 @@ System.Action<string> Snap = (Tag) => {
 };
 bool bJump = false, bPress = false, bRelease = false, bParry = false, bDodge = false; uint FakeId = 9000;
 System.Action<bool> Strike = (bParryable) => {
-    var Hit = new ProjectEXO.Gameplay.FTraceHit(++FakeId, ProjectEXO.Combat.Core.ECombatTeam.Enemy, Enemy.transform, Hurt, Player.transform.position + UnityEngine.Vector3.up, bParryable);
+    var Hit = new ProjectEXO.Gameplay.FTraceHit(++FakeId, ProjectEXO.Combat.Core.ECombatTeam.Enemy, Enemy.transform, Hurt, Player.transform.position + UnityEngine.Vector3.up, bParryable, 0f, 20f); // [2026-11-13 변경] FTraceHit 넉백·피해 인자 (DEC-051·060)
     Notify.Invoke(Hurt, new object[] { Hit });
     L("strike#" + FakeId + " during " + Combat.CurrentState);
 };

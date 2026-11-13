@@ -61,6 +61,9 @@ namespace ProjectEXO.Networking
         public EEnemyState State => (EEnemyState)StateValue.Value;
         /// <summary>디버그 HUD용: 마지막으로 처리한 피해.</summary>
         public float LastDamageApplied { get; private set; }
+
+        /// <summary>[2026-11-13 추가] 마지막 근접 적중이 백어택이었는지 (디버그·스모크 확인용).</summary>
+        public bool LastBackAttack { get; private set; }
         /// <summary>디버그 HUD용 (호스트): 마지막 표식 처리 결과.</summary>
         public EMarkOutcome LastMarkOutcome { get; private set; }
         /// <summary>[2026-11-07 추가] 디버그 HUD용 (호스트): 마지막으로 적용한 충격(넉백·그로기 축적량).</summary>
@@ -243,11 +246,25 @@ namespace ProjectEXO.Networking
             EPlayerSkill Skill = (EPlayerSkill)Msg.Skill;
             EFiveElement Element = Attacker.Element;
             float Now = Time.time;
+            // [2026-11-13 추가] 자동 반격 제거 → 패링 강화 공격이 '반격' 역할을 잇는다 (개발자 결정): 표식·주스킬 판정은 반격으로, 동작 배율·충격은 원래 공격 × 반격 배율, 사주 피해 보정은 원래 스킬·반격 중 큰 쪽.
+            EPlayerSkill RuleSkill = Msg.bEmpowered ? EPlayerSkill.Counter : Skill;
 
-            float Multiplier = ResolveMotionMultiplier(AttackerConfig, Attacker.CurrentWeaponDefinition, Skill, Msg.ComboIndex, Msg.bMarkCondition, Msg.ChargePercent);
+            float Multiplier = ResolveMotionMultiplier(AttackerConfig, Attacker.CurrentWeaponDefinition, Skill, Msg.ComboIndex, Msg.bMarkCondition, Msg.ChargePercent)
+                               * (Msg.bEmpowered ? AttackerConfig.CounterMultiplier : 1f);
+            // [2026-11-13 추가] 백어택 (개발자 지시): 등 뒤 강공격은 피해 배수만 높인다. 위치는 호스트가 보는 값(공격자 소유자 동기화 지연만큼 오차).
+            Vector3 ToAttacker = Attacker.transform.position - transform.position;
+            LastBackAttack = Skill == EPlayerSkill.HeavyAttack
+                             && DamageFormula.IsBackAttack(transform.forward.x, transform.forward.z, ToAttacker.x, ToAttacker.z, AttackerConfig.BackAttackArcDegrees);
+            if (LastBackAttack)
+            {
+                Multiplier *= AttackerConfig.BackAttackMultiplier;
+            }
+
             // [2026-11-11 변경] 주스킬 +20% 임시값 → 공격자 명식의 스킬 피해 배율 (기획안 5장, DEC-059 ⑦).
             // 공식의 (1 + 보정 합) 자리에 배율이 그대로 곱해지도록 배율 − 1을 넣는다. 원거리 불씨 틱도 같은 값을 쓴다.
-            float BonusRateSum = Attacker.GetSkillDamageMultiplier(Skill) - 1f;
+            float OwnSkillBonus = Attacker.GetSkillDamageMultiplier(Skill) - 1f;
+            // [2026-11-13 변경] 강화 공격은 원래 스킬·반격 보정 중 큰 쪽 (개발자 결정: 반격 보정이 낮은 명식에서 강화가 손해가 되지 않게, 2026-11-13 스모크 강화 화살 47.8 < 일반 79.3)
+            float BonusRateSum = Msg.bEmpowered ? Mathf.Max(OwnSkillBonus, Attacker.GetSkillDamageMultiplier(EPlayerSkill.Counter) - 1f) : OwnSkillBonus;
             float StateMultiplier = CoopMarkRules.GetStateMultiplier(Rules, RuleCfg);
             float Damage = DamageFormula.ComputeHpDamage(AttackerConfig.AttackPower, Multiplier, BonusRateSum, StateMultiplier);
 
@@ -255,9 +272,12 @@ namespace ProjectEXO.Networking
             bool bMarkCondition = Msg.bMarkCondition;
             if (Skill == EPlayerSkill.Ranged)
             {
-                EEmberOutcome Ember = Embers.RegisterRangedHit(AttackerId, AttackerConfig.AttackPower, BonusRateSum, Now, RuleCfg);
+                // [2026-11-13 변경] 불씨 틱은 원거리 자체 보정을 쓴다 (강화 화살의 반격 보정이 지속 피해에 번지지 않게)
+                EEmberOutcome Ember = Embers.RegisterRangedHit(AttackerId, AttackerConfig.AttackPower, OwnSkillBonus, Now, RuleCfg);
                 bMarkCondition = Ember != EEmberOutcome.EmberAdded;
             }
+
+            bMarkCondition |= Msg.bEmpowered; // [2026-11-13 추가] 패링 성공 + 강화 공격 적중 = '반격' 표식 조건
 
             LastDamageApplied = Damage;
             ServerApplyHpDamage(Damage);
@@ -285,7 +305,7 @@ namespace ProjectEXO.Networking
 
             Posture.Value = Rules.Posture;
 
-            FQualifiedHit Hit = new FQualifiedHit(AttackerId, Skill, bMarkCondition, SajuRules.IsPrimarySkill(Element, Skill));
+            FQualifiedHit Hit = new FQualifiedHit(AttackerId, RuleSkill, bMarkCondition, SajuRules.IsPrimarySkill(Element, RuleSkill));
             FMarkResult Result = CoopMarkRules.ProcessHit(Rules, SharedMarkCooldowns, in Hit, RuleCfg, Now);
             LastMarkOutcome = Result.Outcome;
 
@@ -349,9 +369,9 @@ namespace ProjectEXO.Networking
 
             FEnemyAttackDefinition Attack = Config.GetAttack(AttackIndex);
             EIncomingAttackResult Result = (EIncomingAttackResult)Msg.Result;
-            if (Result == EIncomingAttackResult.Parried && !Attack.bParryable)
+            if ((Result == EIncomingAttackResult.Parried || Result == EIncomingAttackResult.Guarded) && !Attack.bParryable)
             {
-                Result = EIncomingAttackResult.Hit; // 호스트도 패링 불가를 확인한다 (§11-9)
+                Result = EIncomingAttackResult.Hit; // 호스트도 패링 불가를 확인한다 (§11-9). [2026-11-13 변경] 가드 불가도 같은 규칙
             }
 
             switch (Result)
@@ -360,8 +380,17 @@ namespace ProjectEXO.Networking
                     // [2026-10-31 변경] 피해 무효 규칙은 ParryRules 한 곳에서 (방어력 훅 §11-7)
                     Victim.ServerApplyDamage(ParryRules.ResolveIncomingDamage(Result, Attack.Damage));
                     break;
+                case EIncomingAttackResult.Guarded:
+                    // [2026-11-13 추가] 가드: 피해자가 보고한 막기 직전 기력과 호스트 공격 데이터로, 기력을 넘은 피해만 HP로 (소유자와 같은 식)
+                    FPlayerCombatConfig VictimConfig = Victim.CombatController != null ? Victim.CombatController.CombatConfig : null;
+                    if (VictimConfig != null)
+                    {
+                        Victim.ServerApplyDamage(ParryRules.ResolveGuard(Attack.Damage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
+                    }
+                    break;
                 case EIncomingAttackResult.Parried:
-                    if (State == EEnemyState.Normal)
+                    // [2026-11-13 변경] 원거리 공격은 패링해도 적이 경직되지 않는다 (개발자 지시). 패링한 플레이어의 강화는 그대로.
+                    if (State == EEnemyState.Normal && !Attack.bIsRanged)
                     {
                         Brain.Stagger(Time.time, Config.ParriedStaggerDuration);
                         StaggerRpc();
@@ -462,7 +491,6 @@ namespace ProjectEXO.Networking
 
             switch (Skill)
             {
-                case EPlayerSkill.Counter: return Cfg.CounterImpact;
                 case EPlayerSkill.DodgeAttack: return Cfg.DodgeAttackImpact;
             }
 

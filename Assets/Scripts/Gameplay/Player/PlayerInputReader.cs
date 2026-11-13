@@ -57,6 +57,8 @@ namespace ProjectEXO.Gameplay
         public bool bAttackHeld => bIsInputEnabled && AttackAction.IsPressed();
         public bool bAttackReleased => bIsInputEnabled && AttackAction.WasReleasedThisFrame();
         public bool bParryPressed => bIsInputEnabled && ParryAction.WasPressedThisFrame();
+        // [2026-11-13 추가] 가드: 우클릭을 누르고 있는 동안 가드 유지
+        public bool bGuardHeld => bIsInputEnabled && ParryAction.IsPressed();
         public bool bDodgePressed => bIsInputEnabled && DodgeAction.WasPressedThisFrame();
         public bool bLockOnPressed => bIsInputEnabled && LockOnAction.WasPressedThisFrame();
         public bool bEquipSlot1Pressed => bIsInputEnabled && EquipSlot1Action.WasPressedThisFrame();
@@ -77,6 +79,7 @@ namespace ProjectEXO.Gameplay
                 bAttackHeld = bAttackHeld,
                 bAttackReleased = bAttackReleased,
                 bParry = bParryPressed,
+                bGuardHeld = bGuardHeld,
                 bDodge = bDodgePressed,
                 CameraYawDegrees = CameraYawDegrees,
                 AimDirection = AimDirection

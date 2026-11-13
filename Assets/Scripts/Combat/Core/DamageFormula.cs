@@ -29,6 +29,20 @@ namespace ProjectEXO.Combat.Core
         }
 
         /// <summary>
+        /// [2026-11-13 추가] 백어택 (개발자 지시): 공격자가 적의 등 뒤 <paramref name="BackArcDegrees"/> 범위(적 정면의 반대 방향 중심) 안에 있는지. 평면 x·z.
+        /// 범위가 0 이하이거나 둘이 겹쳐 방향이 없으면 백어택이 아니다.
+        /// </summary>
+        public static bool IsBackAttack(float EnemyForwardX, float EnemyForwardZ, float ToAttackerX, float ToAttackerZ, float BackArcDegrees)
+        {
+            if (BackArcDegrees <= 0f || ToAttackerX * ToAttackerX + ToAttackerZ * ToAttackerZ < 1e-8f)
+            {
+                return false;
+            }
+
+            return ParryRules.IsInParryArc(-EnemyForwardX, -EnemyForwardZ, ToAttackerX, ToAttackerZ, BackArcDegrees);
+        }
+
+        /// <summary>
         /// 플레이어가 받는 피해. 방어력은 현재 개발에서 제외(DEC-003)라 적 공격 피해값을 그대로 쓴다.
         /// 방어력이 생기면 이 함수 한 곳만 바꾼다 (Combat_Player.md §11-7).
         /// </summary>

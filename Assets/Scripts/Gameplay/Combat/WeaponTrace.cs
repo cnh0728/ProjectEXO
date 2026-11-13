@@ -41,6 +41,7 @@ namespace ProjectEXO.Gameplay
         private uint CurrentInstanceId;
         private bool bCurrentParryable;
         private float CurrentKnockback; // [2026-11-07 추가] DEC-051: 적 공격 창의 넉백 거리
+        private float CurrentDamage; // [2026-11-13 추가] 가드: 적 공격 창의 피해값 (피해자 소유자의 기력 계산용)
 
         public bool bIsWindowOpen { get; private set; }
         public uint ActiveInstanceId => CurrentInstanceId;
@@ -73,11 +74,13 @@ namespace ProjectEXO.Gameplay
         }
 
         /// <param name="InKnockback">[2026-11-07 추가] DEC-051: 적 공격이 맞은 플레이어를 밀어내는 거리(m). 플레이어 공격은 0.</param>
-        public void BeginWindow(uint InInstanceId, bool bInParryable, float InKnockback = 0f)
+        /// <param name="InDamage">[2026-11-13 추가] 가드: 적 공격 정의의 피해값. 플레이어 공격은 0.</param>
+        public void BeginWindow(uint InInstanceId, bool bInParryable, float InKnockback = 0f, float InDamage = 0f)
         {
             CurrentInstanceId = InInstanceId;
             bCurrentParryable = bInParryable;
             CurrentKnockback = InKnockback;
+            CurrentDamage = InDamage;
             HitThisWindow.Clear();
             bIsWindowOpen = true;
         }
@@ -131,7 +134,7 @@ namespace ProjectEXO.Gameplay
 
                 HitThisWindow.Add(Target);
                 Vector3 Point = Candidate.ClosestPoint(End);
-                FTraceHit Result = new FTraceHit(CurrentInstanceId, OwnerTeam, Owner, Target, Point, bCurrentParryable, CurrentKnockback);
+                FTraceHit Result = new FTraceHit(CurrentInstanceId, OwnerTeam, Owner, Target, Point, bCurrentParryable, CurrentKnockback, CurrentDamage);
                 Hit?.Invoke(Result);
                 Target.NotifyStruck(Result);
             }

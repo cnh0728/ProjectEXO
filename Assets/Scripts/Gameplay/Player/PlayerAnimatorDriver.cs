@@ -21,6 +21,19 @@ namespace ProjectEXO.Gameplay
         private static readonly int SpeedHash = Animator.StringToHash(SpeedParameter);
         private static readonly int GroundedHash = Animator.StringToHash(GroundedParameter);
         private static readonly int ActionSpeedHash = Animator.StringToHash(ActionSpeedParameter);
+        // [2026-11-13 추가] 가드 유지 Bool. AC_Player의 Guard 상태가 이 값이 꺼지면 이동으로 빠진다 (NetworkAnimator가 동기화).
+        public const string GuardingParameter = "bIsGuarding";
+        private static readonly int GuardingHash = Animator.StringToHash(GuardingParameter);
+        // [2026-11-13 추가] 가드 자세 고정 위치 (Guard 상태 Motion Time). 장착 세트 값이라 각 피어가 스스로 쓰고 동기화하지 않는다.
+        public const string GuardPoseTimeParameter = "GuardPoseTime";
+        public static readonly int GuardPoseTimeHash = Animator.StringToHash(GuardPoseTimeParameter);
+        // [2026-11-13 추가] 가드 성공 반동 레이어 (팔 제외 마스크). 트리거는 NetworkAnimator가 동기화하고, 가중치는 각 피어가 레이어 상태로 스스로 정한다.
+        public const string GuardReactLayerName = "GuardReact";
+        public const string GuardHitTrigger = "GuardHit";
+        private static readonly int GuardHitHash = Animator.StringToHash(GuardHitTrigger);
+        // [2026-11-13 추가] 가드 브레이크 경직 유지 Bool. 켜져 있는 동안 GuardBreak(반복 Stun 클립)에 머문다 (NetworkAnimator 동기화).
+        public const string StunnedParameter = "bIsStunned";
+        private static readonly int StunnedHash = Animator.StringToHash(StunnedParameter);
         // [2026-11-06 추가] DEC-044: 방향별 이동(2D 블렌드) 파라미터. NetworkAnimator가 소유자 값을 동기화한다.
         public const string MoveXParameter = "MoveX";
         public const string MoveYParameter = "MoveY";
@@ -55,6 +68,11 @@ namespace ProjectEXO.Gameplay
         private float ChargePoseStartTime;
         private float UpperBodyWeight;
         private readonly Transform[] SpineChain = new Transform[3]; // [2026-11-06 추가] DEC-046
+        private int GuardReactLayer = -1; // [2026-11-13 추가]
+        // [2026-11-13 추가] 가드 손 보정 (어깨·팔꿈치·손 — 오른팔, 왼팔)
+        private readonly Transform[] ArmChain = new Transform[6];
+        private float GuardHandWeight;
+        private float GuardReactWeight;
 
         public Animator Animator => TargetAnimator;
         /// <summary>현재 적용된 세트 (테스트·HUD용). 없으면 null.</summary>
@@ -71,6 +89,12 @@ namespace ProjectEXO.Gameplay
                 SpineChain[0] = TargetAnimator.GetBoneTransform(HumanBodyBones.Spine);
                 SpineChain[1] = TargetAnimator.GetBoneTransform(HumanBodyBones.Chest);
                 SpineChain[2] = TargetAnimator.GetBoneTransform(HumanBodyBones.UpperChest);
+                ArmChain[0] = TargetAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm); // [2026-11-13 추가] 가드 손 보정
+                ArmChain[1] = TargetAnimator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                ArmChain[2] = TargetAnimator.GetBoneTransform(HumanBodyBones.RightHand);
+                ArmChain[3] = TargetAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                ArmChain[4] = TargetAnimator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                ArmChain[5] = TargetAnimator.GetBoneTransform(HumanBodyBones.LeftHand);
             }
             ApplyAnimationSet(null);
         }
@@ -125,6 +149,8 @@ namespace ProjectEXO.Gameplay
             // [2026-11-06 추가] DEC-045: 컨트롤러가 바뀌면 레이어 가중치가 기본값으로 돌아가므로 번호를 다시 찾고 다음 Tick에서 다시 쓴다
             UpperBodyLayer = TargetAnimator != null && TargetAnimator.runtimeAnimatorController != null
                 ? TargetAnimator.GetLayerIndex(UpperBodyLayerName) : -1;
+            GuardReactLayer = TargetAnimator != null && TargetAnimator.runtimeAnimatorController != null
+                ? TargetAnimator.GetLayerIndex(GuardReactLayerName) : -1; // [2026-11-13 추가]
 
             for (int I = 0; I < TriggerHashes.Length; I++)
             {
@@ -166,6 +192,86 @@ namespace ProjectEXO.Gameplay
 
             TargetAnimator.SetFloat(MoveXHash, LocalMove.x, SpeedDampTime, DeltaTime);
             TargetAnimator.SetFloat(MoveYHash, LocalMove.y, SpeedDampTime, DeltaTime);
+        }
+
+        /// <summary>[2026-11-13 추가] 가드 자세 유지 여부 (소유자만 호출).</summary>
+        public void SetGuarding(bool bGuarding)
+        {
+            if (TargetAnimator != null)
+            {
+                TargetAnimator.SetBool(GuardingHash, bGuarding);
+            }
+        }
+
+        /// <summary>[2026-11-13 추가] 가드 브레이크 경직 유지 (소유자만 호출).</summary>
+        public void SetStunned(bool bStunned)
+        {
+            if (TargetAnimator != null)
+            {
+                TargetAnimator.SetBool(StunnedHash, bStunned);
+            }
+        }
+
+        /// <summary>[2026-11-13 추가] 가드 성공 반동. 팔은 가드 자세 그대로, 나머지 몸이 피격 클립으로 움찔했다 돌아온다 (소유자만 호출, 트리거는 동기화).</summary>
+        public void PlayGuardHit()
+        {
+            if (TargetAnimator != null && GuardReactLayer >= 0)
+            {
+                TriggerSink.SetTrigger(GuardHitHash);
+            }
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 가드 반동 레이어 가중치. 레이어가 GuardHit 상태를 재생하는 동안만 올리고, 클립 끝 BlendOut초 전부터 내린다.
+        /// 가드가 풀리면(bIsGuarding 꺼짐) 바로 내린다. 상태·Bool은 NetworkAnimator로 같아지므로 모든 피어가 같은 식으로 계산한다.
+        /// </summary>
+        private void TickGuardReact(float DeltaTime)
+        {
+            if (TargetAnimator == null || GuardReactLayer < 0 || ActiveSet == null)
+            {
+                return;
+            }
+
+            float Target = 0f;
+            AnimatorStateInfo Info = TargetAnimator.GetCurrentAnimatorStateInfo(GuardReactLayer);
+            if (Info.shortNameHash == GuardHitHash && TargetAnimator.GetBool(GuardingHash) && Info.length > 0f)
+            {
+                float Remaining = (1f - Mathf.Clamp01(Info.normalizedTime)) * Info.length;
+                Target = ActiveSet.GuardHitBlendOut > 0f ? Mathf.Clamp01(Remaining / ActiveSet.GuardHitBlendOut) : 1f;
+            }
+
+            GuardReactWeight = Target > GuardReactWeight && ActiveSet.GuardHitBlendIn > 0f && DeltaTime > 0f
+                ? Mathf.MoveTowards(GuardReactWeight, Target, DeltaTime / ActiveSet.GuardHitBlendIn)
+                : Target;
+            if (TargetAnimator.GetLayerWeight(GuardReactLayer) != GuardReactWeight)
+            {
+                TargetAnimator.SetLayerWeight(GuardReactLayer, GuardReactWeight);
+            }
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 가드 중(bIsGuarding — NetworkAnimator 동기화라 모든 피어 같음) 양손을 세트 데이터만큼 옮겨 팔을 편다.
+        /// 클립 자세에서 칼이 머리를 지나가는 쌍검 가드를 앞으로 빼기 위한 보정. 손 회전은 클립 값을 유지한다(TwoBoneIK).
+        /// </summary>
+        private void ApplyGuardHandOffset(float DeltaTime)
+        {
+            if (TargetAnimator == null || ActiveSet == null || ArmChain[2] == null || ArmChain[5] == null)
+            {
+                return;
+            }
+
+            Vector3 Offset = ActiveSet.GuardHandOffsetLocal;
+            float Target = Offset != Vector3.zero && TargetAnimator.GetBool(GuardingHash) ? 1f : 0f;
+            float Blend = ActiveSet.GuardHandBlend;
+            GuardHandWeight = Blend > 0f && DeltaTime > 0f ? Mathf.MoveTowards(GuardHandWeight, Target, DeltaTime / Blend) : Target;
+            if (GuardHandWeight <= 0f)
+            {
+                return;
+            }
+
+            Vector3 World = TargetAnimator.transform.TransformVector(Offset);
+            TwoBoneIK.Solve(ArmChain[0], ArmChain[1], ArmChain[2], ArmChain[2].position + World, GuardHandWeight);
+            TwoBoneIK.Solve(ArmChain[3], ArmChain[4], ArmChain[5], ArmChain[5].position + World, GuardHandWeight);
         }
 
         /// <summary>현재 충전 자세 상태 (소유자 → 네트워크 전파, 테스트용).</summary>
@@ -251,11 +357,19 @@ namespace ProjectEXO.Gameplay
         {
             // [2026-11-06 추가] DEC-045: 소유자·원격 모두 같은 경로로 진행 (원격은 전투 Tick이 돌지 않는다)
             TickChargePose(UnityEngine.Time.time, UnityEngine.Time.deltaTime);
+            TickGuardReact(UnityEngine.Time.deltaTime); // [2026-11-13 추가]
+            // [2026-11-13 추가] 가드 자세 위치. 컨트롤러 교체·Rebind(활 장착·부활)가 파라미터를 기본값으로 돌리므로 바뀌었을 때만 다시 쓴다.
+            if (TargetAnimator != null && ActiveSet != null && TargetAnimator.runtimeAnimatorController != null
+                && TargetAnimator.GetFloat(GuardPoseTimeHash) != ActiveSet.GuardPoseTime)
+            {
+                TargetAnimator.SetFloat(GuardPoseTimeHash, ActiveSet.GuardPoseTime);
+            }
         }
 
         private void LateUpdate()
         {
             ApplyAimCorrection(); // [2026-11-06 추가] DEC-046: Animator 평가 뒤에 척추를 보정한다
+            ApplyGuardHandOffset(UnityEngine.Time.deltaTime); // [2026-11-13 추가]
         }
 
         /// <summary>

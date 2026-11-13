@@ -54,6 +54,16 @@ MonoBehaviour:
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+  - Action: 9
+    Clip: {fileID: -623603649343465320, guid: dff824066952d014fb6e134b7d6bee21, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
+  - Action: 10
+    Clip: {fileID: 8993902097722301239, guid: 1ae8fe0eac1028e458fe4d3b3ff4fe84, type: 3}
+    bUseRootMotion: 0
+    RootMotionScale: 1
+    bStopAtTarget: 0
   ChargeAnimation:
     Clip: {fileID: -623603649343465320, guid: d7e9deda9d33c9348b6e7200f464c01d, type: 3}
     StartNormalizedTime: 0

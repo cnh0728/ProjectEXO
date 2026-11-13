@@ -110,14 +110,106 @@ namespace ProjectEXO.Tests.EditMode
         public void PlayerController_DriverParameters_Exist()
         {
             AnimatorController Controller = LoadPlayerController();
-            string[] Floats = { PlayerAnimatorDriver.MoveXParameter, PlayerAnimatorDriver.MoveYParameter, PlayerAnimatorDriver.ChargeTimeParameter };
+            string[] Floats = { PlayerAnimatorDriver.MoveXParameter, PlayerAnimatorDriver.MoveYParameter, PlayerAnimatorDriver.ChargeTimeParameter, PlayerAnimatorDriver.GuardPoseTimeParameter };
             foreach (string Name in Floats)
             {
                 Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == Name && P.type == AnimatorControllerParameterType.Float), $"AC_Player에 Float '{Name}'가 없습니다.");
             }
 
+            // [2026-11-13 추가] 가드 유지 Bool
+            Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == PlayerAnimatorDriver.GuardingParameter && P.type == AnimatorControllerParameterType.Bool), $"AC_Player에 Bool '{PlayerAnimatorDriver.GuardingParameter}'가 없습니다.");
+
             // [2026-11-06 변경] DEC-045: bIsCharging은 없앴다 (상체 레이어 가중치가 대신한다)
             Assert.IsFalse(Array.Exists(Controller.parameters, P => P.name == "bIsCharging"), "DEC-045로 없앤 'bIsCharging' 파라미터가 남아 있습니다 (NetworkAnimator가 매 틱 보낸다).");
+        }
+
+        // [2026-11-13 추가] 가드 자세 유지: Guard 상태는 GuardPoseTime 위치에 멈춰야 클립 끝(기본 자세)으로 풀리지 않는다
+        [Test]
+        public void PlayerController_GuardState_IsTimeDrivenByGuardPoseTime()
+        {
+            AnimatorState Guard = FindState(LoadPlayerController(), EPlayerAnimAction.Guard.ToString());
+            Assert.IsNotNull(Guard, "AC_Player에 Guard 상태가 없습니다.");
+            Assert.IsTrue(Guard.timeParameterActive, "Guard 상태는 GuardPoseTime으로 재생 위치를 정해야 합니다.");
+            Assert.AreEqual(PlayerAnimatorDriver.GuardPoseTimeParameter, Guard.timeParameter);
+        }
+
+        // [2026-11-13 추가] 가드 성공 반동: 팔을 뺀 마스크 레이어 + GuardHit 트리거·상태, 가드 브레이크는 bIsStunned가 꺼질 때까지 유지
+        [Test]
+        public void PlayerController_GuardReactLayer_MasksArmsAndHasGuardHitState()
+        {
+            AnimatorController Controller = LoadPlayerController();
+            AnimatorControllerLayer Layer = FindLayer(Controller, PlayerAnimatorDriver.GuardReactLayerName);
+            Assert.IsNotNull(Layer, "AC_Player에 GuardReact 레이어가 없습니다.");
+            Assert.AreEqual(0f, Layer.defaultWeight, "GuardReact 기본 가중치는 0 (드라이버가 반동 중에만 올린다).");
+            Assert.IsNotNull(Layer.avatarMask, "GuardReact 레이어에 마스크가 없습니다.");
+            Assert.IsFalse(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm), "팔은 가드 자세를 유지해야 합니다.");
+            Assert.IsFalse(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm), "팔은 가드 자세를 유지해야 합니다.");
+            Assert.IsTrue(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.Body), "몸통은 반동 클립을 따라야 합니다.");
+
+            AnimatorState Hit = FindStateIn(Layer.stateMachine, PlayerAnimatorDriver.GuardHitTrigger);
+            Assert.IsNotNull(Hit, "GuardReact 레이어에 GuardHit 상태가 없습니다.");
+            Assert.IsNotNull(Hit.motion as AnimationClip, "GuardHit 상태에 클립이 없습니다.");
+            Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == PlayerAnimatorDriver.GuardHitTrigger && P.type == AnimatorControllerParameterType.Trigger));
+            Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == PlayerAnimatorDriver.StunnedParameter && P.type == AnimatorControllerParameterType.Bool));
+
+            AnimatorState Break = FindState(Controller, EPlayerAnimAction.GuardBreak.ToString());
+            foreach (AnimatorStateTransition Transition in Break.transitions)
+            {
+                Assert.IsFalse(Transition.hasExitTime, "GuardBreak는 시간으로 빠지지 않고 bIsStunned가 꺼질 때 빠져야 합니다.");
+                Assert.IsTrue(Array.Exists(Transition.conditions, C => C.parameter == PlayerAnimatorDriver.StunnedParameter && C.mode == AnimatorConditionMode.IfNot));
+            }
+        }
+
+        // [2026-11-13 추가] 개발자 지적 "쌍검 가드 시 칼이 머리를 뚫음": 근접 무기(슬롯 0)를 장착하고 가드 자세(세트의 Guard 클립 @ GuardPoseTime)에
+        // 손 보정(GuardHandOffset)을 적용했을 때 칼날 선분이 머리 본에서 최소 거리 이상 떨어져 있는지. 클립·보정값·무기 장착 보정이 바뀌어도 잡는다.
+        [Test]
+        public void MeleeGuardPose_WithHandOffset_KeepsBladesAwayFromHead()
+        {
+            const float MinHeadClearance = 0.15f; // 머리 본 중심 기준 (머리 반지름 약 0.1m + 여유)
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+            UnityEngine.SceneManagement.Scene Preview = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+            GameObject Player = (GameObject)PrefabUtility.InstantiatePrefab(Prefab, Preview);
+            try
+            {
+                PlayerEquipment Equipment = Player.GetComponentInChildren<PlayerEquipment>();
+                Assert.IsTrue(Equipment.Equip(0), "슬롯 0(근접 무기) 장착 실패");
+                PlayerAnimationSetData Set = Equipment.CurrentDefinition != null ? Equipment.CurrentDefinition.AnimationSet : null;
+                Assert.IsNotNull(Set, "근접 무기에 애니메이션 세트가 없습니다.");
+                Assert.IsTrue(Set.TryGet(EPlayerAnimAction.Guard, out FActionAnimation GuardEntry) && GuardEntry.Clip != null, $"{Set.name}: Guard 클립 없음");
+
+                Animator Anim = Player.GetComponentInChildren<Animator>();
+                GuardEntry.Clip.SampleAnimation(Anim.gameObject, GuardEntry.Clip.length * Set.GuardPoseTime);
+                Vector3 Offset = Anim.transform.TransformVector(Set.GuardHandOffsetLocal);
+                Transform RightHand = Anim.GetBoneTransform(HumanBodyBones.RightHand);
+                Transform LeftHand = Anim.GetBoneTransform(HumanBodyBones.LeftHand);
+                TwoBoneIK.Solve(Anim.GetBoneTransform(HumanBodyBones.RightUpperArm), Anim.GetBoneTransform(HumanBodyBones.RightLowerArm), RightHand, RightHand.position + Offset, 1f);
+                TwoBoneIK.Solve(Anim.GetBoneTransform(HumanBodyBones.LeftUpperArm), Anim.GetBoneTransform(HumanBodyBones.LeftLowerArm), LeftHand, LeftHand.position + Offset, 1f);
+
+                Vector3 Head = Anim.GetBoneTransform(HumanBodyBones.Head).position;
+                Transform[] All = Player.GetComponentsInChildren<Transform>(true);
+                List<Transform> Bases = new List<Transform>();
+                List<Transform> Tips = new List<Transform>();
+                foreach (Transform T in All)
+                {
+                    if (T.name == "BladeBase") Bases.Add(T);
+                    if (T.name == "BladeTip") Tips.Add(T);
+                }
+
+                Assert.IsNotEmpty(Tips, "칼날 마커(BladeBase/BladeTip)가 없습니다.");
+                for (int I = 0; I < Mathf.Min(Bases.Count, Tips.Count); I++)
+                {
+                    Vector3 A = Bases[I].position;
+                    Vector3 Ab = Tips[I].position - A;
+                    float K = Mathf.Clamp01(Vector3.Dot(Head - A, Ab) / Ab.sqrMagnitude);
+                    float Distance = Vector3.Distance(Head, A + Ab * K);
+                    Assert.GreaterOrEqual(Distance, MinHeadClearance, $"{Set.name}: 가드 자세에서 칼날 {I}이 머리에 {Distance:F2}m까지 붙습니다. GuardHandOffset의 z(앞)를 늘리세요.");
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(Player);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(Preview);
+            }
         }
 
         [Test]

@@ -67,6 +67,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 | [2026-11-10] FootstepWater | **비어 있음** | 없음 | 수면 위 발 위치 |
 | [2026-11-10] WaterSplash | **비어 있음** | `PF_FX_WaterSplash_L` 큰 물보라 | 수면 진입 지점 |
 | [2026-11-10] WaterWade | 없음 (발소리는 FootstepWater가 냄) | `PF_FX_WaterSplash_S` 작은 물보라 | 물속 보행 걸음 |
+| [2026-11-13] GuardBlock | 패링 소리 3종 낮은 피치 0.74~0.84 (임시 — 전용 막기 소리 필요) | `PF_FX_HitSpark` 정면 0.45m | 가드로 막음 (Guarded 판정, 가드 브레이크 포함) — DEC-060 |
 
 - [2026-11-10] 발소리·물 큐 4개는 `Design/Gameplay/Water_Ripple_Footstep.md`. 애니메이션 이벤트 함수는 `PlayCue`가 아니라 `Footstep(int 발)`이며 `FootWaterEmitter`가 받는다(표면 판정이 필요해서).
 
@@ -98,6 +99,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 - 수치(볼륨·수명·입자 수)는 전부 `[임시]`.
 
 ## 변경 이력
+- 2026-11-13: GuardBlock(11) 큐 추가 — 가드 성공 효과음·이펙트 (DEC-060, 임시 에셋 재사용).
 - 2026-11-04 (DEC-033): 큐 `BowDraw`(6) 추가 — 무기 데이터의 `ChargeCue`로 충전 진입 시 재생, 충전 이탈 시 `PlayerFeedbackPlayer.StopCue`로 정지(로컬). `DA_PlayerFeedbackCues`에 항목만 추가, 클립은 VARCO Sound에서 받을 예정(비어 있으면 무음).
 - 2026-11-04 (DEC-037): `BowDraw`(6) 클립 연결 — `Assets/Audio/Player/SFX_Player_BowDraw_1.wav`(VARCO Sound 웹 생성, 0.81초·모노·48kHz, 원본 `Raw/VARCO_Bow_draw_1.wav`와 동일). 후보 `Raw/VARCO_Bow_draw_2.wav`(1.32초)는 미연결 보관. 무료 플랜 결과물은 비상업 한정이라 출시 전 교체·플랜 확인 필요. 개발자 직접 Play 테스트(이상 보고 없음).
 - 2026-11-02: 최초 구현 (DEC-020). 컴파일 Error 0, EditMode 112/112. Play NOT RUN. 사운드는 임시 합성음(VARCO 로그인 필요).

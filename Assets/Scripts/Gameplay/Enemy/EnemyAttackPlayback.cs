@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using System;
 using UnityEngine;
@@ -77,7 +78,15 @@ namespace ProjectEXO.Gameplay
             float Elapsed = Time - StartTime;
             if (Phase == EEnemyAttackPhase.Windup && Elapsed >= Current.Windup)
             {
-                Weapon?.BeginWindow(CurrentInstanceId, Current.bParryable, Current.Knockback); // [2026-11-07 변경] DEC-051: 넉백 거리를 피격 쪽에 전달
+                if (Current.bIsRanged)
+                {
+                    LaunchProjectile(); // [2026-11-13 추가] 원거리 공격: 무기 창 대신 투사체
+                }
+                else
+                {
+                    Weapon?.BeginWindow(CurrentInstanceId, Current.bParryable, Current.Knockback, Current.Damage); // [2026-11-13 변경] 가드: 피해값도 피격 쪽에 전달 (DEC-051 넉백과 같은 경로)
+                }
+
                 SetPhase(EEnemyAttackPhase.Active);
             }
 
@@ -102,6 +111,24 @@ namespace ProjectEXO.Gameplay
                 Current = null;
                 SetPhase(EEnemyAttackPhase.None);
             }
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 적 원거리 공격. 근접 궤적처럼 모든 피어가 각자 같은 투사체를 쏘고, 맞은 플레이어 쪽에서 <see cref="Hurtbox.NotifyStruck"/>으로
+        /// 근접과 같은 피격 판정을 받는다. 발사자 = 적 루트(NetworkObject)라 판정 보고·패링 경직·전방 범위가 근접과 같은 경로를 쓴다.
+        /// </summary>
+        private void LaunchProjectile()
+        {
+            if (!Current.ProjectilePrefab.TryGetComponent(out Projectile Prefab))
+            {
+                Debug.LogError($"[EnemyAttackPlayback] '{Current.Name}' 투사체 프리팹에 Projectile 컴포넌트가 없습니다.", this);
+                return;
+            }
+
+            Projectile Spawned = Instantiate(Prefab);
+            Spawned.Launch(transform.TransformPoint(Current.ProjectileSpawnOffset), transform.forward * Current.ProjectileSpeed,
+                Current.ProjectileGravity, Current.ProjectileRadius, Current.ProjectileLifetime, ECombatTeam.Enemy, transform, CurrentInstanceId, 0, true);
+            Spawned.ConfigureStrike(Current.bParryable, Current.Knockback, Current.Damage);
         }
 
         private void SetPhase(EEnemyAttackPhase NewPhase)

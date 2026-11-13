@@ -83,8 +83,31 @@ namespace ProjectEXO.Combat.Data
         [SerializeField] private FActionAnimation[] Actions = Array.Empty<FActionAnimation>();
         // [2026-11-06 추가] DEC-044: 충전 중 상체 자세 (상하체 분리)
         [SerializeField] private FChargeAnimation ChargeAnimation = new FChargeAnimation();
+        // [2026-11-13 추가] 개발자 지시 "가드 누르는 동안 가드 자세 유지": Guard 상태는 클립을 재생하지 않고 이 위치의 자세에 멈춘다(GuardPoseTime).
+        // 쌍검 Defence_02는 막는 자세가 0.17~0.42 구간이고 끝 프레임은 기본 자세라, 그냥 재생하면 가드가 풀려 보였다.
+        [Tooltip("가드 중 고정할 Guard 클립 위치 (0~1, 클립 길이 비율). 막는 자세가 가장 잘 보이는 지점을 미리보기로 골라 넣는다.")]
+        [SerializeField, Range(0f, 1f)] private float GuardPoseNormalizedTime = 0.3f;
+
+        // [2026-11-13 추가] 가드 성공 반동 (개발자 지시): 팔(어깨 아래~손)은 가드 자세를 두고 나머지 몸만 피격 클립을 섞는 GuardReact 레이어의 섞임 시간.
+        // 클립은 컨트롤러(Override)의 GuardHit 상태가 정한다 (쌍검 Hit_Head_Front, 활 Archer_Hit01).
+        [Tooltip("가드 반동이 시작될 때 몸이 피격 클립으로 넘어가는 시간(초).")]
+        [SerializeField, Min(0f)] private float GuardHitBlendInSeconds = 0.05f;
+        [Tooltip("가드 반동 클립이 끝나기 전 가드 자세로 돌아오는 시간(초). 클립 끝에서 이만큼 앞부터 섞여 돌아온다.")]
+        [SerializeField, Min(0f)] private float GuardHitBlendOutSeconds = 0.15f;
+
+        // [2026-11-13 추가] 개발자 지시 "쌍검 가드 시 칼이 머리를 뚫음 → 팔을 펴서 칼을 앞으로": 가드 중 양손을 캐릭터 기준(x 오른쪽, y 위, z 앞)으로 이만큼 옮긴다(2본 IK, 손 회전은 클립 그대로).
+        // 측정(Defence_02 0.3 지점): 보정 없으면 왼손 칼날이 머리 중심에서 0.06m, (0, -0.1, 0.3)이면 0.23m. 0이면 보정 없음(활).
+        [Tooltip("가드 중 양손 위치 보정 (m, 캐릭터 기준 x 오른쪽·y 위·z 앞). 칼이 몸·머리를 뚫으면 z를 늘린다. 0이면 끈다.")]
+        [SerializeField] private Vector3 GuardHandOffset = Vector3.zero;
+        [Tooltip("가드 손 보정이 켜지고 꺼지는 섞임 시간(초).")]
+        [SerializeField, Min(0f)] private float GuardHandBlendSeconds = 0.1f;
 
         public RuntimeAnimatorController Controller => AnimatorController;
+        public Vector3 GuardHandOffsetLocal => GuardHandOffset;
+        public float GuardHandBlend => GuardHandBlendSeconds;
+        public float GuardHitBlendIn => GuardHitBlendInSeconds;
+        public float GuardHitBlendOut => GuardHitBlendOutSeconds;
+        public float GuardPoseTime => GuardPoseNormalizedTime;
         public FActionAnimation[] ActionAnimations => Actions;
         public FChargeAnimation Charge => ChargeAnimation;
 

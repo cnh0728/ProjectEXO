@@ -44,6 +44,11 @@ namespace ProjectEXO.Gameplay
         private byte ChargePercent;
         private bool bJudgeHits;
         private bool bDone;
+        // [2026-11-13 추가] 적 원거리 공격: 피격 영역에 근접 궤적과 같은 FTraceHit을 알려 맞은 쪽이 회피·패링·가드를 판정하게 한다
+        private bool bStrikesHurtbox;
+        private bool bStrikeParryable;
+        private float StrikeKnockback;
+        private float StrikeDamage;
 
         public event Action<Projectile, FProjectileHit> Hit;
 
@@ -61,10 +66,23 @@ namespace ProjectEXO.Gameplay
             ChargePercent = InChargePercent;
             bJudgeHits = bInJudgeHits;
             bDone = false;
+            bStrikesHurtbox = false;
             if (Velocity.sqrMagnitude > 0.0001f)
             {
                 transform.rotation = Quaternion.LookRotation(Velocity.normalized, Vector3.up);
             }
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 적 투사체: 맞힌 피격 영역에 <see cref="Hurtbox.NotifyStruck"/>을 보낸다 (<see cref="WeaponTrace"/>와 같은 판정 경로).
+        /// <see cref="Launch"/> 뒤에 부른다. 플레이어 화살은 부르지 않는다 (발사자가 적중을 보고하는 경로).
+        /// </summary>
+        public void ConfigureStrike(bool bParryable, float Knockback, float Damage)
+        {
+            bStrikesHurtbox = true;
+            bStrikeParryable = bParryable;
+            StrikeKnockback = Knockback;
+            StrikeDamage = Damage;
         }
 
         private void Update()
@@ -124,6 +142,11 @@ namespace ProjectEXO.Gameplay
                     {
                         FProjectileHit Result = new FProjectileHit(InstanceId, ChargePercent, Struck, Point);
                         Hit?.Invoke(this, Result);
+                        if (bStrikesHurtbox)
+                        {
+                            FTraceHit Strike = new FTraceHit(InstanceId, Team, OwnerRoot, Struck, Point, bStrikeParryable, StrikeKnockback, StrikeDamage);
+                            Struck.NotifyStruck(Strike);
+                        }
                     }
 
                     if (!bBestIsHurtbox && StickSeconds > 0f)

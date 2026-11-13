@@ -33,6 +33,49 @@ namespace ProjectEXO.Combat.Core
         }
 
         /// <summary>
+        /// [2026-11-13 추가] 가드 추가 (개발자 지시): 패링 창 밖이라도 가드 중이면 패링 가능 공격 + 전방 범위(패링과 같은 각도)는 막는다.
+        /// 패링 불가 공격은 가드도 불가. 우선순위: 회피 무적 → 패링 → 가드 → 피격.
+        /// </summary>
+        public static EIncomingAttackResult Resolve(bool bAttackParryable, bool bInDodgeInvulnerability, bool bInParryWindow, bool bGuarding, bool bAttackFromParryArc)
+        {
+            EIncomingAttackResult Result = Resolve(bAttackParryable, bInDodgeInvulnerability, bInParryWindow, bAttackFromParryArc);
+            return Result == EIncomingAttackResult.Hit && bGuarding && bAttackParryable && bAttackFromParryArc ? EIncomingAttackResult.Guarded : Result;
+        }
+
+        /// <summary>
+        /// [2026-11-13 추가] 가드로 받은 피해 나누기. 기력 소모 = 막은 피해 × <paramref name="StaminaPerDamage"/>.
+        /// 기력이 모자라면 남은 기력으로 막을 수 있는 만큼(기력 ÷ 계수)만 막고 나머지는 HP 피해로 돌려준다. 반환값 = HP 피해(0이면 가드 유지, 0보다 크면 가드 브레이크).
+        /// 소유자(기력 차감·경직)와 호스트(HP)가 같은 식을 쓴다.
+        /// </summary>
+        public static float ResolveGuard(float IncomingDamage, float Stamina, float StaminaPerDamage, out float StaminaCost)
+        {
+            float Damage = DamageFormula.ComputeIncomingDamage(IncomingDamage);
+            float Available = Math.Max(0f, Stamina);
+            if (StaminaPerDamage <= 0f)
+            {
+                StaminaCost = 0f;
+                return 0f; // 계수 0 = 기력 소모 없이 전부 막음
+            }
+
+            float Needed = Damage * StaminaPerDamage;
+            if (Needed <= Available)
+            {
+                StaminaCost = Needed;
+                return 0f;
+            }
+
+            StaminaCost = Available;
+            return Damage - Available / StaminaPerDamage;
+        }
+
+        /// <summary>[2026-11-13 추가] 가드 브레이크 경직 시간 = 초과 피해 × 초당 비율, [최소, 최대]로 자른다.</summary>
+        public static float ComputeGuardBreakStun(float OverflowDamage, float SecondsPerDamage, float MinSeconds, float MaxSeconds)
+        {
+            float Seconds = Math.Max(0f, OverflowDamage) * SecondsPerDamage;
+            return Math.Min(Math.Max(Seconds, MinSeconds), Math.Max(MinSeconds, MaxSeconds));
+        }
+
+        /// <summary>
         /// [2026-11-06 추가] DEC-047: 공격이 전방 패링 범위 안에서 왔는지. 정면(+Z)과 공격자 방향(평면 x·z)의 끼인각이 ArcDegrees/2 이하면 안이다.
         /// ArcDegrees가 360 이상이면 방향 제한이 없다. 공격자 방향이 0 벡터(겹침)면 안으로 본다.
         /// </summary>
