@@ -18,15 +18,13 @@ namespace ProjectEXO.EditorTools
 {
     /// <summary>
     /// [2026-11-08 추가] 정식 게임 흐름 씬 빌더 (DEC-057). 메뉴 ProjectEXO/Flow/Build Game Flow Scenes.
-    /// ① LV_Game_Gyeongbokgung: LV_DEV_Gyeongbokgung을 다른 이름으로 저장한 뒤 NetworkManager·NetSpikeBootstrap·CombatDebugHud·EventSystem을 지우고,
-    ///    게이트를 2명 규칙으로(bAllowSoloForDebug=false), LevelEndTrigger(FinalBoss = 씬의 PF_Enemy)를 추가한다.
+    /// ① [2026-11-14 변경, DEC-065] LV_Game_Gyeongbokgung은 더 이상 만들지 않는다 (예전: LV_DEV를 다른 이름으로 저장). LV_Game이 단일 출처이고 LV_DEV가 그것을 Additive로 부른다.
     /// ② LV_MainMenu: 카메라 + NetworkManager(UnityTransport, PlayerPrefab 비움, 기본 프리팹 목록) + GameFlow 루트(컨트롤러·EventSystem·Canvas UI).
     /// ③ 빌드 목록: LV_MainMenu를 0번, LV_Game을 마지막에 넣는다. ④ DA_LoadingTips가 없으면 만든다.
     /// 주의: 같은 경로의 씬을 덮어쓴다. 아트가 LV_MainMenu의 UI나 LV_Game을 손으로 고친 뒤에는 다시 실행하지 않는다 (DEV 씬·아트 씬은 수정하지 않는다).
     /// </summary>
     public static class GameFlowSceneBuilder
     {
-        private const string DevScenePath = "Assets/Scenes/LV_DEV_Gyeongbokgung.unity";
         private const string GameScenePath = "Assets/Scenes/LV_Game_Gyeongbokgung.unity";
         private const string MenuScenePath = "Assets/Scenes/LV_MainMenu.unity";
         private const string TipsPath = "Assets/Data/UI/DA_LoadingTips.asset";
@@ -38,7 +36,6 @@ namespace ProjectEXO.EditorTools
         private const string LobbySajuTextName = "LobbySajuText";
         /// <summary>NGO가 만든 DefaultNetworkPrefabs 목록 (LV_DEV의 NetworkManager가 쓰는 것과 같다).</summary>
         private const string DefaultPrefabsListGuid = "d4fff0acca22de645ab08bd1adb51489";
-        private static readonly string[] GameSceneRemovedRoots = { "NetworkManager", "NetSpikeBootstrap", "CombatDebugHud", "EventSystem" };
         private static readonly string[] DefaultTips =
         {
             "태세 게이지는 두 사람의 협동 연계가 이어질 때만 깎인다.",
@@ -58,12 +55,12 @@ namespace ProjectEXO.EditorTools
         {
             EnsureTips();
             EnsureSajuUi(); // [2026-11-11 추가]
-            BuildGameScene();
+            // [2026-11-14 변경] DEC-065: LV_Game을 LV_DEV에서 다시 만들지 않는다. LV_Game이 게임플레이 내용(금군 배치·NavMesh 포함)의 단일 출처가 됐고
+            // LV_DEV는 개발용 부트스트랩 + LV_Game Additive라서, 예전처럼 DEV를 다른 이름으로 저장하면 LV_Game이 빈 씬으로 덮인다. LV_Game은 손으로 관리한다.
             BuildMenuScene();
             UpdateBuildSettings();
-            RefreshNetworkObjectHashes(GameScenePath);
             EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Single);
-            Debug.Log($"[GameFlowSceneBuilder] 완료: {MenuScenePath}, {GameScenePath}, {TipsPath}");
+            Debug.Log($"[GameFlowSceneBuilder] 완료: {MenuScenePath}, {TipsPath} (LV_Game은 건드리지 않음)");
         }
 
         /// <summary>
@@ -124,42 +121,6 @@ namespace ProjectEXO.EditorTools
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(TipsPath));
             AssetDatabase.CreateAsset(Tips, TipsPath);
             AssetDatabase.SaveAssets();
-        }
-
-        private static void BuildGameScene()
-        {
-            Scene Scene = EditorSceneManager.OpenScene(DevScenePath, OpenSceneMode.Single);
-            if (!EditorSceneManager.SaveScene(Scene, GameScenePath))
-            {
-                throw new System.Exception("LV_Game 저장 실패: " + GameScenePath);
-            }
-
-            Scene = SceneManager.GetSceneByPath(GameScenePath);
-            foreach (GameObject Root in Scene.GetRootGameObjects())
-            {
-                if (System.Array.IndexOf(GameSceneRemovedRoots, Root.name) >= 0)
-                {
-                    Object.DestroyImmediate(Root);
-                }
-            }
-
-            // 정식 씬은 2명 규칙 (DEC-001). 혼자 테스트는 LV_DEV에서
-            NetworkSessionGate Gate = FindInScene<NetworkSessionGate>(Scene);
-            if (Gate != null)
-            {
-                SerializedObject GateSo = new SerializedObject(Gate);
-                GateSo.FindProperty("bAllowSoloForDebug").boolValue = false;
-                GateSo.ApplyModifiedPropertiesWithoutUndo();
-            }
-
-            GameObject TriggerGo = new GameObject("LevelEndTrigger", typeof(NetworkObject), typeof(LevelEndTrigger));
-            SceneManager.MoveGameObjectToScene(TriggerGo, Scene);
-            SerializedObject TriggerSo = new SerializedObject(TriggerGo.GetComponent<LevelEndTrigger>());
-            TriggerSo.FindProperty("FinalBoss").objectReferenceValue = FindInScene<NetworkEnemy>(Scene);
-            TriggerSo.ApplyModifiedPropertiesWithoutUndo();
-
-            EditorSceneManager.MarkSceneDirty(Scene);
-            EditorSceneManager.SaveScene(Scene);
         }
 
         private static void BuildMenuScene()
@@ -228,23 +189,6 @@ namespace ProjectEXO.EditorTools
 
             Scenes.Add(new EditorBuildSettingsScene(GameScenePath, true));
             EditorBuildSettings.scenes = Scenes.ToArray();
-        }
-
-        /// <summary>다른 이름으로 저장한 씬의 NetworkObject는 GlobalObjectIdHash가 옛 씬 기준이다. 다시 열어 OnValidate(internal)로 재계산하고 저장한다.</summary>
-        private static void RefreshNetworkObjectHashes(string ScenePath)
-        {
-            Scene Scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            MethodInfo OnValidate = typeof(NetworkObject).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic);
-            foreach (NetworkObject Obj in Object.FindObjectsByType<NetworkObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                if (Obj.gameObject.scene == Scene)
-                {
-                    OnValidate?.Invoke(Obj, null);
-                }
-            }
-
-            EditorSceneManager.MarkSceneDirty(Scene);
-            EditorSceneManager.SaveScene(Scene);
         }
 
         private static T FindInScene<T>(Scene Scene) where T : Component

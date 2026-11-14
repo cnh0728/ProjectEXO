@@ -82,6 +82,8 @@
 | DEC-061 | 2026-11-13 | 백어택: 적 등 뒤(기본 90도) 강공격 적중 시 피해 배수(기본 1.5), 호스트 판정 | [전투](Decisions/Combat.md) | — | approved (구현, EditMode 344/344 PASS, Play NOT RUN) |
 | DEC-062 | 2026-11-13 | 적 원거리 공격(투사체 프리팹이 있는 공격 정의)도 근접과 같은 피격 판정(회피·패링·가드) | [전투](Decisions/Combat.md) | — | approved (구현, EditMode 345/345 PASS, 원거리 패링은 적 경직 없음, 훈련 보스 시험용 Arrow, Play NOT RUN) |
 | DEC-063 | 2026-11-14 | 가드 불가 공격(잡기) 예고: 준비 동작 동안 적 머리 위 임시 빌보드 이미지 (데이터 교체 가능) | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(PF_Enemy 컴포넌트) | approved (구현, EditMode 349/349 PASS, Play NOT RUN) |
+| DEC-064 | 2026-11-14 | 일반몹 금군(Mob01): 기획안 대비 변경(타겟·가드 브레이크·백어택 즉사·패링 경직 0초(데이터)·가드 가능 분리 등) + 규칙 코어 `MobRules` | [전투](Decisions/Combat.md) | 네트워크(EEnemyState 값 추가·호스트 끊김), 캐릭터·애니메이션(임시 에셋) | approved, 1~5단계 구현 (컴파일 Error 0, EditMode 378/378 PASS, 1인 Play PASS 2026-11-14), 금군 프리팹 `PF_Enemy_Mob01` 추가, 정식 레벨 배치 17마리·NavMesh, 정식 레벨 Play·2인 NOT RUN |
+| DEC-065 | 2026-11-14 | 씬 구성: LV_DEV = 개발용 부트스트랩 + LV_Game Additive (LV_Game 단일 출처, 아트 씬 호출 1곳, 1인 허용은 부트스트랩이 런타임에 켬, 빌더의 LV_Game 재생성 삭제) | [네트워크·세션](Decisions/Network.md) | 프로젝트(씬 구성), 전투(금군 배치) | approved (구현, EditMode 379/379 PASS, Play 1인 PASS·2인(MPPM) 접속·동기화 PASS 2026-11-14 — 클론은 로그로 간접 확인, LV_Game 카메라 피격 연출 복원 후 Play NOT RUN) |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.

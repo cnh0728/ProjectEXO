@@ -75,7 +75,25 @@ namespace ProjectEXO.Networking
         }
 
         /// <summary>[2026-11-07 추가] Additive 레벨 씬 로드가 끝났는가 (로더가 없으면 항상 true).</summary>
-        private bool bIsLevelReady => LevelLoader == null || LevelLoader.bIsReady;
+        // [2026-11-14 변경] DEC-065: 이 씬의 로더 하나가 아니라 모든 로더를 본다 — LV_DEV 로더가 부른 LV_Game 안의 로더(아트 씬)까지 끝나야 한다
+        private bool bIsLevelReady => LevelSceneLoader.bAllReady;
+
+        // [2026-11-14 추가] DEC-065: 게이트가 LV_Game에 하나만 있게 되면서(씬 값 = 2인 규칙) 개발 씬에서 혼자 테스트하려면 여기서 켠다.
+        [Tooltip("개발 편의용. 켜면 씬의 NetworkSessionGate가 혼자서도 시작한다 (LV_DEV처럼 게이트를 다른 씬에서 불러오는 경우).")]
+        [SerializeField] private bool bAllowSoloForDebug = false;
+        private bool bSoloApplied;
+
+        /// <summary>게이트가 생기는 대로(불러온 씬이 로드된 뒤) 한 번 켠다. Host 전에 적용되므로 게이트가 스폰될 때 이미 반영돼 있다.</summary>
+        private void TickSoloGate()
+        {
+            if (!bAllowSoloForDebug || bSoloApplied || NetworkSessionGate.Instance == null)
+            {
+                return;
+            }
+
+            bSoloApplied = true;
+            NetworkSessionGate.Instance.SetAllowSoloForDebug(true);
+        }
 
         private bool bAutoHostPending;
 
@@ -159,6 +177,7 @@ namespace ProjectEXO.Networking
 
         private void Update()
         {
+            TickSoloGate(); // [2026-11-14 추가] DEC-065 — Host보다 먼저
             TickAutoHost(); // [2026-11-07 추가]
             TickAutoJoin();
 

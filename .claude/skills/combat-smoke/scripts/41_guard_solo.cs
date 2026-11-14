@@ -3,7 +3,7 @@
 // 소유자 NetworkPlayer.Update 를 끄고 Combat.Tick 에 입력을 직접 준다. 적 공격은 RememberAttack(리플렉션)로 호스트에 인스턴스를 등록한 뒤
 // Hurtbox.NotifyStruck(내부)으로 가짜 궤적 적중을 넣는다 → 소유자 판정 → ReportIncomingAttackRpc → 호스트 HP 계산까지 실제 경로를 탄다.
 var Player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<ProjectEXO.Networking.NetworkPlayer>();
-var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
+var Enemy = UnityEngine.GameObject.Find("PF_Enemy").GetComponent<ProjectEXO.Networking.NetworkEnemy>(); // [2026-11-14 변경] 씬에 금군(PF_Enemy_Mob01)이 추가돼 훈련 보스를 이름으로 고른다
 var Combat = Player.CombatController;
 Enemy.RequestResetRpc();
 var Brain = Enemy.GetComponent<ProjectEXO.Gameplay.EnemyBrain>();
@@ -34,7 +34,7 @@ System.Action<int, bool> Strike = (AttackIndex, bFromBehind) => {
     Remember.Invoke(Enemy, new object[] { Id, AttackIndex });
     UnityEngine.Transform Root = Enemy.transform;
     if (bFromBehind) { Behind.position = Player.transform.position - Player.transform.forward * 1.5f; Root = Behind; }
-    var Hit = new ProjectEXO.Gameplay.FTraceHit(Id, ProjectEXO.Combat.Core.ECombatTeam.Enemy, Root, Hurt, Player.transform.position + UnityEngine.Vector3.up, Def.bParryable, 0f, Def.Damage);
+    var Hit = new ProjectEXO.Gameplay.FTraceHit(Id, ProjectEXO.Combat.Core.ECombatTeam.Enemy, Root, Hurt, Player.transform.position + UnityEngine.Vector3.up, Def.bParryable, 0f, Def.Damage, Def.bGuardable, Def.StaminaDamage); // [2026-11-14 변경] DEC-064: FTraceHit에 가드 가능·기력 피해 추가
     Notify.Invoke(Hurt, new object[] { Hit });
     L("strike#" + Id + " " + Def.Name + " dmg=" + Def.Damage + " parryable=" + Def.bParryable + (bFromBehind ? " BEHIND" : "") + " -> " + Combat.CurrentState);
 };

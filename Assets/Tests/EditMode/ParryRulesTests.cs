@@ -142,5 +142,30 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(ParryRules.ComputeGuardBreakStun(1f, 0.05f, 0.5f, 3f), Is.EqualTo(0.5f), "최소");
             Assert.That(ParryRules.ComputeGuardBreakStun(1000f, 0.05f, 0.5f, 3f), Is.EqualTo(3f), "최대");
         }
+
+        // [2026-11-14 추가] DEC-064 ⑥: 가드 가능 여부는 패링 가능 여부와 별개 (금군 돌진 = 패링 가능·가드 불가)
+        [Test]
+        public void Resolve_ParryableButUnguardable_ParriesInWindow_HitsWhenOnlyGuarding()
+        {
+            Assert.That(ParryRules.Resolve(true, false, false, true, true, true), Is.EqualTo(EIncomingAttackResult.Parried));
+            Assert.That(ParryRules.Resolve(true, false, false, false, true, true), Is.EqualTo(EIncomingAttackResult.Hit));
+            Assert.That(ParryRules.Resolve(true, true, false, false, true, true), Is.EqualTo(EIncomingAttackResult.Guarded));
+            Assert.That(ParryRules.Resolve(true, false, true, false, true, true), Is.EqualTo(EIncomingAttackResult.Dodged));
+        }
+
+        // [2026-11-14 추가] DEC-064 ⑪: 공격별 기력 피해가 있으면 그 값이 가드 비용, 0이면 기존 식
+        [Test]
+        public void ResolveGuard_AttackStaminaDamage_OverridesPerDamageCost()
+        {
+            Assert.That(ParryRules.ResolveGuard(15f, 10f, 50f, 2f, out float Cost), Is.EqualTo(0f));
+            Assert.That(Cost, Is.EqualTo(10f), "기획 A01: 기력 피해 10 (기존 식이면 30)");
+
+            Assert.That(ParryRules.ResolveGuard(15f, 0f, 50f, 2f, out Cost), Is.EqualTo(0f));
+            Assert.That(Cost, Is.EqualTo(30f), "기력 피해 0 = 기존 식");
+
+            // 기력 5로 기력 피해 10짜리를 막으면 절반만 막고 절반(7.5)은 HP
+            Assert.That(ParryRules.ResolveGuard(15f, 10f, 5f, 2f, out Cost), Is.EqualTo(7.5f).Within(0.0001f));
+            Assert.That(Cost, Is.EqualTo(5f));
+        }
     }
 }

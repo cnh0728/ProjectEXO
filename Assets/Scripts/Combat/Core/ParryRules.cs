@@ -38,8 +38,17 @@ namespace ProjectEXO.Combat.Core
         /// </summary>
         public static EIncomingAttackResult Resolve(bool bAttackParryable, bool bInDodgeInvulnerability, bool bInParryWindow, bool bGuarding, bool bAttackFromParryArc)
         {
+            return Resolve(bAttackParryable, bAttackParryable, bInDodgeInvulnerability, bInParryWindow, bGuarding, bAttackFromParryArc);
+        }
+
+        /// <summary>
+        /// [2026-11-14 추가] DEC-064 ⑥ (개발자 지시): 가드 가능 여부를 패링 가능 여부와 분리한다 (금군 돌진 = 패링 가능·가드 불가).
+        /// 우선순위는 그대로: 회피 무적 → 패링 → 가드 → 피격.
+        /// </summary>
+        public static EIncomingAttackResult Resolve(bool bAttackParryable, bool bAttackGuardable, bool bInDodgeInvulnerability, bool bInParryWindow, bool bGuarding, bool bAttackFromParryArc)
+        {
             EIncomingAttackResult Result = Resolve(bAttackParryable, bInDodgeInvulnerability, bInParryWindow, bAttackFromParryArc);
-            return Result == EIncomingAttackResult.Hit && bGuarding && bAttackParryable && bAttackFromParryArc ? EIncomingAttackResult.Guarded : Result;
+            return Result == EIncomingAttackResult.Hit && bGuarding && bAttackGuardable && bAttackFromParryArc ? EIncomingAttackResult.Guarded : Result;
         }
 
         /// <summary>
@@ -49,15 +58,24 @@ namespace ProjectEXO.Combat.Core
         /// </summary>
         public static float ResolveGuard(float IncomingDamage, float Stamina, float StaminaPerDamage, out float StaminaCost)
         {
+            return ResolveGuard(IncomingDamage, 0f, Stamina, StaminaPerDamage, out StaminaCost);
+        }
+
+        /// <summary>
+        /// [2026-11-14 추가] DEC-064 ⑪: 공격별 기력 피해(<paramref name="AttackStaminaDamage"/>)가 있으면 그 값이 가드에 필요한 기력이다. 0이면 기존 식(피해 × 계수).
+        /// 기력이 모자라면 막은 비율(남은 기력 ÷ 필요 기력)만큼만 막고 나머지 피해가 HP로 간다 — 기존 식과 같은 결과.
+        /// </summary>
+        public static float ResolveGuard(float IncomingDamage, float AttackStaminaDamage, float Stamina, float StaminaPerDamage, out float StaminaCost)
+        {
             float Damage = DamageFormula.ComputeIncomingDamage(IncomingDamage);
             float Available = Math.Max(0f, Stamina);
-            if (StaminaPerDamage <= 0f)
+            float Needed = AttackStaminaDamage > 0f ? AttackStaminaDamage : Damage * StaminaPerDamage;
+            if (Needed <= 0f)
             {
                 StaminaCost = 0f;
-                return 0f; // 계수 0 = 기력 소모 없이 전부 막음
+                return 0f; // 필요 기력 0 = 기력 소모 없이 전부 막음
             }
 
-            float Needed = Damage * StaminaPerDamage;
             if (Needed <= Available)
             {
                 StaminaCost = Needed;
@@ -65,7 +83,7 @@ namespace ProjectEXO.Combat.Core
             }
 
             StaminaCost = Available;
-            return Damage - Available / StaminaPerDamage;
+            return Damage * (1f - Available / Needed);
         }
 
         /// <summary>[2026-11-13 추가] 가드 브레이크 경직 시간 = 초과 피해 × 초당 비율, [최소, 최대]로 자른다.</summary>

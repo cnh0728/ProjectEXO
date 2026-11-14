@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e29f2cb124b6c1744b412d5669b9d265, type: 3}
+  m_Name: DA_Enemy_Mob01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyCombatData
+  Values:
+    MaxHealth: 100
+    MaxPosture: 0
+    bUsesPosture: 0
+    Rules:
+      MarkDuration: 6
+      MarkCooldown: 8
+      BasePostureDamage: 25
+      PrimarySkillPostureBonus: 0.25
+      GroggyDuration: 8
+      StateMultiplierNormal: 1
+      StateMultiplierGroggy: 1.5
+      EmberCountToIgnite: 3
+      EmberWindow: 6
+      IgnitionDuration: 5
+      IgnitionTickInterval: 1
+      IgnitionTickMultiplier: 0.2
+    bUsesMobRules: 1
+    Mob:
+      DetectRange: 10
+      DetectFovDegrees: 360
+      AlertDuration: 0.8
+      DisengageRange: 15
+      RangedChaseMaxSeconds: 5
+      PatrolSpeed: 1
+      AttackIntervalMin: 1
+      AttackIntervalMax: 1.5
+      RepeatWeightScale: 0.5
+      FirstAttackIndex: 0
+      HitstunDuration: 0.3
+      FlinchPause: 0.1
+      GuardTriggerLightHits: 2
+      GuardStreakResetSeconds: 2
+      GuardComboGapSeconds: 0.8
+      GuardReleaseDelay: 0.5
+      GuardLightMultiplier: 0
+      GuardOtherMultiplier: 0.3
+      GuardBreakStunDuration: 0.8
+      BowPeriod: 45
+      BowDuration: 3
+      BowDamageMultiplier: 0.1
+      BackAttackMultiplier: 10
+      CorpseSeconds: 30
+      DissolveSeconds: 1.5
+      RespawnDelay: 10
+      RespawnClearDistance: 20
+    MoveSpeed: 3.5
+    RotationSpeedDegrees: 360
+    AggroRange: 10
+    StopDistance: 1.3
+    KnockbackDuration: 0.2
+    AttackCooldown: 0
+    ParriedStaggerDuration: 0
+    UnparryableWarningSprite: {fileID: 0}
+    UnparryableWarningHeight: 2.4
+    UnparryableWarningSize: 0.7
+    BladeLength: 1.1
+    BladeRadius: 0.18
+    Attacks:
+    - MinRange: 0
+      Weight: 40
+      Name: Mob01_A01
+      AnimatorTrigger: Attack0
+      Clip: {fileID: 0}
+      ClipName:
+      bParryable: 1
+      Windup: 0.5
+      Active: 0.2
+      Recovery: 0.8
+      Damage: 15
+      Range: 2.5
+      Knockback: 0
+      bGuardable: 1
+      StaminaDamage: 10
+      HitCount: 1
+      HitInterval: 0.4
+      LungeDistance: 0
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+    - MinRange: 0
+      Weight: 20
+      Name: Mob01_A02
+      AnimatorTrigger: Attack0
+      Clip: {fileID: 0}
+      ClipName:
+      bParryable: 1
+      Windup: 0.5
+      Active: 0.2
+      Recovery: 1.2
+      Damage: 10.5
+      Range: 2.5
+      Knockback: 1
+      bGuardable: 1
+      StaminaDamage: 8
+      HitCount: 3
+      HitInterval: 0.4
+      LungeDistance: 0
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+    - MinRange: 0
+      Weight: 20
+      Name: Mob01_A03
+      AnimatorTrigger: Attack0
+      Clip: {fileID: 0}
+      ClipName:
+      bParryable: 1
+      Windup: 0.5
+      Active: 0.2
+      Recovery: 1
+      Damage: 12
+      Range: 2.5
+      Knockback: 1
+      bGuardable: 1
+      StaminaDamage: 8
+      HitCount: 3
+      HitInterval: 0.3
+      LungeDistance: 0
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+    - MinRange: 4
+      Weight: 10
+      Name: Mob01_A04
+      AnimatorTrigger: Attack1
+      Clip: {fileID: 0}
+      ClipName:
+      bParryable: 1
+      Windup: 0.6
+      Active: 0.6
+      Recovery: 1.5
+      Damage: 18
+      Range: 8
+      Knockback: 1.5
+      bGuardable: 0
+      StaminaDamage: 15
+      HitCount: 1
+      HitInterval: 0.4
+      LungeDistance: 6
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+    - MinRange: 4
+      Weight: 10
+      Name: Mob01_A05
+      AnimatorTrigger: Attack1
+      Clip: {fileID: 0}
+      ClipName:
+      bParryable: 1
+      Windup: 0.8
+      Active: 0.6
+      Recovery: 1.8
+      Damage: 22.5
+      Range: 8
+      Knockback: 2
+      bGuardable: 0
+      StaminaDamage: 20
+      HitCount: 1
+      HitInterval: 0.4
+      LungeDistance: 6
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3

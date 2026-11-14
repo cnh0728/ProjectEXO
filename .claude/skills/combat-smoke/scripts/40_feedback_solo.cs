@@ -2,7 +2,7 @@
 // 소유자 NetworkPlayer.Update 를 끄고 Combat.Tick 에 입력을 직접 준다. 적 공격은 Hurtbox.NotifyStruck(내부)으로 가짜 궤적 적중을 넣는다.
 var Sb = new System.Text.StringBuilder();
 var Player = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkPlayer>();
-var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
+var Enemy = UnityEngine.GameObject.Find("PF_Enemy").GetComponent<ProjectEXO.Networking.NetworkEnemy>(); // [2026-11-14 변경] 씬에 금군(PF_Enemy_Mob01)이 추가돼 훈련 보스를 이름으로 고른다
 var Combat = Player.CombatController;
 var Feedback = Player.GetComponent<ProjectEXO.Gameplay.PlayerFeedbackPlayer>();
 if (Feedback == null) return "no PlayerFeedbackPlayer on player";
@@ -34,7 +34,7 @@ System.Action<string> Snap = (Tag) => {
 };
 bool bJump = false, bPress = false, bRelease = false, bParry = false, bDodge = false; uint FakeId = 9000;
 System.Action<bool> Strike = (bParryable) => {
-    var Hit = new ProjectEXO.Gameplay.FTraceHit(++FakeId, ProjectEXO.Combat.Core.ECombatTeam.Enemy, Enemy.transform, Hurt, Player.transform.position + UnityEngine.Vector3.up, bParryable, 0f, 20f); // [2026-11-13 변경] FTraceHit 넉백·피해 인자 (DEC-051·060)
+    var Hit = new ProjectEXO.Gameplay.FTraceHit(++FakeId, ProjectEXO.Combat.Core.ECombatTeam.Enemy, Enemy.transform, Hurt, Player.transform.position + UnityEngine.Vector3.up, bParryable, 0f, 20f, bParryable, 0f); // [2026-11-14 변경] DEC-064: 가드 가능·기력 피해 인자 // [2026-11-13 변경] FTraceHit 넉백·피해 인자 (DEC-051·060)
     Notify.Invoke(Hurt, new object[] { Hit });
     L("strike#" + FakeId + " during " + Combat.CurrentState);
 };

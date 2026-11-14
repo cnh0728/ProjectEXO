@@ -43,8 +43,30 @@ namespace ProjectEXO.Gameplay
 
         public string GetScenePath(int Index) => AdditiveScenes[Index].ScenePath;
 
+        // [2026-11-14 추가] DEC-065: 로더가 겹쳐 있을 때(LV_DEV 로더 → LV_Game → 그 안의 로더 → 아트 씬) 세션 시작은 "전부 준비됨"을 봐야 한다.
+        // 불러온 씬 안의 로더는 그 씬이 로드되는 순간 Awake에서 등록되므로, 바깥 로더가 준비된 뒤 안쪽 로더를 놓치는 빈틈이 없다.
+        private static readonly System.Collections.Generic.List<LevelSceneLoader> Loaders = new System.Collections.Generic.List<LevelSceneLoader>(2);
+
+        /// <summary>살아 있는 모든 로더가 준비됐는가 (로더가 없으면 true). 세션 시작(Host/Join) 조건으로 쓴다.</summary>
+        public static bool bAllReady
+        {
+            get
+            {
+                for (int I = 0; I < Loaders.Count; I++)
+                {
+                    if (Loaders[I] != null && !Loaders[I].bIsReady)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
         private void Awake()
         {
+            Loaders.Add(this);
             if (AdditiveScenes == null || AdditiveScenes.Length == 0)
             {
                 bIsReady = true;
@@ -81,6 +103,7 @@ namespace ProjectEXO.Gameplay
 
         private void OnDestroy()
         {
+            Loaders.Remove(this);
             SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 

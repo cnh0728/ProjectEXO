@@ -98,6 +98,46 @@ LV_DEV_Gyeongbokgung (시스템 씬, 빌드 index 2)            LV_ART_Gyeongbok
 - 아트 씬에 나중에 NetworkObject가 생겨도 Additive 동기화라 NGO가 처리하지만, 그 경우 아트 씬도 GlobalObjectIdHash 확정(재저장)이 필요하다.
 - 처음 구조(복사본)의 문제였던 "아트 수정 미반영·라이트맵 어긋남"은 이 구조로 해소.
 
+### 3.2 [2026-11-14 변경, DEC-065] LV_DEV = 개발용 부트스트랩 + LV_Game Additive
+§3.1의 "LV_DEV가 게임플레이 오브젝트를 직접 갖는" 구성은 이 절로 대체한다.
+
+| 씬 | 내용 | 부르는 씬 |
+|---|---|---|
+| `LV_DEV_Gyeongbokgung` | NetworkManager, NetSpikeBootstrap(1인 허용 켬), CombatDebugHud, EventSystem, LevelSceneLoader | LV_Game |
+| `LV_Game_Gyeongbokgung` | 게이트(2인 규칙), 부활 관리자, 체크포인트, HUD, Main Camera, 훈련 보스, 아이템, 금군 17마리, BowFocusPoint, NavMeshSurface, LevelEndTrigger, LevelSceneLoader | LV_ART |
+| `LV_ART_Gyeongbokgung` | 아트 (아트 담당 소유, 수정하지 않음) | — |
+
+- **게임플레이 오브젝트는 LV_Game에만 둔다.** 에디터에서 LV_DEV를 열면 LV_Game·LV_ART가 함께 열리지만 활성 씬은 LV_DEV다 → 새로 만든 오브젝트는 Hierarchy에서 LV_Game으로 옮긴다. `LevelSceneLoaderDataTests.DevScene_LoadsOnlyGameScene_AndHasNoGameplayDuplicates`가 LV_DEV에 게이트·부활 관리자·체크포인트·HUD·카메라·프리팹 인스턴스가 생기면 실패한다.
+- 로더 준비: LV_DEV 로더가 LV_Game을 로드 → LV_Game의 로더가 Awake에서 아트 씬을 로드. Host/Join은 `LevelSceneLoader.bAllReady`(모든 로더 준비)일 때 열린다.
+- 1인 테스트: NetSpikeBootstrap의 `bAllowSoloForDebug`가 LV_Game 게이트에 `SetAllowSoloForDebug(true)`를 런타임에 건다. LV_Game 파일의 게이트 값은 0 그대로.
+- 달라진 점: LV_DEV에만 있던 값은 없어졌다 — **시작 체크포인트 위치(LV_DEV는 (-107, 3, 57) 경회루 쪽, LV_Game은 (0, 0, 0))**. 개발 씬에서도 이제 LV_Game 위치에서 시작한다.
+- `ProjectEXO/Flow/Build Game Flow Scenes`는 더 이상 LV_Game을 만들지 않는다(메인 메뉴·빌드 목록만).
+- MPPM: 씬이 바뀌었으므로 Player 2를 껐다 켠다.
+- 검증: 컴파일 Error 0, EditMode 379/379 PASS (2026-11-14). **Play 1인 PASS (2026-11-14, 개발자 승인 1회, AI 실행)** — 에디터에 LV_DEV만 연 상태(LV_Game·LV_ART는 런타임 로드)에서:
+
+| 항목 | 관찰 | 판정 |
+|---|---|---|
+| 씬 로드 | 3개(LV_DEV·LV_Game·LV_ART, 아트 씬 1벌), 활성 씬 = LV_ART, `두 번 로드` 경고 없음, `bAllReady` true | PASS |
+| 카메라·게이트 | 켜진 카메라 1개(LV_Game의 Main Camera), AudioListener 1개, 게이트 1개(LV_Game), 로더 2개 | PASS |
+| 1인 시작 | MPPM AutoHost 태그로 호스트 시작, 게이트 `Started: True` (1/2명), 플레이어 스폰 (0, 0.2, 0) | PASS |
+| 금군 17마리 | 전부 스폰·Patrol·이동 중, 전부 NavMesh 위(삼각형 6,992개 로드됨), 훈련 보스 Normal | PASS |
+| 감지·추적 (Z04 B M4) | 8.2m에서 Alert 0.8초 → 3.5m/s로 추적 → 1.3m 앞 정지 | PASS |
+| 동시 절 | Time 135에 16마리 Bowing, 16마리 모두 근정전 기준점 방향(오차 5° 미만). 전투 중이던 1마리는 불참 | PASS |
+| 콘솔 Error / 종료 후 씬 더티 | 0건 / 없음 | PASS |
+
+  NOT RUN(1인): 에디터에 세 씬을 모두 연 채 Play하는 경로(클론은 이 경로로 진입해 정상 — 아래 2인), 화면 표시(HP 바·카메라 화면), NavMesh 우회가 필요한 긴 추적(내부 문·월대 계단), 정식 흐름. 남은 체크리스트 — ① 세 씬을 연 채 Play해도 씬 3개·경고 없음 ② 2인(MPPM): 클론이 LV_Game의 게이트·적·아이템을 정상 동기화, 금군 상태·HP 바가 양쪽에서 같음 ③ 정식 흐름(메인 → 로비 → LV_Game)은 이전과 같음.
+
+**Play 2인 (MPPM, 2026-11-14, 개발자 승인 1회, AI 실행)** — Player 2를 새로 띄운 뒤(씬 변경 반영) 진입. 클론 에디터는 MCP에 연결돼 있지 않아 **호스트 조회 + 클론 로그 파일**(`Library/VP/mppm*/Logs/Editor.log`)로 확인했다.
+
+| 항목 | 관찰 | 판정 |
+|---|---|---|
+| 접속 | 호스트: 접속 2명, 게이트 `Started: True` (2/2), 플레이어 2명 스폰(소유자 0·1) | PASS |
+| 호스트 오브젝트 | 씬 3개, 적 18마리(금군 17 + 훈련 보스) 전부 스폰, 콘솔 Error 0 | PASS |
+| 클론 동기화 | 클론 로그에 Error·예외·Netcode 경고 없음. `[CombatHud]` 로컬 플레이어·동료 바인딩, LV_Game의 씬 배치 NetworkObject(`CheckpointSaveService`)로 호스트 RPC 수신 → Additive로 붙인 LV_Game의 NetworkObject가 클론에서 동기화됨 | PASS (간접) |
+| 클론의 금군 상태·HP 바·화면 | 클론을 직접 조회·관찰하지 못함 | NOT RUN |
+
+**발견·수정: LV_Game 카메라에 피격 연출이 없었다.** 호스트·클론 양쪽에 `NetworkPlayer: no HitFeedback in scene` 경고. 원인: 체크인된 LV_Game(2026-11-08에 LV_DEV에서 복사)의 Main Camera에는 `HitFeedback`·전용 `Volume`이 없고, 다음 날(DEC-056) LV_DEV 카메라에만 추가됐다 — 즉 **정식 흐름에서는 전환 전부터 피격 셰이크·비네팅이 나오지 않았고**, 전환으로 LV_DEV 카메라를 지우면서 개발 씬에서도 드러났다. LV_Game 카메라에 LV_DEV와 같은 값으로 `Volume`(전역, 우선순위 100, 가중치 0, `VP_HitFeedback`)과 `HitFeedback`(`DA_HitFeedback`, 추적 카메라·Volume 연결)을 추가했다. 테스트가 LV_Game에 두 컴포넌트가 있는지 검사한다. LV_DEV와 LV_Game의 나머지 컴포넌트 구성은 비교해 차이가 없음을 확인했다. **추가 후 Play로 경고가 사라졌는지는 NOT RUN.**
+
 ## 4. 설계 근거·주의
 - **인원 수의 출처는 NGO 연결 수다.** UGS 세션 참가와 NGO 접속 완료 사이에 시차가 있고, Direct 모드에는 세션 인원 개념이 없다. 따라서 `ISessionService`에는 인원 수를 두지 않고 `NetworkSessionGate`가 단일 출처다 (인계 문서 §5 "인원 수 조회"의 위치 변경).
 - **소유자 권한의 비용:** 접속자 이동은 즉시 반응하지만 호스트가 접속자 위치를 검증하지 않는다. 협동 PvE라 수용 (Networking/README §4).
@@ -150,6 +190,7 @@ UGS 경로 테스트: Project Settings → Services에서 프로젝트 연결 �
 - Look 입력의 게임패드 스틱은 시간 보정이 없다(마우스 델타 기준).
 
 ## 변경 이력
+- 2026-11-14: §3.2 추가 — LV_DEV를 개발용 부트스트랩 + LV_Game Additive로 전환 (DEC-065). 1인 Play PASS, 2인(MPPM) 접속·동기화 PASS(클론은 로그로 간접 확인). LV_Game 카메라에 피격 연출 복원.
 - 2026-11-07 (3차): Play 시 탑뷰 문제 — 개발자가 지운 아트 씬 Main Camera를 롤백(`cm undo`, 아트 씬 서버 버전 그대로), DEV 카메라 렌더 설정을 아트 카메라와 맞춤, `LevelSceneLoader` 중복 로드 방지·재로드 시 카메라 끄기. (cs:27의 DEV 씬에는 Main Camera가 빠져 있었고 개발자가 새로 추가함.)
 - 2026-11-07 (2차, DEC-049): 개발자 지시("대안 적용") + 4문항 선택으로 DEV 씬을 **시스템 씬 + 아트 씬 Additive**로 변경. `LevelSceneLoader`(+에디터 자동 열기), `NetworkSpikeBootstrap` 레벨 대기·Additive 동기화, DEV 씬 아트 루트 4개·라이팅 참조 제거, 빌드 index 3 아트 씬 추가, `LevelSceneLoaderDataTests`. 컴파일·참조·EditMode 199/199 PASS, Play NOT RUN.
 - 2026-11-07: 개발자 지시로 `LV_ART_Gyeongbokgung` 복사본 `LV_DEV_Gyeongbokgung` 생성, NetSpike 테스트 세팅 16개 루트 이식, 빌드 설정 index 2 추가 (§3.1). 컴파일 Error 0·직렬화 참조 누락 0 확인, Play Mode NOT RUN.

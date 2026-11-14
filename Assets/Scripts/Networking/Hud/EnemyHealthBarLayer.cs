@@ -82,7 +82,9 @@ namespace ProjectEXO.Networking.Hud
                 NetworkEnemy Enemy = Bar.Enemy;
 
                 // 사망·제거된 적은 바를 숨긴다 (리셋되면 Normal로 돌아와 다시 보인다)
-                bool bShow = Enemy.Config != null && Enemy.State != EEnemyState.Dead;
+                // [2026-11-14 변경] DEC-064 3단계: 일반몹은 전투 중에만 표시 — 정찰·절 중에는 숨긴다 (기획안 3-5). 보스(Normal·Groggy)는 이전과 같다
+                EEnemyState EnemyState = Enemy.State;
+                bool bShow = Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing;
                 Vector3 World = Enemy.transform.position + Vector3.up * HeadOffset;
                 if (bShow)
                 {

@@ -18,8 +18,12 @@ namespace ProjectEXO.Gameplay
         public readonly float Knockback;
         /// <summary>[2026-11-13 추가] 가드: 적 공격 정의의 피해값. 피해자 소유자가 가드 기력 소모·브레이크 경직을 계산한다 (HP는 호스트가 자기 데이터로 계산). 플레이어 공격은 0.</summary>
         public readonly float Damage;
+        /// <summary>[2026-11-14 추가] DEC-064: 적 공격을 가드로 막을 수 있는지 (패링 가능 여부와 별개). 플레이어 공격은 false.</summary>
+        public readonly bool bGuardable;
+        /// <summary>[2026-11-14 추가] DEC-064: 가드로 막았을 때 깎이는 기력. 0이면 피해 × 계수.</summary>
+        public readonly float StaminaDamage;
 
-        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback, float InDamage)
+        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback, float InDamage, bool bInGuardable, float InStaminaDamage)
         {
             AttackInstanceId = InAttackInstanceId;
             AttackerTeam = InAttackerTeam;
@@ -29,6 +33,8 @@ namespace ProjectEXO.Gameplay
             bParryable = bInParryable;
             Knockback = InKnockback;
             Damage = InDamage;
+            bGuardable = bInGuardable;
+            StaminaDamage = InStaminaDamage;
         }
     }
 

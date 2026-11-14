@@ -63,10 +63,168 @@ namespace ProjectEXO.Gameplay
             Controller = GetComponent<CharacterController>();
             if (Playback == null) Playback = GetComponent<EnemyAttackPlayback>();
             if (AnimatorDriver == null) AnimatorDriver = GetComponent<EnemyAnimatorDriver>();
+
+            // [2026-11-14 추가] DEC-064 3단계: 정찰 경로 = 배치 위치(A) ↔ PatrolPointB(B). B가 자식이어도 따라 움직이지 않게 월드 좌표로 잡아 둔다
+            PatrolA = transform.position;
+            PatrolB = PatrolPointB != null ? PatrolPointB.position : PatrolA;
         }
+
+        // [2026-11-14 추가] DEC-064 3단계: 정찰 경로·경로 탐색 (일반몹, 호스트)
+        [Tooltip("일반몹 정찰 B 지점 (씬 배치 데이터). A 지점은 배치 위치. 비우면 제자리 대기.")]
+        [SerializeField] private Transform PatrolPointB;
+        private const float PatrolArriveDistance = 0.3f;   // 도착으로 보는 허용 오차
+        private const float PatrolOffPathDistance = 0.5f;  // 이보다 경로에서 벗어나 있으면 먼저 경로 위 가장 가까운 지점으로 (복귀, N07)
+        private Vector3 PatrolA;
+        private Vector3 PatrolB;
+        private bool bPatrolToB = true;
+        private UnityEngine.AI.NavMeshPath Path;
+        private readonly Vector3[] PathCorners = new Vector3[16];
+        private float NextPathTime;
+        private Vector3 Waypoint;
+
+        /// <summary>재생성 위치 (정찰 A 지점).</summary>
+        public Vector3 PatrolStart => PatrolA;
+
+        /// <summary>정찰 경로(A~B 선분)까지의 수평 거리. 재생성 거리 조건에 쓴다 (기획안 4-5).</summary>
+        public float PlanarDistanceToPatrolPath(Vector3 Position)
+        {
+            Vector3 Delta = Position - ClosestOnPatrolPath(Position);
+            Delta.y = 0f;
+            return Delta.magnitude;
+        }
+
+        private Vector3 ClosestOnPatrolPath(Vector3 Position)
+        {
+            Vector3 Segment = PatrolB - PatrolA;
+            Segment.y = 0f;
+            float LengthSqr = Segment.sqrMagnitude;
+            if (LengthSqr < 0.0001f)
+            {
+                return PatrolA;
+            }
+
+            Vector3 FromA = Position - PatrolA;
+            FromA.y = 0f;
+            return PatrolA + (PatrolB - PatrolA) * Mathf.Clamp01(Vector3.Dot(FromA, Segment) / LengthSqr);
+        }
+
+        /// <summary>
+        /// 목적지로 가는 수평 방향. NavMesh 경로의 다음 모서리를 따라가고, NavMesh가 없거나 경로를 못 구하면 직선 (개발자 선택 "NavMesh 경로 + 기존 이동").
+        /// 경로는 <see cref="FEnemyCombatConfig.PathRefreshSeconds"/>마다 다시 구한다.
+        /// </summary>
+        private Vector3 SteerDirection(Vector3 Destination, float Time)
+        {
+            if (Time >= NextPathTime)
+            {
+                NextPathTime = Time + Config.PathRefreshSeconds;
+                Waypoint = Destination;
+                Path ??= new UnityEngine.AI.NavMeshPath();
+                if (UnityEngine.AI.NavMesh.CalculatePath(transform.position, Destination, UnityEngine.AI.NavMesh.AllAreas, Path)
+                    && Path.status != UnityEngine.AI.NavMeshPathStatus.PathInvalid
+                    && Path.GetCornersNonAlloc(PathCorners) > 1)
+                {
+                    Waypoint = PathCorners[1];
+                }
+            }
+
+            Vector3 To = Waypoint - transform.position;
+            To.y = 0f;
+            if (To.sqrMagnitude < PatrolArriveDistance * PatrolArriveDistance)
+            {
+                NextPathTime = 0f; // 모서리에 도착 → 다음 틱에 다시 구한다
+                To = Destination - transform.position;
+                To.y = 0f;
+            }
+
+            return To.sqrMagnitude > 0.0001f ? To.normalized : Vector3.zero;
+        }
+
+        private Vector3 MoveAlong(Vector3 Direction, float Speed, float DeltaTime)
+        {
+            if (Direction == Vector3.zero)
+            {
+                return Vector3.zero;
+            }
+
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Direction, Vector3.up), Config.RotationSpeedDegrees * DeltaTime);
+            PlanarSpeed = Speed;
+            return Direction * Speed * DeltaTime;
+        }
+
+        /// <summary>N17 정찰 / N07 복귀: 경로에서 벗어나 있으면 경로 위 가장 가까운 지점으로 걸어간 뒤 두 지점을 왕복한다.</summary>
+        private Vector3 PatrolMotion(float Time, float DeltaTime)
+        {
+            Vector3 Position = transform.position;
+            Vector3 Goal = bPatrolToB ? PatrolB : PatrolA;
+            if (PlanarDistanceToPatrolPath(Position) > PatrolOffPathDistance)
+            {
+                Goal = ClosestOnPatrolPath(Position);
+            }
+            else if (PlanarLength(Goal - Position) < PatrolArriveDistance)
+            {
+                if (PlanarLength(PatrolB - PatrolA) < PatrolArriveDistance)
+                {
+                    return Vector3.zero; // 경로 없음: 제자리 대기
+                }
+
+                bPatrolToB = !bPatrolToB;
+                Goal = bPatrolToB ? PatrolB : PatrolA;
+            }
+
+            return MoveAlong(SteerDirection(Goal, Time), Config.Mob.PatrolSpeed, DeltaTime);
+        }
+
+        /// <summary>
+        /// N15 감지 (개발자 추가 요청 "범위 안에서 시야에 보여야 감지"): 감지 범위 + 정면 시야각 + 눈높이 직선이 가리지 않음.
+        /// shortcut: 호출자가 주는 가장 가까운 플레이어만 본다 — 가까운 쪽이 벽 뒤고 먼 쪽이 보이는 경우는 놓친다. 필요해지면 플레이어 목록을 받는다.
+        /// </summary>
+        private bool CanDetect(Transform Target, Vector3 ToTarget, float Distance)
+        {
+            FEnemyCombatConfig Cfg = Config;
+            if (Target == null || Distance > Cfg.Mob.DetectRange)
+            {
+                return false;
+            }
+
+            if (Cfg.Mob.DetectFovDegrees < 360f && Vector3.Angle(transform.forward, ToTarget) > Cfg.Mob.DetectFovDegrees * 0.5f)
+            {
+                return false;
+            }
+
+            Vector3 Eye = transform.position + Vector3.up * Cfg.EyeHeight;
+            Vector3 TargetEye = Target.position + Vector3.up * Cfg.EyeHeight;
+            return !Physics.Linecast(Eye, TargetEye, out RaycastHit Hit, Cfg.SightBlockerMask, QueryTriggerInteraction.Ignore) || Hit.transform.root == Target.root;
+        }
+
+        private static float PlanarLength(Vector3 V)
+        {
+            V.y = 0f;
+            return V.magnitude;
+        }
+
+        // [2026-11-14 추가] DEC-064 2단계: 일반몹 행동 상태 (호스트). Config.bUsesMobRules가 켜진 적만 쓴다.
+        public MobRuleState Mob { get; } = new MobRuleState();
+        /// <summary>전투 이탈·저격 회복: 호출자(호스트)가 HP를 최대로 되돌린다.</summary>
+        public event Action FullHealRequested;
+        private Transform RangedChaseTarget;
+
+        /// <summary>비전투 중 이탈 거리 밖에서 쏜 플레이어. 원거리 추격(N15) 동안 이 대상을 쫓는다.</summary>
+        public void SetRangedChaseTarget(Transform Shooter) => RangedChaseTarget = Shooter;
 
         public void SetState(EEnemyState NewState)
         {
+            // [2026-11-14 추가] 일반몹: 사망·리셋을 규칙 상태에도 반영한다 (리셋 = 정찰부터)
+            if (Config.bUsesMobRules)
+            {
+                if (NewState == EEnemyState.Dead) MobRules.ApplyDeath(Mob);
+                else if (NewState == EEnemyState.Normal)
+                {
+                    Mob.Reset();
+                    bPatrolToB = true; // [2026-11-14 추가] 3단계: 재생성·리셋은 A 지점에서 B로 출발
+                    RangedChaseTarget = null;
+                }
+            }
+
             State = NewState;
             if (NewState != EEnemyState.Normal)
             {
@@ -113,7 +271,15 @@ namespace ProjectEXO.Gameplay
             PlanarSpeed = 0f;
 
             bool bCanAct = State == EEnemyState.Normal && Time >= StunnedUntil && (Playback == null || !Playback.bIsPlaying);
-            if (bCanAct && Target != null)
+            if (Config.bUsesMobRules)
+            {
+                // [2026-11-14 추가] DEC-064 2단계: 일반몹은 MobRules가 행동을 정한다. 패링 경직(StunnedUntil > 0초 데이터)은 그동안 판단을 멈춘다
+                if (State != EEnemyState.Dead && Time >= StunnedUntil)
+                {
+                    Motion = TickMob(Time, DeltaTime, Target);
+                }
+            }
+            else if (bCanAct && Target != null)
             {
                 Vector3 ToTarget = Target.position - transform.position;
                 ToTarget.y = 0f;
@@ -158,6 +324,103 @@ namespace ProjectEXO.Gameplay
             Controller.Move(Motion);
 
             AnimatorDriver?.SetSpeed(Config.MoveSpeed > 0f ? PlanarSpeed / Config.MoveSpeed : 0f, DeltaTime);
+        }
+
+        /// <summary>
+        /// [2026-11-14 추가] DEC-064 2단계: 일반몹 한 틱. 관측값을 모아 <see cref="MobRules.Tick"/>에 묻고 결정(대기·추적·공격)을 실행한다.
+        /// [2026-11-14 변경] 3단계: 감지 = 거리·시야각·가림 검사, 정찰 = A↔B 왕복(복귀 포함), 추적 = NavMesh 경로, 절 = 근정전(<see cref="BowFocusPoint"/>) 쪽으로 돌아섬.
+        /// </summary>
+        private Vector3 TickMob(float Time, float DeltaTime, Transform Target)
+        {
+            FEnemyCombatConfig Cfg = Config;
+            bool bAttackPlaying = Playback != null && Playback.bIsPlaying;
+            float Nearest = PlanarDistance(Target, out Vector3 ToTarget);
+            float ShooterDistance = PlanarDistance(RangedChaseTarget, out Vector3 ToShooter);
+            FMobSenses Senses = new FMobSenses(CanDetect(Target, ToTarget, Nearest), Nearest, ShooterDistance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value);
+            FMobDecision Decision = MobRules.Tick(Mob, Cfg.Mob, Cfg.Attacks, in Senses, Time);
+
+            if (Decision.bHealFull)
+            {
+                RangedChaseTarget = null;
+                FullHealRequested?.Invoke();
+            }
+
+            if (bAttackPlaying)
+            {
+                return LungeMotion(Nearest, DeltaTime); // 공격 중에는 방향을 바꾸지 않는다 (원래 방향으로 끝까지)
+            }
+
+            if (Mob.State == EEnemyState.Bowing)
+            {
+                // N02: 그 자리에서 근정전 쪽으로 돌아서 절한다. 씬에 기준점이 없으면 보던 방향 그대로
+                BowFocusPoint Focus = BowFocusPoint.Current;
+                Vector3 ToFocus = Focus != null ? Focus.transform.position - transform.position : Vector3.zero;
+                ToFocus.y = 0f;
+                if (ToFocus.sqrMagnitude > 0.0001f)
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ToFocus, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
+                }
+
+                return Vector3.zero;
+            }
+
+            if (Decision.Action == EMobAction.Patrol)
+            {
+                return PatrolMotion(Time, DeltaTime);
+            }
+
+            Transform Goal = Decision.bChaseShooter ? RangedChaseTarget : Target;
+            Vector3 ToGoal = Decision.bChaseShooter ? ToShooter : ToTarget;
+            float GoalDistance = Decision.bChaseShooter ? ShooterDistance : Nearest;
+            if (!Mob.bEngaged || Goal == null || GoalDistance < 0.01f)
+            {
+                return Vector3.zero;
+            }
+
+            if (Decision.Action == EMobAction.Chase)
+            {
+                // N16: 경로를 따라 달려간다 (이동 방향을 본다). 멈출 거리 안이면 아래에서 타겟만 바라본다
+                if (GoalDistance > Cfg.StopDistance)
+                {
+                    return MoveAlong(SteerDirection(Goal.position, Time), Cfg.MoveSpeed, DeltaTime);
+                }
+            }
+
+            // 전투 중(감지 반응·가드·경직 포함)에는 타겟을 향해 돈다 — 등 뒤 피격 후 돌아섬(R04)을 겸한다
+            Vector3 Direction = ToGoal / GoalDistance;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Direction, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
+
+            if (Decision.Action == EMobAction.Attack)
+            {
+                AttackRequested?.Invoke(Decision.AttackIndex);
+            }
+
+            return Vector3.zero;
+        }
+
+        /// <summary>돌진 공격: 판정 구간 동안 정면으로 달려든다. 타겟 앞(StopDistance)에서 멈추고, 벽은 CharacterController가 막는다 (기획안 3-4 "관통 없음").</summary>
+        private Vector3 LungeMotion(float TargetDistance, float DeltaTime)
+        {
+            FEnemyAttackDefinition Attack = Playback.CurrentAttack;
+            if (Attack == null || Attack.LungeDistance <= 0f || Attack.StrikeDuration <= 0f || Playback.Phase != EEnemyAttackPhase.Active || TargetDistance <= Config.StopDistance)
+            {
+                return Vector3.zero;
+            }
+
+            return transform.forward * (Attack.LungeDistance / Attack.StrikeDuration) * DeltaTime;
+        }
+
+        private float PlanarDistance(Transform Other, out Vector3 To)
+        {
+            if (Other == null)
+            {
+                To = Vector3.zero;
+                return float.MaxValue;
+            }
+
+            To = Other.position - transform.position;
+            To.y = 0f;
+            return To.magnitude;
         }
     }
 }

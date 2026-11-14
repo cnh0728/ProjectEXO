@@ -123,3 +123,6 @@ Combat.Core (순수 C#)          Combat.Data (SO)                 Gameplay (네�
 - Volume은 카메라 오브젝트에 global로 붙어 있다. 피격 외 화면 연출(힐·그로기)을 더하려면 같은 `HitFeedback`에 상태를 추가하기보다 Volume을 공유하는 별도 컴포넌트로 나누는 편이 낫다 (제안).
 - MPPM 클론은 디스크의 씬 변경을 자동으로 다시 읽지 않는다. 씬을 바꾼 뒤에는 Player 2를 재기동하지 않으면 옛 씬으로 Play해 "한쪽에서만 안 나오는" 현상이 재발한다 (§7).
 - 셰이크가 `ThirdPersonFollowCamera` 전용 API에 묶여 있다. Cinemachine 도입 시 `SetShakeOffset` 호출부를 ImpulseSource로 바꾸면 된다 (규칙·데이터는 그대로).
+
+## LV_Game 카메라 (2026-11-14, DEC-065)
+정식 레벨 `LV_Game_Gyeongbokgung`의 Main Camera에는 `HitFeedback`·전용 `Volume`이 없었다(LV_Game은 2026-11-08에 LV_DEV에서 복사됐고 이 기능은 다음 날 LV_DEV·LV_NetSpike 카메라에만 붙었다) — 정식 흐름에서는 피격 셰이크·비네팅이 나오지 않던 상태. LV_DEV가 LV_Game을 Additive로 부르게 바꾸고 2인 Play를 돌리다 `no HitFeedback in scene` 경고로 발견해, LV_Game 카메라에 같은 값(`VP_HitFeedback` 전역 Volume 우선순위 100·가중치 0, `DA_HitFeedback`)으로 추가했다. `LevelSceneLoaderDataTests`가 검사한다. 추가 후 Play 확인은 NOT RUN.

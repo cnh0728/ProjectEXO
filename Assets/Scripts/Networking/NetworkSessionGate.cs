@@ -65,6 +65,19 @@ namespace ProjectEXO.Networking
             }
         }
 
+        /// <summary>
+        /// [2026-11-14 추가] DEC-065: 개발 씬(LV_DEV)이 LV_Game의 게이트를 그대로 쓰면서 혼자 테스트할 수 있게 하는 통로.
+        /// 게이트는 LV_Game에 하나만 있고 씬 값은 2인 규칙(끔)이다 — 개발용 부트스트랩이 런타임에만 켠다. 정식 흐름에서는 아무도 부르지 않는다.
+        /// </summary>
+        public void SetAllowSoloForDebug(bool bAllow)
+        {
+            bAllowSoloForDebug = bAllow;
+            if (IsSpawned && IsServer)
+            {
+                Refresh();
+            }
+        }
+
         private void HandleConnectionEvent(NetworkManager InManager, ConnectionEventData Data)
         {
             if (Data.EventType == ConnectionEvent.ClientConnected || Data.EventType == ConnectionEvent.ClientDisconnected)

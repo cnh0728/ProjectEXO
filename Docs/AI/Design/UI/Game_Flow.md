@@ -259,3 +259,15 @@ LV_MainMenu (빌드 0, 부팅 씬)                         LV_Game_Gyeongbokgung
 - 되돌아온 메인 씬의 중복 NetworkManager/GameFlow는 `SetActive(false)` 후 `Destroy`한다(한 프레임 중복 표시 방지, 2026-11-08 변경).
 - `LV_Game_*` 단독 Play 불가(의도). `CombatDebugHud`(우상단 디버그)는 정식 씬에서 뺐다.
 - 진행 중 재접속(호스트 스폰 + 참가자 화면 전환), 로딩 글귀 교체·시네마틱 재생·엔딩 문구는 모두 Play NOT RUN.
+
+## 호스트 끊김 알림 (2026-11-14, DEC-064 ②)
+- 개발자 지시: 호스트 연결이 끊기면 방은 끝난다(AI·타이머를 다른 피어가 이어받지 않는다). 참가자는 알림 화면을 본 뒤 메인 화면으로 간다.
+- 기존: `GameFlowController.HandleClientStopped`가 상태와 상관없이 곧바로 메인으로 보내고 메인 화면 상태 줄에 "연결이 끊어졌습니다."만 표시했다.
+- 변경: 게임 중(InGame·Loading)이던 **참가자**는 새 상태 `EGameFlowState.Disconnected`로 간다 — 엔딩 패널을 재사용해 문구("호스트와의 연결이 끊어졌습니다. 메인 화면으로 돌아갑니다.")와 "메인으로" 버튼만 보여 주고, 버튼을 누르면 기존 `ReturnToMainMenu`. 엔딩 시네마틱은 재생하지 않는다. 커서는 풀린다.
+- 엔딩 화면을 보던 중 끊기면 엔딩 화면을 그대로 둔다. 로비의 참가자와 호스트 자신(전송 실패)은 이전처럼 곧바로 메인 + 상태 줄 문구.
+- 씬·프리팹 변경 없음(`GameFlowView.SetEndingMessage`가 문구를 바꾸고, 진짜 엔딩 때 원래 문구로 되돌린다).
+- 참가자는 호스트가 끊긴 것과 자기 연결이 끊긴 것을 구분하지 못한다 — 둘 다 같은 알림이 뜬다.
+- 검증: 컴파일 Error 0, EditMode 377/377 PASS. **2인 Play NOT RUN** — 체크리스트: ① 2인으로 게임 진입 후 호스트 종료 → 참가자 화면에 알림 + "메인으로" 버튼, 커서 풀림 ② 버튼 → 메인 화면 ③ 엔딩 화면에서 호스트가 먼저 나가도 참가자의 엔딩 화면 유지 ④ 로비에서 호스트가 나가면 참가자는 메인 + "연결이 끊어졌습니다."
+
+## 씬 빌더 변경 (2026-11-14, DEC-065)
+`ProjectEXO/Flow/Build Game Flow Scenes`는 LV_MainMenu·빌드 목록·로딩 글귀만 만든다. LV_Game은 더 이상 LV_DEV에서 복사하지 않는다 — LV_Game이 단일 출처이고 LV_DEV가 그것을 Additive로 부른다(`Design/Networking/NetSpike_SessionMovement.md` §3.2). LV_Game의 게이트 값(2인 규칙)·LevelEndTrigger는 씬에 저장된 그대로 유지한다.

@@ -86,12 +86,22 @@ namespace ProjectEXO.Networking.Flow
                 SajuSetup.Close(true);
             }
 
-            bool bEnding = State == EGameFlowState.Ending;
+            // [2026-11-14 변경] DEC-064 ②: 호스트 끊김 알림은 엔딩 패널(문구 + "메인으로" 버튼)을 재사용한다. 엔딩 시네마틱은 진짜 엔딩에서만 재생
+            bool bEnding = State == EGameFlowState.Ending || State == EGameFlowState.Disconnected;
             if (EndingPanel.activeSelf != bEnding)
             {
                 EndingPanel.SetActive(bEnding);
-                ToggleCinematic(EndingCinematic, bEnding);
+                ToggleCinematic(EndingCinematic, State == EGameFlowState.Ending);
             }
+        }
+
+        private string DefaultEndingText;
+
+        /// <summary>[2026-11-14 추가] 엔딩 패널 문구를 바꾼다 (호스트 끊김 알림). null이면 씬에 적힌 원래 엔딩 문구로 되돌린다.</summary>
+        public void SetEndingMessage(string Message)
+        {
+            DefaultEndingText ??= EndingText.text;
+            EndingText.text = Message ?? DefaultEndingText;
         }
 
         public void SetSettingsOpen(bool bOpen)

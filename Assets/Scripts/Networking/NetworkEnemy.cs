@@ -50,6 +50,7 @@ namespace ProjectEXO.Networking
         private readonly Dictionary<uint, int> RecentAttacks = new Dictionary<uint, int>(RecentAttackCapacity);
         private readonly Queue<uint> RecentAttackOrder = new Queue<uint>(RecentAttackCapacity);
         private readonly List<NetworkPlayer> PlayerCache = new List<NetworkPlayer>(2);
+        private readonly List<IBackAttackKillPresenter> BackAttackKillPresenters = new List<IBackAttackKillPresenter>(1); // [2026-11-14 추가] DEC-064 ⑤
 
         // [2026-10-31 추가] 호스트 규칙 상태 (Phase B)
         private EnemyRuleState Rules;
@@ -108,7 +109,11 @@ namespace ProjectEXO.Networking
                 StateValue.Value = (byte)EEnemyState.Normal;
                 MarkOwner.Value = NoMarkOwner;
                 Brain.AttackRequested += OnAttackRequested;
+                Brain.FullHealRequested += OnFullHealRequested; // [2026-11-14 추가] DEC-064: 일반몹 전투 이탈 회복
+                LastBowCycle = Cfg.Mob.BowPeriod > 0f ? (int)(Time.time / Cfg.Mob.BowPeriod) : 0; // 스폰 직후 절하지 않고 다음 회차부터
             }
+
+            GetComponentsInChildren(true, BackAttackKillPresenters); // [2026-11-14 추가] DEC-064 ⑤: 백어택 처치 연출 (모든 피어)
         }
 
         public override void OnNetworkDespawn()
@@ -118,6 +123,7 @@ namespace ProjectEXO.Networking
             if (IsServer && Brain != null)
             {
                 Brain.AttackRequested -= OnAttackRequested;
+                Brain.FullHealRequested -= OnFullHealRequested;
             }
         }
 
@@ -138,13 +144,36 @@ namespace ProjectEXO.Networking
             float Now = Time.time;
             Playback.Tick(Now);
 
+            if (IsServer && State == EEnemyState.Dead && Config.bUsesMobRules)
+            {
+                ServerTickMobCorpse(Now); // [2026-11-14 추가] DEC-064 3단계: 시체 → 소멸 → 재생성
+            }
+
             if (IsServer && State != EEnemyState.Dead)
             {
                 ServerTickRules(Now);
 
+                // [2026-11-14 추가] DEC-064 3단계: 동시 절. 호스트 시계를 주기로 나눈 회차가 바뀌는 순간 정찰 중인 몹이 함께 절한다 —
+                // 주기가 같은 몹은 전부 같은 순간에 시작하므로 전역 타이머 오브젝트가 필요 없다. 클라이언트에는 StateValue(Bowing)로 전달된다.
+                if (Config.bUsesMobRules && Config.Mob.BowPeriod > 0f)
+                {
+                    int BowCycle = (int)(Now / Config.Mob.BowPeriod);
+                    if (BowCycle != LastBowCycle)
+                    {
+                        LastBowCycle = BowCycle;
+                        MobRules.TryStartBow(Brain.Mob, Config.Mob, Now);
+                    }
+                }
+
                 NetworkSessionGate Gate = NetworkSessionGate.Instance;
                 bool bCanAct = Gate != null && Gate.bIsStarted;
                 Brain.Tick(Now, Time.deltaTime, bCanAct ? FindNearestAlivePlayer() : null);
+
+                // [2026-11-14 추가] DEC-064 2단계: 일반몹 상태(정찰·감지·절·가드·경직·전투)는 MobRules가 정하고 여기서 표시용으로 내보낸다
+                if (Config.bUsesMobRules && State != EEnemyState.Dead && StateValue.Value != (byte)Brain.Mob.State)
+                {
+                    StateValue.Value = (byte)Brain.Mob.State;
+                }
             }
         }
 
@@ -184,8 +213,13 @@ namespace ProjectEXO.Networking
 
         private void OnAttackRequested(int AttackIndex)
         {
-            uint InstanceId = NextInstanceId++;
-            RememberAttack(InstanceId, AttackIndex);
+            // [2026-11-14 변경] DEC-064 2단계: 다단 공격은 타마다 인스턴스 ID가 다르다 (첫 타 = InstanceId, 이후 +1). 타수만큼 예약한다
+            uint InstanceId = NextInstanceId;
+            int Hits = Config.GetAttack(AttackIndex)?.Hits ?? 1;
+            for (int I = 0; I < Hits; I++)
+            {
+                RememberAttack(NextInstanceId++, AttackIndex);
+            }
             PlayAttackRpc(AttackIndex, InstanceId);
         }
 
@@ -220,7 +254,94 @@ namespace ProjectEXO.Networking
             Playback.Cancel();
         }
 
+        /// <summary>[2026-11-14 추가] DEC-064: 일반몹 경직·가드 브레이크 피격 동작. 공격은 끊지 않는다 (공격 중 피격은 움찔 — 전용 클립이 없어 지금은 동작 없음).</summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        private void HitReactRpc()
+        {
+            AnimatorDriver.PlayHit();
+        }
+
+        /// <summary>[2026-11-14 추가] DEC-064 ⑤: 백어택 처치 연출 훅. 프리팹에 붙은 <see cref="IBackAttackKillPresenter"/> 전부를 모든 피어에서 부른다.</summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        private void BackAttackKillRpc(NetworkObjectReference AttackerRef)
+        {
+            Transform AttackerTransform = AttackerRef.TryGet(out NetworkObject AttackerObject) ? AttackerObject.transform : null;
+            for (int I = 0; I < BackAttackKillPresenters.Count; I++)
+            {
+                BackAttackKillPresenters[I].PlayBackAttackKill(transform, AttackerTransform);
+            }
+        }
+
         // ---- 호스트 처리 ----
+
+        private void OnFullHealRequested()
+        {
+            Health.Value = Config.MaxHealth;
+        }
+
+        // [2026-11-14 추가] DEC-064 3단계: 일반몹 사망 후 처리 (호스트). 같은 NetworkObject를 재사용한다 (디스폰·재스폰 없음).
+        private int LastBowCycle;
+        private float DeathTime;
+        private bool bCorpseHidden;
+
+        /// <summary>
+        /// 처치 → 시체 유지 → 디졸브(지금은 전용 이펙트가 없어 디졸브 길이만큼 지난 뒤 숨김) → 대기 → 거리 조건이 맞는 순간 정찰 A 지점에 재생성 (기획안 4-5).
+        /// 거리 조건: 접속한 모든 플레이어가 정찰 경로(A~B)에서 RespawnClearDistance 이상 떨어져 있음.
+        /// </summary>
+        private void ServerTickMobCorpse(float Now)
+        {
+            FMobRuleConfig Mob = Config.Mob;
+            float GoneAt = DeathTime + Mob.CorpseSeconds + Mob.DissolveSeconds;
+            if (!bCorpseHidden && Now >= GoneAt)
+            {
+                bCorpseHidden = true;
+                SetCorpseVisibleRpc(false);
+            }
+
+            if (Now < GoneAt + Mob.RespawnDelay)
+            {
+                return;
+            }
+
+            foreach (KeyValuePair<ulong, NetworkClient> Pair in NetworkManager.ConnectedClients)
+            {
+                NetworkObject PlayerObject = Pair.Value.PlayerObject;
+                if (PlayerObject != null && Brain.PlanarDistanceToPatrolPath(PlayerObject.transform.position) < Mob.RespawnClearDistance)
+                {
+                    return;
+                }
+            }
+
+            ServerResetState();
+        }
+
+        /// <summary>시체 숨김/표시 (모든 피어). shortcut: 늦게 접속한 클라이언트는 이미 숨겨진 시체를 재생성 전까지 보게 된다 — 필요해지면 NetworkVariable로 바꾼다.</summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        private void SetCorpseVisibleRpc(bool bVisible)
+        {
+            GetComponentsInChildren(true, RendererCache);
+            for (int I = 0; I < RendererCache.Count; I++)
+            {
+                RendererCache[I].enabled = bVisible;
+            }
+        }
+
+        private readonly List<Renderer> RendererCache = new List<Renderer>(8);
+
+        /// <summary>[2026-11-14 추가] DEC-064 2단계: 일반몹 피격 결과 반영 — 저격 회복·원거리 추격 대상·피격 동작.</summary>
+        private void ServerApplyMobHitResult(NetworkPlayer Attacker, in FMobHitResult MobHit)
+        {
+            if (MobHit.bHealFull)
+            {
+                Health.Value = Config.MaxHealth; // 이탈 거리 밖 원거리 피해는 즉시 회복 (기획안 4-6)
+                Brain.SetRangedChaseTarget(Attacker.transform);
+            }
+
+            if (MobHit.Reaction == EMobHitReaction.Hitstun || MobHit.Reaction == EMobHitReaction.GuardBreak)
+            {
+                HitReactRpc();
+            }
+        }
 
         /// <summary>
         /// 공격자 클라이언트의 적중 보고. 피해·배율·보정·표식 판정은 전부 호스트 데이터로만 한다 (Combat_Player.md §7.1·§4, DamageFormula).
@@ -257,7 +378,8 @@ namespace ProjectEXO.Networking
                              && DamageFormula.IsBackAttack(transform.forward.x, transform.forward.z, ToAttacker.x, ToAttacker.z, AttackerConfig.BackAttackArcDegrees);
             if (LastBackAttack)
             {
-                Multiplier *= AttackerConfig.BackAttackMultiplier;
+                // [2026-11-14 변경] DEC-064 ⑤: 일반몹은 적 데이터의 배율(즉사급)을 쓴다. 0 이하면 공격자 수치
+                Multiplier *= Config.bUsesMobRules && Config.Mob.BackAttackMultiplier > 0f ? Config.Mob.BackAttackMultiplier : AttackerConfig.BackAttackMultiplier;
             }
 
             // [2026-11-11 변경] 주스킬 +20% 임시값 → 공격자 명식의 스킬 피해 배율 (기획안 5장, DEC-059 ⑦).
@@ -266,6 +388,14 @@ namespace ProjectEXO.Networking
             // [2026-11-13 변경] 강화 공격은 원래 스킬·반격 보정 중 큰 쪽 (개발자 결정: 반격 보정이 낮은 명식에서 강화가 손해가 되지 않게, 2026-11-13 스모크 강화 화살 47.8 < 일반 79.3)
             float BonusRateSum = Msg.bEmpowered ? Mathf.Max(OwnSkillBonus, Attacker.GetSkillDamageMultiplier(EPlayerSkill.Counter) - 1f) : OwnSkillBonus;
             float StateMultiplier = CoopMarkRules.GetStateMultiplier(Rules, RuleCfg);
+            // [2026-11-14 추가] DEC-064 2단계: 일반몹 피격 규칙 — 절 0.1배, 가드 0/0.3배, 가드 연속 타수·가드 브레이크·경직·전투 진입 전이
+            FMobHitResult MobHit = new FMobHitResult(1f, EMobHitReaction.None);
+            if (Config.bUsesMobRules)
+            {
+                MobHit = MobRules.OnHit(Brain.Mob, Config.Mob, new FMobHit(Skill, new Vector2(ToAttacker.x, ToAttacker.z).magnitude, Playback.bIsPlaying), Now);
+                StateMultiplier *= MobHit.DamageMultiplier;
+            }
+
             float Damage = DamageFormula.ComputeHpDamage(AttackerConfig.AttackPower, Multiplier, BonusRateSum, StateMultiplier);
 
             // 원거리: 불씨 누적 → 발화/갱신만 표식 조건 (§4.2). 틱 피해의 보정은 EmberTracker가 한 번만 적용한다 (§7.1).
@@ -283,7 +413,17 @@ namespace ProjectEXO.Networking
             ServerApplyHpDamage(Damage);
             if (State == EEnemyState.Dead)
             {
+                if (LastBackAttack)
+                {
+                    BackAttackKillRpc(Attacker.NetworkObject); // [2026-11-14 추가] DEC-064 ⑤: 연출 훅
+                }
+
                 return;
+            }
+
+            if (Config.bUsesMobRules)
+            {
+                ServerApplyMobHitResult(Attacker, in MobHit);
             }
 
             // [2026-11-07 추가] DEC-051 (개발자 지시): 모든 공격이 데이터에 적힌 넉백·그로기 축적량을 준다. HP 피해와 별도이며 공격력과 무관하다.
@@ -292,6 +432,11 @@ namespace ProjectEXO.Networking
             if (Impact.Knockback > 0f)
             {
                 Brain.ApplyKnockback(transform.position - Attacker.transform.position, Impact.Knockback, Now);
+            }
+
+            if (Config.bUsesMobRules)
+            {
+                return; // [2026-11-14 추가] 일반몹은 태세·연계 표시가 없다 (기획안 3-1)
             }
 
             if (CoopMarkRules.ApplyGroggyDamage(Rules, Impact.GroggyDamage, RuleCfg, Now))
@@ -369,9 +514,10 @@ namespace ProjectEXO.Networking
 
             FEnemyAttackDefinition Attack = Config.GetAttack(AttackIndex);
             EIncomingAttackResult Result = (EIncomingAttackResult)Msg.Result;
-            if ((Result == EIncomingAttackResult.Parried || Result == EIncomingAttackResult.Guarded) && !Attack.bParryable)
+            // 호스트도 패링 불가를 확인한다 (§11-9). [2026-11-14 변경] DEC-064 ⑥: 가드 불가는 bGuardable로 따로 확인
+            if ((Result == EIncomingAttackResult.Parried && !Attack.bParryable) || (Result == EIncomingAttackResult.Guarded && !Attack.bGuardable))
             {
-                Result = EIncomingAttackResult.Hit; // 호스트도 패링 불가를 확인한다 (§11-9). [2026-11-13 변경] 가드 불가도 같은 규칙
+                Result = EIncomingAttackResult.Hit;
             }
 
             switch (Result)
@@ -385,12 +531,13 @@ namespace ProjectEXO.Networking
                     FPlayerCombatConfig VictimConfig = Victim.CombatController != null ? Victim.CombatController.CombatConfig : null;
                     if (VictimConfig != null)
                     {
-                        Victim.ServerApplyDamage(ParryRules.ResolveGuard(Attack.Damage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
+                        Victim.ServerApplyDamage(ParryRules.ResolveGuard(Attack.Damage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
                     }
                     break;
                 case EIncomingAttackResult.Parried:
                     // [2026-11-13 변경] 원거리 공격은 패링해도 적이 경직되지 않는다 (개발자 지시). 패링한 플레이어의 강화는 그대로.
-                    if (State == EEnemyState.Normal && !Attack.bIsRanged)
+                    // [2026-11-14 변경] DEC-064 ⑧ (개발자 지시): 경직 시간은 데이터(ParriedStaggerDuration, 기본 0초). 0이면 막힌 타만 무효이고 공격은 계속된다
+                    if (State == EEnemyState.Normal && !Attack.bIsRanged && Config.ParriedStaggerDuration > 0f)
                     {
                         Brain.Stagger(Time.time, Config.ParriedStaggerDuration);
                         StaggerRpc();
@@ -408,6 +555,7 @@ namespace ProjectEXO.Networking
             MarkOwner.Value = NoMarkOwner;
             StateValue.Value = (byte)EEnemyState.Dead;
             Brain.SetState(EEnemyState.Dead);
+            DeathTime = Time.time; // [2026-11-14 추가] 일반몹 시체·재생성 타이머 기준
             DeathRpc();
 
             // [2026-11-01 추가] 중간보스 처치 → 체크포인트 활성화 (DEC-018)
@@ -433,9 +581,36 @@ namespace ProjectEXO.Networking
 
         private void ServerResetState()
         {
+            // [2026-11-14 추가] DEC-064 3단계: 일반몹은 리셋·재생성 때 정찰 A 지점으로 돌아가 정찰부터 시작한다 (절 회차는 지금 것으로 맞춰 재생성 직후 절하지 않게)
+            if (Config.bUsesMobRules)
+            {
+                Vector3 Start = Brain.PatrolStart;
+                if (Controller != null)
+                {
+                    Controller.enabled = false; // 켜져 있으면 위치 변경을 덮어쓴다. ResetVisualsRpc가 다시 켠다
+                }
+
+                if (TryGetComponent(out NetworkTransform NetTransform))
+                {
+                    NetTransform.Teleport(Start, transform.rotation, transform.localScale); // 보간 없이 옮긴다
+                }
+                else
+                {
+                    transform.position = Start;
+                }
+
+                LastBowCycle = Config.Mob.BowPeriod > 0f ? (int)(Time.time / Config.Mob.BowPeriod) : 0;
+                if (bCorpseHidden)
+                {
+                    bCorpseHidden = false;
+                    SetCorpseVisibleRpc(true);
+                }
+            }
+
             Rules.Reset(Config.MaxPosture, Config.bUsesPosture);
             Embers.Reset();
-            SharedMarkCooldowns.Clear(); // 디버그 리셋에서는 쿨타임도 지운다 (규칙상 리셋은 쿨타임을 건드리지 않지만 테스트 편의)
+            if (!Config.bUsesMobRules) // [2026-11-14 변경] 일반몹 재생성이 플레이어의 표식 쿨타임(보스전)을 지우지 않게
+                SharedMarkCooldowns.Clear(); // 디버그 리셋에서는 쿨타임도 지운다 (규칙상 리셋은 쿨타임을 건드리지 않지만 테스트 편의)
             Health.Value = Config.MaxHealth;
             Posture.Value = Rules.Posture;
             StateValue.Value = (byte)EEnemyState.Normal;

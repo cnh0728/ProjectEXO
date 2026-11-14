@@ -10,6 +10,6 @@ if (Nm != null) foreach (var Kv in Nm.ConnectedClients) {
   var Strat = Np.CombatController.ActiveWeapon;
   Sb.AppendLine(" client " + Kv.Key + " element=" + Np.Element + " primary=" + Np.PrimarySkill + " slot=" + Np.EquippedSlot.Value + " strat=" + (Strat != null ? Strat.GetType().Name : "null") + " hp=" + Np.Health.Value + " state=" + Np.CombatController.CurrentState);
 }
-var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
+var Enemy = UnityEngine.GameObject.Find("PF_Enemy").GetComponent<ProjectEXO.Networking.NetworkEnemy>(); // [2026-11-14 변경] 씬에 금군(PF_Enemy_Mob01)이 추가돼 훈련 보스를 이름으로 고른다
 if (Enemy != null) Sb.AppendLine("enemy hp=" + Enemy.Health.Value + " posture=" + Enemy.Posture.Value + " state=" + Enemy.State + " mark=" + Enemy.MarkOwner.Value + " rules=" + (Enemy.HostRules != null));
 return Sb.ToString();

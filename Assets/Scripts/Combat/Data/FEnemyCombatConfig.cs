@@ -7,8 +7,17 @@ namespace ProjectEXO.Combat.Data
 {
     /// <summary>적 공격 한 종류 (Combat_Player.md §11-9: 패링 가능 여부와 인스턴스 ID를 둔다). 수치는 [임시].</summary>
     [Serializable]
-    public sealed class FEnemyAttackDefinition
+    public sealed class FEnemyAttackDefinition : IMobAttackOption // [2026-11-14 변경] 일반몹 공격 선택(MobRules.SelectAttack)이 거리·가중치를 읽는다
     {
+        // [2026-11-14 추가] 일반몹 공격 선택 (잡몹 기획안 4-3): MinRange ≤ 타겟 거리 ≤ Range인 공격 중 Weight 가중치 랜덤. 보스(순환 선택)는 쓰지 않는다.
+        [Tooltip("이 거리보다 가까우면 후보에서 뺀다(m). 돌진 계열 4.")]
+        public float MinRange = 0f;
+        [Tooltip("일반몹 공격 선택 가중치. 0이면 후보에서 뺀다.")]
+        public float Weight = 1f;
+        float IMobAttackOption.MinRange => MinRange;
+        float IMobAttackOption.MaxRange => Range;
+        float IMobAttackOption.Weight => Weight;
+
         public string Name = "Slash";
         /// <summary>AC_Enemy의 트리거 이름.</summary>
         public string AnimatorTrigger = "Attack0";
@@ -37,8 +46,24 @@ namespace ProjectEXO.Combat.Data
         public float ProjectileRadius = 0.1f;
         public float ProjectileLifetime = 3f;
 
+        // [2026-11-14 추가] DEC-064 2단계 (개발자 지시): 가드 가능 여부를 패링과 분리 (금군 돌진 = 패링 가능·가드 불가).
+        // 기존 "패링 불가 = 가드 불가"(DEC-060 ②)인 공격은 데이터에서 둘 다 끈다.
+        [Tooltip("가드로 막을 수 있는지. 패링 가능 여부(bParryable)와 별개.")]
+        public bool bGuardable = true;
+        [Tooltip("가드로 막았을 때 깎이는 기력. 0이면 기존 식(막은 피해 × 플레이어 GuardStaminaPerDamage).")]
+        public float StaminaDamage = 0f;
+        [Tooltip("타수. 타마다 판정 창(Active)을 따로 열고 따로 패링·가드한다. 피해·기력 피해는 타당 값, 넉백은 마지막 타만.")]
+        public int HitCount = 1;
+        [Tooltip("다단 공격에서 한 타의 판정이 끝나고 다음 타 판정이 시작될 때까지(초).")]
+        public float HitInterval = 0.4f;
+        [Tooltip("판정 구간(Active × 타수 + 간격) 동안 정면으로 달려드는 최대 거리(m). 타겟 앞·벽에서 멈춘다. 0 = 제자리.")]
+        public float LungeDistance = 0f;
+
         public bool bIsRanged => ProjectilePrefab != null;
-        public float TotalDuration => Windup + Active + Recovery;
+        public int Hits => HitCount < 1 ? 1 : HitCount;
+        /// <summary>준비 동작이 끝난 뒤 첫 판정 시작부터 마지막 판정 끝까지.</summary>
+        public float StrikeDuration => Hits * Active + (Hits - 1) * HitInterval;
+        public float TotalDuration => Windup + StrikeDuration + Recovery;
     }
 
     /// <summary>적(훈련용 미니보스) 전투 수치. 전부 [임시]. Phase C에서 ScriptableObject로 옮긴다.</summary>
@@ -55,6 +80,18 @@ namespace ProjectEXO.Combat.Data
         /// <summary>[2026-10-31 추가] 그로기 시간·상태 배율은 여기로 옮겼다 (이전 GroggyDuration/StateMultiplier* 필드 제거).</summary>
         public FCoopRuleConfig Rules = new FCoopRuleConfig();
 
+        // [2026-11-14 추가] 일반몹(금군) 행동 규칙 (잡몹 기획안 4장). 켜면 MobRules가 행동을 정한다. 보스는 끈다.
+        [Header("일반몹 행동 — Combat.Core MobRules")]
+        public bool bUsesMobRules = false;
+        public FMobRuleConfig Mob = new FMobRuleConfig();
+        // [2026-11-14 추가] DEC-064 3단계: 시야 가림 검사·경로 탐색 (UnityEngine 타입이라 Core의 FMobRuleConfig가 아니라 여기 둔다)
+        [Tooltip("감지 가림 검사에서 시야를 막는 레이어. 눈높이끼리 직선을 그어 이 레이어에 먼저 닿으면 못 본 것으로 한다.")]
+        public LayerMask SightBlockerMask = ~0;
+        [Tooltip("가림 검사에 쓰는 눈높이(m, 몹·플레이어 공통).")]
+        public float EyeHeight = 1.6f;
+        [Tooltip("NavMesh 경로를 다시 구하는 주기(초). NavMesh가 없으면 직선 이동.")]
+        public float PathRefreshSeconds = 0.3f;
+
         [Header("이동 [임시]")]
         public float MoveSpeed = 2.5f;
         public float RotationSpeedDegrees = 360f;
@@ -68,7 +105,9 @@ namespace ProjectEXO.Combat.Data
 
         [Header("공격 [임시]")]
         public float AttackCooldown = 2.0f;
-        public float ParriedStaggerDuration = 1.2f;
+        // [2026-11-14 변경] DEC-064 ⑧ (개발자 지시): 패링 경직은 없애지 않고 기본 0초로 둔다. 0이면 패링당해도 공격을 끊지 않고 이어 간다.
+        [Tooltip("근접 공격을 패링당했을 때 공격이 끊기고 멈추는 시간(초). 0 = 경직 없음(막힌 타만 무효, 공격 계속).")]
+        public float ParriedStaggerDuration = 0f;
         // [2026-11-14 추가] 개발자 지시 "잡기 예고 — 임시로 빌보드 이미지": 패링·가드 불가 공격(bParryable=false)의 준비 동작 동안 적 머리 위에 띄운다.
         // 정식 연출이 정해지면 이미지만 바꾸거나 이 데이터를 교체한다. 비우면 예고 없음.
         [Header("가드 불가 예고 [임시] — 빌보드 이미지")]
@@ -84,7 +123,7 @@ namespace ProjectEXO.Combat.Data
         public FEnemyAttackDefinition[] Attacks =
         {
             new FEnemyAttackDefinition { Name = "Slash", AnimatorTrigger = "Attack0", bParryable = true, Windup = 0.8f, Active = 0.25f, Recovery = 0.8f, Damage = 20f, Range = 2.2f },
-            new FEnemyAttackDefinition { Name = "Grab", AnimatorTrigger = "Attack1", bParryable = false, Windup = 1.1f, Active = 0.3f, Recovery = 1.0f, Damage = 35f, Range = 2.0f },
+            new FEnemyAttackDefinition { Name = "Grab", AnimatorTrigger = "Attack1", bParryable = false, bGuardable = false, Windup = 1.1f, Active = 0.3f, Recovery = 1.0f, Damage = 35f, Range = 2.0f },
         };
 
         public FEnemyAttackDefinition GetAttack(int Index)

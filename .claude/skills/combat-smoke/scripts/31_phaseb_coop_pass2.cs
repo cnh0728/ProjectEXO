@@ -6,7 +6,7 @@ var Nm = Unity.Netcode.NetworkManager.Singleton;
 ProjectEXO.Networking.NetworkPlayer Host = null, Guest = null;
 foreach (var Kv in Nm.ConnectedClients) { var Np = Kv.Value.PlayerObject.GetComponent<ProjectEXO.Networking.NetworkPlayer>(); if (Kv.Key == 0) Host = Np; else Guest = Np; }
 if (Guest == null) return "guest not connected";
-var Enemy = UnityEngine.Object.FindFirstObjectByType<ProjectEXO.Networking.NetworkEnemy>();
+var Enemy = UnityEngine.GameObject.Find("PF_Enemy").GetComponent<ProjectEXO.Networking.NetworkEnemy>(); // [2026-11-14 변경] 씬에 금군(PF_Enemy_Mob01)이 추가돼 훈련 보스를 이름으로 고른다
 var Combat = Host.CombatController;
 var Brain = Enemy.GetComponent<ProjectEXO.Gameplay.EnemyBrain>();
 Host.EquippedSlot.Value = 0;

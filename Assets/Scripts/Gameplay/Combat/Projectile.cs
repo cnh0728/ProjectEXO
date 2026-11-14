@@ -49,6 +49,8 @@ namespace ProjectEXO.Gameplay
         private bool bStrikeParryable;
         private float StrikeKnockback;
         private float StrikeDamage;
+        private bool bStrikeGuardable; // [2026-11-14 추가] DEC-064
+        private float StrikeStaminaDamage;
 
         public event Action<Projectile, FProjectileHit> Hit;
 
@@ -77,12 +79,14 @@ namespace ProjectEXO.Gameplay
         /// [2026-11-13 추가] 적 투사체: 맞힌 피격 영역에 <see cref="Hurtbox.NotifyStruck"/>을 보낸다 (<see cref="WeaponTrace"/>와 같은 판정 경로).
         /// <see cref="Launch"/> 뒤에 부른다. 플레이어 화살은 부르지 않는다 (발사자가 적중을 보고하는 경로).
         /// </summary>
-        public void ConfigureStrike(bool bParryable, float Knockback, float Damage)
+        public void ConfigureStrike(bool bParryable, float Knockback, float Damage, bool bGuardable, float StaminaDamage)
         {
             bStrikesHurtbox = true;
             bStrikeParryable = bParryable;
             StrikeKnockback = Knockback;
             StrikeDamage = Damage;
+            bStrikeGuardable = bGuardable;
+            StrikeStaminaDamage = StaminaDamage;
         }
 
         private void Update()
@@ -144,7 +148,7 @@ namespace ProjectEXO.Gameplay
                         Hit?.Invoke(this, Result);
                         if (bStrikesHurtbox)
                         {
-                            FTraceHit Strike = new FTraceHit(InstanceId, Team, OwnerRoot, Struck, Point, bStrikeParryable, StrikeKnockback, StrikeDamage);
+                            FTraceHit Strike = new FTraceHit(InstanceId, Team, OwnerRoot, Struck, Point, bStrikeParryable, StrikeKnockback, StrikeDamage, bStrikeGuardable, StrikeStaminaDamage);
                             Struck.NotifyStruck(Strike);
                         }
                     }

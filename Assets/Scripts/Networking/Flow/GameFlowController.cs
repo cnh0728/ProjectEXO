@@ -399,7 +399,21 @@ namespace ProjectEXO.Networking.Flow
             // [2026-11-08 변경] 네트워크가 끝나면(호스트 전송 실패·참가자 끊김·상대가 방을 닫음) 메인으로.
             // 호스트·참가자 모두 NGO Shutdown 시 이 콜백이 오므로 "내 클라이언트 Disconnected" 이벤트 대신 이 하나로 처리한다.
             // 우리가 시작한 나가기(bReturning)는 이미 메인으로 가는 중이라 건너뛴다.
-            if (!bReturning && StateValue != EGameFlowState.MainMenu)
+            if (bReturning || StateValue == EGameFlowState.MainMenu || StateValue == EGameFlowState.Disconnected)
+            {
+                return;
+            }
+
+            // [2026-11-14 변경] DEC-064 ② (개발자 지시): 호스트가 끊기면 방은 끝난다(AI·타이머를 이어받지 않는다).
+            // 게임 중이던 참가자는 곧바로 메인으로 보내지 않고 알림 화면을 먼저 보여 주고, "메인으로" 버튼(ReturnToMainMenu)으로 나간다.
+            // 엔딩 화면을 보던 중이면 그 화면을 유지한다. 로비의 참가자·호스트 자신(전송 실패)은 이전처럼 메인으로.
+            if (!bWasHost && (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading))
+            {
+                HideLoading();
+                View.SetEndingMessage("호스트와의 연결이 끊어졌습니다.\n메인 화면으로 돌아갑니다.");
+                SetState(EGameFlowState.Disconnected);
+            }
+            else if (StateValue != EGameFlowState.Ending)
             {
                 ReturnToMainMenu("연결이 끊어졌습니다.");
             }
@@ -491,6 +505,7 @@ namespace ProjectEXO.Networking.Flow
             if (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading)
             {
                 HideLoading();
+                View.SetEndingMessage(null); // [2026-11-14 추가] 끊김 알림 문구가 남아 있지 않게 원래 엔딩 문구로
                 SetState(EGameFlowState.Ending);
             }
         }

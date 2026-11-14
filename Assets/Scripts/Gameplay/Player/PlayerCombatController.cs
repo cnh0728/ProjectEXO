@@ -893,7 +893,7 @@ namespace ProjectEXO.Gameplay
             Vector3 ToAttacker = AttackerPosition - transform.position;
             Vector3 Forward = transform.forward;
             bool bFromParryArc = ParryRules.IsInParryArc(Forward.x, Forward.z, ToAttacker.x, ToAttacker.z, Config.ParryFrontArcDegrees);
-            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, bFromParryArc, Time, out bool bPrecise);
+            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Hit.bGuardable, bFromParryArc, Time, out bool bPrecise); // [2026-11-14 변경] DEC-064: 가드 가능 여부 분리
             float GuardStamina = Stamina;
 
             switch (Result)
@@ -924,7 +924,7 @@ namespace ProjectEXO.Gameplay
         private void ApplyGuardedHit(float Time, Vector3 AttackerPosition, in FTraceHit Hit)
         {
             FPlayerCombatConfig Cfg = Config;
-            float Overflow = ParryRules.ResolveGuard(Hit.Damage, Stamina, Cfg.GuardStaminaPerDamage, out float StaminaCost);
+            float Overflow = ParryRules.ResolveGuard(Hit.Damage, Hit.StaminaDamage, Stamina, Cfg.GuardStaminaPerDamage, out float StaminaCost); // [2026-11-14 변경] DEC-064: 공격별 기력 피해
             Stamina = Mathf.Max(0f, Stamina - StaminaCost);
             LastStaminaSpendTime = Time;
 
@@ -945,7 +945,7 @@ namespace ProjectEXO.Gameplay
         /// 내 화면 기준 판정 (Combat_Player.md §3, §11-10). 패링 불가 공격에 패링 중이면 그대로 맞는다.
         /// [2026-10-31 변경] 판정 규칙 자체는 Combat.Core의 <see cref="ParryRules"/>가 담당하고, 여기서는 창(시간) 안인지만 계산한다 (Phase B).
         /// </summary>
-        private EIncomingAttackResult JudgeIncoming(bool bParryable, bool bFromParryArc, float Time, out bool bPreciseDodge)
+        private EIncomingAttackResult JudgeIncoming(bool bParryable, bool bGuardable, bool bFromParryArc, float Time, out bool bPreciseDodge)
         {
             float Elapsed = Time - StateStartTime;
             bool bDodgeInvulnerable = State == EPlayerActionState.Dodge && Elapsed >= Config.DodgeInvulnerableStart && Elapsed <= Config.DodgeInvulnerableEnd;
@@ -954,7 +954,7 @@ namespace ProjectEXO.Gameplay
 
             // [2026-11-06 변경] DEC-047: 전방 범위 밖 공격은 패링 창이어도 맞는다
             // [2026-11-13 변경] 가드 중이면 패링 창 밖이어도 같은 범위의 패링 가능 공격은 막는다
-            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bDodgeInvulnerable, bParryWindow, bGuarding, bFromParryArc);
+            EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bGuardable, bDodgeInvulnerable, bParryWindow, bGuarding, bFromParryArc);
             bPreciseDodge = Result == EIncomingAttackResult.Dodged && Elapsed <= Config.PreciseDodgeWindow;
             return Result;
         }
