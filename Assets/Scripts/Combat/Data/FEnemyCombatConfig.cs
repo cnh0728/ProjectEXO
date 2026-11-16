@@ -7,8 +7,18 @@ namespace ProjectEXO.Combat.Data
 {
     /// <summary>적 공격 한 종류 (Combat_Player.md §11-9: 패링 가능 여부와 인스턴스 ID를 둔다). 수치는 [임시].</summary>
     [Serializable]
-    public sealed class FEnemyAttackDefinition : IMobAttackOption // [2026-11-14 변경] 일반몹 공격 선택(MobRules.SelectAttack)이 거리·가중치를 읽는다
+    // [2026-11-14 변경] 일반몹 공격 선택(MobRules.SelectAttack)이 거리·가중치를 읽는다
+    // [2026-11-16 변경] DEC-066 5-A단계: 보스 공격 선택(BossRules)도 같은 값을 읽는다 — IBossAttackOption은 IMobAttackOption을 잇는다
+    public sealed class FEnemyAttackDefinition : IBossAttackOption
     {
+        // [2026-11-16 추가] DEC-066: 보스 공격 선택 조건 (몬스터 기획안 5-3). 보스 규칙(bUsesBossRules)을 쓰는 적만 읽는다.
+        [Tooltip("전투 첫 공격 후보에서 뺀다 (미니보스 1 돌진 계열).")]
+        public bool bExcludedFromFirstAttack = false;
+        [Tooltip("이 페이즈부터 후보가 된다. 0 = 처음부터, 1 = 두 번째 페이즈부터.")]
+        public int MinPhase = 0;
+        bool IBossAttackOption.bExcludedFromFirstAttack => bExcludedFromFirstAttack;
+        int IBossAttackOption.MinPhase => MinPhase;
+
         // [2026-11-14 추가] 일반몹 공격 선택 (잡몹 기획안 4-3): MinRange ≤ 타겟 거리 ≤ Range인 공격 중 Weight 가중치 랜덤. 보스(순환 선택)는 쓰지 않는다.
         [Tooltip("이 거리보다 가까우면 후보에서 뺀다(m). 돌진 계열 4.")]
         public float MinRange = 0f;
@@ -92,7 +102,14 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("NavMesh 경로를 다시 구하는 주기(초). NavMesh가 없으면 직선 이동.")]
         public float PathRefreshSeconds = 0.3f;
 
+        // [2026-11-16 추가] DEC-066 5-A단계: 보스 행동 규칙 (몬스터 기획안 3장·5장). 켜면 BossRules가 공격 선택·타겟·페이즈를 정한다.
+        // 꺼져 있으면 기존 순환 공격 방식(훈련 보스) 그대로. bUsesMobRules와 함께 켜지 않는다.
+        [Header("보스 행동 — Combat.Core BossRules")]
+        public bool bUsesBossRules = false;
+        public FBossRuleConfig Boss = new FBossRuleConfig();
+
         [Header("이동 [임시]")]
+        [Tooltip("기본 이동 속도(m/s). 보스 규칙을 쓰는 적은 추적 속도 — 타겟이 Boss.WalkWithinRange 안이면 Boss.WalkSpeed로 걷는다.")]
         public float MoveSpeed = 2.5f;
         public float RotationSpeedDegrees = 360f;
         public float AggroRange = 15f;
@@ -102,6 +119,9 @@ namespace ProjectEXO.Combat.Data
         [Header("피격 넉백 [임시] — DEC-051")]
         [Tooltip("플레이어 공격에 맞아 밀려나는 데 걸리는 시간(초). 거리는 공격 쪽 데이터가 정한다. 그로기 중에도 밀린다.")]
         public float KnockbackDuration = 0.2f;
+        // [2026-11-16 추가] DEC-066 (개발자 승인): 넉백을 적마다 끈다. 기본은 밀림(DEC-051 그대로). 미니보스 1은 끔 — 밀리면 꽃자리 타겟·거리 구간이 흔들린다
+        [Tooltip("켜면 플레이어 공격에 밀려나지 않는다.")]
+        public bool bKnockbackImmune = false;
 
         [Header("공격 [임시]")]
         public float AttackCooldown = 2.0f;

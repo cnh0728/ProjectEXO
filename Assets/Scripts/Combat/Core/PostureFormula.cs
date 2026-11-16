@@ -19,5 +19,17 @@ namespace ProjectEXO.Combat.Core
             if (bCompleterUsedPrimarySkill) Factor += PrimarySkillBonusPerPlayer;
             return BaseAmount * (Factor < 0f ? 0f : Factor);
         }
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-067: 보스별 태세 감소 표 (몬스터 기획안 3-3, 플레이어 스테이터스 기획안 3-7).
+        /// 연계에 주스킬을 쓴 인원(시작자·완성자 중 0·1·2명)에 해당하는 값을 그대로 돌려준다. 음수는 0.
+        /// </summary>
+        public static float ComputePostureDamageFromTable(bool bInitiatorUsedPrimarySkill, bool bCompleterUsedPrimarySkill, float NoPrimary, float OnePrimary, float TwoPrimary)
+        {
+            float Amount = bInitiatorUsedPrimarySkill && bCompleterUsedPrimarySkill ? TwoPrimary
+                : bInitiatorUsedPrimarySkill || bCompleterUsedPrimarySkill ? OnePrimary
+                : NoPrimary;
+            return Amount < 0f ? 0f : Amount;
+        }
     }
 }

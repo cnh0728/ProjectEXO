@@ -495,8 +495,17 @@ namespace ProjectEXO.Gameplay
         }
 
         /// <summary>[2026-10-30 변경] 공통 액션 실행기 진입. 무기 전략·반격·회피공격이 모두 <see cref="FActionSpec"/>으로 들어온다.</summary>
+        // [2026-11-16 추가] DEC-068 (개발자 지시, 기획자 확인): 일반공격 연계 조건 = 한 콤보의 1·2·3타를 같은 대상에게 모두 적중 (11/12 회의)
+        private readonly LightComboHitTracker LightComboHits = new LightComboHitTracker();
+
         private void BeginAction(in FActionSpec Spec, float Time)
         {
+            // [2026-11-16 추가] DEC-068: 새 콤보(1타)나 일반공격이 아닌 행동이 시작되면 이전 콤보의 적중 기록을 지운다
+            if (Spec.Skill != EPlayerSkill.LightAttack || Spec.ComboIndex <= 1)
+            {
+                LightComboHits.BeginCombo();
+            }
+
             CurrentAction = Spec;
             bWindowOpened = false;
             bWindowClosed = false;
@@ -864,7 +873,17 @@ namespace ProjectEXO.Gameplay
             }
 
             bool bEmpowered = EmpoweredInstanceId != 0 && Hit.AttackInstanceId == EmpoweredInstanceId; // [2026-11-13 추가] 패링 강화
-            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, CurrentAction.bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point, bEmpowered));
+
+            // [2026-11-16 변경] DEC-068: 일반공격은 마지막 타만으로는 연계 조건이 아니다 — 같은 대상에게 1타부터 이 타까지 빠짐없이 맞아야 한다.
+            // 마지막 타 여부(CurrentAction.bMarkCondition)는 그대로 무기 전략이 정하고, 여기서는 "앞 타가 모두 맞았는가"만 더한다.
+            bool bMarkCondition = CurrentAction.bMarkCondition;
+            if (CurrentAction.Skill == EPlayerSkill.LightAttack && Hit.Target != null)
+            {
+                bool bLandedEveryHit = LightComboHits.RegisterHit(Hit.Target.GetInstanceID(), CurrentAction.ComboIndex);
+                bMarkCondition = bMarkCondition && bLandedEveryHit;
+            }
+
+            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point, bEmpowered));
         }
 
         private void OnProjectileHit(Projectile Source, FProjectileHit Hit)

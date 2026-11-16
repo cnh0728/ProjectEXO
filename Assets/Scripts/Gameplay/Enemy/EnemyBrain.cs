@@ -271,7 +271,20 @@ namespace ProjectEXO.Gameplay
             PlanarSpeed = 0f;
 
             bool bCanAct = State == EEnemyState.Normal && Time >= StunnedUntil && (Playback == null || !Playback.bIsPlaying);
-            if (Config.bUsesMobRules)
+            if (Config.bUsesBossRules)
+            {
+                // [2026-11-16 추가] DEC-066 5-A단계: 보스 규칙을 쓰는 적은 BossRules가 공격을 고른다. 그로기·사망·경직 중에는 판단하지 않는다
+                if (State == EEnemyState.Normal && Time >= StunnedUntil)
+                {
+                    Motion = TickBoss(Time, DeltaTime, Target);
+                    // [2026-11-16 추가] 6-A단계: 보스는 전투 구역 밖으로 나가지 않는다 (기획안 3-2 "보스는 전투 이탈 없음"). 구역이 없으면 제한 없음
+                    if (Arena != null)
+                    {
+                        Motion = Arena.ClampMotion(transform.position, Motion);
+                    }
+                }
+            }
+            else if (Config.bUsesMobRules)
             {
                 // [2026-11-14 추가] DEC-064 2단계: 일반몹은 MobRules가 행동을 정한다. 패링 경직(StunnedUntil > 0초 데이터)은 그동안 판단을 멈춘다
                 if (State != EEnemyState.Dead && Time >= StunnedUntil)
@@ -395,6 +408,95 @@ namespace ProjectEXO.Gameplay
                 AttackRequested?.Invoke(Decision.AttackIndex);
             }
 
+            return Vector3.zero;
+        }
+
+        // [2026-11-16 추가] DEC-066 5-A단계: 보스 행동 상태 (호스트). Config.bUsesBossRules가 켜진 적만 쓴다.
+        public BossRuleState Boss { get; } = new BossRuleState();
+
+        /// <summary>전투 시작·전멸 재도전: 첫 공격 규칙·타겟·페이즈를 처음으로 되돌린다. 그로기 종료(<see cref="SetState"/> Normal)에서는 부르지 않는다.</summary>
+        public void ResetBoss() => Boss.Reset();
+
+        // [2026-11-16 추가] DEC-066 6-A단계: 전투 구역 (씬 배치 데이터). 전투 시작 판정(호스트)과 보스 이동 제한에 쓴다. 비우면 구역 제한 없음.
+        [Tooltip("보스 전투 구역 (씬의 BossArena). 전투 전 대기를 쓰는 보스는 반드시 연결한다.")]
+        [SerializeField] private BossArena Arena;
+        public BossArena BossArena => Arena;
+
+        // [2026-11-16 추가] DEC-066 5-B단계: 페이즈 전환. HP는 호스트(Networking)가 소유하므로 비율만 받아 쓴다
+        /// <summary>현재 HP ÷ 최대 HP. 호출자(호스트)가 매 틱 <see cref="Tick"/> 전에 넣는다.</summary>
+        public float BossHealthRatio { get; set; } = 1f;
+        /// <summary>페이즈 전환 연출의 시작·종료. 호출자가 상태 동기화·연출을 맡는다.</summary>
+        public event Action<EBossPhaseEvent> BossPhaseChanged;
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-066 5-A단계: 보스 한 틱 (몬스터 기획안 5-3 N06·N10·N11·N13). 타겟은 호출자(호스트)가 <see cref="BossRules.SelectTarget"/>으로 골라 넘긴다.
+        /// 공격 중에는 방향을 바꾸지 않고 끝까지 수행한다. 공격하지 않는 틱은 타겟에게 이동한다 — 멀면 추적 속도, 가까우면 걷기.
+        /// </summary>
+        private Vector3 TickBoss(float Time, float DeltaTime, Transform Target)
+        {
+            FEnemyCombatConfig Cfg = Config;
+            // [2026-11-16 추가] 6-A단계: 전투 전 대기 (N01) — 전투가 시작되기 전에는 제자리에서 아무것도 하지 않는다
+            if (BossRules.IsWaitingForEngage(Boss, Cfg.Boss))
+            {
+                return Vector3.zero;
+            }
+
+            bool bAttackPlaying = Playback != null && Playback.bIsPlaying;
+            float Distance = PlanarDistance(Target, out Vector3 ToTarget);
+
+            // [2026-11-16 추가] 5-B단계: 페이즈 전환 (N04). 진행 중인 공격을 마친 뒤 시작한다. 그로기 중에는 이 함수가 돌지 않으므로 그로기가 끝난 뒤가 된다
+            EBossPhaseEvent PhaseEvent = BossRules.TickPhase(Boss, Cfg.Boss, BossHealthRatio, bAttackPlaying, false, Time);
+            if (PhaseEvent != EBossPhaseEvent.None)
+            {
+                BossPhaseChanged?.Invoke(PhaseEvent);
+            }
+
+            // 타겟이 없어도 매 틱 부른다 — 공격이 끝난 순간(공격 사이 간격·행동 수)을 놓치지 않게. 타겟이 없으면 거리가 최대라 후보가 없다
+            int AttackIndex = BossRules.TickAttack(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, Time);
+            // [2026-11-16 추가] 5-B단계: 진입 돌진 (N12). 거리 추적 때문에 매 틱 부르고, 위에서 이미 공격을 골랐으면 고르지 않게 한다
+            int EntryIndex = BossRules.TickEntryLunge(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying || AttackIndex >= 0, UnityEngine.Random.value, UnityEngine.Random.value);
+            if (AttackIndex < 0)
+            {
+                AttackIndex = EntryIndex;
+            }
+
+            if (bAttackPlaying)
+            {
+                return LungeMotion(Distance, DeltaTime);
+            }
+
+            if (Boss.bPhaseTransitioning || Target == null || Distance < 0.01f)
+            {
+                return Vector3.zero; // 전환 연출 중에는 제자리
+            }
+
+            if (AttackIndex >= 0)
+            {
+                AttackRequested?.Invoke(AttackIndex);
+                return Vector3.zero;
+            }
+
+            // [2026-11-16 추가] 5-B단계: 전환 후 첫 공격(N07)의 사거리보다 가까우면 타겟을 본 채 뒤로 물러난다. 멀면 아래의 일반 접근이 맞춘다
+            if (Boss.bPhaseFirstAttackPending)
+            {
+                int FixedIndex = BossRules.GetPhaseFirstAttackIndex(Boss, Cfg.Boss, Cfg.Attacks);
+                if (FixedIndex >= 0 && Distance < Cfg.Attacks[FixedIndex].MinRange)
+                {
+                    Vector3 Away = -ToTarget / Distance;
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(-Away, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
+                    PlanarSpeed = Cfg.Boss.WalkSpeed;
+                    return Away * Cfg.Boss.WalkSpeed * DeltaTime;
+                }
+            }
+
+            // N13: 공격 사이 간격 동안 타겟에게 이동. 멈출 거리 안이면 타겟만 바라본다
+            if (Distance > Cfg.StopDistance)
+            {
+                float Speed = Distance > Cfg.Boss.WalkWithinRange ? Cfg.MoveSpeed : Cfg.Boss.WalkSpeed;
+                return MoveAlong(SteerDirection(Target.position, Time), Speed, DeltaTime);
+            }
+
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ToTarget / Distance, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
             return Vector3.zero;
         }
 

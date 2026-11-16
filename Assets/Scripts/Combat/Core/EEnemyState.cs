@@ -13,6 +13,13 @@ namespace ProjectEXO.Combat.Core
         Alert = 4,
         Bowing = 5,
         Guard = 6,
-        Stunned = 7
+        Stunned = 7,
+
+        // [2026-11-16 추가] DEC-066 5-B단계 (개발자 승인): 보스 페이즈 전환 연출 중 (무적, 행동 없음). 표시·동기화용이며 전이는 BossRules.TickPhase가 정한다.
+        // 기존 값(0~7)은 그대로다.
+        PhaseChange = 8,
+
+        // [2026-11-16 추가] DEC-066 6-A단계 (개발자 승인): 보스 전투 전 대기 (기획안 5-3 N01 — 전투 구역에 첫 플레이어가 들어오기 전). 행동 없음·피해 없음.
+        PreFight = 9
     }
 }

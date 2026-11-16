@@ -69,7 +69,7 @@
 | DEC-048 | 2026-11-07 | 활 당기는 손 IK (시위를 잡고 당기기)·클립 자세 완료 비율·클립 날개 굽힘 무시 | [캐릭터·애니메이션·연출](Decisions/CharacterAnimation.md) | 애니메이션 세트 데이터 | approved (개발자 플랜 승인), Play NOT RUN |
 | DEC-049 | 2026-11-07 | 레벨 = 시스템 씬 + 아트 씬 Additive (각 피어 로컬 로드, NGO 클라이언트 동기화 Additive, 아트 씬 활성, 아트 카메라 런타임 끔, 에디터 자동 열기) | [네트워크·세션](Decisions/Network.md) | 프로젝트(씬 구성·빌드 설정), 아트(LV_ART_* 씬) | approved (개발자 선택 4문항), Play NOT RUN |
 | DEC-050 | 2026-11-07 | 사주 스탯 기여: 명식 생성·스킬 5종 배율 규칙 + DA_SajuStat(산출 채널 목록), 전투 미연결 | [전투](Decisions/Combat.md) | 네트워크·저장(연결 시 명식 8바이트) | approved, 미연결 (EditMode PASS) |
-| DEC-051 | 2026-11-07 | 모든 공격에 넉백·그로기 축적량 데이터(`FHitImpact`), 단독 적중도 그로기 게이지(태세) 축적, 적 공격 넉백(플레이어), 그로기 애니메이션 Any State 전이, 점프 기력 소모 | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(AC_Enemy 전이), 네트워크(호스트 넉백 적용) | approved (구현), EditMode 230/230 PASS, Play NOT RUN. 구현 선택 ②③④ 확인 대기 |
+| DEC-051 | 2026-11-07 | 모든 공격에 넉백·그로기 축적량 데이터(`FHitImpact`), 단독 적중도 그로기 게이지(태세) 축적, 적 공격 넉백(플레이어), 그로기 애니메이션 Any State 전이, 점프 기력 소모 | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(AC_Enemy 전이), 네트워크(호스트 넉백 적용) | approved (구현), EditMode 230/230 PASS, Play NOT RUN. 구현 선택 ②③④ 확인 대기. 단독 적중 축적은 DEC-067로 적마다 끌 수 있게 일부 대체 |
 | DEC-052 | 2026-11-08 | 인벤토리 UI 섹션 재구성 (탭·엽전 제거, 물약/장비/획득 아이템, P1·P2, 우리 사주 탭) | [아이템·인벤토리](Decisions/Inventory.md) | UI·HUD | approved (구현됨, Play 1인 PASS, 2인 NOT RUN; 장비 점유는 DEC-053) |
 | DEC-053 | 2026-11-08 | 장비 점유 — `bExclusiveEquip` 장비만 한 번에 한 명 (DEC-023 ① 일부 변경) | [아이템·인벤토리](Decisions/Inventory.md) | 전투, 네트워크·세션 | DEC-054로 대체 (배타 플래그 폐기) |
 | DEC-054 | 2026-11-08 | 장비 점유 = 수량 기준(장비 2개, 두 명이 하나씩) + 인벤토리 설명 문구 제거 | [아이템·인벤토리](Decisions/Inventory.md) | 전투, 네트워크·세션, UI·HUD | approved (구현됨, 2인 Play 잠금·되돌림 PASS 2026-11-09; 사망 중 점유 미정) |
@@ -84,6 +84,9 @@
 | DEC-063 | 2026-11-14 | 가드 불가 공격(잡기) 예고: 준비 동작 동안 적 머리 위 임시 빌보드 이미지 (데이터 교체 가능) | [전투](Decisions/Combat.md) | 캐릭터·애니메이션(PF_Enemy 컴포넌트) | approved (구현, EditMode 349/349 PASS, Play NOT RUN) |
 | DEC-064 | 2026-11-14 | 일반몹 금군(Mob01): 기획안 대비 변경(타겟·가드 브레이크·백어택 즉사·패링 경직 0초(데이터)·가드 가능 분리 등) + 규칙 코어 `MobRules` | [전투](Decisions/Combat.md) | 네트워크(EEnemyState 값 추가·호스트 끊김), 캐릭터·애니메이션(임시 에셋) | approved, 1~5단계 구현 (컴파일 Error 0, EditMode 378/378 PASS, 1인 Play PASS 2026-11-14), 금군 프리팹 `PF_Enemy_Mob01` 추가, 정식 레벨 배치 17마리·NavMesh, 정식 레벨 Play·2인 NOT RUN |
 | DEC-065 | 2026-11-14 | 씬 구성: LV_DEV = 개발용 부트스트랩 + LV_Game Additive (LV_Game 단일 출처, 아트 씬 호출 1곳, 1인 허용은 부트스트랩이 런타임에 켬, 빌더의 LV_Game 재생성 삭제) | [네트워크·세션](Decisions/Network.md) | 프로젝트(씬 구성), 전투(금군 배치) | approved (구현, EditMode 379/379 PASS, Play 1인 PASS·2인(MPPM) 접속·동기화 PASS 2026-11-14 — 클론은 로그로 간접 확인, LV_Game 카메라 피격 연출 복원 후 Play NOT RUN) |
+| DEC-066 | 2026-11-16 | 미니보스 1(꽃자리 여령): 보스 규칙 코어 `BossRules`(공통 규칙은 코어·데이터에), 0~8단계 분할 진행, 공격 선택·타겟 규칙(주기 전환 횟수 임시 3)·페이즈 전환, 넉백을 적마다 끔(미니보스 1 끔, DEC-051 일부 대체), `EEnemyState` 페이즈 전환 값 8 승인 | [전투](Decisions/Combat.md) | 네트워크(EEnemyState 값), 캐릭터·애니메이션(임시 휴머노이드 프리팹) | approved, 1·2·4·5-A·5-B단계 구현 (컴파일 Error 0, EditMode 460/460 PASS 2026-11-16, `EEnemyState.PhaseChange` = 8 추가), `DA_Enemy_MiniBoss01`·`PF_Enemy_MiniBoss01`, 씬 미배치, Play NOT RUN |
+| DEC-067 | 2026-11-16 | 태세: 단독 적중 축적을 적마다 켜고 끔(기본 켬, 미니보스 1은 끔 — DEC-051 일부 대체), 보스별 태세 감소 표(주스킬 0·1·2명, 미니보스 1 = 10·20·50) | [전투](Decisions/Combat.md) | — | approved, 규칙 코어 구현 (컴파일 Error 0, EditMode 421/421 PASS 2026-11-16), 미니보스 1 데이터 적용은 5단계, Play NOT RUN |
+| DEC-068 | 2026-11-16 | 일반공격 연계(표식) 조건: 마지막 타 적중 → 한 콤보의 1·2·3타를 같은 대상에게 모두 적중 (11/12 회의, 기획자 확인). 소유자 쪽 판정 `LightComboHitTracker` | [전투](Decisions/Combat.md) | — | approved (구현, EditMode 478/478 PASS·1인 Play PASS 2026-11-16, 2인 NOT RUN) |
 
 ## 기록 절차
 1. **카테고리 고르기**: 위 표의 범위로 주 카테고리 하나를 정한다. 여러 카테고리에 걸치면 본문은 주 카테고리 파일에만 쓰고, 색인의 "관련 카테고리" 칸에 나머지를 적는다. 맞는 카테고리가 없으면 새 파일을 만들기 전에 개발자에게 묻는다.

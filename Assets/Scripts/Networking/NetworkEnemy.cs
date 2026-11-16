@@ -110,6 +110,8 @@ namespace ProjectEXO.Networking
                 MarkOwner.Value = NoMarkOwner;
                 Brain.AttackRequested += OnAttackRequested;
                 Brain.FullHealRequested += OnFullHealRequested; // [2026-11-14 추가] DEC-064: 일반몹 전투 이탈 회복
+                Brain.BossPhaseChanged += OnBossPhaseChanged; // [2026-11-16 추가] DEC-066 5-B단계: 페이즈 전환 상태 동기화
+                BossSpawnRotation = transform.rotation; // [2026-11-16 추가] 6-A단계: 재도전 때 돌아갈 방향 (위치는 Brain.PatrolStart = 배치 위치)
                 LastBowCycle = Cfg.Mob.BowPeriod > 0f ? (int)(Time.time / Cfg.Mob.BowPeriod) : 0; // 스폰 직후 절하지 않고 다음 회차부터
             }
 
@@ -124,6 +126,72 @@ namespace ProjectEXO.Networking
             {
                 Brain.AttackRequested -= OnAttackRequested;
                 Brain.FullHealRequested -= OnFullHealRequested;
+                Brain.BossPhaseChanged -= OnBossPhaseChanged;
+            }
+        }
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-066 5-B단계: 페이즈 전환 연출의 시작·종료를 상태 값으로 모든 피어에 알린다 (기획안 5-3 페이즈).
+        /// 무적·행동 정지는 <see cref="BossRuleState.bPhaseTransitioning"/>이 기준이고, 이 상태 값은 표시·연출용이다.
+        /// </summary>
+        private void OnBossPhaseChanged(EBossPhaseEvent PhaseEvent)
+        {
+            if (PhaseEvent == EBossPhaseEvent.TransitionStarted)
+            {
+                StateValue.Value = (byte)EEnemyState.PhaseChange;
+            }
+            else if (PhaseEvent == EBossPhaseEvent.TransitionEnded && State == EEnemyState.PhaseChange)
+            {
+                StateValue.Value = (byte)EEnemyState.Normal;
+            }
+        }
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-066 5-B단계: 페이즈 전환 연출 중에는 피해를 받지 않는다 (기획안 5-3 "연출 중 무적").
+        /// [2026-11-16 변경] 6-A단계 (개발자 승인): 전투 전 대기 중에도 피해를 받지 않는다 — 전투 구역 밖에서 미리 깎고 시작하는 것을 막는다 (기획에 없는 규칙).
+        /// </summary>
+        private bool bBossInvulnerable => Config.bUsesBossRules && (Brain.Boss.bPhaseTransitioning || BossRules.IsWaitingForEngage(Brain.Boss, Config.Boss));
+
+        private bool bWarnedMissingArena;
+        private Quaternion BossSpawnRotation = Quaternion.identity;
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-066 6-A단계: 전투 전 대기 한 틱 (호스트, 기획안 5-1·5-3 N01). 상태 값을 <see cref="EEnemyState.PreFight"/>로 두고,
+        /// 살아 있는 플레이어가 전투 구역(<see cref="BossArena"/>)에 들어오면 전투를 시작한다. 두 명이 같은 틱에 들어와도 시작은 1회.
+        /// 구역이 연결되지 않았으면 Error를 한 번 남기고 바로 시작한다 (데이터 누락 시에도 동작은 하게).
+        /// </summary>
+        private void ServerTickBossPreFight(bool bSessionStarted)
+        {
+            if (State != EEnemyState.PreFight)
+            {
+                StateValue.Value = (byte)EEnemyState.PreFight;
+            }
+
+            if (!bSessionStarted)
+            {
+                return;
+            }
+
+            BossArena Arena = Brain.BossArena;
+            bool bEntered = Arena == null;
+            if (Arena == null && !bWarnedMissingArena)
+            {
+                bWarnedMissingArena = true;
+                Debug.LogError($"[NetworkEnemy] {name}: 전투 전 대기를 쓰는 보스인데 EnemyBrain.Arena(전투 구역)가 비어 있어 바로 전투를 시작합니다.", this);
+            }
+
+            if (Arena != null)
+            {
+                CollectAlivePlayers();
+                for (int I = 0; I < PlayerCache.Count && !bEntered; I++)
+                {
+                    bEntered = Arena.Contains(PlayerCache[I].transform.position);
+                }
+            }
+
+            if (bEntered && BossRules.Engage(Brain.Boss))
+            {
+                StateValue.Value = (byte)EEnemyState.Normal;
             }
         }
 
@@ -167,7 +235,17 @@ namespace ProjectEXO.Networking
 
                 NetworkSessionGate Gate = NetworkSessionGate.Instance;
                 bool bCanAct = Gate != null && Gate.bIsStarted;
-                Brain.Tick(Now, Time.deltaTime, bCanAct ? FindNearestAlivePlayer() : null);
+                // [2026-11-16 변경] DEC-066 5-A단계: 보스 규칙을 쓰는 적은 타겟 규칙(무대 타겟 > 등 뒤 피격 > 기본 타겟 + 주기 전환)으로 고른다
+                // [2026-11-16 추가] DEC-066 6-A단계: 전투 전 대기 중인 보스는 전투 구역에 첫 플레이어가 들어올 때까지 기다린다
+                if (Config.bUsesBossRules && BossRules.IsWaitingForEngage(Brain.Boss, Config.Boss))
+                {
+                    ServerTickBossPreFight(bCanAct);
+                }
+
+                Transform Target = !bCanAct ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : FindNearestAlivePlayer();
+                // [2026-11-16 추가] DEC-066 5-B단계: 페이즈 전환 기준이 되는 HP 비율 (HP는 호스트 소유)
+                Brain.BossHealthRatio = Config.MaxHealth > 0f ? Health.Value / Config.MaxHealth : 0f;
+                Brain.Tick(Now, Time.deltaTime, Target);
 
                 // [2026-11-14 추가] DEC-064 2단계: 일반몹 상태(정찰·감지·절·가드·경직·전투)는 MobRules가 정하고 여기서 표시용으로 내보낸다
                 if (Config.bUsesMobRules && State != EEnemyState.Dead && StateValue.Value != (byte)Brain.Mob.State)
@@ -362,6 +440,12 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            // [2026-11-16 추가] DEC-066 5-B단계: 페이즈 전환 연출 중에는 적중을 통째로 무시한다 (피해·넉백·표식·태세 모두 없음, 기존 연계 표시는 유지)
+            if (bBossInvulnerable)
+            {
+                return;
+            }
+
             FPlayerCombatConfig AttackerConfig = Attacker.CombatController.CombatConfig;
             FCoopRuleConfig RuleCfg = Config.Rules;
             EPlayerSkill Skill = (EPlayerSkill)Msg.Skill;
@@ -429,9 +513,16 @@ namespace ProjectEXO.Networking
             // [2026-11-07 추가] DEC-051 (개발자 지시): 모든 공격이 데이터에 적힌 넉백·그로기 축적량을 준다. HP 피해와 별도이며 공격력과 무관하다.
             FHitImpact Impact = ResolveHitImpact(AttackerConfig, Attacker.CurrentWeaponDefinition, Skill, Msg.ComboIndex, bMarkCondition, Msg.ChargePercent);
             LastImpactApplied = Impact;
-            if (Impact.Knockback > 0f)
+            // [2026-11-16 변경] DEC-066 (개발자 승인): 넉백을 끈 적(미니보스 1)은 밀리지 않는다
+            if (Impact.Knockback > 0f && !Config.bKnockbackImmune)
             {
                 Brain.ApplyKnockback(transform.position - Attacker.transform.position, Impact.Knockback, Now);
+            }
+
+            // [2026-11-16 추가] DEC-066 5-A단계: 등 뒤에서 맞으면 다음 공격 타겟 = 때린 플레이어 (기획안 5-3 R03). 그로기 중에는 반응하지 않는다
+            if (Config.bUsesBossRules && State == EEnemyState.Normal)
+            {
+                BossRules.NotifyHit(Brain.Boss, Config.Boss, AttackerId, transform.forward.x, transform.forward.z, ToAttacker.x, ToAttacker.z);
             }
 
             if (Config.bUsesMobRules)
@@ -473,7 +564,8 @@ namespace ProjectEXO.Networking
 
         private void ServerApplyHpDamage(float Damage)
         {
-            if (Damage <= 0f || State == EEnemyState.Dead)
+            // [2026-11-16 변경] DEC-066 5-B단계: 전환 연출 중에는 지속 피해(불씨 틱)도 들어가지 않는다 — 연출 중 HP 0이 될 수 없다
+            if (Damage <= 0f || State == EEnemyState.Dead || bBossInvulnerable)
             {
                 return;
             }
@@ -520,18 +612,22 @@ namespace ProjectEXO.Networking
                 Result = EIncomingAttackResult.Hit;
             }
 
+            // [2026-11-16 추가] DEC-066 5-B단계: 보스 페이즈의 공격력 배율 (미니보스 1 페이즈 2 = ×1.3). 호스트가 HP 피해에 곱한다.
+            // shortcut: 가드로 막았을 때 소유자가 깎는 기력은 배율 전 피해 기준이다 (공격 재생 RPC에 배율을 싣지 않음 — 메시지 형식 변경은 승인 사항)
+            float AttackDamage = Attack.Damage * (Config.bUsesBossRules ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f);
+
             switch (Result)
             {
                 case EIncomingAttackResult.Hit:
                     // [2026-10-31 변경] 피해 무효 규칙은 ParryRules 한 곳에서 (방어력 훅 §11-7)
-                    Victim.ServerApplyDamage(ParryRules.ResolveIncomingDamage(Result, Attack.Damage));
+                    Victim.ServerApplyDamage(ParryRules.ResolveIncomingDamage(Result, AttackDamage));
                     break;
                 case EIncomingAttackResult.Guarded:
                     // [2026-11-13 추가] 가드: 피해자가 보고한 막기 직전 기력과 호스트 공격 데이터로, 기력을 넘은 피해만 HP로 (소유자와 같은 식)
                     FPlayerCombatConfig VictimConfig = Victim.CombatController != null ? Victim.CombatController.CombatConfig : null;
                     if (VictimConfig != null)
                     {
-                        Victim.ServerApplyDamage(ParryRules.ResolveGuard(Attack.Damage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
+                        Victim.ServerApplyDamage(ParryRules.ResolveGuard(AttackDamage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
                     }
                     break;
                 case EIncomingAttackResult.Parried:
@@ -607,6 +703,24 @@ namespace ProjectEXO.Networking
                 }
             }
 
+            // [2026-11-16 추가] DEC-066 6-A단계: 전투 전 대기를 쓰는 보스는 재도전·리셋 때 배치 위치로 돌아가 대기부터 다시 시작한다 (기획안 5-5 "꽃자리 위로 복귀")
+            if (Config.bUsesBossRules && Config.Boss.bWaitsForEngage)
+            {
+                if (Controller != null)
+                {
+                    Controller.enabled = false; // 켜져 있으면 위치 변경을 덮어쓴다. ResetVisualsRpc가 다시 켠다
+                }
+
+                if (TryGetComponent(out NetworkTransform BossNetTransform))
+                {
+                    BossNetTransform.Teleport(Brain.PatrolStart, BossSpawnRotation, transform.localScale);
+                }
+                else
+                {
+                    transform.SetPositionAndRotation(Brain.PatrolStart, BossSpawnRotation);
+                }
+            }
+
             Rules.Reset(Config.MaxPosture, Config.bUsesPosture);
             Embers.Reset();
             if (!Config.bUsesMobRules) // [2026-11-14 변경] 일반몹 재생성이 플레이어의 표식 쿨타임(보스전)을 지우지 않게
@@ -616,6 +730,9 @@ namespace ProjectEXO.Networking
             StateValue.Value = (byte)EEnemyState.Normal;
             MarkOwner.Value = NoMarkOwner;
             Brain.SetState(EEnemyState.Normal);
+            // [2026-11-16 추가] DEC-066 5-A단계: 재도전·리셋은 첫 공격 규칙·타겟·페이즈를 처음으로 (기획안 5-5)
+            Brain.ResetBoss();
+            BossTarget = null;
             ProcessedMeleeHits.Clear();
             ProcessedIncoming.Clear();
             ResetVisualsRpc();
@@ -683,7 +800,56 @@ namespace ProjectEXO.Networking
             RecentAttackOrder.Enqueue(InstanceId);
         }
 
-        private Transform FindNearestAlivePlayer()
+        // [2026-11-16 추가] DEC-066 5-A단계: 보스 타겟 (호스트)
+        private readonly List<FBossTargetCandidate> BossCandidates = new List<FBossTargetCandidate>(2);
+        private NetworkPlayer BossTarget;
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-066 5-A단계: 보스 타겟 선정 (몬스터 기획안 3-3·5-3). 후보는 접속 중이고 살아 있는 플레이어.
+        /// 공격 재생 중에는 다시 고르지 않는다 — 진행 중인 공격은 원래 타겟·방향으로 끝까지 수행한다.
+        /// 우선 영역(꽃자리) 판정은 6단계에서 연결한다 — 지금은 항상 영역 밖으로 넘긴다.
+        /// </summary>
+        private Transform ServerSelectBossTarget()
+        {
+            // [2026-11-16 추가] 6-A단계: 전투 전 대기 중에는 타겟을 고르지 않는다 — 기본 타겟은 "전투 시작 시 가장 가까운 플레이어"(기획안 3-3)라
+            // 대기 중에 미리 정해 두면 안 된다 (Play 2026-11-16: 재도전 직후 대기 상태에서 기본 타겟이 이미 잡혀 있었다)
+            if (BossRules.IsWaitingForEngage(Brain.Boss, Config.Boss))
+            {
+                BossTarget = null;
+                return null;
+            }
+
+            if (Playback.bIsPlaying && BossTarget != null)
+            {
+                return BossTarget.transform;
+            }
+
+            CollectAlivePlayers();
+            BossCandidates.Clear();
+            for (int I = 0; I < PlayerCache.Count; I++)
+            {
+                Vector3 To = PlayerCache[I].transform.position - transform.position;
+                BossCandidates.Add(new FBossTargetCandidate(PlayerCache[I].OwnerClientId, new Vector2(To.x, To.z).magnitude));
+            }
+
+            BossTarget = null;
+            if (BossRules.SelectTarget(Brain.Boss, Config.Boss, BossCandidates, out ulong TargetId))
+            {
+                for (int I = 0; I < PlayerCache.Count; I++)
+                {
+                    if (PlayerCache[I].OwnerClientId == TargetId)
+                    {
+                        BossTarget = PlayerCache[I];
+                        break;
+                    }
+                }
+            }
+
+            return BossTarget != null ? BossTarget.transform : null;
+        }
+
+        /// <summary>접속 중이고 살아 있는 플레이어를 <see cref="PlayerCache"/>에 모은다 (쓰러진·끊긴 플레이어는 타겟 대상이 아니다).</summary>
+        private void CollectAlivePlayers()
         {
             PlayerCache.Clear();
             foreach (KeyValuePair<ulong, NetworkClient> Pair in NetworkManager.ConnectedClients)
@@ -694,6 +860,11 @@ namespace ProjectEXO.Networking
                     PlayerCache.Add(Player);
                 }
             }
+        }
+
+        private Transform FindNearestAlivePlayer()
+        {
+            CollectAlivePlayers(); // [2026-11-16 변경] 보스 타겟 선정과 같이 쓰려고 분리 (동작 동일)
 
             Transform Best = null;
             float BestSqr = float.MaxValue;

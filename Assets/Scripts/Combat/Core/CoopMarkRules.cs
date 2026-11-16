@@ -111,9 +111,11 @@ namespace ProjectEXO.Combat.Core
             {
                 // §4.1-3 협동 완성: 새 표식을 새기지 않고 기존 표식을 제거, 태세 감소. 완성자의 쿨타임은 건드리지 않는다 (§4.4).
                 ulong Initiator = Enemy.MarkOwnerId;
-                float PostureDamage = Enemy.bUsesPosture
-                    ? PostureFormula.ComputePostureDamage(Config.BasePostureDamage, Enemy.bMarkByPrimarySkill, Hit.bPrimarySkill, Config.PrimarySkillPostureBonus)
-                    : 0f;
+                // [2026-11-16 변경] DEC-067: 보스별 태세 감소 표를 켠 적은 주스킬 인원별 값을, 아니면 기존 식을 쓴다
+                float PostureDamage = !Enemy.bUsesPosture ? 0f
+                    : Config.bUsePostureTable
+                        ? PostureFormula.ComputePostureDamageFromTable(Enemy.bMarkByPrimarySkill, Hit.bPrimarySkill, Config.PostureDamageNoPrimary, Config.PostureDamageOnePrimary, Config.PostureDamageTwoPrimary)
+                        : PostureFormula.ComputePostureDamage(Config.BasePostureDamage, Enemy.bMarkByPrimarySkill, Hit.bPrimarySkill, Config.PrimarySkillPostureBonus);
                 Enemy.ClearMark();
 
                 bool bGroggy = false;
@@ -149,7 +151,8 @@ namespace ProjectEXO.Combat.Core
         /// </summary>
         public static bool ApplyGroggyDamage(EnemyRuleState Enemy, float Amount, FCoopRuleConfig Config, float Time)
         {
-            if (Enemy == null || !Enemy.bUsesPosture || Amount <= 0f || Enemy.State != EEnemyState.Normal)
+            // [2026-11-16 변경] DEC-067: 단독 축적을 끈 적(미니보스 1)은 연계 완성으로만 태세가 줄어든다
+            if (Enemy == null || !Enemy.bUsesPosture || !Config.bSoloHitsBuildGroggy || Amount <= 0f || Enemy.State != EEnemyState.Normal)
             {
                 return false;
             }

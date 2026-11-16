@@ -389,6 +389,83 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 037056870012eab469947038f685914a, type: 3}
+--- !u!1001 &280220741
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2065907373911552173, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_Name
+      value: MiniBoss01_Z03
+      objectReference: {fileID: 0}
+    - target: {fileID: 2065907373911552173, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4924854275040811134, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4924854275040811134, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1081350078
+      objectReference: {fileID: 0}
+    - target: {fileID: 4924854275040811134, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 2683666407
+      objectReference: {fileID: 0}
+    - target: {fileID: 7048432420589589498, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: Arena
+      value: 
+      objectReference: {fileID: 1525158217}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -119.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.94
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 114.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
 --- !u!1001 &473749322
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1382,6 +1459,52 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bf92dbe237d1241b3dd6d6a561e26a, type: 3}
+--- !u!1 &1525158216
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1525158218}
+  - component: {fileID: 1525158217}
+  m_Layer: 0
+  m_Name: MiniBoss01_Arena
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1525158217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525158216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58310e1cc8f19c341bf63f1fcfde1fe5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossArena
+  Size: {x: 19.5, y: 5, z: 27}
+  BossEdgeMargin: 0.5
+--- !u!4 &1525158218
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525158216}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -119.9, y: 3.4, z: 114.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1573640490
 GameObject:
   m_ObjectHideFlags: 0
@@ -2771,3 +2894,5 @@ SceneRoots:
   - {fileID: 1929657078}
   - {fileID: 1464962171}
   - {fileID: 1573640492}
+  - {fileID: 280220741}
+  - {fileID: 1525158218}
