@@ -710,6 +710,97 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // ---- [2026-11-16 추가] 6-B단계: 꽃자리(우선 영역)·플레이어 벽·처치 후 리셋 없음 ----
+
+        private static void SetArenaStageAndPlayerMargin(ProjectEXO.Gameplay.BossArena Arena, UnityEngine.Vector2 StageCenter, UnityEngine.Vector2 StageSize, float PlayerMargin)
+        {
+            SerializedObject So = new SerializedObject(Arena);
+            So.FindProperty("StageCenter").vector2Value = StageCenter;
+            So.FindProperty("StageSize").vector2Value = StageSize;
+            So.FindProperty("PlayerEdgeMargin").floatValue = PlayerMargin;
+            So.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [Test]
+        public void BossArena_ContainsStage_UsesOffsetAndSize_AndIsOffWhenSizeZero()
+        {
+            ProjectEXO.Gameplay.BossArena Arena = MakeArena(new UnityEngine.Vector3(10f, 2f, 20f), new UnityEngine.Vector3(8f, 4f, 6f), 0.5f);
+            try
+            {
+                Assert.IsFalse(Arena.bHasStage);
+                Assert.IsFalse(Arena.ContainsStage(new UnityEngine.Vector3(10f, 2f, 20f)), "크기 0 = 우선 영역 없음");
+
+                // 우선 영역: 중심 (11, 20), 크기 2 × 2 → x 10~12, z 19~21
+                SetArenaStageAndPlayerMargin(Arena, new UnityEngine.Vector2(1f, 0f), new UnityEngine.Vector2(2f, 2f), 0.3f);
+                Assert.IsTrue(Arena.ContainsStage(new UnityEngine.Vector3(11f, 2f, 20f)));
+                Assert.IsTrue(Arena.ContainsStage(new UnityEngine.Vector3(12f, 2f, 21f)), "가장자리 포함");
+                Assert.IsFalse(Arena.ContainsStage(new UnityEngine.Vector3(9.9f, 2f, 20f)));
+                Assert.IsFalse(Arena.ContainsStage(new UnityEngine.Vector3(11f, 2f, 21.1f)));
+                Assert.IsFalse(Arena.ContainsStage(new UnityEngine.Vector3(11f, 4.5f, 20f)), "다른 층(높이 밖)");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(Arena.gameObject);
+            }
+        }
+
+        [Test]
+        public void BossArena_ClampPlayerMotion_OnlyWhenLocked_AndOnlyForPlayersInside()
+        {
+            // 구역 x 6~14, z 17~23, 플레이어 여유 0.3 → 잠기면 안쪽 플레이어는 x 6.3~13.7
+            ProjectEXO.Gameplay.BossArena Arena = MakeArena(new UnityEngine.Vector3(10f, 2f, 20f), new UnityEngine.Vector3(8f, 4f, 6f), 0.5f);
+            try
+            {
+                SetArenaStageAndPlayerMargin(Arena, UnityEngine.Vector2.zero, UnityEngine.Vector2.zero, 0.3f);
+                UnityEngine.Vector3 Inside = new UnityEngine.Vector3(13f, 2f, 20f);
+                UnityEngine.Vector3 Out = new UnityEngine.Vector3(2f, -0.1f, 0f);
+
+                Assert.AreEqual(2f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out).x, 0.0001f, "잠기지 않았으면 그대로 (전투 전·처치 후)");
+
+                Arena.SetPlayersLocked(true);
+                Arena.SetPlayersLocked(true); // 두 번 불러도 한 번만 등록
+                UnityEngine.Vector3 Clamped = ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out);
+                Assert.AreEqual(0.7f, Clamped.x, 0.0001f, "13 → 13.7까지만");
+                Assert.AreEqual(-0.1f, Clamped.y, 0.0001f, "높이 이동(중력·점프)은 그대로");
+                Assert.AreEqual(-3f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, new UnityEngine.Vector3(-3f, 0f, 0f)).x, 0.0001f, "구역 안 이동은 그대로");
+
+                // 밖에 있는 플레이어는 막지 않는다 — 들어오기만 가능
+                UnityEngine.Vector3 Entering = ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(new UnityEngine.Vector3(15f, 2f, 20f), new UnityEngine.Vector3(-2f, 0f, 0f));
+                Assert.AreEqual(-2f, Entering.x, 0.0001f);
+
+                // 막 들어와 가장자리 여유 띠(13.7~14)에 있는 플레이어: 안쪽으로 끌어오지 않고, 더 바깥으로만 못 간다
+                UnityEngine.Vector3 Band = new UnityEngine.Vector3(13.9f, 2f, 20f);
+                Assert.AreEqual(0f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Band, UnityEngine.Vector3.zero).x, 0.0001f);
+                Assert.AreEqual(0f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Band, new UnityEngine.Vector3(1f, 0f, 0f)).x, 0.0001f);
+                Assert.AreEqual(-1f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Band, new UnityEngine.Vector3(-1f, 0f, 0f)).x, 0.0001f);
+
+                Arena.SetPlayersLocked(false);
+                Assert.AreEqual(2f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out).x, 0.0001f, "풀리면 다시 자유");
+
+                // 잠긴 채 파괴돼도 잠금이 남지 않는다 (런타임의 OnDisable 해제는 EditMode에서 불리지 않아 Play 체크리스트로 확인)
+                Arena.SetPlayersLocked(true);
+                UnityEngine.Object.DestroyImmediate(Arena.gameObject);
+                Assert.AreEqual(2f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out).x, 0.0001f);
+            }
+            finally
+            {
+                if (Arena != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(Arena.gameObject);
+                }
+            }
+        }
+
+        [Test]
+        public void MiniBoss01Data_LocksPlayersInArena_AndDoesNotRespawnAfterKill()
+        {
+            FBossRuleConfig Boss = MiniBoss01Config().Boss;
+            Assert.IsTrue(Boss.bLocksPlayersInArena, "기획안 5-1: 보이지 않는 벽 (들어오기만 가능)");
+            Assert.IsTrue(Boss.bNoRespawnAfterKill, "기획안 3장: 보스 리스폰 없음");
+            Assert.IsFalse(new FBossRuleConfig().bLocksPlayersInArena, "기본값은 기존 동작");
+            Assert.IsFalse(new FBossRuleConfig().bNoRespawnAfterKill, "기본값은 기존 동작");
+        }
+
         [Test]
         public void MiniBoss01Data_WaitsForEngage()
         {
@@ -926,6 +1017,44 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // [2026-11-17 추가] 미니보스 1 전용 컨트롤러(AC_Enemy_MiniBoss01)에 돌진 클립 3종을 넣으면서, 데이터의 트리거 이름과 클립이
+        // 컨트롤러의 같은 상태를 가리키는지 막는다 — 트리거만 맞고 클립이 다르면 재생 속도 보정(ActionSpeed)이 엉뚱한 길이로 계산된다.
+        [Test]
+        public void MiniBoss01Data_AttackTriggers_PointAtStatePlayingTheSameClip()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator Animator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
+            UnityEditor.Animations.AnimatorController Controller = Animator.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            Assert.IsNotNull(Controller, "미니보스 1 프리팹의 애니메이터 컨트롤러");
+            Assert.IsTrue(Animator.avatar != null && Animator.avatar.isValid && Animator.avatar.isHuman, "미니보스 1 모델은 Humanoid 아바타여야 한다 (Killer Doll 클립 리타겟)");
+
+            foreach (FEnemyAttackDefinition A in MiniBoss01Config().Attacks)
+            {
+                bool bHasTrigger = false;
+                foreach (UnityEngine.AnimatorControllerParameter P in Controller.parameters)
+                {
+                    bHasTrigger |= P.name == A.AnimatorTrigger && P.type == UnityEngine.AnimatorControllerParameterType.Trigger;
+                }
+
+                Assert.IsTrue(bHasTrigger, A.Name + ": 트리거 '" + A.AnimatorTrigger + "'가 컨트롤러에 없습니다.");
+
+                UnityEngine.Motion StateMotion = null;
+                foreach (UnityEditor.Animations.ChildAnimatorState S in Controller.layers[0].stateMachine.states)
+                {
+                    if (S.state.name == A.AnimatorTrigger) StateMotion = S.state.motion;
+                }
+
+                Assert.AreSame(A.Clip, StateMotion, A.Name + ": 상태 '" + A.AnimatorTrigger + "'가 재생하는 클립이 데이터의 Clip과 다릅니다.");
+
+                if (A.LungeDistance > 0f)
+                {
+                    AnimationClipSettings Settings = AnimationUtility.GetAnimationClipSettings(A.Clip);
+                    Assert.IsFalse(Settings.loopTime, A.Name + ": 돌진 클립은 반복 재생이 꺼져 있어야 한다.");
+                    Assert.IsFalse(Settings.loopBlendPositionXZ, A.Name + ": 돌진 이동은 코드(LungeDistance)가 하므로 클립의 수평 이동을 포즈에 굽지 않는다.");
+                }
+            }
+        }
+
         // [2026-11-16 추가] 정식 레벨 배치 (개발자 지시 "미니보스 1은 경회루", 게임플레이 오브젝트는 LV_Game에만 — DEC-065). 씬을 열지 않고 파일로 확인한다
         [Test]
         public void GameLevelScene_HasOneMiniBoss01()
@@ -951,6 +1080,15 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreNotEqual("0", ArenaRef.Groups[1].Value, "EnemyBrain.Arena가 비어 있습니다.");
             Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(Scene, "guid: " + Guid + ", type: 3\\}\\s+propertyPath: m_IsActive\\s+value: 0"),
                 "미니보스 1이 씬에서 꺼져 있습니다 (전투 전 대기가 들어간 뒤에는 켜 둔다).");
+
+            // [2026-11-16 추가] 6-B단계: 꽃자리(우선 영역)가 전투 구역에 설정돼 있어야 타겟 순위 1이 동작한다
+            System.Text.RegularExpressions.Match Stage = System.Text.RegularExpressions.Regex.Match(Scene, "StageSize: \\{x: ([\\d.]+), y: ([\\d.]+)\\}");
+            Assert.IsTrue(Stage.Success, "전투 구역에 StageSize가 없습니다.");
+            Assert.Greater(float.Parse(Stage.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 x");
+            Assert.Greater(float.Parse(Stage.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 z");
+            // [2026-11-16 추가] 개발자 지시: 꽃자리 위치를 볼 수 있게 임시 오브젝트를 둔다 (정식 에셋이 오면 교체). 판정은 StageSize가 하고 이 오브젝트는 표시용이다
+            StringAssert.Contains("m_Name: MiniBoss01_Stage_Temp", Scene);
+            StringAssert.DoesNotContain("MiniBoss01_Stage_Temp", DevScene, "꽃자리 표시도 LV_Game에만 둔다");
         }
 
         [Test]
@@ -963,6 +1101,8 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsNotNull(Data, Path);
                 Assert.IsFalse(Data.Config.bUsesBossRules, Path);
                 Assert.IsFalse(Data.Config.bKnockbackImmune, Path);
+                Assert.IsFalse(Data.Config.Boss.bLocksPlayersInArena, Path); // [2026-11-16 추가] 6-B단계
+                Assert.IsFalse(Data.Config.Boss.bNoRespawnAfterKill, Path);
                 Assert.IsTrue(Data.Config.Rules.bSoloHitsBuildGroggy, Path);
                 Assert.IsFalse(Data.Config.Rules.bUsePostureTable, Path);
             }

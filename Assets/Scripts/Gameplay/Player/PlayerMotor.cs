@@ -132,6 +132,9 @@ namespace ProjectEXO.Gameplay
             }
 
             Vector3 Motion = (PlanarVelocity + Vector3.up * VerticalVelocity) * DeltaTime;
+            // [2026-11-16 추가] DEC-066 6-B단계: 전투 중인 보스 구역 안에 있으면 구역 밖으로 나가는 이동을 자른다 (기획안 5-1 "보이지 않는 벽").
+            // 잠긴 구역이 없으면 이동량이 그대로라 기존 동작과 같다. 회피·넉백·루트 모션도 이 경로를 지나므로 함께 막힌다.
+            Motion = BossArena.ClampPlayerMotion(transform.position, Motion);
             Controller.Move(Motion);
         }
     }

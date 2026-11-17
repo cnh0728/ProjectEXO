@@ -106,7 +106,7 @@ namespace ProjectEXO.Networking
                 Embers.Reset();
                 Health.Value = Cfg.MaxHealth;
                 Posture.Value = Rules.Posture;
-                StateValue.Value = (byte)EEnemyState.Normal;
+                StateValue.Value = (byte)ServerInitialState;
                 MarkOwner.Value = NoMarkOwner;
                 Brain.AttackRequested += OnAttackRequested;
                 Brain.FullHealRequested += OnFullHealRequested; // [2026-11-14 추가] DEC-064: 일반몹 전투 이탈 회복
@@ -115,6 +115,7 @@ namespace ProjectEXO.Networking
                 LastBowCycle = Cfg.Mob.BowPeriod > 0f ? (int)(Time.time / Cfg.Mob.BowPeriod) : 0; // 스폰 직후 절하지 않고 다음 회차부터
             }
 
+            ApplyArenaLock(State); // [2026-11-16 추가] 6-B단계: 스폰 시점의 상태로 벽을 맞춘다 (전투 중에 들어온 클라이언트 포함)
             GetComponentsInChildren(true, BackAttackKillPresenters); // [2026-11-14 추가] DEC-064 ⑤: 백어택 처치 연출 (모든 피어)
         }
 
@@ -122,6 +123,7 @@ namespace ProjectEXO.Networking
         {
             Registry.Remove(this); // [2026-11-02 추가] HUD 레지스트리 해제
             StateValue.OnValueChanged -= OnStateChanged;
+            ApplyArenaLock(EEnemyState.Dead); // [2026-11-16 추가] 6-B단계: 보스가 사라지면 벽도 푼다 (세션 종료·씬 전환)
             if (IsServer && Brain != null)
             {
                 Brain.AttackRequested -= OnAttackRequested;
@@ -151,6 +153,12 @@ namespace ProjectEXO.Networking
         /// [2026-11-16 변경] 6-A단계 (개발자 승인): 전투 전 대기 중에도 피해를 받지 않는다 — 전투 구역 밖에서 미리 깎고 시작하는 것을 막는다 (기획에 없는 규칙).
         /// </summary>
         private bool bBossInvulnerable => Config.bUsesBossRules && (Brain.Boss.bPhaseTransitioning || BossRules.IsWaitingForEngage(Brain.Boss, Config.Boss));
+
+        /// <summary>
+        /// [2026-11-16 추가] 6-B단계: 스폰·리셋 직후의 상태 값. 전투 전 대기를 쓰는 보스는 처음부터 PreFight로 둔다 —
+        /// Normal로 두면 다음 틱에 PreFight로 바뀌기 전까지 한 프레임 동안 전투 중으로 보여 구역 벽이 잠깐 잠긴다. 그 밖의 적은 기존대로 Normal.
+        /// </summary>
+        private EEnemyState ServerInitialState => Config.bUsesBossRules && Config.Boss.bWaitsForEngage ? EEnemyState.PreFight : EEnemyState.Normal;
 
         private bool bWarnedMissingArena;
         private Quaternion BossSpawnRotation = Quaternion.identity;
@@ -672,6 +680,9 @@ namespace ProjectEXO.Networking
         public void ServerResetForCheckpoint()
         {
             if (!IsServer || Rules == null) return;
+            // [2026-11-16 추가] DEC-066 6-B단계: 처치된 보스는 전멸 재시작으로 되살아나지 않는다 (기획안 3장 "보스 리스폰 없음", "처치와 전멸 동시 → 처치 우선").
+            // 디버그 리셋(RequestResetRpc)은 그대로 되살린다.
+            if (State == EEnemyState.Dead && Config.bUsesBossRules && Config.Boss.bNoRespawnAfterKill) return;
             ServerResetState();
         }
 
@@ -727,7 +738,7 @@ namespace ProjectEXO.Networking
                 SharedMarkCooldowns.Clear(); // 디버그 리셋에서는 쿨타임도 지운다 (규칙상 리셋은 쿨타임을 건드리지 않지만 테스트 편의)
             Health.Value = Config.MaxHealth;
             Posture.Value = Rules.Posture;
-            StateValue.Value = (byte)EEnemyState.Normal;
+            StateValue.Value = (byte)ServerInitialState;
             MarkOwner.Value = NoMarkOwner;
             Brain.SetState(EEnemyState.Normal);
             // [2026-11-16 추가] DEC-066 5-A단계: 재도전·리셋은 첫 공격 규칙·타겟·페이즈를 처음으로 (기획안 5-5)
@@ -807,7 +818,6 @@ namespace ProjectEXO.Networking
         /// <summary>
         /// [2026-11-16 추가] DEC-066 5-A단계: 보스 타겟 선정 (몬스터 기획안 3-3·5-3). 후보는 접속 중이고 살아 있는 플레이어.
         /// 공격 재생 중에는 다시 고르지 않는다 — 진행 중인 공격은 원래 타겟·방향으로 끝까지 수행한다.
-        /// 우선 영역(꽃자리) 판정은 6단계에서 연결한다 — 지금은 항상 영역 밖으로 넘긴다.
         /// </summary>
         private Transform ServerSelectBossTarget()
         {
@@ -828,8 +838,11 @@ namespace ProjectEXO.Networking
             BossCandidates.Clear();
             for (int I = 0; I < PlayerCache.Count; I++)
             {
-                Vector3 To = PlayerCache[I].transform.position - transform.position;
-                BossCandidates.Add(new FBossTargetCandidate(PlayerCache[I].OwnerClientId, new Vector2(To.x, To.z).magnitude));
+                Vector3 PlayerPosition = PlayerCache[I].transform.position;
+                Vector3 To = PlayerPosition - transform.position;
+                // [2026-11-16 변경] 6-B단계: 우선 영역(꽃자리) 위인지 전투 구역이 판정한다 (기획안 5-3 타겟 순위 1). 구역·우선 영역이 없으면 false
+                bool bOnStage = Brain.BossArena != null && Brain.BossArena.ContainsStage(PlayerPosition);
+                BossCandidates.Add(new FBossTargetCandidate(PlayerCache[I].OwnerClientId, new Vector2(To.x, To.z).magnitude, bOnStage));
             }
 
             BossTarget = null;
@@ -886,6 +899,9 @@ namespace ProjectEXO.Networking
         private void OnStateChanged(byte Previous, byte Current)
         {
             ApplyStateVisuals((EEnemyState)Current);
+            // [2026-11-16 변경] 6-B단계: 벽 잠금은 ApplyStateVisuals가 아니라 실제 상태 값이 바뀔 때만 맞춘다.
+            // ResetVisualsRpc가 ApplyStateVisuals(Normal)을 고정으로 부르기 때문에, 거기에 두면 재도전 직후 대기 중(PreFight)인데도 벽이 다시 잠긴다 (Play 2026-11-16에서 발견)
+            ApplyArenaLock((EEnemyState)Current);
         }
 
         private void ApplyStateVisuals(EEnemyState NewState)
@@ -906,6 +922,21 @@ namespace ProjectEXO.Networking
             }
 
             AnimatorDriver?.SetGroggy(NewState == EEnemyState.Groggy);
+        }
+
+        /// <summary>
+        /// [2026-11-16 추가] DEC-066 6-B단계: 전투 중(전투 전 대기·사망이 아닌 모든 상태)에는 전투 구역이 안에 있는 플레이어를 가둔다 (기획안 5-1).
+        /// 상태 값은 모든 피어에 동기화되므로 각 피어가 자기 쪽 구역을 잠근다 — 플레이어 이동은 소유자가 계산하기 때문이다. 추가 메시지는 없다.
+        /// </summary>
+        private void ApplyArenaLock(EEnemyState NewState)
+        {
+            FEnemyCombatConfig Cfg = Config;
+            if (Cfg == null || !Cfg.bUsesBossRules || !Cfg.Boss.bLocksPlayersInArena || Brain.BossArena == null)
+            {
+                return;
+            }
+
+            Brain.BossArena.SetPlayersLocked(NewState != EEnemyState.PreFight && NewState != EEnemyState.Dead);
         }
     }
 }

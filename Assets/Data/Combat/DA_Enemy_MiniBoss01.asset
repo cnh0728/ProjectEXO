@@ -80,6 +80,8 @@ MonoBehaviour:
       EntryLungeRange: 5
       EntryLungeChance: 0.7
       bWaitsForEngage: 1
+      bLocksPlayersInArena: 1
+      bNoRespawnAfterKill: 1
       Phases:
       - HealthRatioThreshold: 0.6
         TransitionDuration: 2
@@ -157,8 +159,8 @@ MonoBehaviour:
       MinRange: 2.5
       Weight: 1
       Name: MB1_P03
-      AnimatorTrigger: Attack1
-      Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
+      AnimatorTrigger: Attack2
+      Clip: {fileID: 8993902097722301239, guid: 818fe7458f97787499537e7390bd0107, type: 3}
       ClipName: 
       bParryable: 0
       Windup: 0.8
@@ -183,8 +185,8 @@ MonoBehaviour:
       MinRange: 2.5
       Weight: 1
       Name: MB1_P04
-      AnimatorTrigger: Attack1
-      Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
+      AnimatorTrigger: Attack3
+      Clip: {fileID: 8993902097722301239, guid: e6a86311aefe939468da3ed0e4c32b1c, type: 3}
       ClipName: 
       bParryable: 0
       Windup: 0.8
@@ -261,13 +263,13 @@ MonoBehaviour:
       MinRange: 2.5
       Weight: 1
       Name: MB1_P07
-      AnimatorTrigger: Attack1
-      Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
+      AnimatorTrigger: Attack4
+      Clip: {fileID: 8993902097722301239, guid: 5f97f17ac2f7a0f40b86c4185918f537, type: 3}
       ClipName: 
       bParryable: 0
       Windup: 0.8
-      Active: 0.5
-      Recovery: 1.5
+      Active: 1.2
+      Recovery: 1.33
       Damage: 51
       Range: 5
       Knockback: 2
