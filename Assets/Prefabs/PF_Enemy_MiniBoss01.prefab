@@ -76,6 +76,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 7992142752313156877}
   m_SourcePrefab: {fileID: 100100000, guid: ad856dc1f4a9dcd42b12db5668449496, type: 3}
+--- !u!4 &1178251827124178094 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3742407835892290726, guid: ad856dc1f4a9dcd42b12db5668449496, type: 3}
+  m_PrefabInstance: {fileID: 2573325405348861960}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2611226518578528227 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ad856dc1f4a9dcd42b12db5668449496, type: 3}
@@ -100,16 +105,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.FootWaterEmitter
   Data: {fileID: 11400000, guid: 1f57b8fce4db3694f8e87b2287480d7e, type: 2}
   Feedback: {fileID: 0}
---- !u!4 &4765637332775054844 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7031447459916887540, guid: ad856dc1f4a9dcd42b12db5668449496, type: 3}
-  m_PrefabInstance: {fileID: 2573325405348861960}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4826197650131271322 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -2212304380208044398, guid: ad856dc1f4a9dcd42b12db5668449496, type: 3}
-  m_PrefabInstance: {fileID: 2573325405348861960}
-  m_PrefabAsset: {fileID: 0}
 --- !u!95 &8276732638430897561 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: ad856dc1f4a9dcd42b12db5668449496, type: 3}
@@ -246,15 +241,15 @@ PrefabInstance:
     - target: {fileID: 8320706081702686475, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: BladeBase
       value: 
-      objectReference: {fileID: 4765637332775054844}
+      objectReference: {fileID: 1178251827124178094}
     - target: {fileID: 8320706081702686475, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: BladeLength
-      value: 2.4
+      value: 2.2
       objectReference: {fileID: 0}
     - target: {fileID: 8320706081702686475, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: BladeDirectionReference
       value: 
-      objectReference: {fileID: 4826197650131271322}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 1836070917710709781, guid: d45b5082854612d429b7865d93f933a6, type: 3}

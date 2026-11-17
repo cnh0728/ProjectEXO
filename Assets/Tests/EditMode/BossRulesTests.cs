@@ -999,6 +999,16 @@ namespace ProjectEXO.Tests.EditMode
             UnityEngine.GameObject Base = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy.prefab");
             SerializedObject BaseTrace = new SerializedObject(Base.GetComponentInChildren<ProjectEXO.Gameplay.WeaponTrace>(true));
             Assert.AreEqual(1.1f, BaseTrace.FindProperty("BladeLength").floatValue, "공용 PF_Enemy의 칼 길이는 바꾸지 않는다 (금군·훈련 보스 공용)");
+
+            // [2026-11-17 추가] 판정 기준점을 오른손 → 골반으로 옮김 (개발자 승인). Killer Doll 공격은 대부분 발차기라 손 높이가
+            // 2.0m를 넘는 클립(AttackForward06)은 손 기준 판정이 플레이어 머리 위로 지나갔다 (Play 2026-11-17: P03 7회 전부 미적중).
+            // 골반은 어떤 클립에서도 플레이어 피격 영역 높이 안에 있다. 뼈는 이름이 아니라 Humanoid 매핑으로 확인한다.
+            UnityEngine.Animator Animator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
+            UnityEngine.Transform Hips = Animator.GetBoneTransform(UnityEngine.HumanBodyBones.Hips);
+            Assert.IsNotNull(Hips, "미니보스 1 모델의 Humanoid 골반 뼈");
+            Assert.AreSame(Hips, Trace.FindProperty("BladeBase").objectReferenceValue, "판정 기준점(BladeBase)은 Humanoid 골반 뼈여야 한다.");
+            Assert.IsNull(Trace.FindProperty("BladeTip").objectReferenceValue, "칼끝 마커가 없어야 '기준점에서 정면으로 BladeLength' 판정이 된다.");
+            Assert.AreEqual(1f, Trace.FindProperty("ForwardBias").floatValue, "판정 방향은 항상 보스 정면이어야 한다 (골반 뼈의 방향에 좌우되지 않게).");
         }
 
         [Test]
@@ -1052,6 +1062,32 @@ namespace ProjectEXO.Tests.EditMode
                     Assert.IsFalse(Settings.loopTime, A.Name + ": 돌진 클립은 반복 재생이 꺼져 있어야 한다.");
                     Assert.IsFalse(Settings.loopBlendPositionXZ, A.Name + ": 돌진 이동은 코드(LungeDistance)가 하므로 클립의 수평 이동을 포즈에 굽지 않는다.");
                 }
+            }
+        }
+
+        // [2026-11-17 추가] 걷기 클립(개발자 지정 KillerDoll_WalkForwardRight01)을 이동 블렌드에 넣으면서, 블렌드 위치가 데이터의 걷기 속도와
+        // 어긋나지 않게 막는다 — Speed 파라미터는 "현재 속도 ÷ MoveSpeed"(EnemyBrain)이므로 걷기 위치는 WalkSpeed ÷ MoveSpeed여야 한다.
+        [Test]
+        public void MiniBoss01Controller_WalkBlendThreshold_MatchesWalkSpeedRatio()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEditor.Animations.AnimatorController Controller = Prefab.GetComponentInChildren<UnityEngine.Animator>(true).runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            Assert.IsNotNull(Controller);
+            UnityEditor.Animations.BlendTree Tree = Controller.layers[0].stateMachine.defaultState.motion as UnityEditor.Animations.BlendTree;
+            Assert.IsNotNull(Tree, "기본 상태는 이동 블렌드 트리여야 한다.");
+            Assert.AreEqual(ProjectEXO.Gameplay.EnemyAnimatorDriver.SpeedParameter, Tree.blendParameter);
+
+            UnityEditor.Animations.ChildMotion[] Children = Tree.children;
+            Assert.AreEqual(3, Children.Length, "대기 · 걷기 · 추적");
+            FEnemyCombatConfig C = MiniBoss01Config();
+            Assert.AreEqual(0f, Children[0].threshold, 0.001f);
+            Assert.AreEqual(C.Boss.WalkSpeed / C.MoveSpeed, Children[1].threshold, 0.001f, "걷기 블렌드 위치 = WalkSpeed ÷ MoveSpeed");
+            Assert.AreEqual(1f, Children[2].threshold, 0.001f);
+            foreach (UnityEditor.Animations.ChildMotion Child in Children)
+            {
+                UnityEngine.AnimationClip Clip = Child.motion as UnityEngine.AnimationClip;
+                Assert.IsNotNull(Clip, "이동 블렌드에 빈 칸이 있습니다.");
+                Assert.IsTrue(AnimationUtility.GetAnimationClipSettings(Clip).loopTime, Clip.name + ": 이동 클립은 반복 재생이 켜져 있어야 한다.");
             }
         }
 

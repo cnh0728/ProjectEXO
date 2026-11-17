@@ -160,12 +160,12 @@ MonoBehaviour:
       Weight: 1
       Name: MB1_P03
       AnimatorTrigger: Attack2
-      Clip: {fileID: 8993902097722301239, guid: 818fe7458f97787499537e7390bd0107, type: 3}
-      ClipName: 
+      Clip: {fileID: 8993902097722301239, guid: f06e7c0e926538d4a8a8438dbb5bd79b, type: 3}
+      ClipName:
       bParryable: 0
-      Windup: 0.8
-      Active: 0.5
-      Recovery: 1.5
+      Windup: 0.25
+      Active: 0.9
+      Recovery: 0.18
       Damage: 51
       Range: 5
       Knockback: 2
@@ -186,12 +186,12 @@ MonoBehaviour:
       Weight: 1
       Name: MB1_P04
       AnimatorTrigger: Attack3
-      Clip: {fileID: 8993902097722301239, guid: e6a86311aefe939468da3ed0e4c32b1c, type: 3}
-      ClipName: 
+      Clip: {fileID: 8993902097722301239, guid: a0a85de99d8b73d4f93fbd50656f335d, type: 3}
+      ClipName:
       bParryable: 0
-      Windup: 0.8
-      Active: 0.5
-      Recovery: 1.5
+      Windup: 0.75
+      Active: 1.1
+      Recovery: 0.32
       Damage: 51
       Range: 5
       Knockback: 2
@@ -265,7 +265,7 @@ MonoBehaviour:
       Name: MB1_P07
       AnimatorTrigger: Attack4
       Clip: {fileID: 8993902097722301239, guid: 5f97f17ac2f7a0f40b86c4185918f537, type: 3}
-      ClipName: 
+      ClipName:
       bParryable: 0
       Windup: 0.8
       Active: 1.2
