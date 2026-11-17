@@ -1067,6 +1067,7 @@ namespace ProjectEXO.Tests.EditMode
 
         // [2026-11-17 추가] 걷기 클립(개발자 지정 KillerDoll_WalkForwardRight01)을 이동 블렌드에 넣으면서, 블렌드 위치가 데이터의 걷기 속도와
         // 어긋나지 않게 막는다 — Speed 파라미터는 "현재 속도 ÷ MoveSpeed"(EnemyBrain)이므로 걷기 위치는 WalkSpeed ÷ MoveSpeed여야 한다.
+        // [2026-11-17 변경] 걷기 클립은 같은 날 KillerDoll_WalkForward01로 바뀌었다 (아래 MiniBoss01Controller_WalkClipFootSpeed_MatchesWalkSpeed).
         [Test]
         public void MiniBoss01Controller_WalkBlendThreshold_MatchesWalkSpeedRatio()
         {
@@ -1088,6 +1089,104 @@ namespace ProjectEXO.Tests.EditMode
                 UnityEngine.AnimationClip Clip = Child.motion as UnityEngine.AnimationClip;
                 Assert.IsNotNull(Clip, "이동 블렌드에 빈 칸이 있습니다.");
                 Assert.IsTrue(AnimationUtility.GetAnimationClipSettings(Clip).loopTime, Clip.name + ": 이동 클립은 반복 재생이 켜져 있어야 한다.");
+            }
+        }
+
+        // [2026-11-17 추가] 걷기 미끄러짐: 걷기 클립을 KillerDoll_WalkForward01로 바꾸고 블렌드 칸의 재생 속도(개발자 승인 2.48배)로 발 속도를
+        // 걷기 속도에 맞췄다. 클립·재생 속도·모델(Humanoid 배율)·WalkSpeed 중 하나만 바뀌어도 다시 미끄러지므로, 보스 모델에 클립을 샘플링해
+        // "한 사이클 전진 거리 ÷ 길이 × 재생 속도 = WalkSpeed"이고 옆으로 새지 않는지(정면 걸음) 확인한다.
+        [Test]
+        public void MiniBoss01Controller_WalkClipFootSpeed_MatchesWalkSpeed()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator PrefabAnimator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
+            UnityEditor.Animations.AnimatorController Controller = PrefabAnimator.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            UnityEditor.Animations.BlendTree Tree = Controller.layers[0].stateMachine.defaultState.motion as UnityEditor.Animations.BlendTree;
+            Assert.IsNotNull(Tree, "기본 상태는 이동 블렌드 트리여야 한다.");
+            UnityEditor.Animations.ChildMotion Walk = Tree.children[1];
+            UnityEngine.AnimationClip Clip = Walk.motion as UnityEngine.AnimationClip;
+            Assert.IsNotNull(Clip, "걷기 칸이 비어 있습니다.");
+
+            // 프리팹이 쓰는 아바타의 모델 파일에 샘플링한다 — Humanoid 클립의 이동량은 모델 크기에 따라 달라진다 (곡선 값 × Humanoid 배율)
+            UnityEngine.GameObject Model = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(AssetDatabase.GetAssetPath(PrefabAnimator.avatar));
+            Assert.IsNotNull(Model, "보스 아바타의 모델 파일을 찾지 못했습니다.");
+            UnityEngine.GameObject Instance = UnityEngine.Object.Instantiate(Model);
+            Instance.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
+            try
+            {
+                Clip.SampleAnimation(Instance, 0f);
+                UnityEngine.Vector3 Start = Instance.transform.position;
+                Clip.SampleAnimation(Instance, Clip.length);
+                UnityEngine.Vector3 Delta = Instance.transform.position - Start;
+
+                FEnemyCombatConfig C = MiniBoss01Config();
+                // [2026-11-17 변경] 모델을 기본 휴머노이드로 되돌리고 프리팹에서 2.3m로 키웠다 — 프리팹 안의 모델 배율만큼 걸음도 커진다
+                float ModelScale = PrefabAnimator.transform.lossyScale.z;
+                float FootSpeed = Delta.z * ModelScale / Clip.length * Walk.timeScale;
+                Assert.AreEqual(C.Boss.WalkSpeed, FootSpeed, C.Boss.WalkSpeed * 0.05f,
+                    Clip.name + ": 걷기 클립의 발 속도(전진 " + Delta.z.ToString("F2") + "m ÷ " + Clip.length.ToString("F2") + "초 × 재생 속도 " + Walk.timeScale + ")가 WalkSpeed와 5% 넘게 다릅니다.");
+                Assert.Less(UnityEngine.Mathf.Abs(Delta.x), Delta.z * 0.05f, Clip.name + ": 걷기 클립이 옆으로 이동합니다 — 보스는 정면으로 걷는다.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(Instance);
+            }
+        }
+
+        // [2026-11-17 추가] 모습용 임시 한삼 (개발자 지시 "기획에 맞게 길이 검사하고 모습용으로", "팔 포함 2.5m 정확히", Unity Cloth, 지름 0.40 → 같은 날 0.16m).
+        // 양손 뼈 아래에 통 모양 천이 하나씩 있고, 어깨 → 손목 + 통 길이가 기획 "팔 포함 약 2.5m"와 같은지, 손을 덮는 부분은 고정돼 있는지,
+        // 판정·충돌에 끼어들지 않는지(충돌체 없음, WeaponTrace가 한삼을 가리키지 않음) 확인한다. 모델·메시가 바뀌어 길이가 어긋나면 실패한다.
+        [Test]
+        public void MiniBoss01Prefab_TempHansam_ReachesDesignLengthAndIsVisualOnly()
+        {
+            const float DesignReachWithArm = 2.5f;   // 기획 5-2: 한삼 약 1.5m, 팔 포함 약 2.5m
+
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator Anim = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
+            ProjectEXO.Gameplay.WeaponTrace Trace = Prefab.GetComponent<ProjectEXO.Gameplay.WeaponTrace>();
+            UnityEditor.SerializedObject TraceObject = new UnityEditor.SerializedObject(Trace);
+
+            UnityEngine.HumanBodyBones[][] Arms =
+            {
+                new[] { UnityEngine.HumanBodyBones.RightUpperArm, UnityEngine.HumanBodyBones.RightLowerArm, UnityEngine.HumanBodyBones.RightHand },
+                new[] { UnityEngine.HumanBodyBones.LeftUpperArm, UnityEngine.HumanBodyBones.LeftLowerArm, UnityEngine.HumanBodyBones.LeftHand },
+            };
+            foreach (UnityEngine.HumanBodyBones[] Arm in Arms)
+            {
+                UnityEngine.Transform Shoulder = Anim.GetBoneTransform(Arm[0]);
+                UnityEngine.Transform Elbow = Anim.GetBoneTransform(Arm[1]);
+                UnityEngine.Transform Hand = Anim.GetBoneTransform(Arm[2]);
+                UnityEngine.Cloth[] Cloths = Hand.GetComponentsInChildren<UnityEngine.Cloth>(true);
+                Assert.AreEqual(1, Cloths.Length, Hand.name + ": 손 뼈 아래에 한삼(Cloth)이 하나 있어야 한다.");
+                UnityEngine.Cloth Hansam = Cloths[0];
+                UnityEngine.SkinnedMeshRenderer Renderer = Hansam.GetComponent<UnityEngine.SkinnedMeshRenderer>();
+                Assert.IsNotNull(Renderer.sharedMesh, Hansam.name + ": 메시가 비어 있습니다.");
+                Assert.IsNotNull(Renderer.sharedMaterial, Hansam.name + ": 머티리얼이 비어 있습니다.");
+
+                float ArmLength = UnityEngine.Vector3.Distance(Shoulder.position, Elbow.position) + UnityEngine.Vector3.Distance(Elbow.position, Hand.position);
+                float TubeLength = Renderer.sharedMesh.bounds.size.y * Hansam.transform.lossyScale.y;
+                Assert.AreEqual(DesignReachWithArm, ArmLength + TubeLength, 0.02f, Hansam.name + ": 어깨 → 한삼 끝 길이가 기획(팔 포함 2.5m)과 다릅니다.");
+
+                // 통은 팔이 뻗는 방향(팔꿈치 → 손목)으로 달려 있어야 한다
+                UnityEngine.Vector3 ArmDirection = (Hand.position - Elbow.position).normalized;
+                Assert.Greater(UnityEngine.Vector3.Dot(Hansam.transform.up, ArmDirection), 0.99f, Hansam.name + ": 한삼이 팔 방향으로 달려 있지 않습니다.");
+
+                int Pinned = 0;
+                foreach (UnityEngine.ClothSkinningCoefficient Coefficient in Hansam.coefficients)
+                {
+                    if (Coefficient.maxDistance == 0f) Pinned++;
+                }
+                Assert.Greater(Pinned, 0, Hansam.name + ": 고정된 정점이 없으면 한삼이 손에서 떨어진다.");
+                Assert.Less(Pinned, Hansam.coefficients.Length, Hansam.name + ": 전부 고정이면 휘날리지 않는다.");
+
+                Assert.IsEmpty(Hansam.GetComponentsInChildren<UnityEngine.Collider>(true), Hansam.name + ": 모습용이라 충돌체를 두지 않는다.");
+                UnityEditor.SerializedProperty Property = TraceObject.GetIterator();
+                while (Property.NextVisible(true))
+                {
+                    if (Property.propertyType != UnityEditor.SerializedPropertyType.ObjectReference) continue;
+                    UnityEngine.Transform Referenced = Property.objectReferenceValue as UnityEngine.Transform;
+                    Assert.IsFalse(Referenced != null && Referenced.IsChildOf(Hansam.transform), "WeaponTrace." + Property.name + "가 모습용 한삼을 가리킵니다 — 판정은 골반 기준 그대로여야 한다.");
+                }
             }
         }
 
