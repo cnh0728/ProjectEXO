@@ -187,7 +187,8 @@ namespace ProjectEXO.Tests.EditMode
                 }
             }
 
-            Assert.AreEqual(1, Found, "컷씬에서 꺼지는 전투 전 연출은 꽃잎 하나다");
+            // [2026-11-19 변경] 개발자 지시 "먼지도 연꽃 날릴 때 같이 나오고 사라질 때 같이 사라지게" — 꽃잎 + 먼지 둘
+            Assert.AreEqual(2, Found, "컷씬에서 꺼지는 전투 전 연출은 꽃잎과 먼지 둘이다");
         }
 
         // ---- 데이터 ↔ 프리팹 ----

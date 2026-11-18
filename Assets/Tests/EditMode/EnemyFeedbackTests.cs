@@ -403,6 +403,41 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Greater(Checked, 0, "전투 전 대기 입자 연출(연꽃)이 없다");
         }
 
+        [Test]
+        public void MiniBoss01Dust_ShowsAndHidesWithLotusPetals_AndIsSoftRound()
+        {
+            // [2026-11-19 추가] 개발자 지적 "조명 같은 네모난 파티클" — 먼지가 텍스처 없는 불투명 사각형이었고 컷씬 내내 떠다녔다.
+            // 개발자 지시 "연꽃 날릴 때 같이 나오고 사라질 때 같이 사라지게": 연꽃과 같은 유지 조건, 수명은 연꽃 이하, 둥근 텍스처
+            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            FEnemySustainCue Petals = null, Dust = null;
+            foreach (FEnemySustainCue Sustain in Feedback.Sustains)
+            {
+                if (Sustain == null || Sustain.Prefab == null) continue;
+                if (Sustain.Prefab.name == "PF_FX_Temp_LotusPetals") Petals = Sustain;
+                if (Sustain.Prefab.name == "PF_FX_Temp_MoonDust") Dust = Sustain;
+                if (Sustain.Prefab.name != "PF_FX_Temp_MoonDust")
+                {
+                    foreach (ParticleSystemRenderer Renderer in Sustain.Prefab.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                    {
+                        Assert.AreNotEqual("M_FX_Temp_MoonDust", Renderer.sharedMaterial != null ? Renderer.sharedMaterial.name : "", $"{Sustain.Prefab.name}: 먼지가 다른 유지 연출에 남아 있다 (컷씬 동안 켜짐)");
+                    }
+                }
+            }
+
+            Assert.IsNotNull(Petals, "연꽃 유지 줄이 없다");
+            Assert.IsNotNull(Dust, "먼지 유지 줄이 없다");
+            Assert.AreEqual(Petals.Sustain, Dust.Sustain, "먼지는 연꽃과 같은 조건으로 켜지고 꺼진다");
+            Assert.IsNotNull(Dust.Prefab.GetComponent<ParticleSustainStop>(), "꺼질 때 남은 입자가 수명대로 사라져야 한다");
+
+            float PetalLife = Petals.Prefab.GetComponent<ParticleSystem>().main.startLifetime.constantMax;
+            foreach (ParticleSystem Particles in Dust.Prefab.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                Assert.LessOrEqual(Particles.main.startLifetime.constantMax, PetalLife + 0.001f, "먼지가 연꽃보다 오래 남는다");
+                Material Mat = Particles.GetComponent<ParticleSystemRenderer>().sharedMaterial;
+                Assert.IsNotNull(Mat.GetTexture("_BaseMap"), "텍스처가 없으면 입자가 사각형으로 보인다");
+            }
+        }
+
         // [2026-11-18 추가] DEC-072: 무대 분위기 덮어쓰기 (아트 씬 조명·앰비언트·후처리를 실행 중에만 덮어쓴다)
         [Test]
         public void StageMood_LightFactor_BlendsFromOneToScale()
