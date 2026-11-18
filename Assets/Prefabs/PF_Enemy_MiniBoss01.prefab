@@ -1443,18 +1443,75 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5394919504011946352, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1606570227084395482}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4443928235006069402}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!4 &1550258584195723223 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4280599787344807522, guid: d45b5082854612d429b7865d93f933a6, type: 3}
   m_PrefabInstance: {fileID: 3378862060190345653}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2065907373911552173 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+  m_PrefabInstance: {fileID: 3378862060190345653}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4443928235006069402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 936b99cee2c321d49a6b6003ffc0d2d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyFeedbackPlayer
+  Data: {fileID: 11400000, guid: fbd96283a4e9b1e4e858d5dc38265b8d, type: 2}
+  Playback: {fileID: 2765913677167560230}
+  Brain: {fileID: 7048432420589589498}
+  AnimatorDriver: {fileID: 3644451432093977626}
 --- !u!4 &2686941708144397379 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 841555321092597238, guid: d45b5082854612d429b7865d93f933a6, type: 3}
   m_PrefabInstance: {fileID: 3378862060190345653}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2765913677167560230 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 614282792461086611, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+  m_PrefabInstance: {fileID: 3378862060190345653}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f88097c8584a294f8110fee03b7ead4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyAttackPlayback
+--- !u!114 &3644451432093977626 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2051266901468816815, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+  m_PrefabInstance: {fileID: 3378862060190345653}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 739b1f9261c59974eb2d0ebfc6649980, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyAnimatorDriver
+--- !u!114 &7048432420589589498 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5707519597107116623, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+  m_PrefabInstance: {fileID: 3378862060190345653}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f14edd3ff9d7b043b4b38af59b101b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyBrain
 --- !u!4 &7222291183329198277 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5394919504011946352, guid: d45b5082854612d429b7865d93f933a6, type: 3}

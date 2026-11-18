@@ -405,6 +405,46 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2167006089630509052, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_DirtyAABB
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2167006089630509052, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Center.y
+      value: 0.7077675
+      objectReference: {fileID: 0}
+    - target: {fileID: 2167006089630509052, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Extent.x
+      value: 0.06363816
+      objectReference: {fileID: 0}
+    - target: {fileID: 2167006089630509052, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Extent.y
+      value: 0.7077675
+      objectReference: {fileID: 0}
+    - target: {fileID: 2167006089630509052, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Extent.z
+      value: 0.06363816
+      objectReference: {fileID: 0}
+    - target: {fileID: 2484658377212074475, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_DirtyAABB
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2484658377212074475, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Center.y
+      value: 0.7077675
+      objectReference: {fileID: 0}
+    - target: {fileID: 2484658377212074475, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Extent.x
+      value: 0.06363816
+      objectReference: {fileID: 0}
+    - target: {fileID: 2484658377212074475, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Extent.y
+      value: 0.7077675
+      objectReference: {fileID: 0}
+    - target: {fileID: 2484658377212074475, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+      propertyPath: m_AABB.m_Extent.z
+      value: 0.06363816
+      objectReference: {fileID: 0}
     - target: {fileID: 4924854275040811134, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -620,96 +660,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bf92dbe237d1241b3dd6d6a561e26a, type: 3}
---- !u!1 &562560419
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 562560420}
-  - component: {fileID: 562560422}
-  - component: {fileID: 562560421}
-  m_Layer: 0
-  m_Name: MiniBoss01_Stage_Temp
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &562560420
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 562560419}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -1.4900001, z: 0}
-  m_LocalScale: {x: 6, y: 0.04, z: 6}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1525158218}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &562560421
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 562560419}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &562560422
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 562560419}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &704717359
 GameObject:
   m_ObjectHideFlags: 0
@@ -1559,6 +1509,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1525158218}
   - component: {fileID: 1525158217}
+  - component: {fileID: 1525158219}
   m_Layer: 0
   m_Name: MiniBoss01_Arena
   m_TagString: Untagged
@@ -1595,10 +1546,23 @@ Transform:
   m_LocalPosition: {x: -119.9, y: 3.4, z: 114.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 562560420}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1525158219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525158216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f942f7239d09014e887d83fceb59a89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossStageVisual
+  Data: {fileID: 11400000, guid: ed5ea729426a7004fae8d2f3f026a6af, type: 2}
+  FloorLocalY: -1.5100001
 --- !u!1 &1573640490
 GameObject:
   m_ObjectHideFlags: 0

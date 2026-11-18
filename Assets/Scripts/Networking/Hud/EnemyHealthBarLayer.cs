@@ -83,8 +83,11 @@ namespace ProjectEXO.Networking.Hud
 
                 // 사망·제거된 적은 바를 숨긴다 (리셋되면 Normal로 돌아와 다시 보인다)
                 // [2026-11-14 변경] DEC-064 3단계: 일반몹은 전투 중에만 표시 — 정찰·절 중에는 숨긴다 (기획안 3-5). 보스(Normal·Groggy)는 이전과 같다
+                // [2026-11-18 변경] 개발자 지시 "멀리서도 보스 체력 바가 보이는 게 별로다, 가면이 벗겨진 다음에 표시": 보스 전투 전 대기(PreFight) 중에도 숨긴다.
+                // 전투가 시작되면(가면·달빛이 꺼지는 순간, DEC-070) 상태가 Normal로 바뀌어 보인다. 재도전으로 대기에 돌아가면 다시 숨는다
                 EEnemyState EnemyState = Enemy.State;
-                bool bShow = Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing;
+                bool bShow = Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing
+                    && EnemyState != EEnemyState.PreFight;
                 Vector3 World = Enemy.transform.position + Vector3.up * HeadOffset;
                 if (bShow)
                 {

@@ -99,6 +99,10 @@ namespace ProjectEXO.Networking
             StateValue.OnValueChanged += OnStateChanged;
             ApplyStateVisuals((EEnemyState)StateValue.Value);
 
+            // [2026-11-18 추가] DEC-070: 적 연출 재생기(있는 프리팹만 — 지금은 미니보스 1). 없으면 아래 연출 호출은 전부 건너뛴다. 기존 동기화 값만 쓰고 새 메시지는 없다.
+            TryGetComponent(out Feedback);
+            Health.OnValueChanged += OnHealthChangedForFeedback;
+
             if (IsServer)
             {
                 FEnemyCombatConfig Cfg = Config;
@@ -116,6 +120,10 @@ namespace ProjectEXO.Networking
             }
 
             ApplyArenaLock(State); // [2026-11-16 추가] 6-B단계: 스폰 시점의 상태로 벽을 맞춘다 (전투 중에 들어온 클라이언트 포함)
+            // [2026-11-18 추가] DEC-070: 연출도 스폰 시점의 상태로 맞춘다. 호스트가 초기 상태(전투 전 대기)를 쓴 뒤에 해야 한다 —
+            // 그 앞에서 하면 호스트에서 한 프레임 동안 "전투 중" 연출(조명)이 켜졌다 꺼진다 (Play 2026-11-18에서 발견)
+            ApplyStatePresentation(State);
+            if (Feedback != null) Feedback.SyncState(State);
             GetComponentsInChildren(true, BackAttackKillPresenters); // [2026-11-14 추가] DEC-064 ⑤: 백어택 처치 연출 (모든 피어)
         }
 
@@ -123,6 +131,7 @@ namespace ProjectEXO.Networking
         {
             Registry.Remove(this); // [2026-11-02 추가] HUD 레지스트리 해제
             StateValue.OnValueChanged -= OnStateChanged;
+            Health.OnValueChanged -= OnHealthChangedForFeedback; // [2026-11-18 추가] DEC-070
             ApplyArenaLock(EEnemyState.Dead); // [2026-11-16 추가] 6-B단계: 보스가 사라지면 벽도 푼다 (세션 종료·씬 전환)
             if (IsServer && Brain != null)
             {
@@ -760,6 +769,7 @@ namespace ProjectEXO.Networking
 
             ApplyStateVisuals(EEnemyState.Normal);
             AnimatorDriver.PlayHit();
+            if (Feedback != null) Feedback.NotifyReset(); // [2026-11-18 추가] DEC-070: 재도전 시 페이즈 연출을 처음으로
         }
 
         /// <summary>
@@ -902,6 +912,27 @@ namespace ProjectEXO.Networking
             // [2026-11-16 변경] 6-B단계: 벽 잠금은 ApplyStateVisuals가 아니라 실제 상태 값이 바뀔 때만 맞춘다.
             // ResetVisualsRpc가 ApplyStateVisuals(Normal)을 고정으로 부르기 때문에, 거기에 두면 재도전 직후 대기 중(PreFight)인데도 벽이 다시 잠긴다 (Play 2026-11-16에서 발견)
             ApplyArenaLock((EEnemyState)Current);
+            // [2026-11-18 추가] DEC-070: 연출도 같은 이유로 실제 상태 값이 바뀔 때만 맞춘다 (ResetVisualsRpc의 고정 Normal에 묶지 않는다)
+            ApplyStatePresentation((EEnemyState)Current);
+            if (Feedback != null) Feedback.NotifyStateChanged((EEnemyState)Previous, (EEnemyState)Current);
+        }
+
+        // [2026-11-18 추가] DEC-070: 적 연출 재생기 (모든 피어, 없으면 null). 직렬화하지 않고 스폰 때 같은 오브젝트에서 찾는다 — 공용 프리팹(PF_Enemy)을 건드리지 않기 위함.
+        private EnemyFeedbackPlayer Feedback;
+
+        /// <summary>[2026-11-18 추가] DEC-070: 전투 전 대기 동작(춤). 컨트롤러에 파라미터가 없는 적은 EnemyAnimatorDriver가 건너뛴다.</summary>
+        private void ApplyStatePresentation(EEnemyState NewState)
+        {
+            if (AnimatorDriver != null) AnimatorDriver.SetPreFight(NewState == EEnemyState.PreFight);
+        }
+
+        /// <summary>[2026-11-18 추가] DEC-070: HP가 줄면 피격 연출 (HP는 이미 모든 피어에 동기화된다 — 보스는 피격 동작 RPC가 없어 이 값을 쓴다).</summary>
+        private void OnHealthChangedForFeedback(float Previous, float Current)
+        {
+            if (Feedback != null && Current < Previous)
+            {
+                Feedback.NotifyHit();
+            }
         }
 
         private void ApplyStateVisuals(EEnemyState NewState)

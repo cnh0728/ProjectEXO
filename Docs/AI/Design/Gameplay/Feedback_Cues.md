@@ -95,7 +95,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 ## 7. 미해결·다음 단계
 - **VARCO 클립 선별·재생성:** 테이크를 들어 보고 빼거나, 마음에 안 들면 같은 프로젝트에서 Variation/재생성 후 `Raw/`에 두고 트림 스크립트 기준(첫 이벤트)으로 다시 자른다. 추가 생성은 내장 브라우저에 로그인돼 있으면 AI가 할 수 있다.
 - **애니메이션 이벤트 찍기:** 현재 클립(`A_Hero_*`)은 VARCO 생성 FBX라 임포터의 Animation 탭에서 이벤트를 추가해야 한다. 어디에 찍을지는 애니메이션 담당 결정(예: 회피 클립 무적 시작 프레임에 `PerfectDodge` 대신 `Dodge` 바람 소리 등). 에셋 교체(`/hero-asset-swap`) 뒤에 하는 편이 안전.
-- 적 피격·그로기·보스 연출, 히트스톱, 카메라 흔들림은 범위 밖.
+- 적 피격·그로기·보스 연출, 히트스톱, 카메라 흔들림은 범위 밖. [2026-11-18 추가] 적 연출은 별도 구조로 만들었다 — `EnemyFeedbackPlayer` + `DA_EnemyFeedback_*` (DEC-070, `Enemy_MiniBoss01.md` §5.10). 이 문서의 플레이어 큐(`EFeedbackCue`·`PlayerFeedbackPlayer`)는 그대로다.
 - 수치(볼륨·수명·입자 수)는 전부 `[임시]`.
 
 ## 변경 이력

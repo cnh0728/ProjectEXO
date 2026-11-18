@@ -1222,8 +1222,12 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Greater(float.Parse(Stage.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 x");
             Assert.Greater(float.Parse(Stage.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 z");
             // [2026-11-16 추가] 개발자 지시: 꽃자리 위치를 볼 수 있게 임시 오브젝트를 둔다 (정식 에셋이 오면 교체). 판정은 StageSize가 하고 이 오브젝트는 표시용이다
-            StringAssert.Contains("m_Name: MiniBoss01_Stage_Temp", Scene);
-            StringAssert.DoesNotContain("MiniBoss01_Stage_Temp", DevScene, "꽃자리 표시도 LV_Game에만 둔다");
+            // [2026-11-18 변경] DEC-070 연출 2: 손으로 크기를 맞춘 회색 판(MiniBoss01_Stage_Temp) 대신, 판정 영역에서 모양을 만드는 BossStageVisual을 전투 구역에 붙인다
+            string StageVisualGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Gameplay/Enemy/BossStageVisual.cs");
+            Assert.IsNotEmpty(StageVisualGuid);
+            Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + StageVisualGuid).Count, "꽃자리 표시(BossStageVisual) 수");
+            StringAssert.DoesNotContain("MiniBoss01_Stage_Temp", Scene, "이전 회색 판은 지웠다 — 표시는 BossStageVisual이 만든다");
+            StringAssert.DoesNotContain(StageVisualGuid, DevScene, "꽃자리 표시도 LV_Game에만 둔다");
         }
 
         [Test]

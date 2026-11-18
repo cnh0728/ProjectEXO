@@ -30,6 +30,11 @@ namespace ProjectEXO.Gameplay
 
         public Vector3 AreaSize => Size;
         public bool bHasStage => StageSize.x > 0f && StageSize.y > 0f;
+        // [2026-11-18 추가] DEC-070 연출 2: 꽃자리 표시(BossStageVisual)가 판정 영역과 같은 값으로 모양을 만들도록 읽기 전용으로 내보낸다
+        /// <summary>우선 영역 중심 (구역 중심 기준 로컬 x, z).</summary>
+        public Vector2 StageCenterLocal => StageCenter;
+        /// <summary>우선 영역 크기 (로컬 x, z, m).</summary>
+        public Vector2 StageArea => StageSize;
         /// <summary>[2026-11-16 추가] 6-B단계: 전투 중이라 구역 안 플레이어가 나가지 못하는 상태인지.</summary>
         public bool bPlayersLocked { get; private set; }
 
