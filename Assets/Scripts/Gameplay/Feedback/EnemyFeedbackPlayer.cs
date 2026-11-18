@@ -144,6 +144,12 @@ namespace ProjectEXO.Gameplay
             ApplySustains();
         }
 
+        /// <summary>[2026-11-18 추가] DEC-071: 상태 변화가 아닌 시점(컷씬 단계 등)에서 연출을 직접 낸다. 무엇을 낼지는 같은 데이터(OneShots)에 있다.</summary>
+        public void PlayCue(EEnemyCue Cue)
+        {
+            Play(Cue, -1);
+        }
+
         private void OnAttackPhaseChanged(EEnemyAttackPhase Phase)
         {
             EEnemyCue Cue;

@@ -87,7 +87,8 @@ namespace ProjectEXO.Networking.Hud
                 // 전투가 시작되면(가면·달빛이 꺼지는 순간, DEC-070) 상태가 Normal로 바뀌어 보인다. 재도전으로 대기에 돌아가면 다시 숨는다
                 EEnemyState EnemyState = Enemy.State;
                 bool bShow = Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing
-                    && EnemyState != EEnemyState.PreFight;
+                    && EnemyState != EEnemyState.PreFight
+                    && EnemyState != EEnemyState.Intro; // [2026-11-18 추가] DEC-071: 진입 컷씬 중에도 숨긴다 — 컷씬이 끝나 전투가 시작될 때 나타난다
                 Vector3 World = Enemy.transform.position + Vector3.up * HeadOffset;
                 if (bShow)
                 {

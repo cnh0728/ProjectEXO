@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77620d7d726929b418473a4e8500dfce, type: 3}
+  m_Name: DA_BossIntro_MiniBoss01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroData
+  Config:
+    Steps:
+    - Note: "1 \uBA48\uCDA4\xB7\uD50C\uB808\uC774\uC5B4 \uCABD\uC73C\uB85C \uACE0\uAC1C
+        \uB3CC\uB9BC"
+      StartTime: 0
+      Duration: 2
+      Cue: 0
+    - Note: "2 \uAC00\uBA74\uC5D0 \uC190 \uC62C\uB9AC\uACE0 \uBC97\uC74C"
+      StartTime: 2
+      Duration: 2
+      Cue: 0
+    - Note: "3 \uC815\uC801"
+      StartTime: 4
+      Duration: 1
+      Cue: 0
+    - Note: "4 \uAD00\uC808 \uB4A4\uD2C0\uB9BC (\uBAA9\u2192\uC5B4\uAE68\u2192\uD314\uAFC8\uCE58\u2192\uC190\uBAA9\u2192\uCC99\uCD94)"
+      StartTime: 5
+      Duration: 6
+      Cue: 0
+    - Note: "5 \uD3EC\uD6A8\xB7\uB3C4\uBC1C"
+      StartTime: 11
+      Duration: 1.5
+      Cue: 0
+    - Note: "6 \uD0C0\uC774\uD2C0 \uCE74\uB4DC\xB7\uCCB4\uB825 \uBC14"
+      StartTime: 12.5
+      Duration: 1.5
+      Cue: 0
+    SkipAllowedAfter: 0.5

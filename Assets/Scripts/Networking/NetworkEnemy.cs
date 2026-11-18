@@ -102,6 +102,8 @@ namespace ProjectEXO.Networking
             // [2026-11-18 추가] DEC-070: 적 연출 재생기(있는 프리팹만 — 지금은 미니보스 1). 없으면 아래 연출 호출은 전부 건너뛴다. 기존 동기화 값만 쓰고 새 메시지는 없다.
             TryGetComponent(out Feedback);
             Health.OnValueChanged += OnHealthChangedForFeedback;
+            // [2026-11-18 추가] DEC-071: 보스전 진입 컷씬 재생기(있는 프리팹만 — 지금은 미니보스 1). 없으면 컷씬 없이 바로 전투를 시작한다.
+            if (TryGetComponent(out Intro)) Intro.SkipRequested += OnIntroSkipRequestedLocally;
 
             if (IsServer)
             {
@@ -132,6 +134,11 @@ namespace ProjectEXO.Networking
             Registry.Remove(this); // [2026-11-02 추가] HUD 레지스트리 해제
             StateValue.OnValueChanged -= OnStateChanged;
             Health.OnValueChanged -= OnHealthChangedForFeedback; // [2026-11-18 추가] DEC-070
+            if (Intro != null) // [2026-11-18 추가] DEC-071: 컷씬 중에 사라져도 조작 잠금이 남지 않게
+            {
+                Intro.SkipRequested -= OnIntroSkipRequestedLocally;
+                Intro.SetRunning(false);
+            }
             ApplyArenaLock(EEnemyState.Dead); // [2026-11-16 추가] 6-B단계: 보스가 사라지면 벽도 푼다 (세션 종료·씬 전환)
             if (IsServer && Brain != null)
             {
@@ -179,6 +186,20 @@ namespace ProjectEXO.Networking
         /// </summary>
         private void ServerTickBossPreFight(bool bSessionStarted)
         {
+            // [2026-11-18 추가] DEC-071: 진입 컷씬 진행 중 — 시간이 다 되거나 건너뛰기 요청이 오면 전투를 시작한다.
+            // 컷씬 동안 보스는 여전히 "전투 전 대기"(BossRuleState.bEngaged = false)라 행동하지 않고 피해도 받지 않는다.
+            if (IntroState.bRunning)
+            {
+                bool bSkip = bIntroSkipRequested;
+                bIntroSkipRequested = false;
+                if (BossIntroRules.Tick(IntroState, Intro != null ? Intro.Config : null, Time.time, bSkip) && BossRules.Engage(Brain.Boss))
+                {
+                    StateValue.Value = (byte)EEnemyState.Normal;
+                }
+
+                return;
+            }
+
             if (State != EEnemyState.PreFight)
             {
                 StateValue.Value = (byte)EEnemyState.PreFight;
@@ -190,25 +211,68 @@ namespace ProjectEXO.Networking
             }
 
             BossArena Arena = Brain.BossArena;
-            bool bEntered = Arena == null;
+            // [2026-11-18 변경] DEC-072: 근접 반경을 쓰는 보스는 구역이 없어도 거리로 판정한다 (구역 누락 Error는 그대로 남긴다)
+            bool bUsesRadius = Config.Boss.EngageRadius > 0f;
+            bool bEntered = Arena == null && !bUsesRadius;
             if (Arena == null && !bWarnedMissingArena)
             {
                 bWarnedMissingArena = true;
                 Debug.LogError($"[NetworkEnemy] {name}: 전투 전 대기를 쓰는 보스인데 EnemyBrain.Arena(전투 구역)가 비어 있어 바로 전투를 시작합니다.", this);
             }
 
-            if (Arena != null)
+            if (Arena != null || bUsesRadius)
             {
                 CollectAlivePlayers();
                 for (int I = 0; I < PlayerCache.Count && !bEntered; I++)
                 {
-                    bEntered = Arena.Contains(PlayerCache[I].transform.position);
+                    // [2026-11-18 변경] DEC-072: 전투 시작 조건 = 전투 구역 진입 또는(데이터) 보스와의 수평 거리
+                    Vector3 PlayerPosition = PlayerCache[I].transform.position;
+                    Vector3 ToPlayer = PlayerPosition - transform.position;
+                    ToPlayer.y = 0f;
+                    bEntered = BossRules.IsEngageConditionMet(Config.Boss, Arena != null && Arena.Contains(PlayerPosition), ToPlayer.magnitude);
                 }
             }
 
-            if (bEntered && BossRules.Engage(Brain.Boss))
+            if (!bEntered)
+            {
+                return;
+            }
+
+            // [2026-11-18 추가] DEC-071: 첫 진입이면 컷씬부터 (Idle → Triggered → Cutscene → Combat). 컷씬이 없는 보스·재도전은 바로 전투.
+            if (Intro != null && Intro.Config != null && BossIntroRules.TryBegin(IntroState, Intro.Config, Time.time))
+            {
+                bIntroSkipRequested = false;
+                StateValue.Value = (byte)EEnemyState.Intro;
+                return;
+            }
+
+            if (BossRules.Engage(Brain.Boss))
             {
                 StateValue.Value = (byte)EEnemyState.Normal;
+            }
+        }
+
+        // [2026-11-18 추가] DEC-071: 보스전 진입 컷씬 (보스 전용 — 재생기가 없는 적은 아래 값들을 쓰지 않는다)
+        private BossIntroPlayer Intro;
+        private readonly BossIntroState IntroState = new BossIntroState();
+        private bool bIntroSkipRequested;
+
+        /// <summary>이 피어의 플레이어가 건너뛰기 키를 눌렀다 → 호스트에 요청한다.</summary>
+        private void OnIntroSkipRequestedLocally()
+        {
+            if (IsSpawned && State == EEnemyState.Intro)
+            {
+                RequestSkipIntroRpc();
+            }
+        }
+
+        /// <summary>[2026-11-18 추가] DEC-071: 컷씬 건너뛰기 요청 (누가 눌러도 모두 건너뛴다 — 개발자 결정). 실제로 끝낼지는 호스트의 다음 틱이 정한다 (허용 시각 전이면 무시).</summary>
+        [Rpc(SendTo.Server, RequireOwnership = false)]
+        private void RequestSkipIntroRpc()
+        {
+            if (IntroState.bRunning)
+            {
+                bIntroSkipRequested = true;
             }
         }
 
@@ -752,6 +816,8 @@ namespace ProjectEXO.Networking
             Brain.SetState(EEnemyState.Normal);
             // [2026-11-16 추가] DEC-066 5-A단계: 재도전·리셋은 첫 공격 규칙·타겟·페이즈를 처음으로 (기획안 5-5)
             Brain.ResetBoss();
+            BossIntroRules.Cancel(IntroState); // [2026-11-18 추가] DEC-071: 컷씬 중 리셋 — 한 번 봤다는 기록은 남아 다음 진입은 바로 전투
+            bIntroSkipRequested = false;
             BossTarget = null;
             ProcessedMeleeHits.Clear();
             ProcessedIncoming.Clear();
@@ -924,6 +990,8 @@ namespace ProjectEXO.Networking
         private void ApplyStatePresentation(EEnemyState NewState)
         {
             if (AnimatorDriver != null) AnimatorDriver.SetPreFight(NewState == EEnemyState.PreFight);
+            // [2026-11-18 추가] DEC-071: 상태 값이 컷씬인 동안 각 피어가 자기 화면의 컷씬(조작 잠금·단계 이벤트)을 돌린다
+            if (Intro != null) Intro.SetRunning(NewState == EEnemyState.Intro);
         }
 
         /// <summary>[2026-11-18 추가] DEC-070: HP가 줄면 피격 연출 (HP는 이미 모든 피어에 동기화된다 — 보스는 피격 동작 RPC가 없어 이 값을 쓴다).</summary>

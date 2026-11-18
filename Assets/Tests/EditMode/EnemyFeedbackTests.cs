@@ -254,6 +254,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(Pass.isActive, "평소에는 꺼져 있어야 한다 (ScreenColorZone이 필요할 때만 켠다). 켜진 채 저장됐으면 끄고 다시 저장한다");
             Assert.IsTrue((Pass.requirements & ScriptableRenderPassInput.Depth) != 0, "깊이로 월드 위치를 구한다");
             Assert.IsTrue(Pass.fetchColorBuffer, "화면 색을 읽어야 한다");
+            // [2026-11-18 추가] 꽃잎(SH_FX_UnlitColorZoneExempt)이 남긴 스텐실을 읽어 그 픽셀을 건너뛴다 — 꺼지면 꽃잎이 흑백이 된다
+            Assert.IsTrue(Pass.bindDepthStencilAttachment, "깊이·스텐실 연결이 꺼져 있다 — 흑백 구역의 꽃잎이 컬러로 남지 않는다");
             Assert.IsTrue(Pass.passMaterial.shader.isSupported);
 
             // 프리팹의 화면 효과가 같은 패스·수치 에셋을 가리키는지
@@ -347,6 +349,95 @@ namespace ProjectEXO.Tests.EditMode
             {
                 Object.DestroyImmediate(Host);
             }
+        }
+
+        // [2026-11-18 추가] 전투 전 대기 연출은 레벨 시작부터 켜져 있다 → 입자 연출은 멀리서 꺼지고 비용이 정해져 있어야 하며,
+        // 되도록 불투명으로 만든다 (반투명은 장수 상한 32) — 흑백 화면 효과가 그 자리의 색을 깊이로 정한다 (Enemy_MiniBoss01.md §5.12).
+        // [2026-11-18 변경] "생성 반지름 ≤ 컬러 구역 반지름" 조건을 뺐다 — 개발자 결정으로 꽃잎 범위를 컬러 구역(4.3m)보다 넓은 7m로 넓혔다.
+        [Test]
+        public void MiniBoss01Feedback_PreFightParticles_AreCulledCappedAndOpaque()
+        {
+            const int MaxParticlesPerSystem = 100;
+            const int MaxTransparentParticlesPerSystem = 32;
+
+            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            Assert.IsNotNull(Feedback, FeedbackPath);
+
+            int Checked = 0;
+            foreach (FEnemySustainCue Sustain in Feedback.Sustains)
+            {
+                // [2026-11-18 변경] DEC-072: 컷씬에서 꺼지는 전투 전 연출(PreFightOnly — 꽃잎)도 같은 조건을 지킨다
+                if (Sustain == null || (Sustain.Sustain != EEnemySustain.PreFight && Sustain.Sustain != EEnemySustain.PreFightOnly) || Sustain.Prefab == null)
+                {
+                    continue;
+                }
+
+                ParticleSystem[] Systems = Sustain.Prefab.GetComponentsInChildren<ParticleSystem>(true);
+                if (Systems.Length == 0)
+                {
+                    continue;
+                }
+
+                string Label = Sustain.Prefab.name;
+                Assert.IsNotNull(Sustain.Prefab.GetComponent<LODGroup>(), $"{Label}: 거리 컬링(LODGroup)이 없다 — 레벨 어디서나 그려진다");
+                foreach (ParticleSystem Particles in Systems)
+                {
+                    Assert.LessOrEqual(Particles.main.maxParticles, MaxParticlesPerSystem, $"{Label}: 입자 상한이 너무 크다");
+                    Assert.AreNotEqual(ParticleSystemCullingMode.AlwaysSimulate, Particles.main.cullingMode, $"{Label}: 화면 밖에서도 계산한다");
+                    Assert.IsTrue(Particles.proceduralSimulationSupported, $"{Label}: 화면 밖 일시정지가 되지 않는 모듈 구성이다");
+                    Assert.IsFalse(Particles.collision.enabled, $"{Label}: 입자 충돌이 켜져 있다");
+                    Assert.IsFalse(Particles.lights.enabled, $"{Label}: 입자 조명이 켜져 있다");
+                    ParticleSystemRenderer Renderer = Particles.GetComponent<ParticleSystemRenderer>();
+                    Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, Renderer.shadowCastingMode, $"{Label}: 그림자를 드리운다");
+                    Assert.IsNotNull(Renderer.sharedMaterial, $"{Label}: 머티리얼이 비어 있다");
+                    // [2026-11-18 변경] 반투명은 안개처럼 꼭 필요한 것만, 장수를 적게 (겹쳐 그리는 비용 — 큰 판이 화면을 여러 번 덮는다)
+                    if (Renderer.sharedMaterial.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent)
+                    {
+                        Assert.LessOrEqual(Particles.main.maxParticles, MaxTransparentParticlesPerSystem, $"{Label}: 반투명 입자가 너무 많다 — 불투명으로 만들거나 장수를 줄인다");
+                    }
+                }
+
+                Checked++;
+            }
+
+            Assert.Greater(Checked, 0, "전투 전 대기 입자 연출(연꽃)이 없다");
+        }
+
+        // [2026-11-18 추가] DEC-072: 무대 분위기 덮어쓰기 (아트 씬 조명·앰비언트·후처리를 실행 중에만 덮어쓴다)
+        [Test]
+        public void StageMood_LightFactor_BlendsFromOneToScale()
+        {
+            Assert.AreEqual(1f, StageMoodOverride.ComputeLightFactor(0f, 0.35f), 0.0001f, "꺼져 있으면 원래 밝기");
+            Assert.AreEqual(0.35f, StageMoodOverride.ComputeLightFactor(1f, 0.35f), 0.0001f);
+            Assert.AreEqual(0.675f, StageMoodOverride.ComputeLightFactor(0.5f, 0.35f), 0.0001f);
+            Assert.AreEqual(1f, StageMoodOverride.ComputeLightFactor(1f, 2f), 0.0001f, "밝게 하지는 않는다");
+        }
+
+        [Test]
+        public void MiniBoss01Feedback_HasStageMood_WithDataAndPostVolumeOffByDefault()
+        {
+            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            StageMoodOverride Mood = null;
+            foreach (FEnemySustainCue Sustain in Feedback.Sustains)
+            {
+                if (Sustain.Prefab != null && Sustain.Prefab.TryGetComponent(out StageMoodOverride Found))
+                {
+                    Mood = Found;
+                    Assert.AreEqual(EEnemySustain.PreFight, Sustain.Sustain, "무대 분위기는 전투 전(컷씬 포함) 연출이다");
+                    Assert.IsFalse(Sustain.Anchor.bFollow, "보스를 따라다니지 않는다");
+                }
+            }
+
+            Assert.IsNotNull(Mood, "미니보스 1 연출 데이터에 StageMoodOverride 프리팹이 없다");
+            Assert.IsNotNull(Mood.MoodData);
+            Assert.Greater(Mood.MoodData.LightRadius, 0f);
+            Assert.That(Mood.MoodData.LightIntensityScale, Is.InRange(0f, 1f));
+            Assert.That(Mood.MoodData.AmbientScale, Is.InRange(0f, 1f));
+            Assert.GreaterOrEqual(Mood.MoodData.FadeStartDistance, Mood.MoodData.FadeFullDistance);
+            Assert.IsNotNull(Mood.PostVolume, "후처리 볼륨이 연결되지 않았다");
+            Assert.IsNotNull(Mood.PostVolume.sharedProfile);
+            Assert.IsTrue(Mood.PostVolume.isGlobal);
+            Assert.AreEqual(0f, Mood.PostVolume.weight, "평소 가중치 0 — 켜질 때만 컴포넌트가 올린다 (레벨 전체에 걸리는 값)");
         }
 
         [Test]

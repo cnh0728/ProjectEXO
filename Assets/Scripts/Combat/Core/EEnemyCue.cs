@@ -22,6 +22,8 @@ namespace ProjectEXO.Combat.Core
         GroggyExit = 7,
         PhaseChangeStart = 8,
         PhaseChangeEnd = 9,
-        Death = 10
+        Death = 10,
+        /// <summary>[2026-11-18 추가] DEC-071: 전투 전 대기 → 보스전 진입 컷씬 시작. 컷씬이 끝나 전투가 시작될 때는 FightStart.</summary>
+        IntroStart = 11
     }
 }

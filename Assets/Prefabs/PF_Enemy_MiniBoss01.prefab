@@ -1316,7 +1316,7 @@ PrefabInstance:
       objectReference: {fileID: 7652976523236846944}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.size
-      value: 10
+      value: 11
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].name
@@ -1331,6 +1331,10 @@ PrefabInstance:
       value: Attack4
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[10].name
+      value: bPreFight
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].NameHash
       value: 1680125592
       objectReference: {fileID: 0}
@@ -1341,6 +1345,10 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[9].NameHash
       value: -1924723795
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[10].NameHash
+      value: -1002598930
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].Synchronize
@@ -1355,6 +1363,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[10].Synchronize
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].ParameterType
       value: 9
       objectReference: {fileID: 0}
@@ -1365,6 +1377,10 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[9].ParameterType
       value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[10].ParameterType
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 5220664560760075330, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1447,6 +1463,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4443928235006069402}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7783284153489581413}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!4 &1550258584195723223 stripped
 Transform:
@@ -1474,6 +1493,20 @@ MonoBehaviour:
   Playback: {fileID: 2765913677167560230}
   Brain: {fileID: 7048432420589589498}
   AnimatorDriver: {fileID: 3644451432093977626}
+--- !u!114 &7783284153489581413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac4f0597e5f7df84f84b4f12dc56b438, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossIntroPlayer
+  Data: {fileID: 11400000, guid: df266fc1b4b14304a88146a34f566a28, type: 2}
+  Feedback: {fileID: 4443928235006069402}
 --- !u!4 &2686941708144397379 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 841555321092597238, guid: d45b5082854612d429b7865d93f933a6, type: 3}

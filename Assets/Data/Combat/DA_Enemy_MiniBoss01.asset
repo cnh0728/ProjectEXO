@@ -80,6 +80,7 @@ MonoBehaviour:
       EntryLungeRange: 5
       EntryLungeChance: 0.7
       bWaitsForEngage: 1
+      EngageRadius: 7
       bLocksPlayersInArena: 1
       bNoRespawnAfterKill: 1
       Phases:
@@ -161,7 +162,7 @@ MonoBehaviour:
       Name: MB1_P03
       AnimatorTrigger: Attack2
       Clip: {fileID: 8993902097722301239, guid: f06e7c0e926538d4a8a8438dbb5bd79b, type: 3}
-      ClipName:
+      ClipName: 
       bParryable: 0
       Windup: 0.25
       Active: 0.9
@@ -187,7 +188,7 @@ MonoBehaviour:
       Name: MB1_P04
       AnimatorTrigger: Attack3
       Clip: {fileID: 8993902097722301239, guid: a0a85de99d8b73d4f93fbd50656f335d, type: 3}
-      ClipName:
+      ClipName: 
       bParryable: 0
       Windup: 0.75
       Active: 1.1
@@ -265,7 +266,7 @@ MonoBehaviour:
       Name: MB1_P07
       AnimatorTrigger: Attack4
       Clip: {fileID: 8993902097722301239, guid: 5f97f17ac2f7a0f40b86c4185918f537, type: 3}
-      ClipName:
+      ClipName: 
       bParryable: 0
       Windup: 0.8
       Active: 1.2

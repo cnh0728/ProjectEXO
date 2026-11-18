@@ -18,6 +18,15 @@ Shader "ProjectEXO/FX/ScreenColorZone"
         {
             Name "ScreenColorZone"
 
+            // [2026-11-18 추가] 스텐실 1번 비트가 켜진 픽셀(SH_FX_UnlitColorZoneExempt — 꽃잎)은 건너뛴다 → 흑백 구역에서도 원래 색으로 남는다.
+            // 렌더러의 ColorZone 패스가 깊이·스텐실을 연결해야 동작한다 (PC_Renderer: Bind Depth-Stencil 켬).
+            Stencil
+            {
+                Ref 1
+                ReadMask 1
+                Comp NotEqual
+            }
+
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

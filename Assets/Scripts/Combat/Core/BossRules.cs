@@ -206,6 +206,15 @@ namespace ProjectEXO.Combat.Core
             return Cfg.bWaitsForEngage && !S.bEngaged;
         }
 
+        /// <summary>
+        /// [2026-11-18 추가] DEC-072: 이 플레이어가 전투 시작 조건을 채웠는지. 근접 반경을 쓰는 보스(<see cref="FBossRuleConfig.EngageRadius"/> &gt; 0)는
+        /// 보스와의 수평 거리만 보고, 아니면 전투 구역 안에 있는지를 본다.
+        /// </summary>
+        public static bool IsEngageConditionMet(FBossRuleConfig Cfg, bool bInsideArena, float HorizontalDistance)
+        {
+            return Cfg.EngageRadius > 0f ? HorizontalDistance <= Cfg.EngageRadius : bInsideArena;
+        }
+
         /// <summary>[2026-11-16 추가] 6-A단계: 전투 시작 (전투 구역에 첫 플레이어 진입). 이미 시작했으면 false — 두 플레이어가 동시에 들어와도 시작은 1회 (5-6).</summary>
         public static bool Engage(BossRuleState S)
         {

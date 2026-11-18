@@ -153,13 +153,55 @@ MonoBehaviour:
         Offset: {x: 0, y: 1.2, z: 0}
         bFollow: 0
       MinInterval: 0.05
+  - Cue: 5
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7441631053568717287, guid: 4164028a24784264699e4523a552831d, type: 3}
+      VfxLifetime: 2.2
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 1.2, z: 0}
+        bFollow: 0
+      MinInterval: 0.05
+  - Cue: 5
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 5810510400592144569, guid: abfb6c5544036c14196b75be7a34041d, type: 3}
+      VfxLifetime: 1.2
+      Anchor:
+        bUseBone: 1
+        Bone: 10
+        Offset: {x: 0, y: 0.07, z: 0.137}
+        bFollow: 0
+      MinInterval: 0.05
+  - Cue: 11
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+      MinInterval: 0.05
   Sustains:
   - Sustain: 1
     Prefab: {fileID: 517380462684692074, guid: 8b8cd0e4e3e9fb347b0cdb255d18c0dd, type: 3}
     Anchor:
       bUseBone: 1
       Bone: 10
-      Offset: {x: 0, y: 0.09, z: 0.19}
+      Offset: {x: 0, y: 0.07, z: 0.137}
       bFollow: 1
   - Sustain: 1
     Prefab: {fileID: 524232873246194120, guid: b3234b5d919c7a04d95e6147692affaa, type: 3}
@@ -196,6 +238,41 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0.05, z: 0}
       bFollow: 1
+  - Sustain: 7
+    Prefab: {fileID: 1782647646899960537, guid: a180de2fb8af0094a9275b682e008dda, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 3.6, z: 0}
+      bFollow: 0
+  - Sustain: 1
+    Prefab: {fileID: 3320250480787164415, guid: 8f723c186a6d568498a984ffebf63031, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+  - Sustain: 1
+    Prefab: {fileID: 4510624657009246618, guid: 290739fce60d7124e855b894c7f42bf9, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0.7, z: 0}
+      bFollow: 0
+  - Sustain: 1
+    Prefab: {fileID: 306952306113323344, guid: 017f2af59c4bf4d49b2e24e70ae47acd, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+  - Sustain: 1
+    Prefab: {fileID: 4116204090737941673, guid: 8da7d507a46ac724da646238b7447d75, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
   AttackCues:
   - Note: 0 MB1_P01
     Windup:

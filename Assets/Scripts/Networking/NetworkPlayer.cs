@@ -739,6 +739,13 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            // [2026-11-18 추가] DEC-071 (개발자 결정): 컷씬 중에는 플레이어가 피해를 받지 않는다 — 조작이 잠겨 피할 수 없다.
+            // 컷씬 잠금은 모든 피어가 같은 상태 값으로 걸므로 호스트의 잠금 여부가 곧 컷씬 진행 여부다. 두 플레이어 모두에게 적용된다.
+            if (GameplayInputLock.bLocked)
+            {
+                return;
+            }
+
             Health.Value = Mathf.Max(0f, Health.Value - Damage);
         }
 

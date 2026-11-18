@@ -40,6 +40,8 @@ paths:
 - 루트 모션은 동작별 데이터로 켜고, 소유자만 `AnimatorRootMotionRelay` → `PlayerMotor`로 옮긴다. Animator가 transform을 직접 옮기게 두지 않는다 (DEC-025).
 - 플레이어 사운드·이펙트는 코드에서 AudioSource/Instantiate를 직접 부르지 않고 `EFeedbackCue` + `PlayerFeedbackPlayer.Play/PlayDelayed`(또는 클립의 애니메이션 이벤트 `PlayCue`)로 낸다. 클립·프리팹은 `Assets/Data/Feedback/DA_PlayerFeedbackCues.asset`에 (DEC-020, `Design/Gameplay/Feedback_Cues.md`).
 - [2026-11-18, DEC-070] 적(보스·몹) 사운드·이펙트·유지 연출(가면·조명·상태 표시)도 코드에서 직접 만들지 않고 `EEnemyCue`/`EEnemySustain` + 적별 `Assets/Data/Feedback/DA_EnemyFeedback_*.asset` + 프리팹의 `EnemyFeedbackPlayer`로 낸다. 연출 시점은 이미 동기화되는 신호(공격 타임라인·상태 값·HP)만 쓰고 연출용 RPC를 새로 만들지 않는다. 연출 프리팹에는 충돌체를 두지 않는다 (`EnemyFeedbackTests`가 검사, `Design/Gameplay/Enemy_MiniBoss01.md` §5.10).
+- [2026-11-18, DEC-071] 컷씬 등으로 플레이어 조작을 막을 때는 `GameplayInputLock.Acquire/Release`를 쓴다(잠근 쪽이 반드시 푼다). 입력 맵을 끄거나 컴포넌트를 끄지 않는다. 보스 컷씬의 순서·시간은 `DA_BossIntro_*`에 두고, 카메라·동작·UI는 `BossIntroPlayer`의 `Started`·`StepStarted`·`Finished` 이벤트에 붙인다 (`Design/Gameplay/Enemy_MiniBoss01.md` §5.13).
+- [2026-11-18, DEC-072] 아트 씬(`LV_ART_*`)의 조명·앰비언트·후처리를 연출 때문에 바꿔야 하면 씬 파일을 고치지 않고 `StageMoodOverride` + `DA_StageMood_*`로 실행 중에만 덮어쓰고 꺼질 때 되돌린다. 보스 전투 시작 조건은 `FBossRuleConfig.EngageRadius`(0 = 전투 구역 진입)로 정한다 (`Design/Gameplay/Enemy_MiniBoss01.md` §5.14).
 - [2026-11-04, DEC-039] 성능을 이유로 바꾸는 코드(물리 쿼리 → 목록 순회, 캐싱, 자료구조 교체, 할당 제거)는 바꾸기 **전** 수치를 먼저 재고 같은 방법으로 **후** 수치를 재서 비교 표로 보고한다. 측정 코드는 `Assets/Tests/EditMode/`의 벤치마크 테스트(`*BenchmarkTests`, `[Category("Benchmark")]`)로 남겨 다음에 같은 조건으로 다시 잴 수 있게 한다.
 - 스크립트 추가·변경 후 Unity 콘솔을 `Error`만 필터링해 확인한다.
 - 추가·변경한 코드에는 `// [YYYY-MM-DD 추가|변경] 이유` 주석을 남기고, 보고에서는 `파일 경로:줄 번호`로 지점을 가리킨다 (CLAUDE.md §6).

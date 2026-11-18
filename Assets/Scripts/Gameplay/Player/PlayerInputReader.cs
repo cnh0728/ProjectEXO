@@ -49,24 +49,28 @@ namespace ProjectEXO.Gameplay
 
         public bool bIsInputEnabled { get; private set; }
 
-        public Vector2 Move => bIsInputEnabled ? MoveAction.ReadValue<Vector2>() : Vector2.zero;
-        public Vector2 Look => bIsInputEnabled ? LookAction.ReadValue<Vector2>() : Vector2.zero;
-        public bool bJumpPressed => bIsInputEnabled && JumpAction.WasPressedThisFrame();
-        public bool bAttackPressed => bIsInputEnabled && AttackAction.WasPressedThisFrame();
+        // [2026-11-18 추가] DEC-071: 컷씬 잠금(GameplayInputLock) 중에는 조작 입력을 전부 0으로 돌려준다. 입력 맵 자체는 켜 둔다 — 건너뛰기 키를 읽어야 한다.
+        private bool bReading => bIsInputEnabled && !GameplayInputLock.bLocked;
+
+        public Vector2 Move => bReading ? MoveAction.ReadValue<Vector2>() : Vector2.zero;
+        public Vector2 Look => bReading ? LookAction.ReadValue<Vector2>() : Vector2.zero;
+        public bool bJumpPressed => bReading && JumpAction.WasPressedThisFrame();
+        public bool bAttackPressed => bReading && AttackAction.WasPressedThisFrame();
         // [2026-10-30 변경] 좌클릭 홀드/릴리즈: 짧게 = 일반공격, 길게 = 강공격 충전(근거리) 또는 활 당기기(원거리)
-        public bool bAttackHeld => bIsInputEnabled && AttackAction.IsPressed();
-        public bool bAttackReleased => bIsInputEnabled && AttackAction.WasReleasedThisFrame();
-        public bool bParryPressed => bIsInputEnabled && ParryAction.WasPressedThisFrame();
+        public bool bAttackHeld => bReading && AttackAction.IsPressed();
+        // [2026-11-18 변경] DEC-071: 컷씬 잠금이 걸리는 순간 누르고 있던 공격은 놓은 것으로 처리한다 (충전 상태가 잠금 동안 남지 않게)
+        public bool bAttackReleased => bIsInputEnabled && (GameplayInputLock.bLocked ? GameplayInputLock.bJustLocked : AttackAction.WasReleasedThisFrame());
+        public bool bParryPressed => bReading && ParryAction.WasPressedThisFrame();
         // [2026-11-13 추가] 가드: 우클릭을 누르고 있는 동안 가드 유지
-        public bool bGuardHeld => bIsInputEnabled && ParryAction.IsPressed();
-        public bool bDodgePressed => bIsInputEnabled && DodgeAction.WasPressedThisFrame();
-        public bool bLockOnPressed => bIsInputEnabled && LockOnAction.WasPressedThisFrame();
-        public bool bEquipSlot1Pressed => bIsInputEnabled && EquipSlot1Action.WasPressedThisFrame();
-        public bool bEquipSlot2Pressed => bIsInputEnabled && EquipSlot2Action.WasPressedThisFrame();
-        public bool bInteractPressed => bIsInputEnabled && InteractAction.WasPressedThisFrame();
-        public bool bUseItemPressed => bIsInputEnabled && UseItemAction.WasPressedThisFrame();
-        public bool bInventoryPressed => bIsInputEnabled && InventoryAction.WasPressedThisFrame();
-        public bool bInventoryClosePressed => bIsInputEnabled && InventoryCloseAction.WasPressedThisFrame();
+        public bool bGuardHeld => bReading && ParryAction.IsPressed();
+        public bool bDodgePressed => bReading && DodgeAction.WasPressedThisFrame();
+        public bool bLockOnPressed => bReading && LockOnAction.WasPressedThisFrame();
+        public bool bEquipSlot1Pressed => bReading && EquipSlot1Action.WasPressedThisFrame();
+        public bool bEquipSlot2Pressed => bReading && EquipSlot2Action.WasPressedThisFrame();
+        public bool bInteractPressed => bReading && InteractAction.WasPressedThisFrame();
+        public bool bUseItemPressed => bReading && UseItemAction.WasPressedThisFrame();
+        public bool bInventoryPressed => bReading && InventoryAction.WasPressedThisFrame();
+        public bool bInventoryClosePressed => bReading && InventoryCloseAction.WasPressedThisFrame();
 
         /// <summary>전투 컨트롤러가 한 프레임에 읽는 입력 묶음. 조준 방향은 카메라를 아는 호출자가 채운다.</summary>
         public FCombatInput ReadCombatInput(float CameraYawDegrees, Vector3 AimDirection)
@@ -132,6 +136,15 @@ namespace ProjectEXO.Gameplay
 
             PlayerMap?.Disable();
             bIsInputEnabled = false;
+        }
+
+        // [2026-11-18 추가] DEC-071: 컷씬 잠금 중 건너뛰기 키(임시: 인벤토리 닫기 = Esc). 키 읽기는 이 클래스 한 곳에서만 한다.
+        private void Update()
+        {
+            if (bIsInputEnabled && GameplayInputLock.bLocked && InventoryCloseAction.WasPressedThisFrame())
+            {
+                GameplayInputLock.RaiseSkipPressed();
+            }
         }
 
         private void OnDisable()
