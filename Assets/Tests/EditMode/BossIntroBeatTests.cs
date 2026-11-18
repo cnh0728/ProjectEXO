@@ -462,6 +462,41 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void MiniBoss01RevealIdle_StartsExactlyWhenHeadFinishesRising()
+        {
+            // [2026-11-19 추가] 개발자 "체크인한 상태에서 고개 올려 카메라 응시하고 고개 올라올 때 딱 그때부터 새 애니(KillerDoll_Idle02)"
+            // — 고개를 다 든 순간(고개 들기 시작 + LookAtCameraSeconds)에만 IntroPose 3이 오고, 그 전 흐름(cs:58)은 그대로여야 한다
+            BossIntroData Intro = LoadIntro();
+            float LookStart = -1f, IdleTime = -1f, Unmask = -1f;
+            int IdleCount = 0;
+            for (int I = 0; I < Intro.Beats.Length; I++)
+            {
+                FBossIntroBeat B = Intro.Beats[I];
+                if (B.bLookAtCamera) LookStart = Intro.GetBeatTime(I);
+                if (B.Cue == EEnemyCue.IntroUnmask) Unmask = Intro.GetBeatTime(I);
+                if (B.AnimatorPose == 3) { IdleTime = Intro.GetBeatTime(I); IdleCount++; }
+            }
+
+            Assert.AreEqual(1, IdleCount, "Idle02 박자는 하나");
+            Assert.GreaterOrEqual(LookStart, Unmask, "고개 들기는 얼굴 공개 뒤");
+            Assert.AreEqual(LookStart + Intro.Presentation.LookAtCameraSeconds, IdleTime, 0.001f, "Idle02는 고개를 다 든 순간에 시작한다");
+            Assert.Less(IdleTime, Intro.GetSnapReleaseTime(), "Idle02는 꺾임이 풀리기 전(응시 중)에 시작한다");
+
+            var Controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(BossControllerPath);
+            bool bFound = false;
+            foreach (var Transition in Controller.layers[0].stateMachine.anyStateTransitions)
+            {
+                if (Transition.destinationState == null || Transition.destinationState.motion == null) continue;
+                foreach (var Condition in Transition.conditions)
+                {
+                    if (Condition.parameter == "IntroPose" && Condition.mode == UnityEditor.Animations.AnimatorConditionMode.Equals
+                        && Mathf.Approximately(Condition.threshold, 3f) && Transition.destinationState.motion.name == "KillerDoll_Idle02") bFound = true;
+                }
+            }
+            Assert.IsTrue(bFound, "IntroPose 3 → KillerDoll_Idle02 상태 전이가 없다");
+        }
+
+        [Test]
         public void LookAtCamera_FullWeight_EyesFaceTheCamera_FromBowedHead()
         {
             // [2026-11-18 추가] 개발자 "가면을 튕기면서 숙여진 고개를 스르륵 들어 카메라를 딱 보게" — 꺾인 자세(숙여진 고개)에서 가중치 1이면 눈이 카메라를 향한다
@@ -515,7 +550,8 @@ namespace ProjectEXO.Tests.EditMode
 
             Assert.GreaterOrEqual(Look, Unmask, "고개는 가면이 튕겨 나간 뒤에 든다");
             float Done = Look + Intro.Presentation.LookAtCameraSeconds;
-            Assert.LessOrEqual(Done, Intro.GetSnapReleaseTime() + 0.001f, "고개를 다 들기 전에 꺾임이 풀린다");
+            // [2026-11-19 변경] 응시는 꺾임과 따로 풀린다 (꺾임은 고개를 들 때, 응시는 포효 때)
+            Assert.LessOrEqual(Done, Intro.GetLookReleaseTime() + 0.001f, "고개를 다 들기 전에 응시가 풀린다");
             float[] Starts = new float[Camera.Config.Shots.Length];
             for (int S = 0; S < Starts.Length; S++) Starts[S] = BossIntroShotRules.GetShotStartTime(Intro.Config, Camera.Config.Shots[S].Timing);
             foreach (float T in new[] { Look, Done - 0.01f })

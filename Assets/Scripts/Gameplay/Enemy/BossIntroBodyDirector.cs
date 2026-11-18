@@ -41,6 +41,7 @@ namespace ProjectEXO.Gameplay
         private Vector3 HeadFaceLocal = Vector3.forward;
         private Vector3 HeadUpLocal = Vector3.up;
         private float LookStartTime = -1f;
+        private float LookReleaseTime = -1f; // [2026-11-19 추가]
         private Camera ViewCamera;
 
         /// <summary>지금 넣어 둔 자세 값 (확인용).</summary>
@@ -203,6 +204,7 @@ namespace ProjectEXO.Gameplay
 
             ReleaseTime = Data.GetSnapReleaseTime();
             // [2026-11-18 추가] 카메라 응시 시작 시각 (없으면 -1)
+            LookReleaseTime = Data.GetLookReleaseTime(); // [2026-11-19 추가]
             LookStartTime = -1f;
             for (int I = 0; I < Total && LookStartTime < 0f; I++)
             {
@@ -271,15 +273,11 @@ namespace ProjectEXO.Gameplay
             FBossIntroPresentation P = Intro.IntroData.Presentation;
             float Elapsed = Intro.Elapsed;
             float Release = BossIntroBeatRules.ReleaseWeight(Elapsed, ReleaseTime, P.SnapReleaseSeconds);
-            if (Release <= 0f)
-            {
-                return;
-            }
 
             // 축은 보스 루트 기준: 월드 회전 = 루트 × 꺾임 × 루트⁻¹ 을 뼈의 월드 회전 앞에 곱한다 (뼈의 축과 무관)
             Quaternion Root = transform.rotation;
             Quaternion RootInverse = Quaternion.Inverse(Root);
-            for (int I = 0; I < SnapCount; I++)
+            for (int I = 0; I < SnapCount && Release > 0f; I++) // [2026-11-19 변경] 꺾임이 다 풀려도 아래 응시는 계속한다
             {
                 float Weight = BossIntroBeatRules.SnapWeight(Elapsed - SnapTimes[I], P.SnapSeconds, P.SnapOvershoot) * Release;
                 if (Weight <= 0f || SnapBones[I] == null)
@@ -294,7 +292,8 @@ namespace ProjectEXO.Gameplay
             if (LookStartTime >= 0f && Elapsed >= LookStartTime)
             {
                 float Ratio = Mathf.Clamp01((Elapsed - LookStartTime) / Mathf.Max(0.1f, P.LookAtCameraSeconds));
-                float LookWeight = Ratio * Ratio * (3f - 2f * Ratio) * Release;
+                // [2026-11-19 변경] 응시는 꺾임과 따로 풀린다 (꺾임은 고개를 들 때 풀리고 응시는 포효 때)
+                float LookWeight = Ratio * Ratio * (3f - 2f * Ratio) * BossIntroBeatRules.ReleaseWeight(Elapsed, LookReleaseTime, P.LookReleaseSeconds);
                 if (ViewCamera == null || !ViewCamera.isActiveAndEnabled) ViewCamera = Camera.main;
                 if (ViewCamera != null)
                 {

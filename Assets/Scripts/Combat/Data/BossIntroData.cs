@@ -82,6 +82,11 @@ namespace ProjectEXO.Combat.Data
         [Min(0.1f)] public float LookAtCameraSeconds = 2f;
         [Tooltip("돌리는 양 중 목이 맡는 몫 (나머지는 머리).")]
         [Range(0f, 1f)] public float LookAtNeckShare = 0.4f;
+        // [2026-11-19 추가] 응시는 꺾임과 따로 풀린다 — 꺾임은 고개를 들 때 풀고(몸이 대기 자세로 섬), 응시는 포효 때 푼다
+        [Tooltip("응시가 풀리기 시작하는 단계 번호. -1 = 컷씬 끝까지 유지.")]
+        public int LookReleaseStep = 3;
+        [Min(0f)] public float LookReleaseDelay;
+        [Min(0f)] public float LookReleaseSeconds = 0.5f;
 
         [Header("달빛")]
         [Tooltip("식힘 정도 1일 때의 달빛 색.")]
@@ -129,6 +134,14 @@ namespace ProjectEXO.Combat.Data
             return Presentation == null || Presentation.SnapReleaseStep < 0
                 ? -1f
                 : BossIntroBeatRules.ResolveTime(Config, Presentation.SnapReleaseStep, Presentation.SnapReleaseDelay);
+        }
+
+        /// <summary>[2026-11-19 추가] 카메라 응시가 풀리기 시작하는 시각. 풀지 않으면 -1.</summary>
+        public float GetLookReleaseTime()
+        {
+            return Presentation == null || Presentation.LookReleaseStep < 0
+                ? -1f
+                : BossIntroBeatRules.ResolveTime(Config, Presentation.LookReleaseStep, Presentation.LookReleaseDelay);
         }
 
         /// <summary>[2026-11-18 추가] DEC-074: 박자 데이터 점검 — 단계 번호가 맞고 시각 오름차순인지.</summary>
