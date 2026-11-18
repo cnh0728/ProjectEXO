@@ -228,19 +228,17 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             Assert.IsNotNull(Body, "미니보스 1 프리팹에 Humanoid Animator가 없다");
-            bool bNeck = false, bShoulder = false, bElbow = false, bWrist = false, bSpine = false;
+            bool bShoulderView = false;
             foreach (FBossIntroShot Shot in Camera.Config.Shots)
             {
                 if (Shot.bReturnToPlayer) continue;
                 Assert.IsNotNull(Body.GetBoneTransform(Shot.Bone), $"컷 '{Shot.Note}': 모델에 {Shot.Bone} 부위가 없다");
-                bNeck |= Shot.Bone == HumanBodyBones.Neck;
-                bShoulder |= Shot.Bone == HumanBodyBones.LeftUpperArm || Shot.Bone == HumanBodyBones.RightUpperArm || Shot.Bone == HumanBodyBones.LeftShoulder || Shot.Bone == HumanBodyBones.RightShoulder;
-                bElbow |= Shot.Bone == HumanBodyBones.LeftLowerArm || Shot.Bone == HumanBodyBones.RightLowerArm;
-                bWrist |= Shot.Bone == HumanBodyBones.LeftHand || Shot.Bone == HumanBodyBones.RightHand;
-                bSpine |= Shot.Bone == HumanBodyBones.Spine || Shot.Bone == HumanBodyBones.Chest || Shot.Bone == HumanBodyBones.UpperChest;
+                bShoulderView |= Shot.bPlayerShoulder;
             }
 
-            Assert.IsTrue(bNeck && bShoulder && bElbow && bWrist && bSpine, "개발자 지시: 목·어깨·팔꿈치·손목·척추 클로즈업");
+            // [2026-11-18 변경] DEC-074 개발자 결정: 작은 꺾임(팔꿈치·손목)과 부위 컷을 빼고 뒤틀림은 숄더뷰(전신)로 보여 준다 (이전 DEC-073 지시: 목·어깨·팔꿈치·손목·척추 클로즈업)
+            // [2026-11-18 변경] 개발자 결정 "허리 꺾임도 정면에서": 등 뒤 허리 인서트도 뺐다 — 꺾임 3개 모두 숄더 컷(정면, 빠른 확대) 안에서 보인다 (BossIntroBeatTests가 순간별로 검사)
+            Assert.IsTrue(bShoulderView, "숄더 컷(플레이어 어깨 너머)이 없다");
         }
 
         [Test]

@@ -190,6 +190,7 @@ namespace ProjectEXO.Networking
             // 컷씬 동안 보스는 여전히 "전투 전 대기"(BossRuleState.bEngaged = false)라 행동하지 않고 피해도 받지 않는다.
             if (IntroState.bRunning)
             {
+                ServerTickIntroTurn(); // [2026-11-18 추가] DEC-074: 발동시킨 플레이어 쪽으로 몸을 돌린다 (보스 전용 — 컷씬 재생기가 있는 보스만 여기에 온다)
                 bool bSkip = bIntroSkipRequested;
                 bIntroSkipRequested = false;
                 if (BossIntroRules.Tick(IntroState, Intro != null ? Intro.Config : null, Time.time, bSkip) && BossRules.Engage(Brain.Boss))
@@ -220,6 +221,7 @@ namespace ProjectEXO.Networking
                 Debug.LogError($"[NetworkEnemy] {name}: 전투 전 대기를 쓰는 보스인데 EnemyBrain.Arena(전투 구역)가 비어 있어 바로 전투를 시작합니다.", this);
             }
 
+            Vector3 TriggerDirection = Vector3.zero; // [2026-11-18 추가] DEC-074: 발동시킨 플레이어 쪽 (수평)
             if (Arena != null || bUsesRadius)
             {
                 CollectAlivePlayers();
@@ -230,6 +232,7 @@ namespace ProjectEXO.Networking
                     Vector3 ToPlayer = PlayerPosition - transform.position;
                     ToPlayer.y = 0f;
                     bEntered = BossRules.IsEngageConditionMet(Config.Boss, Arena != null && Arena.Contains(PlayerPosition), ToPlayer.magnitude);
+                    if (bEntered) TriggerDirection = ToPlayer;
                 }
             }
 
@@ -238,10 +241,14 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            // [2026-11-18 추가] DEC-071: 첫 진입이면 컷씬부터 (Idle → Triggered → Cutscene → Combat). 컷씬이 없는 보스·재도전은 바로 전투.
+            // [2026-11-18 추가] DEC-071: 첫 진입이면 컷씬부터 (Idle → Triggered → Cutscene → Combat). 컷씬이 없는 보스는 바로 전투.
+            // [2026-11-18 변경] DEC-075: 재도전은 데이터의 재시작 단계부터 다시 재생한다 (-1이면 기존처럼 바로 전투)
             if (Intro != null && Intro.Config != null && BossIntroRules.TryBegin(IntroState, Intro.Config, Time.time))
             {
                 bIntroSkipRequested = false;
+                // [2026-11-18 추가] DEC-074: 컷씬 첫 BossTurnSeconds 동안 발동시킨 플레이어 쪽으로 돈다 — 숄더뷰(플레이어 어깨 너머)에 보스 얼굴이 보이게. 회전은 NetworkTransform이 동기화한다
+                IntroTurnFrom = transform.rotation;
+                IntroTurnTo = TriggerDirection.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(TriggerDirection.normalized, Vector3.up) : transform.rotation;
                 StateValue.Value = (byte)EEnemyState.Intro;
                 return;
             }
@@ -256,6 +263,22 @@ namespace ProjectEXO.Networking
         private BossIntroPlayer Intro;
         private readonly BossIntroState IntroState = new BossIntroState();
         private bool bIntroSkipRequested;
+        // [2026-11-18 추가] DEC-074: 컷씬 시작 때 발동시킨 플레이어 쪽으로 돌기 (호스트)
+        private Quaternion IntroTurnFrom = Quaternion.identity;
+        private Quaternion IntroTurnTo = Quaternion.identity;
+
+        /// <summary>[2026-11-18 추가] DEC-074: 컷씬 시작 후 BossTurnSeconds 동안 느리게 출발해 멈추는 곡선으로 돈다. 0이면 돌지 않는다.</summary>
+        private void ServerTickIntroTurn()
+        {
+            float TurnSeconds = Intro != null && Intro.IntroData != null && Intro.IntroData.Presentation != null ? Intro.IntroData.Presentation.BossTurnSeconds : 0f;
+            float Since = BossIntroRules.GetSinceBegin(IntroState, Time.time); // [2026-11-18 변경] DEC-075: 재도전으로 중간부터 시작해도 시작 직후에 돈다
+            if (TurnSeconds <= 0f || Since > TurnSeconds + Time.deltaTime)
+            {
+                return;
+            }
+
+            transform.rotation = Quaternion.Slerp(IntroTurnFrom, IntroTurnTo, BossIntroShotRules.EaseInOut(Since / TurnSeconds));
+        }
 
         /// <summary>이 피어의 플레이어가 건너뛰기 키를 눌렀다 → 호스트에 요청한다.</summary>
         private void OnIntroSkipRequestedLocally()

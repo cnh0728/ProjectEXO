@@ -64,6 +64,15 @@ namespace ProjectEXO.Gameplay
             }
         }
 
+        /// <summary>
+        /// [2026-11-18 추가] DEC-074: 큐로 일찍 끈 유지 줄(EndOnCue)을 다시 켤 수 있게 되는 상태 — 전투 전 대기로 돌아갔을 때(재도전·컷씬 중 리셋).
+        /// 컷씬이 끝나 전투로 넘어갈 때는 풀지 않는다 (벗은 가면이 다시 씌워지지 않게).
+        /// </summary>
+        public static bool ClearsEndedSustains(EEnemyState Current)
+        {
+            return Current == EEnemyState.PreFight;
+        }
+
         private static bool IsEngaged(EEnemyState State)
         {
             return State != EEnemyState.PreFight && State != EEnemyState.Intro && State != EEnemyState.Dead

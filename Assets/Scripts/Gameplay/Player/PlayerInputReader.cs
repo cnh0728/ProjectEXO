@@ -52,7 +52,27 @@ namespace ProjectEXO.Gameplay
         // [2026-11-18 추가] DEC-071: 컷씬 잠금(GameplayInputLock) 중에는 조작 입력을 전부 0으로 돌려준다. 입력 맵 자체는 켜 둔다 — 건너뛰기 키를 읽어야 한다.
         private bool bReading => bIsInputEnabled && !GameplayInputLock.bLocked;
 
-        public Vector2 Move => bReading ? MoveAction.ReadValue<Vector2>() : Vector2.zero;
+        // [2026-11-18 변경] DEC-074: 잠금 직후에는 마지막 이동 입력을 서서히 줄여 넘긴다 — 뚝 멈추지 않고 한두 걸음 느려지며 멈춘다 (GameplayInputLock.CoastScale, 잠근 쪽이 시간을 정함)
+        private Vector2 LastLiveMove;
+        public Vector2 Move
+        {
+            get
+            {
+                if (bReading)
+                {
+                    LastLiveMove = MoveAction.ReadValue<Vector2>();
+                    return LastLiveMove;
+                }
+
+                if (!bIsInputEnabled)
+                {
+                    LastLiveMove = Vector2.zero; // UI 등으로 입력이 꺼졌던 동안의 옛 입력으로 미끄러지지 않게
+                    return Vector2.zero;
+                }
+
+                return LastLiveMove * GameplayInputLock.CoastScale;
+            }
+        }
         public Vector2 Look => bReading ? LookAction.ReadValue<Vector2>() : Vector2.zero;
         public bool bJumpPressed => bReading && JumpAction.WasPressedThisFrame();
         public bool bAttackPressed => bReading && AttackAction.WasPressedThisFrame();

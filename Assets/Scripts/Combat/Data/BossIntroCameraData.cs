@@ -37,6 +37,24 @@ namespace ProjectEXO.Combat.Data
         [Header("화각 (도)")]
         public float StartFieldOfView = 40f;
         public float EndFieldOfView = 40f;
+
+        // [2026-11-18 추가] DEC-074: 숄더 컷 — 플레이어 어깨 너머로 보스를 본다 (플레이어가 화면 왼쪽, 보스가 가운데).
+        // 켜면 위의 좌우·높이 각도는 쓰지 않고, 거리(Start → End)는 "플레이어 뒤로 떨어진 거리"가 된다 (줄이면 천천히 다가간다).
+        [Header("숄더 컷 (켜면 플레이어 어깨 너머)")]
+        [Tooltip("켜면 카메라를 이 피어의 플레이어 뒤에 두고 위의 '바라보는 곳'을 본다. 멀리 있는 플레이어(2인)는 보스 정면에 서 있다고 보고 같은 구도를 만든다.")]
+        public bool bPlayerShoulder;
+        [Tooltip("플레이어 오른쪽으로 옮기는 거리(m) — 양수면 플레이어가 화면 왼쪽에 온다.")]
+        public float ShoulderSide = 0.55f;
+        [Tooltip("플레이어 발 기준 카메라 높이(m).")]
+        public float ShoulderHeight = 1.5f;
+
+        // [2026-11-18 추가] DEC-075 보완: 스캔 컷 — 바라보는 점이 컷 동안 아래 부위에서 위의 '바라보는 곳' 부위로 올라간다 (개발자 "발끝부터 머리까지 가까이서 스캔")
+        [Header("스캔 컷 (켜면 아래 부위 → 바라보는 곳으로 올라감)")]
+        public bool bScan;
+        [Tooltip("스캔을 시작하는 부위 (예: 발).")]
+        public HumanBodyBones ScanFromBone = HumanBodyBones.LeftFoot;
+        [Tooltip("시작 부위에서 바라보는 점을 옮긴다 (m, 보스 기준 오른쪽·위·앞).")]
+        public Vector3 ScanFromOffset;
     }
 
     /// <summary>[2026-11-18 추가] DEC-073: 컷씬 화면(레터박스) 수치. HUD 숨김은 레터박스와 같이 켜지고 꺼진다.</summary>

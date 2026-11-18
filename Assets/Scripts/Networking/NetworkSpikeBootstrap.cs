@@ -54,6 +54,8 @@ namespace ProjectEXO.Networking
                 Manager = NetworkManager.Singleton;
             }
 
+            if (DebugStartPoint != null) Checkpoint.SetDebugStartOverride(DebugStartPoint); // [2026-11-18 추가] 개발용 시작 지점
+
             Service = Backend == ESessionBackend.Direct
                 ? new DirectSessionService(Manager, DirectAddress, DirectPort)
                 : new UgsSessionService();
@@ -82,6 +84,10 @@ namespace ProjectEXO.Networking
         [Tooltip("개발 편의용. 켜면 씬의 NetworkSessionGate가 혼자서도 시작한다 (LV_DEV처럼 게이트를 다른 씬에서 불러오는 경우).")]
         [SerializeField] private bool bAllowSoloForDebug = false;
         private bool bSoloApplied;
+
+        // [2026-11-18 추가] 개발 편의(개발자 지시 "플레이 시작 지점을 경회루 입구로"): 비우면 LV_Game의 0번 체크포인트에서 시작한다
+        [Tooltip("개발 편의용. 지정하면 이 위치(오른쪽으로 슬롯 간격)에서 시작한다 — 시작 체크포인트(0번) 대신. 정식 흐름에는 영향 없음.")]
+        [SerializeField] private Transform DebugStartPoint;
 
         /// <summary>게이트가 생기는 대로(불러온 씬이 로드된 뒤) 한 번 켠다. Host 전에 적용되므로 게이트가 스폰될 때 이미 반영돼 있다.</summary>
         private void TickSoloGate()
@@ -173,6 +179,7 @@ namespace ProjectEXO.Networking
 
             Service?.Dispose();
             Service = null;
+            if (DebugStartPoint != null) Checkpoint.SetDebugStartOverride(null); // [2026-11-18 추가]
         }
 
         private void Update()

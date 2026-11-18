@@ -31,6 +31,7 @@ namespace ProjectEXO.Gameplay
 
         private ThirdPersonFollowCamera FollowCamera;
         private Transform[] ShotBones = System.Array.Empty<Transform>();
+        private Transform[] ShotFromBones = System.Array.Empty<Transform>(); // [2026-11-18 추가] 스캔 컷 시작 부위
         private float[] ShotStartTimes = System.Array.Empty<float>();
         private float TotalDuration;
         private bool bRunning;
@@ -148,6 +149,7 @@ namespace ProjectEXO.Gameplay
             if (ShotBones.Length != Count)
             {
                 ShotBones = new Transform[Count];
+                ShotFromBones = new Transform[Count];
                 ShotStartTimes = new float[Count];
             }
 
@@ -159,6 +161,9 @@ namespace ProjectEXO.Gameplay
                 ShotStartTimes[I] = Shot != null ? BossIntroShotRules.GetShotStartTime(IntroConfig, Shot.Timing) : -1f;
                 Transform Bone = Shot != null && BodyAnimator != null && BodyAnimator.isHuman ? BodyAnimator.GetBoneTransform(Shot.Bone) : null;
                 ShotBones[I] = Bone != null ? Bone : transform; // 그 부위가 없는 모델이면 보스 루트를 본다
+                // [2026-11-18 추가] 스캔 컷 시작 부위 (없으면 보스 루트)
+                Transform From = Shot != null && Shot.bScan && BodyAnimator != null && BodyAnimator.isHuman ? BodyAnimator.GetBoneTransform(Shot.ScanFromBone) : null;
+                ShotFromBones[I] = From != null ? From : transform;
             }
         }
 
@@ -199,6 +204,11 @@ namespace ProjectEXO.Gameplay
                 {
                     FromPose = LastPose;
                 }
+                else if (bFar && Shot.bPlayerShoulder)
+                {
+                    // [2026-11-18 추가] DEC-074: 멀리 있는 플레이어의 첫 컷이 숄더 컷이면 그 구도에서 바로 시작한다 (보스 정면에 서 있다고 본 자리)
+                    FromPose = ComputeShoulderPose(Shot, GetShoulderStand(Basis, Cfg), Anchor, 0f);
+                }
                 else if (bFar && !Shot.bReturnToPlayer)
                 {
                     // 멀리 있는 플레이어: 자기 카메라에서 날아오지 않고, 첫 컷의 각도 그대로 조금 먼 곳에서 출발한다
@@ -225,13 +235,22 @@ namespace ProjectEXO.Gameplay
             }
             else
             {
-                if (Shot.TrackSharpness > 0f)
+                float End = BossIntroShotRules.GetShotEndTime(ShotStartTimes, Cfg.Shots.Length, Index, TotalDuration);
+                float Progress = BossIntroShotRules.GetProgress(Start, End, Elapsed);
+                if (Shot.bScan)
+                {
+                    // [2026-11-18 추가] 스캔 컷: 바라보는 점이 시작 부위 → 바라보는 부위로 느리게 출발·멈추며 올라간다 (부위는 매 프레임 따라감)
+                    Anchor = ComputeScanAnchor(Basis * Shot.ScanFromOffset + ShotFromBones[Index].position, GetAnchor(Shot, ShotBones[Index], Basis), Progress);
+                }
+                else if (Shot.TrackSharpness > 0f)
                 {
                     Anchor = Vector3.Lerp(Anchor, GetAnchor(Shot, ShotBones[Index], Basis), 1f - Mathf.Exp(-Shot.TrackSharpness * Time.deltaTime));
                 }
 
-                float End = BossIntroShotRules.GetShotEndTime(ShotStartTimes, Cfg.Shots.Length, Index, TotalDuration);
-                FCameraPose Target = ComputeShotPose(Shot, Anchor, Basis, BossIntroShotRules.GetProgress(Start, End, Elapsed));
+                // [2026-11-18 변경] DEC-074: 숄더 컷은 플레이어 위치(매 프레임 — 멈추며 걷는 동안 따라간다) 기준
+                FCameraPose Target = Shot.bPlayerShoulder
+                    ? ComputeShoulderPose(Shot, GetShoulderStand(Basis, Cfg), Anchor, Progress)
+                    : ComputeShotPose(Shot, Anchor, Basis, Progress);
                 Pose = BlendRatio >= 1f ? Target : BlendPose(FromPose, Target, Anchor, BlendRatio);
             }
 
@@ -266,6 +285,39 @@ namespace ProjectEXO.Gameplay
             {
                 Position = Position,
                 Rotation = Quaternion.LookRotation(AnchorPoint - Position, Vector3.up),
+                FieldOfView = Mathf.Lerp(Shot.StartFieldOfView, Shot.EndFieldOfView, Progress),
+            };
+        }
+
+        /// <summary>[2026-11-18 추가] 스캔 컷의 바라보는 점 — 진행도(0~1)에 따라 시작 점에서 끝 점으로, 느리게 출발해 멈춘다.</summary>
+        public static Vector3 ComputeScanAnchor(Vector3 From, Vector3 To, float Progress)
+        {
+            return Vector3.Lerp(From, To, BossIntroShotRules.EaseInOut(Progress));
+        }
+
+        /// <summary>[2026-11-18 추가] DEC-074: 숄더 컷의 기준이 되는 플레이어 위치. 멀리 있는 플레이어(2인)는 보스 정면 FarStartDistance에 서 있다고 본다.</summary>
+        private Vector3 GetShoulderStand(Quaternion Basis, FBossIntroCameraConfig Cfg)
+        {
+            Transform Player = FollowCamera != null ? FollowCamera.FollowTarget : null;
+            return !bFar && Player != null ? Player.position : transform.position + Basis * Vector3.forward * Cfg.FarStartDistance;
+        }
+
+        /// <summary>
+        /// [2026-11-18 추가] DEC-074: 숄더 컷 자세 — 플레이어 뒤(보스 반대쪽)로 거리만큼, 오른쪽으로 <see cref="FBossIntroShot.ShoulderSide"/>,
+        /// 발 기준 높이 <see cref="FBossIntroShot.ShoulderHeight"/>에 두고 바라보는 점을 본다. 플레이어가 화면 왼쪽, 보스가 가운데에 온다.
+        /// </summary>
+        public static FCameraPose ComputeShoulderPose(FBossIntroShot Shot, Vector3 PlayerPosition, Vector3 AnchorPoint, float Progress)
+        {
+            Vector3 ToBoss = AnchorPoint - PlayerPosition;
+            ToBoss.y = 0f;
+            Vector3 Forward = ToBoss.sqrMagnitude > 0.0001f ? ToBoss.normalized : Vector3.forward;
+            Vector3 Right = Vector3.Cross(Vector3.up, Forward);
+            float Back = Mathf.Lerp(Shot.StartDistance, Shot.EndDistance, Progress);
+            Vector3 Position = PlayerPosition + Vector3.up * Shot.ShoulderHeight + Right * Shot.ShoulderSide - Forward * Back;
+            return new FCameraPose
+            {
+                Position = Position,
+                Rotation = LookAt(Position, AnchorPoint),
                 FieldOfView = Mathf.Lerp(Shot.StartFieldOfView, Shot.EndFieldOfView, Progress),
             };
         }

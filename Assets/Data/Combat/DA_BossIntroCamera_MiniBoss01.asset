@@ -14,23 +14,75 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroCameraData
   Config:
     Shots:
-    - Note: "0 \uD478\uC2DC\uC778 \u2014 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC5D0\uC11C
-        \uC5BC\uAD74\uB85C"
+    - Note: "0 \uC204\uB354 \u2014 \uAC78\uC74C\uC774 \uBA48\uCDA4 (\uC8FC\uC778\uACF5
+        \uC67C\uCABD, \uBCF4\uC2A4 \uAC00\uC6B4\uB370)"
       Timing:
         StepIndex: 0
         Delay: 0
-        BlendSeconds: 4
+        BlendSeconds: 1.2
+      bReturnToPlayer: 0
+      Bone: 54
+      LookOffset: {x: 0, y: 0.15, z: 0}
+      TrackSharpness: 2
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 2.2
+      EndDistance: 2
+      StartFieldOfView: 45
+      EndFieldOfView: 45
+      bPlayerShoulder: 1
+      ShoulderSide: 0.85
+      ShoulderHeight: 1.7
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "1 \uC204\uB354 \u2014 \uAD00\uC808 \uAEBE\uC784, \uBCF4\uC2A4 \uCABD\uC73C\uB85C
+        \uBE60\uB974\uAC8C \uD655\uB300 (\uD654\uAC01 45 \u2192 24\xB0)"
+      Timing:
+        StepIndex: 1
+        Delay: 0
+        BlendSeconds: 0.8
+      bReturnToPlayer: 0
+      Bone: 54
+      LookOffset: {x: 0, y: 0.15, z: 0}
+      TrackSharpness: 2
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 2.4
+      EndDistance: 2
+      StartFieldOfView: 45
+      EndFieldOfView: 24
+      bPlayerShoulder: 1
+      ShoulderSide: 0.85
+      ShoulderHeight: 1.7
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "2 \uC2A4\uCE94 \u2014 \uD5C8\uB9AC \uAEBE\uC784 1.35\uCD08 \uB4A4, \uBC1C\uB05D\uC5D0\uC11C
+        \uBA38\uB9AC\uAE4C\uC9C0 \uC815\uBA74 \uAC00\uAE4C\uC774 3\uCD08 (\uBA38\uB9AC\uC5D0
+        \uB2FF\uB294 10.6\uCD08\uC5D0 \uAC00\uBA74 \uB099\uD558)"
+      Timing:
+        StepIndex: 1
+        Delay: 5.6
+        BlendSeconds: 0
       bReturnToPlayer: 0
       Bone: 10
       LookOffset: {x: 0, y: 0.1, z: 0.08}
-      TrackSharpness: 3
+      TrackSharpness: 0
       YawDegrees: 0
       PitchDegrees: 0
-      StartDistance: 1.6
-      EndDistance: 1.6
-      StartFieldOfView: 35
-      EndFieldOfView: 35
-    - Note: "1 \uC815\uC801 \u2014 \uC5BC\uAD74\uB85C \uB354 \uB2E4\uAC00\uAC10"
+      StartDistance: 1
+      EndDistance: 1
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 1
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0.12, y: 0.05, z: 0.1}
+    - Note: "3 \uC5BC\uAD74 \u2014 \uAC00\uBA74\uC774 \uB5A8\uC5B4\uC9C4 \uC5BC\uAD74\uC744
+        \uC7A1\uACE0 \uCC9C\uCC9C\uD788 \uBB3C\uB7EC\uB0A8 (\uBD89\uC740 \uB2EC\uBE5B)"
       Timing:
         StepIndex: 2
         Delay: 0
@@ -41,88 +93,19 @@ MonoBehaviour:
       TrackSharpness: 3
       YawDegrees: 0
       PitchDegrees: 0
-      StartDistance: 1.6
-      EndDistance: 1.1
-      StartFieldOfView: 35
-      EndFieldOfView: 35
-    - Note: "2 \uBAA9"
+      StartDistance: 1
+      EndDistance: 1.4
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "4 \uD3EC\uD6A8 \u2014 \uC815\uBA74 \uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBD04"
       Timing:
         StepIndex: 3
-        Delay: 0
-        BlendSeconds: 0
-      bReturnToPlayer: 0
-      Bone: 9
-      LookOffset: {x: 0, y: 0, z: 0}
-      TrackSharpness: 0
-      YawDegrees: -30
-      PitchDegrees: -10
-      StartDistance: 0.8
-      EndDistance: 0.72
-      StartFieldOfView: 30
-      EndFieldOfView: 30
-    - Note: "3 \uC5B4\uAE68"
-      Timing:
-        StepIndex: 3
-        Delay: 1.2
-        BlendSeconds: 0
-      bReturnToPlayer: 0
-      Bone: 14
-      LookOffset: {x: 0, y: 0, z: 0}
-      TrackSharpness: 0
-      YawDegrees: 35
-      PitchDegrees: 5
-      StartDistance: 0.8
-      EndDistance: 0.72
-      StartFieldOfView: 30
-      EndFieldOfView: 30
-    - Note: "4 \uD314\uAFC8\uCE58"
-      Timing:
-        StepIndex: 3
-        Delay: 2.4
-        BlendSeconds: 0
-      bReturnToPlayer: 0
-      Bone: 16
-      LookOffset: {x: 0, y: 0, z: 0}
-      TrackSharpness: 0
-      YawDegrees: 80
-      PitchDegrees: 0
-      StartDistance: 0.8
-      EndDistance: 0.72
-      StartFieldOfView: 30
-      EndFieldOfView: 30
-    - Note: "5 \uC190\uBAA9"
-      Timing:
-        StepIndex: 3
-        Delay: 3.6
-        BlendSeconds: 0
-      bReturnToPlayer: 0
-      Bone: 17
-      LookOffset: {x: 0, y: 0, z: 0}
-      TrackSharpness: 0
-      YawDegrees: -60
-      PitchDegrees: 10
-      StartDistance: 0.7
-      EndDistance: 0.63
-      StartFieldOfView: 30
-      EndFieldOfView: 30
-    - Note: "6 \uCC99\uCD94 (\uB4F1 \uB4A4)"
-      Timing:
-        StepIndex: 3
-        Delay: 4.8
-        BlendSeconds: 0
-      bReturnToPlayer: 0
-      Bone: 8
-      LookOffset: {x: 0, y: 0, z: 0}
-      TrackSharpness: 0
-      YawDegrees: 170
-      PitchDegrees: -15
-      StartDistance: 1.2
-      EndDistance: 1.1
-      StartFieldOfView: 35
-      EndFieldOfView: 35
-    - Note: "7 \uD3EC\uD6A8 \u2014 \uC815\uBA74 \uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBD04"
-      Timing:
-        StepIndex: 4
         Delay: 0
         BlendSeconds: 0
       bReturnToPlayer: 0
@@ -135,9 +118,15 @@ MonoBehaviour:
       EndDistance: 3.4
       StartFieldOfView: 45
       EndFieldOfView: 45
-    - Note: "8 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uBCF5\uADC0"
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "5 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uBCF5\uADC0"
       Timing:
-        StepIndex: 5
+        StepIndex: 4
         Delay: 0
         BlendSeconds: 1.5
       bReturnToPlayer: 1
@@ -150,6 +139,12 @@ MonoBehaviour:
       EndDistance: 2
       StartFieldOfView: 40
       EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
     ReleaseSeconds: 0.35
     FarCutDistance: 20
     FarStartDistance: 9

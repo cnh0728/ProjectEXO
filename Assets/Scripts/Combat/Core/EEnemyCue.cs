@@ -24,6 +24,10 @@ namespace ProjectEXO.Combat.Core
         PhaseChangeEnd = 9,
         Death = 10,
         /// <summary>[2026-11-18 추가] DEC-071: 전투 전 대기 → 보스전 진입 컷씬 시작. 컷씬이 끝나 전투가 시작될 때는 FightStart.</summary>
-        IntroStart = 11
+        IntroStart = 11,
+        /// <summary>[2026-11-18 추가] DEC-074: 진입 컷씬 중 가면을 벗는 순간 (컷씬 박자 데이터가 낸다). 가면 유지 줄이 이 큐로 끝나며 떨어지는 가면을 낸다.</summary>
+        IntroUnmask = 12,
+        /// <summary>[2026-11-18 추가] DEC-074: 진입 컷씬 중 관절이 꺾이는 순간 — 뼈 소리 자리.</summary>
+        IntroJointSnap = 13
     }
 }

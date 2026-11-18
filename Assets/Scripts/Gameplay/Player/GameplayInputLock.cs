@@ -21,14 +21,41 @@ namespace ProjectEXO.Gameplay
         /// <summary>잠긴 동안 건너뛰기 키가 눌렸다 (이 피어의 플레이어).</summary>
         public static event Action SkipPressed;
 
+        // [2026-11-18 추가] DEC-074: 잠금 직후 걷던 입력을 서서히 줄이는 시간(초) — 뚝 멈추지 않고 한두 걸음 느려지며 멈춘다 (개발자 지시 "걸어가다가 멈추는 느낌")
+        private static float CoastSeconds;
+        private static float LockedTime;
+
         public static void Acquire()
+        {
+            Acquire(0f);
+        }
+
+        /// <summary>[2026-11-18 추가] DEC-074: 잠그되, 처음 <paramref name="InCoastSeconds"/>초 동안은 걷던 이동 입력을 서서히 줄여 넘긴다 (0 = 즉시 멈춤).</summary>
+        public static void Acquire(float InCoastSeconds)
         {
             if (Count == 0)
             {
                 LockedFrame = Time.frameCount;
+                LockedTime = Time.time;
+                CoastSeconds = Mathf.Max(0f, InCoastSeconds);
             }
 
             Count++;
+        }
+
+        /// <summary>[2026-11-18 추가] DEC-074: 잠긴 동안 걷던 이동 입력에 곱할 배율 (1 → 0, 부드럽게). 잠기지 않았거나 시간이 지나면 0.</summary>
+        public static float CoastScale
+        {
+            get
+            {
+                if (Count == 0 || CoastSeconds <= 0f)
+                {
+                    return 0f;
+                }
+
+                float T = Mathf.Clamp01((Time.time - LockedTime) / CoastSeconds);
+                return 1f - T * T * (3f - 2f * T);
+            }
         }
 
         public static void Release()
@@ -50,6 +77,8 @@ namespace ProjectEXO.Gameplay
         {
             Count = 0;
             LockedFrame = -100;
+            CoastSeconds = 0f; // [2026-11-18 추가]
+            LockedTime = 0f;
             SkipPressed = null;
         }
     }

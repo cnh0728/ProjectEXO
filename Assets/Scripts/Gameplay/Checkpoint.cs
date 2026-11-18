@@ -49,9 +49,25 @@ namespace ProjectEXO.Gameplay
             return null;
         }
 
+        // [2026-11-18 추가] 개발 편의(개발자 지시 "플레이 시작 지점을 경회루 입구로"): 개발 씬 부트스트랩이 시작 지점(0번)만 다른 위치로 바꾼다.
+        // 정식 흐름(LV_MainMenu → LV_Game)에서는 아무도 설정하지 않아 비어 있다 — 체크포인트 배치는 그대로다.
+        private static Transform DebugStartOverride;
+
+        /// <summary>[2026-11-18 추가] 개발용 시작 지점 덮어쓰기. null이면 해제.</summary>
+        public static void SetDebugStartOverride(Transform Point)
+        {
+            DebugStartOverride = Point;
+        }
+
         public static bool TryGetSpawnPosition(int InIndex, int Slot, out Vector3 Position)
         {
             Checkpoint Found = Find(InIndex);
+            if (InIndex == 0 && DebugStartOverride != null) // [2026-11-18 추가] 개발용 시작 지점 (슬롯 간격은 원래 0번 체크포인트 값)
+            {
+                Position = DebugStartOverride.position + DebugStartOverride.right * (Slot * (Found != null ? Found.SpawnSpacing : 2.5f));
+                return true;
+            }
+
             if (Found == null)
             {
                 Position = Vector3.zero;

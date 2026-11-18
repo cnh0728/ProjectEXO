@@ -39,6 +39,8 @@ namespace ProjectEXO.Gameplay
         private float[] LastCueTime = Array.Empty<float>();
         private GameObject[] SustainInstances = Array.Empty<GameObject>();
         private bool[] SustainOn = Array.Empty<bool>();
+        // [2026-11-18 추가] DEC-074: 큐(EndOnCue)로 일찍 끈 줄 — 조건이 남아 있어도 다시 켜지 않는다 (전투 전 대기로 돌아가면 풀림)
+        private bool[] SustainEnded = Array.Empty<bool>();
 
         private EEnemyState CurrentState;
         private bool bStateKnown;
@@ -66,6 +68,7 @@ namespace ProjectEXO.Gameplay
 
             SustainInstances = new GameObject[Data.Sustains.Length];
             SustainOn = new bool[Data.Sustains.Length];
+            SustainEnded = new bool[Data.Sustains.Length]; // [2026-11-18 추가] DEC-074
         }
 
         private void OnEnable()
@@ -119,6 +122,7 @@ namespace ProjectEXO.Gameplay
             CurrentState = State;
             bStateKnown = true;
             bEnraged = false;
+            ClearEndedSustains(); // [2026-11-18 추가] DEC-074
             ApplySustains();
         }
 
@@ -127,6 +131,8 @@ namespace ProjectEXO.Gameplay
             bEnraged = EnemyCueRules.UpdateEnraged(bEnraged, Previous, Current);
             CurrentState = Current;
             bStateKnown = true;
+            // [2026-11-18 추가] DEC-074: 재도전·컷씬 중 리셋으로 전투 전 대기에 돌아가면 벗은 가면을 다시 씌운다
+            if (EnemyCueRules.ClearsEndedSustains(Current)) ClearEndedSustains();
             Play(EnemyCueRules.GetTransitionCue(Previous, Current), -1);
             ApplySustains();
         }
@@ -141,6 +147,7 @@ namespace ProjectEXO.Gameplay
         public void NotifyReset()
         {
             bEnraged = false;
+            ClearEndedSustains(); // [2026-11-18 추가] DEC-074
             ApplySustains();
         }
 
@@ -186,6 +193,8 @@ namespace ProjectEXO.Gameplay
             {
                 return;
             }
+
+            EndSustainsOnCue(Cue); // [2026-11-18 추가] DEC-074: 이 큐로 끝나는 유지 줄 (가면 벗기)
 
             int Index = (int)Cue;
             if (LastCueTime.Length <= Index)
@@ -304,18 +313,63 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
+            // [2026-11-18 추가] DEC-074: 실행 중 스크립트 재로드 등으로 배열 길이가 어긋나도 오류 없이 맞춘다
+            if (SustainEnded.Length != SustainOn.Length) Array.Resize(ref SustainEnded, SustainOn.Length);
+
             for (int I = 0; I < Data.Sustains.Length && I < SustainOn.Length; I++)
             {
                 FEnemySustainCue Sustain = Data.Sustains[I];
-                bool bWant = Sustain != null && Sustain.Prefab != null && EnemyCueRules.IsSustainActive(Sustain.Sustain, CurrentState, bEnraged);
+                // [2026-11-18 변경] DEC-074: 큐로 일찍 끈 줄은 조건이 남아 있어도 켜지 않는다
+                bool bWant = Sustain != null && Sustain.Prefab != null && !SustainEnded[I] && EnemyCueRules.IsSustainActive(Sustain.Sustain, CurrentState, bEnraged);
                 if (bWant == SustainOn[I])
                 {
                     continue;
                 }
 
                 SustainOn[I] = bWant;
-                if (bWant) BeginSustain(I, Sustain);
-                else EndSustain(I);
+                if (bWant)
+                {
+                    BeginSustain(I, Sustain);
+                }
+                else
+                {
+                    EndSustain(I);
+                    PlayEndEntry(Sustain); // [2026-11-18 추가] DEC-074: 조건이 끝나 꺼질 때의 연출 (가면을 쓴 채 전투가 시작되면 가면이 떨어진다)
+                }
+            }
+        }
+
+        /// <summary>[2026-11-18 추가] DEC-074: 이 큐로 끝나는 유지 줄을 끈다 — 켜져 있었으면 꺼지는 순간 연출을 낸다.</summary>
+        private void EndSustainsOnCue(EEnemyCue Cue)
+        {
+            for (int I = 0; I < Data.Sustains.Length && I < SustainEnded.Length && I < SustainOn.Length; I++)
+            {
+                FEnemySustainCue Sustain = Data.Sustains[I];
+                if (Sustain == null || Sustain.EndOnCue != Cue || SustainEnded[I])
+                {
+                    continue;
+                }
+
+                SustainEnded[I] = true;
+                if (SustainOn[I])
+                {
+                    SustainOn[I] = false;
+                    EndSustain(I);
+                    PlayEndEntry(Sustain);
+                }
+            }
+        }
+
+        private void ClearEndedSustains()
+        {
+            for (int I = 0; I < SustainEnded.Length; I++) SustainEnded[I] = false;
+        }
+
+        private void PlayEndEntry(FEnemySustainCue Sustain)
+        {
+            if (Sustain.EndEntry != null && Sustain.EndEntry.bHasContent)
+            {
+                PlayEntry(Sustain.EndEntry, float.PositiveInfinity);
             }
         }
 

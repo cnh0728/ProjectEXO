@@ -60,6 +60,12 @@ namespace ProjectEXO.Combat.Data
         public EEnemySustain Sustain;
         public GameObject Prefab;
         public FEnemyCueAnchor Anchor;
+
+        // [2026-11-18 추가] DEC-074: 컷씬 중 가면 벗기 — 조건이 남아 있어도 특정 순간에 끄고, 꺼지는 순간 연출(떨어지는 가면)을 낸다
+        [Tooltip("이 연출 큐가 나면 조건이 남아 있어도 이 줄을 끈다. 리셋되거나 전투 전 대기로 돌아가면 다시 켜진다. None = 쓰지 않음.")]
+        public EEnemyCue EndOnCue = EEnemyCue.None;
+        [Tooltip("이 줄이 켜져 있다가 꺼지는 순간(조건 끝 또는 EndOnCue) 한 번 내는 연출. 디스폰·비활성화 때는 내지 않는다.")]
+        public FEnemyCueEntry EndEntry = new FEnemyCueEntry();
     }
 
     /// <summary>[2026-11-18 추가] DEC-070: 공격 하나의 시점별 연출. 비워 둔 칸은 공통 연출(OneShots)을 쓴다.</summary>

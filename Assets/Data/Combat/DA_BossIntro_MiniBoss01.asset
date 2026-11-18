@@ -14,29 +14,184 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroData
   Config:
     Steps:
-    - Note: "1 \uBA48\uCDA4\xB7\uD50C\uB808\uC774\uC5B4 \uCABD\uC73C\uB85C \uACE0\uAC1C
-        \uB3CC\uB9BC"
+    - Note: "1 \uBA48\uCDA4\xB7\uD50C\uB808\uC774\uC5B4 \uCABD\uC73C\uB85C \uB3CC\uC544\uBD04"
       StartTime: 0
       Duration: 2
       Cue: 0
-    - Note: "2 \uAC00\uBA74\uC5D0 \uC190 \uC62C\uB9AC\uACE0 \uBC97\uC74C"
+    - Note: "2 \uAD00\uC808 \uAEBE\uC784 (\uACE0\uAC1C \u2192 \uC5B4\uAE68 \u2192
+        \uD5C8\uB9AC) + \uBC1C\uB05D\u2192\uBA38\uB9AC \uC2A4\uCE94 (\uD074\uB9BD\uC740
+        8\uCD08\uC5D0 \uB05D\uB098 \uB9C8\uC9C0\uB9C9 \uC790\uC138\uB85C \uBA48\uCDA4)"
       StartTime: 2
-      Duration: 2
+      Duration: 8.6
       Cue: 0
-    - Note: "3 \uC815\uC801"
-      StartTime: 4
-      Duration: 1
+    - Note: "3 \uC5BC\uAD74 \uACF5\uAC1C \u2014 \uAC00\uBA74\uC774 \uB5A8\uC5B4\uC9C0\uACE0
+        \uBD89\uC740 \uB2EC\uBE5B (\uAE30\uD68D 3\uB2E8\uACC4)"
+      StartTime: 10.6
+      Duration: 6.4
       Cue: 0
-    - Note: "4 \uAD00\uC808 \uB4A4\uD2C0\uB9BC (\uBAA9\u2192\uC5B4\uAE68\u2192\uD314\uAFC8\uCE58\u2192\uC190\uBAA9\u2192\uCC99\uCD94)"
-      StartTime: 5
-      Duration: 6
-      Cue: 0
-    - Note: "5 \uD3EC\uD6A8\xB7\uB3C4\uBC1C"
-      StartTime: 11
+    - Note: "4 \uD3EC\uD6A8\xB7\uB3C4\uBC1C"
+      StartTime: 17
       Duration: 1.5
       Cue: 0
-    - Note: "6 \uD0C0\uC774\uD2C0 \uCE74\uB4DC\xB7\uCCB4\uB825 \uBC14"
-      StartTime: 12.5
+    - Note: "5 \uD0C0\uC774\uD2C0 \uCE74\uB4DC\xB7\uCCB4\uB825 \uBC14 (\uD50C\uB808\uC774\uC5B4
+        \uC2DC\uC810 \uBCF5\uADC0)"
+      StartTime: 18.5
       Duration: 1.5
       Cue: 0
     SkipAllowedAfter: 0.5
+    RetryStartStep: 1
+  Beats:
+  - Note: "\uAEBE\uC784 \uC2DC\uC791 \u2014 \uB4A4\uD2C0\uB9BC \uD074\uB9BD(Idle01
+      0.4\uBC30\uC18D) \xB7 \uB2EC\uBE5B\uC774 \uC904\uACE0 \uC2DD\uC74C"
+    StepIndex: 1
+    Delay: 0
+    Cue: 0
+    AnimatorPose: 2
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 1
+    MoonScale: 0.7
+    CoolBlend: 1
+    RevealBlend: 0
+    LightBlendSeconds: 1.5
+  - Note: "\uAEBE\uC784 \u2014 \uACE0\uAC1C (\uC55E\uC73C\uB85C \uD22D \uB5A8\uC5B4\uC9C0\uBA70
+      \uC606\uC73C\uB85C, \uD314\uACFC \uACB9\uCE58\uC9C0 \uC54A\uAC8C)"
+    StepIndex: 1
+    Delay: 1.5
+    Cue: 13
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 1
+    SnapBone: 9
+    SnapEuler: {x: 35, y: 0, z: -20}
+    bFlicker: 1
+    bLightKey: 1
+    MoonScale: 0.6
+    CoolBlend: 1
+    RevealBlend: 0
+    LightBlendSeconds: 0.15
+  - Note: "\uAEBE\uC784 \u2014 \uC67C \uD314\uAFC8\uCE58 (\uC544\uB798\uD314\uC774
+      \uBC14\uAE65 \uC704\uB85C \uAEBE\uC784, \uAC1C\uBC1C\uC790 \uC9C0\uC2DC)"
+    StepIndex: 1
+    Delay: 3
+    Cue: 13
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 1
+    SnapBone: 15
+    SnapEuler: {x: 0, y: 0, z: -80}
+    bFlicker: 1
+    bLightKey: 1
+    MoonScale: 0.48
+    CoolBlend: 1
+    RevealBlend: 0
+    LightBlendSeconds: 0.15
+  - Note: "\uAEBE\uC784 \u2014 \uD5C8\uB9AC (\uC815\uBA74\uC744 \uBCF8 \uCC44 \uC0C1\uCCB4\uAC00
+      \uC606\uC73C\uB85C \uD06C\uAC8C \uAEBE\uC784, \uAC1C\uBC1C\uC790 \uB808\uD37C\uB7F0\uC2A4)"
+    StepIndex: 1
+    Delay: 4.25
+    Cue: 13
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 1
+    SnapBone: 7
+    SnapEuler: {x: 5, y: 0, z: -25}
+    bFlicker: 1
+    bLightKey: 1
+    MoonScale: 0.36
+    CoolBlend: 1
+    RevealBlend: 0
+    LightBlendSeconds: 0.15
+  - Note: "\uBCF4\uC815 \u2014 \uAC00\uC2B4\uB3C4 \uAC19\uC740 \uCABD\uC73C\uB85C
+      \uB354 \uAEBE\uC74C"
+    StepIndex: 1
+    Delay: 4.25
+    Cue: 0
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 1
+    SnapBone: 8
+    SnapEuler: {x: 0, y: 0, z: -15}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC790\uC138 \uBA48\uCDA4 \u2014 \uD5C8\uB9AC \uAEBE\uC784\uC774 \uC790\uB9AC
+      \uC7A1\uC740 \uC790\uC138 \uADF8\uB300\uB85C \uC2A4\uCE94 (\uC5BC\uAD74 \uACF5\uAC1C
+      \uB54C \uD480\uB9BC)"
+    StepIndex: 1
+    Delay: 4.45
+    Cue: 0
+    AnimatorPose: -1
+    bFreezePose: 1
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC5BC\uAD74 \uACF5\uAC1C \u2014 \uAC00\uBA74\uC774 \uB5A8\uC5B4\uC9D0
+      \xB7 \uB2EC\uBE5B\uC774 \uAE30\uAD34\uD55C \uBD89\uC740\uBE5B\uC73C\uB85C"
+    StepIndex: 2
+    Delay: 0
+    Cue: 12
+    AnimatorPose: 0
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 1
+    bLightKey: 1
+    MoonScale: 1.2
+    CoolBlend: 0
+    RevealBlend: 1
+    LightBlendSeconds: 0.15
+  - Note: "\uAC00\uBA74\uC774 \uB5A8\uC5B4\uC9C0\uACE0 \uC219\uC778 \uCC44 1.7\uCD08
+      \u2192 \uACE0\uAC1C\uB97C \uC2A4\uB974\uB975 \uB4E4\uC5B4 \uCE74\uBA54\uB77C\uB97C
+      \uBD04 (3.5\uCD08) \u2192 1.2\uCD08 \uC751\uC2DC"
+    StepIndex: 2
+    Delay: 1.7
+    Cue: 0
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 1
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  Presentation:
+    SnapSeconds: 0.08
+    SnapOvershoot: 0.15
+    SnapReleaseStep: 3
+    SnapReleaseDelay: 0
+    SnapReleaseSeconds: 0.5
+    PlayerStopSeconds: 0.8
+    BossTurnSeconds: 0.6
+    LookAtCameraSeconds: 3.5
+    LookAtNeckShare: 0.4
+    MoonCoolColor: {r: 0.72, g: 0.8, b: 0.95, a: 1}
+    MoonRevealColor: {r: 0.85, g: 0.1, b: 0.08, a: 1}
+    RevealHoldSeconds: 1.5
+    FlickerSeconds: 0.25
+    FlickerDepth: 0.85
+    FlickerPulses: 2

@@ -58,6 +58,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7749643953547417128}
   - component: {fileID: 719308741531117093}
+  - component: {fileID: 2877618109654511325}
   m_Layer: 0
   m_Name: KeyFill
   m_TagString: Untagged
@@ -145,6 +146,22 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &2877618109654511325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242165113593116496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6d15f05c5ea7a243bc509e8f2b63cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossIntroLightResponder
+  bApplyScale: 1
+  bApplyCool: 1
+  bApplyFlicker: 0
+  SearchRadius: 60
 --- !u!1 &9118729082913619087
 GameObject:
   m_ObjectHideFlags: 0
@@ -156,6 +173,7 @@ GameObject:
   - component: {fileID: 2174409356397636005}
   - component: {fileID: 1950279176682192381}
   - component: {fileID: 4771985102447653076}
+  - component: {fileID: 7074225309484640013}
   m_Layer: 0
   m_Name: MoonLight
   m_TagString: Untagged
@@ -257,3 +275,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.LightIntensityDrift
   Amplitude: 0.05
   Period: 24
+--- !u!114 &7074225309484640013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9118729082913619087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6d15f05c5ea7a243bc509e8f2b63cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossIntroLightResponder
+  bApplyScale: 1
+  bApplyCool: 1
+  bApplyFlicker: 1
+  SearchRadius: 60

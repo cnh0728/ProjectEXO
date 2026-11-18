@@ -61,6 +61,8 @@ namespace ProjectEXO.Gameplay
         /// <summary>이동 방향 기준으로 쓰는 카메라 Y 회전.</summary>
         public float YawDegrees => Yaw;
         public bool bHasTarget => Target != null;
+        /// <summary>[2026-11-18 추가] DEC-074: 따라가는 대상(이 피어의 플레이어) — 컷씬 숄더 컷이 플레이어 어깨 너머 위치를 잡는 데 쓴다.</summary>
+        public Transform FollowTarget => Target;
         /// <summary>조준 방향 (피치 포함). 원거리 발사 방향의 기본값이다.</summary>
         public Vector3 Forward => transform.forward;
         /// <summary>[2026-11-04 추가] 조준 시점이 섞인 정도 0(일반)~1(조준). HUD 조준선 표시에 쓴다.</summary>
