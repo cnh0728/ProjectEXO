@@ -273,6 +273,13 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 0
+  - Sustain: 1
+    Prefab: {fileID: 4510624657009246618, guid: 2bd2bb42c93fa784cbe2422224ec37a7, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: -0.3, z: -32}
+      bFollow: 0
   AttackCues:
   - Note: 0 MB1_P01
     Windup:

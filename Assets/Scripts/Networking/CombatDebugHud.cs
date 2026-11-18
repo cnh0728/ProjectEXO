@@ -58,6 +58,12 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            // [2026-11-18 추가] DEC-073: 컷씬 화면 동안 숨긴다 (IMGUI는 레터박스 위에 그려진다)
+            if (CinematicScreen.bActive)
+            {
+                return;
+            }
+
             NetworkObject LocalObject = Manager.SpawnManager != null ? Manager.SpawnManager.GetLocalPlayerObject() : null;
             NetworkPlayer Local = LocalObject != null ? LocalObject.GetComponent<NetworkPlayer>() : null;
 

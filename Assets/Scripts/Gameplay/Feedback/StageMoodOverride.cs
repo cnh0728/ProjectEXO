@@ -24,6 +24,15 @@ namespace ProjectEXO.Gameplay
         private readonly List<Light> Lights = new List<Light>(48);
         private readonly List<float> OriginalIntensities = new List<float>(48);
         private Color OriginalAmbient;
+        // [2026-11-18 추가] 거리 안개 원래 값 (씬에 선형 거리 안개가 켜져 있을 때만 덮어쓴다)
+        private bool bFogCaptured;
+        private float OriginalFogStart;
+        private float OriginalFogEnd;
+        private Color OriginalFogColor;
+        // [2026-11-18 추가] 지수 안개로 바꿔 덮어쓸 때: 원래 방식·밀도와, 원래 안개와 비슷하게 보이는 출발 밀도
+        private FogMode OriginalFogMode;
+        private float OriginalFogDensity;
+        private float FogBlendStartDensity;
         private bool bCaptured;
         private bool bHeld;
         private float Blend;
@@ -40,6 +49,16 @@ namespace ProjectEXO.Gameplay
         public static float ComputeLightFactor(float InBlend, float Scale)
         {
             return Mathf.Lerp(1f, Mathf.Clamp01(Scale), Mathf.Clamp01(InBlend));
+        }
+
+        /// <summary>
+        /// [2026-11-18 추가] 선형 거리 안개(시작·끝 거리)와 비슷하게 보이는 지수 안개 밀도 —
+        /// 선형 안개가 절반을 가리는 거리(시작과 끝의 가운데)에서 지수 안개도 절반을 가리게 맞춘다.
+        /// </summary>
+        public static float ComputeEquivalentFogDensity(float LinearStart, float LinearEnd)
+        {
+            float HalfDistance = (Mathf.Max(0f, LinearStart) + Mathf.Max(LinearStart, LinearEnd)) * 0.5f;
+            return HalfDistance > 0.01f ? 0.6931472f / HalfDistance : 0f;
         }
 
         private void OnEnable()
@@ -129,6 +148,22 @@ namespace ProjectEXO.Gameplay
             }
 
             OriginalAmbient = RenderSettings.ambientLight;
+            // [2026-11-18 추가] 거리 안개: 시작·끝 거리는 선형 방식에만 있다. 안개가 꺼져 있거나 다른 방식이면 건드리지 않는다
+            // [2026-11-18 변경] 지수 안개로 바꾸는 데이터면 원래 방식과 관계없이 덮어쓴다 (방식도 기억했다가 되돌린다)
+            bFogCaptured = Data.bOverrideFog && RenderSettings.fog && (Data.bUseExponentialFog || RenderSettings.fogMode == FogMode.Linear);
+            if (bFogCaptured)
+            {
+                OriginalFogMode = RenderSettings.fogMode;
+                OriginalFogDensity = RenderSettings.fogDensity;
+                OriginalFogStart = RenderSettings.fogStartDistance;
+                OriginalFogEnd = RenderSettings.fogEndDistance;
+                OriginalFogColor = RenderSettings.fogColor;
+                // 방식이 바뀌는 순간 화면이 튀지 않게, 원래 선형 안개와 비슷하게 보이는 밀도에서 출발해 목표 밀도로 간다
+                FogBlendStartDensity = OriginalFogMode == FogMode.Linear
+                    ? ComputeEquivalentFogDensity(OriginalFogStart, OriginalFogEnd)
+                    : OriginalFogDensity;
+            }
+
             bCaptured = true;
             AppliedLightBlend = -1f;
             AppliedWeight = -1f;
@@ -154,6 +189,31 @@ namespace ProjectEXO.Gameplay
                 Target.a = OriginalAmbient.a;
                 RenderSettings.ambientLight = Color.Lerp(OriginalAmbient, Target, Weight);
                 if (MoodVolume != null) MoodVolume.weight = Weight;
+                if (bFogCaptured)
+                {
+                    // [2026-11-18 추가] 거리 안개를 가깝게 당긴다 (값만 바뀐다 — 그리기는 그대로)
+                    if (Data.bUseExponentialFog)
+                    {
+                        // [2026-11-18 추가] 지수 안개: 걸려 있는 동안만 방식을 바꾸고, 가중치 0이면 원래 방식으로 돌려놓는다
+                        if (Weight > 0f)
+                        {
+                            RenderSettings.fogMode = FogMode.Exponential;
+                            RenderSettings.fogDensity = Mathf.Lerp(FogBlendStartDensity, Mathf.Max(0f, Data.FogDensity), Weight);
+                        }
+                        else
+                        {
+                            RenderSettings.fogMode = OriginalFogMode;
+                            RenderSettings.fogDensity = OriginalFogDensity;
+                        }
+                    }
+                    else
+                    {
+                        RenderSettings.fogStartDistance = Mathf.Lerp(OriginalFogStart, Data.FogStartDistance, Weight);
+                        RenderSettings.fogEndDistance = Mathf.Lerp(OriginalFogEnd, Mathf.Max(Data.FogStartDistance + 1f, Data.FogEndDistance), Weight);
+                    }
+
+                    RenderSettings.fogColor = Color.Lerp(OriginalFogColor, Data.FogColor, Weight);
+                }
             }
         }
 
@@ -172,6 +232,16 @@ namespace ProjectEXO.Gameplay
             Lights.Clear();
             OriginalIntensities.Clear();
             RenderSettings.ambientLight = OriginalAmbient;
+            if (bFogCaptured)
+            {
+                RenderSettings.fogMode = OriginalFogMode; // [2026-11-18 추가]
+                RenderSettings.fogDensity = OriginalFogDensity;
+                RenderSettings.fogStartDistance = OriginalFogStart;
+                RenderSettings.fogEndDistance = OriginalFogEnd;
+                RenderSettings.fogColor = OriginalFogColor;
+                bFogCaptured = false;
+            }
+
             if (MoodVolume != null) MoodVolume.weight = 0f;
             bCaptured = false;
         }

@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c631b30b49b5fe459e2139ed1aeb22a, type: 3}
+  m_Name: DA_BossIntroCamera_MiniBoss01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroCameraData
+  Config:
+    Shots:
+    - Note: "0 \uD478\uC2DC\uC778 \u2014 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC5D0\uC11C
+        \uC5BC\uAD74\uB85C"
+      Timing:
+        StepIndex: 0
+        Delay: 0
+        BlendSeconds: 4
+      bReturnToPlayer: 0
+      Bone: 10
+      LookOffset: {x: 0, y: 0.1, z: 0.08}
+      TrackSharpness: 3
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 1.6
+      EndDistance: 1.6
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+    - Note: "1 \uC815\uC801 \u2014 \uC5BC\uAD74\uB85C \uB354 \uB2E4\uAC00\uAC10"
+      Timing:
+        StepIndex: 2
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 10
+      LookOffset: {x: 0, y: 0.1, z: 0.08}
+      TrackSharpness: 3
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 1.6
+      EndDistance: 1.1
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+    - Note: "2 \uBAA9"
+      Timing:
+        StepIndex: 3
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 9
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: -30
+      PitchDegrees: -10
+      StartDistance: 0.8
+      EndDistance: 0.72
+      StartFieldOfView: 30
+      EndFieldOfView: 30
+    - Note: "3 \uC5B4\uAE68"
+      Timing:
+        StepIndex: 3
+        Delay: 1.2
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 14
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 35
+      PitchDegrees: 5
+      StartDistance: 0.8
+      EndDistance: 0.72
+      StartFieldOfView: 30
+      EndFieldOfView: 30
+    - Note: "4 \uD314\uAFC8\uCE58"
+      Timing:
+        StepIndex: 3
+        Delay: 2.4
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 16
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 80
+      PitchDegrees: 0
+      StartDistance: 0.8
+      EndDistance: 0.72
+      StartFieldOfView: 30
+      EndFieldOfView: 30
+    - Note: "5 \uC190\uBAA9"
+      Timing:
+        StepIndex: 3
+        Delay: 3.6
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 17
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: -60
+      PitchDegrees: 10
+      StartDistance: 0.7
+      EndDistance: 0.63
+      StartFieldOfView: 30
+      EndFieldOfView: 30
+    - Note: "6 \uCC99\uCD94 (\uB4F1 \uB4A4)"
+      Timing:
+        StepIndex: 3
+        Delay: 4.8
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 8
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 170
+      PitchDegrees: -15
+      StartDistance: 1.2
+      EndDistance: 1.1
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+    - Note: "7 \uD3EC\uD6A8 \u2014 \uC815\uBA74 \uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBD04"
+      Timing:
+        StepIndex: 4
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 54
+      LookOffset: {x: 0, y: 0.1, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 0
+      PitchDegrees: -20
+      StartDistance: 3
+      EndDistance: 3.4
+      StartFieldOfView: 45
+      EndFieldOfView: 45
+    - Note: "8 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uBCF5\uADC0"
+      Timing:
+        StepIndex: 5
+        Delay: 0
+        BlendSeconds: 1.5
+      bReturnToPlayer: 1
+      Bone: 10
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 2
+      EndDistance: 2
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+    ReleaseSeconds: 0.35
+    FarCutDistance: 20
+    FarStartDistance: 9
+    Screen:
+      LetterboxAspect: 2.39
+      LetterboxInSeconds: 0.5
+      LetterboxOutSeconds: 0.5

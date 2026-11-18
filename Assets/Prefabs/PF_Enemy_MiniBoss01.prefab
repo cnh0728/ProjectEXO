@@ -1466,6 +1466,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7783284153489581413}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4460331094217059382}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!4 &1550258584195723223 stripped
 Transform:
@@ -1507,6 +1510,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossIntroPlayer
   Data: {fileID: 11400000, guid: df266fc1b4b14304a88146a34f566a28, type: 2}
   Feedback: {fileID: 4443928235006069402}
+--- !u!114 &4460331094217059382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d7f7f9cb169f474c8a6abe922df4341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossIntroCameraDirector
+  Intro: {fileID: 7783284153489581413}
+  Data: {fileID: 11400000, guid: 5a558a1d13959834c97b42e64c50b2e3, type: 2}
+  BodyAnimator: {fileID: 7652976523236846944}
 --- !u!4 &2686941708144397379 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 841555321092597238, guid: d45b5082854612d429b7865d93f933a6, type: 3}

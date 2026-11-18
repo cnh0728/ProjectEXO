@@ -74,6 +74,11 @@ namespace ProjectEXO.Networking.Hud
         /// <summary>차징 원: 반투명 연한 원. 차징 0 = 바깥 원 크기 → 1 = 사라짐.</summary>
         [SerializeField] private Color CrosshairChargeColor = new Color(1f, 1f, 1f, 0.3f);
 
+        // [2026-11-18 추가] DEC-073: 컷씬 레터박스 Canvas의 그리기 순서 (전투 HUD 0보다 위). 띠 높이·시간은 컷씬 데이터(DA_BossIntroCamera_*)에 있다
+        [Header("컷씬 레터박스")]
+        [SerializeField] private int LetterboxSortingOrder = 100;
+        private LetterboxLayer Letterbox;
+
         private Canvas RootCanvas;
         // [2026-11-11 추가] 매 프레임 위치가 바뀌는 적 HP 바·동료 이름표 전용 하위 Canvas. 이 레이어가 움직여도 HUD 나머지(닉네임·게이지)는 다시 배칭되지 않는다.
         private Canvas WorldMarkerCanvas;
@@ -115,7 +120,9 @@ namespace ProjectEXO.Networking.Hud
             // [2026-11-08 변경] Play 중 도메인 리로드 뒤에는 오브젝트 참조(RootCanvas)는 살아남지만 일반 C# 객체(EnemyLayer 등)는 비므로
             // RootCanvas만 보면 재생성을 건너뛰어 SetOnline에서 매 프레임 NullReferenceException이 났다. 비직렬화 객체도 함께 검사한다.
             // [2026-11-11 변경] 하위 Canvas(WorldMarkerCanvas)도 함께 검사한다
-            if (RootCanvas != null && WorldMarkerCanvas != null && EnemyLayer != null && PartnerNameplate != null && Crosshair != null)
+            // [2026-11-18 변경] DEC-073: 레터박스도 함께 검사한다
+            if (RootCanvas != null && WorldMarkerCanvas != null && EnemyLayer != null && PartnerNameplate != null && Crosshair != null
+                && Letterbox != null && Letterbox.bIsValid)
             {
                 return;
             }
@@ -162,11 +169,17 @@ namespace ProjectEXO.Networking.Hud
             EnemyLayer = new EnemyHealthBarLayer(WorldMarkerRect, EnemyBarSize, EnemyHealthColor, BackgroundColor, EnemyBarInitialPool);
             PartnerNameplate = new WorldNameplate(WorldMarkerRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
             Crosshair = new AimCrosshair(CanvasRect, CrosshairDotSize, CrosshairColor, CrosshairRingDiameter, CrosshairRingThickness, CrosshairRingColor, CrosshairChargeColor);
+            // [2026-11-18 추가] DEC-073: 레터박스는 HUD Canvas 밖의 전용 Canvas — HUD를 숨겨도 남는다
+            Letterbox = new LetterboxLayer(transform, LetterboxSortingOrder);
         }
 
         private void Update()
         {
             EnsureBuilt();
+
+            // [2026-11-18 추가] DEC-073: 레터박스는 세션 여부와 관계없이 돌린다 (세션이 끊겨도 띠가 빠져나가게). 평소에는 첫 줄에서 바로 돌아온다.
+            // [2026-11-18 변경] 한 프레임 시간에 상한을 둔다 — 컷씬이 시작되는 프레임이 길면(연출 생성 등) 띠가 밀려 들어오지 않고 한 번에 나타났다 (1인 Play에서 확인)
+            Letterbox.Tick(Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime), Screen.height > 0 ? (float)Screen.width / Screen.height : 0f);
 
             NetworkManager Manager = NetworkManager.Singleton;
             bool bOnline = Manager != null && Manager.IsListening && Manager.SpawnManager != null;
@@ -174,6 +187,15 @@ namespace ProjectEXO.Networking.Hud
             {
                 ClearBindings();
                 SetOnline(false);
+                return;
+            }
+
+            // [2026-11-18 추가] DEC-073: 컷씬 화면 동안 전투 HUD 전체를 숨긴다 (Canvas만 끈다 — 다시 만들지 않는다).
+            // 플레이어 바인딩은 유지하고, 게이지·적 체력 바·이름표·조준점 갱신은 건너뛴다. 끝나면 다음 프레임에 그대로 다시 보인다.
+            if (CinematicScreen.bActive)
+            {
+                SetOnline(false);
+                BindPlayers(Manager.SpawnManager);
                 return;
             }
 

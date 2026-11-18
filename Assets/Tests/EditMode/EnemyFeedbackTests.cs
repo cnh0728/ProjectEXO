@@ -440,6 +440,70 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(0f, Mood.PostVolume.weight, "평소 가중치 0 — 켜질 때만 컴포넌트가 올린다 (레벨 전체에 걸리는 값)");
         }
 
+        // [2026-11-18 추가] 개발자 지시 "연못을 포함한 구역 전체에 안개, 플레이할 때는 걷는다": 거리 안개 덮어쓰기 + 연못 물안개
+        [Test]
+        public void MiniBoss01StageMood_PullsDistanceFogCloser()
+        {
+            StageMoodData Mood = AssetDatabase.LoadAssetAtPath<StageMoodData>("Assets/Data/Feedback/DA_StageMood_MiniBoss01.asset");
+            Assert.IsNotNull(Mood);
+            Assert.IsTrue(Mood.bOverrideFog, "구역 전체 안개가 꺼져 있다");
+            Assert.GreaterOrEqual(Mood.FogStartDistance, 0f); // [2026-11-18 변경] 0m 시작을 허용한다 (카메라 앞부터 걸리게)
+            Assert.Greater(Mood.FogEndDistance, Mood.FogStartDistance + 10f, "시작과 끝이 너무 붙으면 안개가 벽처럼 보인다");
+            // [2026-11-18 변경] 시작 거리는 0m에 가깝게 둔다 — 시작 거리 안쪽(카메라 앞 바닥)에 안개가 전혀 없으면 바닥과 연못 구역의 경계가 칼같이 보인다 (개발자 지적).
+            Assert.LessOrEqual(Mood.FogStartDistance, 1f, "카메라 바로 앞부터 조금씩 걸려야 한다");
+            float AtEngageRadius = (7f - Mood.FogStartDistance) / (Mood.FogEndDistance - Mood.FogStartDistance);
+            Assert.Less(AtEngageRadius, 0.15f, "발동 반경(7m)에서 보는 보스가 안개에 15% 넘게 가려진다");
+        }
+
+        // [2026-11-18 추가] 개발자 지시 "옅은 Exponential 안개, 밀도 0.005~0.01, 색은 석재 바닥의 어두운 부분에 맞춘다"
+        [Test]
+        public void StageMood_EquivalentFogDensity_MatchesLinearFogAtItsHalfPoint()
+        {
+            // 선형 8 ~ 105m는 56.5m에서 절반을 가린다 → 지수 안개도 그 거리에서 절반 (1 - e^(-d·x) = 0.5)
+            float Density = StageMoodOverride.ComputeEquivalentFogDensity(8f, 105f);
+            Assert.AreEqual(0.5f, 1f - Mathf.Exp(-Density * 56.5f), 0.001f);
+            Assert.AreEqual(0f, StageMoodOverride.ComputeEquivalentFogDensity(0f, 0f), "거리가 없으면 안개 없음");
+            Assert.Greater(StageMoodOverride.ComputeEquivalentFogDensity(8f, 70f), Density, "끝 거리가 가까울수록 짙다");
+        }
+
+        [Test]
+        public void MiniBoss01StageMood_KeepsSceneFogMode_InDarkFloorTone()
+        {
+            StageMoodData Mood = AssetDatabase.LoadAssetAtPath<StageMoodData>("Assets/Data/Feedback/DA_StageMood_MiniBoss01.asset");
+            // [2026-11-18 변경] 개발자 결정 "선형으로 통일": 아트 씬이 선형인데 실행 중에 지수로 바꾸면 모든 머티리얼이 다른 셰이더 변형으로 갈아타
+            // 에디터에서는 컴파일되는 동안 화면이 청록색이 되고(개발자 Play에서 발생) 빌드에서는 끊김이 날 수 있다.
+            Assert.IsFalse(Mood.bUseExponentialFog, "안개 방식을 실행 중에 바꾸지 않는다 (아트 씬과 같은 선형)");
+            float Brightness = (Mood.FogColor.r + Mood.FogColor.g + Mood.FogColor.b) / 3f;
+            Assert.That(Brightness, Is.InRange(0.05f, 0.3f), "안개 색은 어두운 바닥 톤에 맞춘다 — 밝으면 연못 쪽만 떠서 경계가 생긴다");
+        }
+
+        [Test]
+        public void MiniBoss01PondMist_IsPreFightOnly_Capped_AndClearsQuicklyWhenFightStarts()
+        {
+            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            GameObject Mist = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Enemy/PF_FX_Temp_PondMist.prefab");
+            Assert.IsNotNull(Mist, "연못 물안개 프리팹이 없다");
+
+            bool bFound = false;
+            foreach (FEnemySustainCue Sustain in Feedback.Sustains)
+            {
+                if (Sustain.Prefab == Mist)
+                {
+                    bFound = true;
+                    Assert.AreEqual(EEnemySustain.PreFight, Sustain.Sustain, "전투 전(컷씬 포함)에만 켠다 — 전투 중에는 그리지 않는다");
+                    Assert.IsFalse(Sustain.Anchor.bFollow, "연못에 고정이다 (보스를 따라다니지 않는다)");
+                }
+            }
+
+            Assert.IsTrue(bFound, "미니보스 1 연출 데이터에 연못 물안개 줄이 없다");
+            ParticleSystem System = Mist.GetComponent<ParticleSystem>();
+            Assert.IsNotNull(System);
+            Assert.LessOrEqual(System.main.maxParticles, 32, "넓은 반투명 판은 겹쳐 그리는 비용이 크다 — 개수 상한 (전투 전 반투명 입자 공통 상한과 같다)");
+            Assert.IsNotNull(Mist.GetComponent<LODGroup>(), "멀리서는 그리지 않는다 (거리 컬링)");
+            Assert.IsTrue(Mist.TryGetComponent(out ParticleSustainStop Stop), "꺼질 때 한꺼번에 사라진다 (ParticleSustainStop 없음)");
+            Assert.That(Stop.FadeOutDuration, Is.InRange(0.5f, 5f), "수명(최대 22초)을 기다리지 않고 몇 초 안에 걷혀야 한다");
+        }
+
         [Test]
         public void ColorZoneData_RangesAreSane()
         {

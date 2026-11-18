@@ -16,6 +16,12 @@ MonoBehaviour:
   LightIntensityScale: 0.35
   AmbientScale: 0.6
   AmbientTint: {r: 0.82, g: 0.92, b: 1, a: 1}
+  bOverrideFog: 1
+  FogStartDistance: 0
+  FogEndDistance: 110
+  FogColor: {r: 0.28, g: 0.29, b: 0.32, a: 1}
+  bUseExponentialFog: 0
+  FogDensity: 0.009
   FadeStartDistance: 60
   FadeFullDistance: 30
   FadeInSeconds: 1.5

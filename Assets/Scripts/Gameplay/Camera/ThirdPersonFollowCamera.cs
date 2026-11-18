@@ -39,6 +39,24 @@ namespace ProjectEXO.Gameplay
         private Vector3 ShakeRotationOffset;
         /// <summary>[2026-11-09 추가] 셰이크를 뺀 추적 위치. 보간은 이 값에서 이어 간다.</summary>
         private Vector3 SmoothedPosition;
+        // [2026-11-18 추가] DEC-073: 컷씬 카메라. 컷씬 쪽이 매 프레임 자세를 넘기는 동안 그 자세를 쓰고, 놓으면 스스로 추적 시점으로 섞어 돌아온다.
+        // 추적 계산(Yaw·Pitch·SmoothedPosition)은 컷씬 중에도 그대로 돌아 돌아올 자리가 항상 최신이다.
+        private bool bCinematicHeld;
+        private float CinematicWeight;
+        private float CinematicReleaseSeconds;
+        private Vector3 CinematicPosition;
+        private Quaternion CinematicRotation = Quaternion.identity;
+        private float CinematicFieldOfView = 60f;
+        private Vector3 LastFollowPosition;
+        private Quaternion LastFollowRotation = Quaternion.identity;
+        private float LastFollowFieldOfView = 60f;
+
+        /// <summary>[2026-11-18 추가] DEC-073: 컷씬이 카메라를 쥐고 있거나 아직 돌아오는 중인가.</summary>
+        public bool bCinematicActive => bCinematicHeld || CinematicWeight > 0f;
+        /// <summary>[2026-11-18 추가] DEC-073: 컷씬과 무관한 추적 시점(가장 최근 프레임) — 컷씬이 출발점·복귀점으로 쓴다.</summary>
+        public Vector3 FollowPosition => LastFollowPosition;
+        public Quaternion FollowRotation => LastFollowRotation;
+        public float FollowFieldOfView => LastFollowFieldOfView;
 
         /// <summary>이동 방향 기준으로 쓰는 카메라 Y 회전.</summary>
         public float YawDegrees => Yaw;
@@ -82,6 +100,37 @@ namespace ProjectEXO.Gameplay
                 SmoothedPosition = ComputeDesiredPosition(Config); // [2026-11-09 변경] 셰이크 분리
                 transform.position = SmoothedPosition;
                 transform.rotation = Quaternion.Euler(Pitch, Yaw, 0f);
+                // [2026-11-18 추가] DEC-073: 첫 LateUpdate 전에 컷씬이 시작돼도 출발점이 있게 한다
+                LastFollowPosition = transform.position;
+                LastFollowRotation = transform.rotation;
+                if (ViewCamera != null) LastFollowFieldOfView = ViewCamera.fieldOfView;
+            }
+        }
+
+        /// <summary>
+        /// [2026-11-18 추가] DEC-073: 컷씬 자세. 컷씬 쪽이 컷씬 동안 매 프레임 부른다 (이 카메라의 LateUpdate보다 먼저).
+        /// 부르는 동안 화면은 이 자세 그대로다. 끝나면 반드시 <see cref="ReleaseCinematic"/>을 부른다.
+        /// </summary>
+        public void SetCinematicPose(Vector3 Position, Quaternion Rotation, float FieldOfView)
+        {
+            bCinematicHeld = true;
+            CinematicWeight = 1f;
+            CinematicPosition = Position;
+            CinematicRotation = Rotation;
+            CinematicFieldOfView = FieldOfView;
+        }
+
+        /// <summary>
+        /// [2026-11-18 추가] DEC-073: 컷씬이 카메라를 놓는다. 마지막 컷씬 자세에서 추적 시점으로 <paramref name="BlendSeconds"/>초에 걸쳐 돌아온다 (0 이하 = 즉시).
+        /// 돌아오는 것은 이 카메라가 스스로 하므로 컷씬 쪽 오브젝트가 사라져도 된다.
+        /// </summary>
+        public void ReleaseCinematic(float BlendSeconds)
+        {
+            bCinematicHeld = false;
+            CinematicReleaseSeconds = BlendSeconds;
+            if (BlendSeconds <= 0f)
+            {
+                CinematicWeight = 0f;
             }
         }
 
@@ -92,6 +141,8 @@ namespace ProjectEXO.Gameplay
             bAiming = false;
             ShakePositionOffset = Vector3.zero; // [2026-11-09 추가]
             ShakeRotationOffset = Vector3.zero;
+            bCinematicHeld = false; // [2026-11-18 추가] DEC-073
+            CinematicWeight = 0f;
         }
 
         /// <summary>
@@ -195,12 +246,33 @@ namespace ProjectEXO.Gameplay
             float Blend = 1f - Mathf.Exp(-Sharpness * Time.deltaTime);
             // [2026-11-09 변경] 보간은 셰이크를 뺀 SmoothedPosition에서 이어 가고, 셰이크 위치 오프셋은 카메라 로컬 축으로 마지막에 더한다
             SmoothedPosition = Vector3.Lerp(SmoothedPosition, ComputeDesiredPosition(Cfg), Blend);
-            transform.position = SmoothedPosition + Rotation * ShakePositionOffset;
-            transform.rotation = Rotation;
+            // [2026-11-18 변경] DEC-073: 추적 결과를 먼저 구해 두고, 컷씬이 쥐고 있으면 그 위에 컷씬 자세를 섞는다. 컷씬이 없으면 이전과 같다.
+            LastFollowPosition = SmoothedPosition + Rotation * ShakePositionOffset;
+            LastFollowRotation = Rotation;
+            LastFollowFieldOfView = Mathf.Lerp(Cfg.Normal.FieldOfView, Cfg.Aim.FieldOfView, AimBlend);
+
+            Vector3 FinalPosition = LastFollowPosition;
+            Quaternion FinalRotation = LastFollowRotation;
+            float FinalFieldOfView = LastFollowFieldOfView;
+            if (CinematicWeight > 0f)
+            {
+                if (!bCinematicHeld)
+                {
+                    CinematicWeight = CinematicReleaseSeconds > 0f ? Mathf.Max(0f, CinematicWeight - Time.deltaTime / CinematicReleaseSeconds) : 0f;
+                }
+
+                float Weight = Mathf.SmoothStep(0f, 1f, CinematicWeight);
+                FinalPosition = Vector3.Lerp(LastFollowPosition, CinematicPosition, Weight);
+                FinalRotation = Quaternion.Slerp(LastFollowRotation, CinematicRotation, Weight);
+                FinalFieldOfView = Mathf.Lerp(LastFollowFieldOfView, CinematicFieldOfView, Weight);
+            }
+
+            transform.position = FinalPosition;
+            transform.rotation = FinalRotation;
 
             if (ViewCamera != null)
             {
-                ViewCamera.fieldOfView = Mathf.Lerp(Cfg.Normal.FieldOfView, Cfg.Aim.FieldOfView, AimBlend);
+                ViewCamera.fieldOfView = FinalFieldOfView;
             }
         }
 

@@ -228,7 +228,8 @@ namespace ProjectEXO.Networking
 
         private void OnGUI()
         {
-            if (Service == null)
+            // [2026-11-18 변경] DEC-073: 컷씬 화면 동안 숨긴다 (IMGUI는 레터박스 위에 그려진다)
+            if (Service == null || ProjectEXO.Gameplay.CinematicScreen.bActive)
             {
                 return;
             }
