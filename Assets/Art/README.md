@@ -23,6 +23,7 @@ Assets/Art/
 │  └─ Shared/       여러 맵에서 같이 쓰는 배경 재질/텍스처 (*)
 ├─ VFX/             이펙트
 │  ├─ Combat/       타격, 스킬, 보스 패턴
+│  ├─ Blood/        피 튐 (프리팹 · Materials · Textures)
 │  ├─ Environment/  꽃잎, 먼지, 불씨, 안개 파티클
 │  ├─ UI/           UI 연출
 │  └─ Shared/       공용 노이즈 텍스처, 플립북, 이펙트 셰이더
@@ -106,3 +107,4 @@ Assets/Art/
 |---|---|---|
 | 2026-11-06 | 최초 작성 (Animation, Environment, VFX, Shared 추가) | 레벨 아트 |
 | 2026-11-06 | 실제와 맞춤: 씬 이름 예시 `LV_ART_Gyeongbokgung`, 아직 없는 `Shared/`·`Environment/Shared/` 표시 | 레벨 아트 |
+| 2026-11-20 | `VFX/Blood/` 추가: 피 이펙트를 `VFX/Combat/`에서 분리 (다른 이펙트와 공유 파일 없음, GUID 유지) | 아트 |

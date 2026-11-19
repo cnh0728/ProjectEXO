@@ -340,6 +340,13 @@
 - 권장 수명(풀 반환 `VfxLifetime`): 약 2초 (시뮬레이션 입자 수 0.05초 415 / 1초 255 / 2초 0).
 - 검증: Combat 프리팹 7개 끊긴 참조 0·누락 스크립트 0, 피·히트 각각 단독 재생 확인(위 입자 수, 히트 0.05초 20 / 1초 0), 콘솔 Error 0, 열린 씬 변경 없음. 화면 렌더·게임 월드 Play NOT RUN.
 
+## 6-25. 피를 `VFX/Blood/`로 분리 (2026-11-20)
+- 개발자 지시 "피는 폴더를 나누는게 낫지 않나?" → "아예 컴뱃 밖으로 빼도 괜찮을듯".
+- 먼저 의존성 확인: 피 프리팹 3개가 쓰는 재질 9·텍스처 18은 히트·패링·검기와 공유 0건.
+- 이동(`AssetDatabase.MoveAsset`, 12건 GUID 전후 동일): `FX_Blood_Slash_01`·`FX_Blood_SlashHigh_01`·`FX_Blood_SlashMed_01` → `Assets/Art/VFX/Blood/`, `M_FX_Blood_*` 9개 → `VFX/Blood/Materials/`, `Combat/Textures/Blood/` → `VFX/Blood/Textures/`. 피 셰이더 2개는 셰이더 공용 위치 `Assets/Art/Shaders/FX/`에 그대로.
+- `Assets/Art/README.md` VFX 트리·변경 기록에 `Blood/` 추가.
+- 검증: Combat·Blood 프리팹·재질 29개 끊긴 참조 0·누락 스크립트 0·셰이더 오류 0, 피 의존성 중 Combat 경로 0, 콘솔 Error 0. 게임 월드 Play NOT RUN.
+
 ## 7. 미해결
 - 레퍼런스의 얼음 스킬 전용 요소(바닥 얼음 가시, 반구 충격파, 색수차)는 범위 밖
 - 화면 블룸 세기에 따라 섬광 크기 재조정 필요 (미리보기는 후처리 없음)
