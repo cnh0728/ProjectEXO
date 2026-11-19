@@ -15,6 +15,7 @@ namespace ProjectEXO.Gameplay
     {
         public static readonly int CenterId = Shader.PropertyToID("_ExoColorZoneCenter"); // xyz 중심, w 컬러 반지름
         public static readonly int ParamsId = Shader.PropertyToID("_ExoColorZoneParams"); // x 경계 폭, y 세기
+        public static readonly int TintId = Shader.PropertyToID("_ExoColorZoneTint"); // [2026-11-19 추가] rgb 구역 안 색, w 사용 여부
 
         private const float MinStrength = 0.001f;
 
@@ -111,6 +112,8 @@ namespace ProjectEXO.Gameplay
             {
                 Shader.SetGlobalVector(CenterId, new Vector4(Center.x, Center.y, Center.z, Mathf.Max(0f, Data.ColorRadius)));
                 Shader.SetGlobalVector(ParamsId, new Vector4(Mathf.Max(0.01f, Data.EdgeSoftness), Strength, 0f, 0f));
+                // [2026-11-19 추가] 구역 안 색 (w = 1: 셰이더가 적용. 값이 한 번도 안 들어간 전역(0)이면 적용하지 않는다)
+                Shader.SetGlobalVector(TintId, new Vector4(Data.ZoneTint.r, Data.ZoneTint.g, Data.ZoneTint.b, 1f));
             }
             else
             {

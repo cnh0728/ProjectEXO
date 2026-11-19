@@ -564,6 +564,9 @@ namespace ProjectEXO.Tests.EditMode
             Assert.GreaterOrEqual(Data.FadeStartDistance, Data.FadeFullDistance, "멀리서 시작해 가까이서 최대");
             Assert.GreaterOrEqual(Data.FadeInSeconds, 0f);
             Assert.GreaterOrEqual(Data.FadeOutSeconds, 0f);
+            // [2026-11-19 추가] 개발자 "보스 쪽이 더 따뜻하게" — 구역 안 색은 따뜻한 쪽(빨강 > 파랑), 새 에셋 기본값은 흰색(기존 동작 그대로)
+            Assert.Greater(Data.ZoneTint.r, Data.ZoneTint.b, "구역 안 색이 따뜻하지 않다");
+            Assert.AreEqual(Color.white, ScriptableObject.CreateInstance<ColorZoneData>().ZoneTint, "기본값이 흰색이 아니면 다른 구역의 색이 바뀐다");
         }
     }
 }

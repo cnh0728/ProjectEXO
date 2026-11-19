@@ -37,6 +37,7 @@ Shader "ProjectEXO/FX/ScreenColorZone"
 
             float4 _ExoColorZoneCenter; // xyz 중심(월드), w 컬러 반지름(m)
             float4 _ExoColorZoneParams; // x 경계 폭(m), y 흑백 세기(0~1)
+            float4 _ExoColorZoneTint;   // [2026-11-19 추가] rgb 구역 안에 곱하는 색, w 1이면 적용 (개발자 "보스 쪽이 더 따뜻하게")
 
             half4 Frag(Varyings Input) : SV_Target
             {
@@ -51,7 +52,12 @@ Shader "ProjectEXO/FX/ScreenColorZone"
                 float3 WorldPosition = ComputeWorldSpacePosition(UV, Depth, UNITY_MATRIX_I_VP);
 
                 float PlanarDistance = distance(WorldPosition.xz, _ExoColorZoneCenter.xz);
-                float Gray = smoothstep(_ExoColorZoneCenter.w, _ExoColorZoneCenter.w + max(_ExoColorZoneParams.x, 0.01), PlanarDistance) * saturate(_ExoColorZoneParams.y);
+                float Outside = smoothstep(_ExoColorZoneCenter.w, _ExoColorZoneCenter.w + max(_ExoColorZoneParams.x, 0.01), PlanarDistance);
+                float Gray = Outside * saturate(_ExoColorZoneParams.y);
+
+                // [2026-11-19 추가] 구역 안쪽만 따뜻한 색을 곱한다 (경계에서 흑백과 같은 폭으로 섞임, 세기만큼)
+                float TintAmount = (1.0 - Outside) * saturate(_ExoColorZoneParams.y) * saturate(_ExoColorZoneTint.w);
+                Color.rgb *= lerp(half3(1.0, 1.0, 1.0), (half3)_ExoColorZoneTint.rgb, TintAmount);
 
                 half Luminance = dot(Color.rgb, half3(0.2126, 0.7152, 0.0722));
                 Color.rgb = lerp(Color.rgb, Luminance.xxx, Gray);

@@ -230,6 +230,15 @@ namespace ProjectEXO.Networking
 
             Combat.ChargePoseChanged += OnLocalChargePoseChanged; // [2026-11-06 추가] DEC-045
 
+            // [2026-11-19 추가] 개발용 시작 지점의 바라보는 방향도 적용 (위치만 써서 뒤를 보고 시작했다). 아래 SetTarget이 이 방향으로 카메라를 맞춘다.
+            // 정식 흐름에서는 덮어쓰기가 비어 있어 아무것도 하지 않는다.
+            PartyRespawnManager StartParty = PartyRespawnManager.Instance;
+            int StartIndex = StartParty != null && StartParty.IsSpawned ? StartParty.ActiveCheckpointIndex.Value : 0;
+            if (Checkpoint.TryGetDebugStartYaw(StartIndex, out float StartYaw))
+            {
+                transform.rotation = Quaternion.Euler(0f, StartYaw, 0f);
+            }
+
             TeleportLocal(GetSpawnPosition(OwnerClientId));
 
             InputReader.EnableInput();

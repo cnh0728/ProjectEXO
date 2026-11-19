@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ColorZoneData
   ColorRadius: 4.3
   EdgeSoftness: 2
-  Desaturation: 0
+  Desaturation: 1
+  ZoneTint: {r: 1.3, g: 1, b: 0.68, a: 1}
   FadeStartDistance: 60
   FadeFullDistance: 30
   FadeInSeconds: 1.5

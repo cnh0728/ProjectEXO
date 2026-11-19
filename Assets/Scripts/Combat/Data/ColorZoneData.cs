@@ -16,6 +16,10 @@ namespace ProjectEXO.Combat.Data
         public float EdgeSoftness = 2f;
         [Tooltip("구역 밖의 흑백 세기. 1 = 완전 흑백.")]
         [Range(0f, 1f)] public float Desaturation = 1f;
+        // [2026-11-19 추가] 개발자 지시 "보스 쪽이 더 따뜻했으면 — 홀려서 가까이 가야 하니까": 흑백 바깥과 대비되게 구역 안에만 곱하는 색.
+        // 흰색이면 원래 색 그대로(기존 동작). 아트 씬 색 보정(청록 쪽)과 관계없이 구역 안 톤을 정한다.
+        [Tooltip("컬러 구역 안에 곱하는 색. 흰색 = 원래 색 그대로. 흑백 세기만큼 적용된다.")]
+        public Color ZoneTint = Color.white;
 
         [Header("카메라 거리에 따른 세기")]
         [Tooltip("카메라가 중심에서 이 거리(m)보다 멀면 효과가 없다.")]

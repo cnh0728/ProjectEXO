@@ -59,6 +59,22 @@ namespace ProjectEXO.Gameplay
             DebugStartOverride = Point;
         }
 
+        /// <summary>
+        /// [2026-11-19 추가] 개발용 시작 지점이 바라보는 방향(Y). 개발자 지적 "Y 180을 줘도 뒤를 보고 시작" — 시작 지점은 위치만 쓰여 회전이 무시됐다.
+        /// 덮어쓰기가 없거나(정식 흐름) 0번이 아니면 false — 기존 동작과 같다.
+        /// </summary>
+        public static bool TryGetDebugStartYaw(int InIndex, out float Yaw)
+        {
+            Yaw = 0f;
+            if (InIndex != 0 || DebugStartOverride == null)
+            {
+                return false;
+            }
+
+            Yaw = DebugStartOverride.eulerAngles.y;
+            return true;
+        }
+
         public static bool TryGetSpawnPosition(int InIndex, int Slot, out Vector3 Position)
         {
             Checkpoint Found = Find(InIndex);
