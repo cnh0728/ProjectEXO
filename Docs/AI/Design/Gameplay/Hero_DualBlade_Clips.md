@@ -5,8 +5,8 @@ type: asset-catalog
 status: implemented (에셋 체크인 cs:14, AC_Player/AC_Enemy 연결 2026-11-03), Play NOT RUN
 owner: unassigned
 related_code:
-  - Assets/Art/Characters/Hero/Models/DualBlade/
-  - Assets/Art/Characters/Hero/Models/DualBlade/AV_DualBlade_Humanoid.asset
+  - Assets/Art/Animation/Hero/Clips/DualBlade/
+  - Assets/Art/Animation/Hero/Clips/DualBlade/AV_DualBlade_Humanoid.asset
   - Assets/Art/Weapons/Sword/SM_Sword_DualBlade.fbx
   - Assets/Data/Combat/DA_AnimSet_DualBlade.asset
   - Assets/Prefabs/Weapons/PF_Weapon_DualBlade.prefab
@@ -25,14 +25,14 @@ read_when:
 
 ## 1. 찾는 법 (확인된 사실)
 - UVCS `/main` **cs:14** (2026-11-03)에 체크인됨. 2026-11-03에 디스크 파일 128개와 아래 표 이름 128개가 1:1로 일치함을 확인했다.
-- 경로: `Assets/Art/Characters/Hero/Models/DualBlade/<분류>/<파일명>.fbx`, **ParryCounter만 `.anim`**.
+- 경로: `Assets/Art/Animation/Hero/Clips/DualBlade/<분류>/<파일명>.fbx`, **ParryCounter만 `.anim`**.
 - 분류 폴더: `Locomotion` `Attack` `Defence` `ParryCounter` `Dodge` `HitReact` `Down` `Death` `Equip` `Pose` (아래 각 절 제목 괄호).
 - **클립 이름 = 파일 이름**. AnimatorController·`PlayerAnimatorDriver.ActionClips`의 ClipName에 그대로 쓴다.
-- 검색: Unity MCP `manage_asset` search `t:AnimationClip A_Hero_DualBlade` 또는 파일 시스템 `Assets/Art/Characters/Hero/Models/DualBlade/**/A_Hero_DualBlade_*`.
+- 검색: Unity MCP `manage_asset` search `t:AnimationClip A_Hero_DualBlade` 또는 파일 시스템 `Assets/Art/Animation/Hero/Clips/DualBlade/**/A_Hero_DualBlade_*`.
 - FBX는 메시 없는 애니 전용(개당 약 0.6MB). 클립은 FBX 서브에셋이므로 경로로 참조할 때 `AssetDatabase.LoadAllAssetsAtPath(fbx)`에서 `AnimationClip`을 이름으로 고른다(`__preview__` 접두 클립 제외).
 - 공용 아바타: `DualBlade/AV_DualBlade_Humanoid.asset` (UE4 마네킹 리그 기준, 메시 없음). 모든 FBX가 `avatarSetup=CopyFromOther`로 이것을 공유하고, Humanoid 리타겟으로 `SK_Hero`에서 재생된다.
 - 쌍검 무기: `Assets/Art/Weapons/Sword/SM_Sword_DualBlade.fbx`, `Materials/M_Sword_DualBlade.mat`(URP Lit), `Textures/T_Sword_DualBlade_D.tga`. 프리팹 `Assets/Prefabs/Weapons/PF_Weapon_DualBlade.prefab`(오른손, 무기 정의) + `PF_Weapon_DualBlade_OffHand.prefab`(왼손), 수치 `DA_Weapon_DualBlade`, 애니메이션 세트 `DA_AnimSet_DualBlade` (DEC-026).
-- 이름 규칙: `A_Hero_<무기>_<동작>_<세부>` (DEC-008, `NAMING_CONVENTION.md`). 다른 무기 세트는 `Assets/Art/Characters/Hero/Models/<무기명>/`에 같은 분류 구조로 추가한다.
+- 이름 규칙: `A_Hero_<무기>_<동작>_<세부>` (DEC-008, `NAMING_CONVENTION.md`). 다른 무기 세트는 `Assets/Art/Animation/Hero/Clips/<무기명>/`에 같은 분류 구조로 추가한다.
 - 원본 이름은 대부분 `ANIM_<snake_case>` (예: `Combo_02_1` ← `ANIM_Combo_02_1`, `RunStrafe_Front` ← `ANIM_run_strafe_front`). 예외: `Run_Front` ← `ANIM_move_run_front`, `Step_Front/Back` ← `ANIM_move_step_*`, `Step_Front2/Back2` ← `ANIM_step_forward2/backward2`, `Equip_0N` ← `ANIM_equip_equip0N`, `Pose_Look*` ← `pose_Look*`.
 
 ## 2. 루트 모션 (DEC-025)
@@ -185,7 +185,7 @@ read_when:
 | 적 Attack0 / Attack1 | Combo_01_1 / Combo_04 | |
 | 적 Hit / Death / Groggy | Hit_Body_Front / Dead_02 / Stun | |
 
-**다른 무기 세트(양손검 등)를 붙일 때:** 무기 폴더 `Assets/Art/Characters/Hero/Models/<무기명>/`에 같은 분류 구조로 클립을 넣고, AC_Player 기반 `AnimatorOverrideController` + `DA_AnimSet_<무기명>` + `DA_Weapon_<무기명>` + `PF_Weapon_<무기명>`를 만든다 (`Combat_Spike.md` §5).
+**다른 무기 세트(양손검 등)를 붙일 때:** 무기 폴더 `Assets/Art/Animation/Hero/Clips/<무기명>/`에 같은 분류 구조로 클립을 넣고, AC_Player 기반 `AnimatorOverrideController` + `DA_AnimSet_<무기명>` + `DA_Weapon_<무기명>` + `PF_Weapon_<무기명>`를 만든다 (`Combat_Spike.md` §5).
 
 ## 15. 옮기지 못한 원본 에셋 (미해결)
 - 블렌드스페이스 `BlendSpace`, 에임오프셋 `lookaround` → Unity Blend Tree로 재구성 필요.

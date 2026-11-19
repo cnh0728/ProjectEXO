@@ -50,3 +50,4 @@ Animation/
 | 날짜 | 내용 | 작성 |
 |---|---|---|
 | 2026-11-06 | 최초 작성 | 레벨 아트 |
+| 2026-11-17 | 언리얼 애니메이션 세트 배치: `Hero/Clips/DualBlade`·`Hero/Clips/Archer`(플레이어), `Mob_01/Clips/Sword`(금군), `Hero/Masks/AM_Archer_WithProps`. 세트별 하위 폴더 안에 `<분류>/`(Attack·Locomotion 등)와 공용 아바타 `AV_<세트>_Humanoid`. 파일 이름은 기존 `A_Hero_<세트>_<동작>` 유지(게임 연결 보호) | 아트 (AI 작업) |
