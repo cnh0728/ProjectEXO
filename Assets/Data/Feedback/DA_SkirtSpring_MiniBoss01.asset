@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 816d3424ae566bd49883679dd990d754, type: 3}
+  m_Name: DA_SkirtSpring_MiniBoss01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.HairSpringData
+  Config:
+    Stiffness: 0.12
+    Damping: 0.25
+    Gravity: {x: 0, y: -9.8, z: 0}
+    Substeps: 4
+    ConstraintIterations: 3
+    MaxFrameSeconds: 0.05
+    RingLinkStiffness: 0.5
+    bHasFloor: 0
+    FloorHeight: 0.02
+    FloorClearance: 0
+    FloorWidthAxis: {x: 0, y: 1, z: 0}
+    bCollideSegments: 0
+    MaxParticleSpeed: 0
+    FlutterAccel: 0
+    FlutterFrequency: 1.2
+    FlutterWaves: 1
+    Capsules:
+    - Note: "\uC67C \uD5C8\uBC85\uC9C0"
+      StartBone: 1
+      bHasEnd: 1
+      EndBone: 3
+      Extend: 0
+      RadiusStartRatio: 0.099
+      RadiusEndRatio: 0.089
+    - Note: "\uC624\uB978 \uD5C8\uBC85\uC9C0"
+      StartBone: 2
+      bHasEnd: 1
+      EndBone: 4
+      Extend: 0
+      RadiusStartRatio: 0.099
+      RadiusEndRatio: 0.089
+    - Note: "\uC67C \uC815\uAC15\uC774"
+      StartBone: 3
+      bHasEnd: 1
+      EndBone: 5
+      Extend: 0
+      RadiusStartRatio: 0.125
+      RadiusEndRatio: 0.092
+    - Note: "\uC624\uB978 \uC815\uAC15\uC774"
+      StartBone: 4
+      bHasEnd: 1
+      EndBone: 6
+      Extend: 0
+      RadiusStartRatio: 0.125
+      RadiusEndRatio: 0.092
+    - Note: "\uC5C9\uB369\uC774"
+      StartBone: 0
+      bHasEnd: 0
+      EndBone: 0
+      Extend: 0
+      RadiusStartRatio: 0.171
+      RadiusEndRatio: 0.171
