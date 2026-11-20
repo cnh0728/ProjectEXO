@@ -9,7 +9,7 @@
 ## 2. 기획과 다르게 확정된 것 (개발자 지시, 2026-11-14)
 | 항목 | 기획안 | 확정 |
 |---|---|---|
-| 타겟 | 가까운 플레이어, 원거리 피격 시 쏜 플레이어로 전환 | 금군은 항상 가장 가까운 플레이어. 비전투 중 원거리 피격 감지 때만 쏜 플레이어 추격(N15). "패턴 2개쯤 수행 후 어그로 전환"은 보스용 — 미구현 |
+| 타겟 | 가까운 플레이어, 원거리 피격 시 쏜 플레이어로 전환 | 금군은 **보이는(감지 조건을 통과한) 플레이어 중 가장 가까운 쪽**, 아무도 안 보이면 가장 가까운 플레이어 (2026-11-17 변경). 비전투 중 원거리 피격 감지 때만 쏜 플레이어 추격(N15). "패턴 2개쯤 수행 후 어그로 전환"은 보스용 — 미구현 |
 | 호스트 끊김 | 개발 재량 | 방 종료. 참가자는 알림 화면 → 메인 (4단계) |
 | 절 직후 타겟 | 마지막으로 때린 플레이어 | 가까운 플레이어 |
 | 금군 가드 | 깨는 수단 없음 | 강공격 = 가드 브레이크, 경직 `GuardBreakStunDuration`(임시 0.8초) |
@@ -47,7 +47,7 @@
 - **정찰 경로**: A = 배치 위치, B = `EnemyBrain.PatrolPointB`(씬 배치 데이터, 시작 시 월드 좌표로 고정). `Mob.PatrolSpeed`로 A↔B 왕복. B가 비면 제자리 대기.
 - **복귀(N07)**: 전투 이탈 후 경로에서 0.5m 넘게 벗어나 있으면 경로 위 가장 가까운 지점으로 걸어간 뒤 왕복을 잇는다. 이동 중에도 감지·절이 작동(정찰 상태).
 - **경로 탐색**: `SteerDirection` — `NavMesh.CalculatePath`의 다음 모서리를 따라가고 이동은 기존 CharacterController. `PathRefreshSeconds`(0.3)마다 다시 구함. NavMesh가 없거나 경로가 없으면 직선. 정찰·복귀·추적·원거리 추격 공통.
-- **감지(N15)**: 감지 범위 + 정면 시야각(`Mob.DetectFovDegrees`, 임시 360 = 제한 없음) + 눈높이(`EyeHeight`) 직선이 `SightBlockerMask` 레이어에 가리지 않음. 가장 가까운 생존 플레이어만 검사.
+- **감지(N15)**: 감지 범위 + 정면 시야각(`Mob.DetectFovDegrees`, 임시 360 = 제한 없음) + 눈높이(`EyeHeight`) 직선이 `SightBlockerMask` 레이어에 가리지 않음. [2026-11-17 변경, 개발자 요청] 생존 플레이어마다 검사해 보이는 플레이어 중 가장 가까운 쪽을 타겟으로 고른다(`NetworkEnemy.FindNearestAlivePlayer` → `EnemyBrain.CanSee`). 가까운 쪽이 벽 뒤고 먼 쪽이 보이면 먼 쪽을 감지·추적한다. 아무도 안 보이면 이전처럼 가장 가까운 플레이어(추적·이탈 거리 판정 유지). 비용: 적 1마리당 프레임마다 Linecast 최대 2회(플레이어 2명, 이전 1회).
 - **동시 절(N02)**: 호스트 시계 ÷ `Mob.BowPeriod`의 회차가 바뀌는 순간 정찰 중인 몹이 절한다 — 주기가 같으면 전부 같은 순간이라 전역 타이머 오브젝트가 없다. 클라이언트에는 `StateValue = Bowing`으로 전달. 방향 = 씬의 `BowFocusPoint`(근정전) 쪽, 없으면 보던 방향. 스폰·재생성 직후에는 다음 회차부터 참여.
 - **사망·재생성(N01, 4-5)**: 처치 → `CorpseSeconds` + `DissolveSeconds` 뒤 렌더러 숨김(RPC) → `RespawnDelay` 뒤부터 "접속한 모든 플레이어가 정찰 경로에서 `RespawnClearDistance` 이상"이 되는 순간 A 지점에서 정찰 상태로 재생성. 같은 NetworkObject 재사용(디스폰 없음, `NetworkTransform.Teleport`). 체크포인트 재시작·디버그 리셋도 A 지점으로. 일반몹 리셋은 표식 쿨타임을 지우지 않는다.
 - **HP 바**: `EnemyHealthBarLayer` — 상태가 Patrol·Bowing·Dead면 숨김(일반몹 전투 중만 표시). 보스는 변화 없음.
@@ -91,6 +91,7 @@
 - `BowFocusPoint` = (-12, 0, 241) — 근정전(`GJJ_Geunjeongjeon` x[-43..19] z[213..270]) 중심.
 - **NavMesh**: `LV_Game`의 `NavMeshSurface`(전체 수집, 물리 콜라이더 기준, 기본 에이전트). 아트 씬을 연 상태에서 구웠고 데이터는 `Assets/Scenes/LV_Game_Gyeongbokgung/NavMesh-LV_Game_Gyeongbokgung.asset`. 삼각형 6,992개, 굽는 데 0.5초. 굽는 동안 LV_Game의 다른 오브젝트는 꺼서(훈련 보스·아이템) 제외했다. **아트가 지형·콜라이더를 바꾸면 다시 구워야 한다**(LV_Game + LV_ART를 함께 열고 NavMeshSurface의 Bake).
 - 배치 시점 확인(에디터, 2026-11-14): 17개 A·B 지점 모두 NavMesh 위(오차 ≤ 0.13m), A→B 경로 전부 PathComplete, 조정 뒤 직선 경로를 막는 콜라이더 없음.
+- **다시 굽기 (2026-11-20)**: 아트가 연못 바닥 `Z03_PondBed`를 +1.02m 올려서(cs:47) 연못 NavMesh가 옛 높이에 남아 있었다. LV_DEV+LV_Game+LV_ART를 연 상태에서 같은 NavMeshSurface 설정으로 **기존 데이터 에셋에 덮어 구움**(`NavMeshBuilder.UpdateNavMeshData` — GUID 그대로, 씬 파일 무변경). 소스 381개 모두 LV_ART 지형(LV_Game 오브젝트 0). 결과: 삼각형 6,992 → 6,941, 연못 바닥 2m 격자 NavMesh 위 459 → 2,562 / 2,646점, `PatrolPointB` 가진 19개 A·B 모두 NavMesh 위·A→B PathComplete 19/19(전후 동일), 북쪽 다리(-119.9, 142) NavMesh 위, 경회루 1층 → 금군 경로 PathComplete. 굽는 시간 0.56초. Play NOT RUN.
 - `DefaultNetworkPrefabs.asset`에 `PF_Enemy_Mob01`이 자동 등록됐다(NGO).
 - 시험 배치: `LV_NetSpike`의 금군 1마리·`BowFocusPoint`는 그 씬이 개발자 PC의 `hidden_changes.conf`로 숨겨져 있어 **로컬 전용**이다(`UVCS_WORKFLOW.md` 체크인 제외).
 - 검증: `MobRulesTests.GameLevelScene_HasSeventeenMobs_BowFocusPoint_AndNavMeshData`. **레벨 배치 Play 1인 PASS**(2026-11-14, LV_DEV → LV_Game Additive로 확인 — 17마리 스폰·Patrol·NavMesh 위, Z04 B M4 감지·추적, 16마리 동시 절이 근정전 방향). 메인 화면에서 들어가는 정식 흐름·2인은 NOT RUN.

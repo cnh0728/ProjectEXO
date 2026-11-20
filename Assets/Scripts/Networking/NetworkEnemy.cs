@@ -978,19 +978,31 @@ namespace ProjectEXO.Networking
         {
             CollectAlivePlayers(); // [2026-11-16 변경] 보스 타겟 선정과 같이 쓰려고 분리 (동작 동일)
 
+            // [2026-11-17 변경] 개발자 요청: 일반몹은 "보이는 플레이어 중 가장 가까운 쪽"을 고른다 — 가까운 쪽이 벽 뒤고 먼 쪽이 보이면 먼 쪽.
+            // 아무도 안 보이면 이전처럼 가장 가까운 플레이어 (추적·이탈 거리 판정이 그대로 유지된다)
+            bool bPreferVisible = Config != null && Config.bUsesMobRules;
             Transform Best = null;
+            Transform BestVisible = null;
             float BestSqr = float.MaxValue;
+            float BestVisibleSqr = float.MaxValue;
             for (int I = 0; I < PlayerCache.Count; I++)
             {
-                float Sqr = (PlayerCache[I].transform.position - transform.position).sqrMagnitude;
+                Transform Candidate = PlayerCache[I].transform;
+                float Sqr = (Candidate.position - transform.position).sqrMagnitude;
                 if (Sqr < BestSqr)
                 {
                     BestSqr = Sqr;
-                    Best = PlayerCache[I].transform;
+                    Best = Candidate;
+                }
+
+                if (bPreferVisible && Sqr < BestVisibleSqr && Brain.CanSee(Candidate))
+                {
+                    BestVisibleSqr = Sqr;
+                    BestVisible = Candidate;
                 }
             }
 
-            return Best;
+            return BestVisible != null ? BestVisible : Best;
         }
 
         // ---- 모든 피어: 상태 연출 ----

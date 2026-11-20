@@ -176,7 +176,7 @@ namespace ProjectEXO.Gameplay
 
         /// <summary>
         /// N15 감지 (개발자 추가 요청 "범위 안에서 시야에 보여야 감지"): 감지 범위 + 정면 시야각 + 눈높이 직선이 가리지 않음.
-        /// shortcut: 호출자가 주는 가장 가까운 플레이어만 본다 — 가까운 쪽이 벽 뒤고 먼 쪽이 보이는 경우는 놓친다. 필요해지면 플레이어 목록을 받는다.
+        /// [2026-11-17 변경] 개발자 요청: 호출자(NetworkEnemy)가 <see cref="CanSee"/>로 보이는 플레이어 중 가장 가까운 쪽을 골라 넘긴다 (이전 shortcut 해소).
         /// </summary>
         private bool CanDetect(Transform Target, Vector3 ToTarget, float Distance)
         {
@@ -194,6 +194,13 @@ namespace ProjectEXO.Gameplay
             Vector3 Eye = transform.position + Vector3.up * Cfg.EyeHeight;
             Vector3 TargetEye = Target.position + Vector3.up * Cfg.EyeHeight;
             return !Physics.Linecast(Eye, TargetEye, out RaycastHit Hit, Cfg.SightBlockerMask, QueryTriggerInteraction.Ignore) || Hit.transform.root == Target.root;
+        }
+
+        /// <summary>[2026-11-17 추가] 개발자 요청: 타겟을 고르기 전에 감지 조건(거리·시야각·가림)을 플레이어마다 물을 수 있게 연다.</summary>
+        public bool CanSee(Transform Target)
+        {
+            float Distance = PlanarDistance(Target, out Vector3 ToTarget);
+            return CanDetect(Target, ToTarget, Distance);
         }
 
         private static float PlanarLength(Vector3 V)
