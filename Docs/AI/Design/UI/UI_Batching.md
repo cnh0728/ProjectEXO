@@ -59,7 +59,7 @@ read_when:
 | `Assets/Scripts/Networking/Hud/CombatHud.cs:157` | `Build`: `WorldMarkers` 하위 Canvas 생성, 적 HP 바·이름표를 그 아래로 |
 | `Assets/Scripts/Networking/Hud/CombatHud.cs:206` | `SetOnline`: 하위 Canvas도 함께 켜고 끔 |
 | `Assets/Tests/EditMode/UiBatchingBenchmarkTests.cs` (+ `.meta`) | 측정 도구 (`[Category("Benchmark")]`, 2개 테스트) |
-| `Docs/AI/Decisions/UI.md`, `Docs/AI/DECISIONS.md`, `Docs/AI/NAMING_CONVENTION.md`(`SA_` 접두사), `Docs/AI/INDEX.md`, `Docs/AI/Design/UI/Combat_HUD.md`, `Docs/AI/Design/Gameplay/Inventory_Shared.md` | 기록 |
+| `Docs/AI/Decisions/UI/DEC-058.md`, `Docs/AI/DECISIONS.md`, `Docs/AI/NAMING_CONVENTION.md`(`SA_` 접두사), `Docs/AI/INDEX.md`, `Docs/AI/Design/UI/Combat_HUD.md`, `Docs/AI/Design/Gameplay/Inventory_Shared.md` | 기록 |
 
 프리팹·씬·스프라이트 임포트 설정은 바꾸지 않았다.
 
