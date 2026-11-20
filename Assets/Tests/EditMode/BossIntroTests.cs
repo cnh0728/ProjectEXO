@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-18 추가] DEC-071: 보스전 진입 컷씬 — 규칙(시작·끝·건너뛰기·재도전 생략·단계 시작)과 데이터 ↔ 프리팹 연결 검증.
-    /// 실제 재생(조작 잠금·상태 동기화)은 Play 체크리스트 (Enemy_MiniBoss01.md §5.13).
-    /// </summary>
     public sealed class BossIntroTests
     {
         private const string IntroDataPath = "Assets/Data/Combat/DA_BossIntro_MiniBoss01.asset";
@@ -61,7 +57,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(BossIntroRules.TryBegin(S, Cfg, 0f));
             Assert.IsFalse(BossIntroRules.TryBegin(S, Cfg, 1f), "진행 중에는 다시 시작하지 않는다 (두 플레이어가 차례로 들어와도 1회)");
 
-            BossIntroRules.Cancel(S); // 재도전
+            BossIntroRules.Cancel(S);
             Assert.IsFalse(S.bRunning);
             Assert.IsFalse(BossIntroRules.TryBegin(S, Cfg, 30f), "한 번 본 컷씬은 재도전 때 생략한다");
         }
@@ -116,7 +112,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(BossIntroRules.Validate(ZeroLength, out _));
         }
 
-        // ---- 발동 조건 (DEC-072: 근접 반경) ----
 
         [Test]
         public void EngageCondition_UsesRadiusWhenSet_OtherwiseArena()
@@ -141,7 +136,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Radius.floatValue, Is.InRange(6f, 8f), "개발자 지시: 보스 주변 6~8m에서 발동");
         }
 
-        // ---- 연출 시점 (상태 값 → 연출) ----
 
         [Test]
         public void TransitionCue_IntroStartsThenFightStartsWhenIntroEnds()
@@ -187,11 +181,9 @@ namespace ProjectEXO.Tests.EditMode
                 }
             }
 
-            // [2026-11-19 변경] 개발자 지시 "먼지도 연꽃 날릴 때 같이 나오고 사라질 때 같이 사라지게" — 꽃잎 + 먼지 둘
-            Assert.AreEqual(2, Found, "컷씬에서 꺼지는 전투 전 연출은 꽃잎과 먼지 둘이다");
+            Assert.AreEqual(1, Found, "컷씬에서 꺼지는 전투 전 연출은 꽃잎(먼지 포함) 하나다");
         }
 
-        // ---- 데이터 ↔ 프리팹 ----
 
         [Test]
         public void MiniBoss01IntroData_IsValid()
