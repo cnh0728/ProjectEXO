@@ -347,10 +347,15 @@
 - `Assets/Art/README.md` VFX 트리·변경 기록에 `Blood/` 추가.
 - 검증: Combat·Blood 프리팹·재질 29개 끊긴 참조 0·누락 스크립트 0·셰이더 오류 0, 피 의존성 중 Combat 경로 0, 콘솔 Error 0. 게임 월드 Play NOT RUN.
 
+## 6-26. 게임 연결 (2026-11-20, 개발 담당, DEC-082)
+- `DA_PlayerFeedbackCues`: `AttackHit`·`HeavyHit` → `FX_Hit_Slash_01`(0.7초), `ParrySuccess` → `FX_Parry_01`(1.0초). 가드·가드 브레이크·화살 적중은 `PF_FX_HitSpark` 그대로.
+- `PF_Weapon_DualBlade`·`_OffHand`에 `FX_Trail_Slash_01` 중첩: 칼날 중점, Y = 칼날 방향, 왼손은 몸통 트레일 끔(칼끝 선만). 코드 변경 없음.
+- 검증: `WeaponTrailTests.BladeWeaponPrefabs_HaveTrailBetweenBladeMarkers` 추가, EditMode 618/618 PASS, 바뀐 에셋 Null 참조 0, 콘솔 Error 0. 게임 화면 Play·2인 NOT RUN.
+
 ## 7. 미해결
 - 레퍼런스의 얼음 스킬 전용 요소(바닥 얼음 가시, 반구 충격파, 색수차)는 범위 밖
 - 화면 블룸 세기에 따라 섬광 크기 재조정 필요 (미리보기는 후처리 없음)
-- 게임 연결(AttackHit·ParrySuccess 큐, 무기 트레일 부착)은 개발 담당 — 테스트 주입 도구는 §6-23에서 삭제됨
+- 검기는 소유자에게만 보임(판정 창이 소유자에서만 열림) — 2인 표시는 미결
 - 피(`FX_Blood_Slash_01`, §6-24)를 어느 큐로 재생할지(적 피격 `EEnemyCue.Hit` / 적중 `AttackHit`와 함께)는 개발 쪽 결정
 
 ## 변경 이력
