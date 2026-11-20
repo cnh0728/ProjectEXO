@@ -68,12 +68,24 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_MiniBoss01_SpringTest
       objectReference: {fileID: 0}
+    - target: {fileID: 2196347911829487610, guid: ef8a85bdcaa72b04d986353afc802302, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: ef8a85bdcaa72b04d986353afc802302, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 9f1eade0f7fc4364ea702fee68a9b8e4, type: 2}
     - target: {fileID: 5866666021909216657, guid: ef8a85bdcaa72b04d986353afc802302, type: 3}
       propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7910663891003090892, guid: ef8a85bdcaa72b04d986353afc802302, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9073733792725634653, guid: ef8a85bdcaa72b04d986353afc802302, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -708,7 +720,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8437059350417812305}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 790fe7b6361616141aac530f33fb6db9, type: 3}
   m_Name: 
@@ -766,7 +778,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8437059350417812305}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 790fe7b6361616141aac530f33fb6db9, type: 3}
   m_Name: 

@@ -375,6 +375,7 @@
 - 옷 세션 미리보기 결과(참고): 굽힘 0.3은 막대처럼 뻣뻣했고, 0.015~0.08도 여전히 뻣뻣함. 사용자 판단 "뻣뻣한 건 안 됨". 추정 원인: 한삼 메시가 팔처럼 생긴 판, 12마디 직선 꺾임, 뼈 근사(질점 사이는 곧은 선분)의 한계.
 - 영상: `D:\Work\Unity\ZombieGhost\10_Assembly\Showcase_2026-11-20\MiniBoss01_Hansam_*.mp4` (Compare·Compare3·Bend·BendLow·Soft·v29_vs_v30·v30_Strip·v30_ClothOptions, 모두 인사 동작).
 - 다시 시작하면: Magica Cloth 2 도입 여부(패키지 추가 = 개발 승인 대상) → 쓰면 SpringChain 한삼 컴포넌트 2개를 끄고 BoneCloth로 교체, 안 쓰면 §5-14 비용 절감안부터.
+- [2026-11-20 추가] **테스트 프리팹에서 한삼 끔** (사용자 결정 "한삼은 프리팹에서 끄기", 옷 세션 경유): `PF_MiniBoss01_SpringTest`에서 `SM_Hanbok_Hansam_LOD0~2` GameObject 비활성(삭제 안 함, LODGroup 참조 그대로), `DA_HansamSpring_MiniBoss01`를 쓰는 SpringChain 2개(L·R) `enabled=false`(연결 유지). 머리·치마 체인은 켜짐. 데이터·코드·FBX는 그대로, 테스트 41/41 PASS. **다시 켜는 방법:** 프리팹을 열어 LOD0~2 세 오브젝트를 활성화하고 한삼 SpringChain 2개의 체크를 켠다.
 
 ## 6. 미해결·제안
 - 치마 비용 250 µs는 보스 1명 기준으로 작지 않다. Play로 모양을 본 뒤 서브스텝 4 → 2 또는 반복 3 → 2로 줄여 다시 재는 것을 제안 (DEC-039 전·후 표).
