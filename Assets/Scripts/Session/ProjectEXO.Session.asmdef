@@ -5,7 +5,8 @@
         "Unity.Netcode.Runtime",
         "Unity.Services.Multiplayer",
         "Unity.Services.Core",
-        "Unity.Services.Authentication"
+        "Unity.Services.Authentication",
+        "Unity.Services.Vivox"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

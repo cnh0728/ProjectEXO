@@ -28,6 +28,8 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private TMP_Dropdown ResolutionDropdown;
         [Tooltip("[2026-11-11 추가] 물결 수면 테셀레이션 켜기 (기본 켬)")]
         [SerializeField] private Toggle WaterTessellationToggle;
+        [Tooltip("[2026-11-17 추가] 보이스챗 누르고 말하기 (기본 끔 = 항상 켜짐)")]
+        [SerializeField] private Toggle PushToTalkToggle;
         [SerializeField] private Button SettingsCloseButton;
 
         // [2026-11-11 추가] 명식 입력·결과 창 (DEC-059). 메인 화면 "게임 시작"과 로비 사이에 뜨는 오버레이. 로직은 SajuSetupView가 가진다.
@@ -61,6 +63,7 @@ namespace ProjectEXO.Networking.Flow
         public Toggle Fullscreen => FullscreenToggle;
         public TMP_Dropdown Resolution => ResolutionDropdown;
         public Toggle WaterTessellation => WaterTessellationToggle;
+        public Toggle PushToTalk => PushToTalkToggle; // [2026-11-17 추가] 씬에 없으면 null — 그때는 항상 켜짐
         public Button Settings => SettingsButton;
         public Button SettingsClose => SettingsCloseButton;
         public Button Play => PlayButton;

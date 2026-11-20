@@ -20,12 +20,14 @@ namespace ProjectEXO.Networking.Flow
     /// - 플레이어 스폰: NetworkManager.PlayerPrefab 자동 스폰을 쓰지 않는다(로비에서 스폰되는 것 방지). 레벨 로드 완료(LoadEventCompleted) 후 호스트가 <see cref="PlayerPrefab"/>을 SpawnAsPlayerObject 한다.
     /// - 종료: <see cref="LevelEndTrigger.Ended"/>(모든 피어) → 엔딩 화면 → "메인으로" → 세션 나가기 → 메인 씬 로컬 로드. 연결 끊김도 같은 경로.
     /// - 로딩 화면: 씬 로드 시작(Load 이벤트)에 띄우고, 모든 피어 로드 완료 + 아트 씬 준비 + 최소 표시 시간 뒤에 내린다. 다른 시스템도 <see cref="ShowLoading"/>/<see cref="HideLoading"/>을 부를 수 있다.
-    /// - 설정: 메인 화면의 "설정" 버튼이 여는 패널(소리 크기·전체 화면·해상도·[2026-11-11] 물결 수면 테셀레이션). PlayerPrefs에 저장하고 바로 적용한다. 닉네임은 메인 화면에 둔다.
+    /// - 설정: 메인 화면의 "설정" 버튼이 여는 패널(소리 크기·전체 화면·해상도·[2026-11-11] 물결 수면 테셀레이션·[2026-11-17] 보이스챗 누르고 말하기). PlayerPrefs에 저장하고 바로 적용한다. 닉네임은 메인 화면에 둔다.
     /// </summary>
     [DefaultExecutionOrder(-500)]
     public sealed class GameFlowController : MonoBehaviour
     {
         public static GameFlowController Instance { get; private set; }
+        /// <summary>[2026-11-17 추가] 보이스챗이 세션 상태·초대코드를 읽는다 (VoiceChatController).</summary>
+        public ISessionService SessionService => Service;
 
         [SerializeField] private NetworkManager Manager;
         [SerializeField] private GameFlowView View;
@@ -53,6 +55,7 @@ namespace ProjectEXO.Networking.Flow
         private const string PrefResolutionWidth = "Settings.ResolutionWidth";
         private const string PrefResolutionHeight = "Settings.ResolutionHeight";
         private const string PrefWaterTessellation = "Settings.WaterTessellation"; // [2026-11-11 추가] 기본 켬
+        private const string PrefPushToTalk = "Settings.PushToTalk"; // [2026-11-17 추가] 보이스챗 누르고 말하기, 기본 끔(항상 켜짐)
 
         /// <summary>드롭다운 항목과 같은 순서의 해상도 (가로×세로 중복 제거, 주사율은 무시).</summary>
         private Resolution[] Resolutions = System.Array.Empty<Resolution>();
@@ -173,6 +176,7 @@ namespace ProjectEXO.Networking.Flow
             View.Fullscreen.onValueChanged.AddListener(_ => SaveSettings());
             View.Resolution.onValueChanged.AddListener(_ => SaveSettings());
             View.WaterTessellation.onValueChanged.AddListener(_ => SaveSettings()); // [2026-11-11 추가]
+            if (View.PushToTalk != null) View.PushToTalk.onValueChanged.AddListener(_ => SaveSettings()); // [2026-11-17 추가] 보이스챗
         }
 
         /// <summary>[2026-11-11 추가] 메인 화면에 있을 때만 명식 창을 연다 (확인 연출 중 다시 눌러도 겹쳐 열리지 않게).</summary>
@@ -205,6 +209,7 @@ namespace ProjectEXO.Networking.Flow
             bool bTessSupported = SystemInfo.supportsTessellationShaders;
             View.WaterTessellation.SetIsOnWithoutNotify(bTessSupported && PlayerPrefs.GetInt(PrefWaterTessellation, 1) == 1);
             View.WaterTessellation.interactable = bTessSupported;
+            if (View.PushToTalk != null) View.PushToTalk.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefPushToTalk, 0) == 1); // [2026-11-17 추가]
             ApplySettings();
         }
 
@@ -244,6 +249,7 @@ namespace ProjectEXO.Networking.Flow
             PlayerPrefs.SetFloat(PrefVolume, View.Volume.value);
             PlayerPrefs.SetInt(PrefFullscreen, View.Fullscreen.isOn ? 1 : 0);
             if (View.WaterTessellation.interactable) PlayerPrefs.SetInt(PrefWaterTessellation, View.WaterTessellation.isOn ? 1 : 0); // 미지원 기기의 강제 끔은 저장하지 않는다
+            if (View.PushToTalk != null) PlayerPrefs.SetInt(PrefPushToTalk, View.PushToTalk.isOn ? 1 : 0); // [2026-11-17 추가]
             if (TryGetSelectedResolution(out Resolution Res))
             {
                 PlayerPrefs.SetInt(PrefResolutionWidth, Res.width);
@@ -260,6 +266,7 @@ namespace ProjectEXO.Networking.Flow
             LocalPlayerProfile.RequestedNickname = View.Nickname.text;
             AudioListener.volume = View.Volume.value;
             WaterRippleSystem.TessellationEnabled = View.WaterTessellation.isOn; // [2026-11-11 추가] 레벨의 물 영역이 켜질 때도 이 값을 읽는다
+            VoiceChatController.bPushToTalk = View.PushToTalk != null && View.PushToTalk.isOn; // [2026-11-17 추가] 보이스챗 말하기 방식
 
             // [2026-11-08 변경] 해상도와 전체 화면은 한 호출로. 에디터 Game 뷰에서는 효과가 없다
             bool bFullscreen = View.Fullscreen.isOn;
