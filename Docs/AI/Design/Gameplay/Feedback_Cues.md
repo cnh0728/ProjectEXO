@@ -18,7 +18,7 @@ related_code:
   - Assets/Audio/Player/ (SFX_Player_<큐>_<1~3>.wav: VARCO Sound 생성·트림본, Raw/: 원본)
   - Assets/Prefabs/PF_Player.prefab
   - Assets/Tests/EditMode/DelayedCueQueueTests.cs
-related_decisions: [DEC-020]
+related_decisions: [DEC-020, DEC-079, DEC-080, DEC-081]
 last_verified: 2026-11-02
 read_when:
   - "점프·패링·회피·적중·아이템 등 플레이어 연출(사운드·이펙트)을 추가·교체할 때"
@@ -36,9 +36,15 @@ read_when:
 |---|---|
 | 클립·이펙트·볼륨·피치·수명 바꾸기 | `Assets/Data/Feedback/DA_PlayerFeedbackCues.asset`의 해당 큐 항목만 수정. 클립을 여러 개 넣으면 무작위 재생 |
 | **애니메이션 타임라인의 원하는 프레임에 연출** | 클립(또는 FBX 임포터 Animation 탭)에 Animation Event 추가 → Function `PlayCue`, String 파라미터에 큐 이름(`Jump`, `ParrySuccess`, `PerfectDodge`, `AttackHit`, `ItemUse`). 정수로 넣으려면 `PlayCueById`(EFeedbackCue 값). 수신기 `FeedbackAnimEventReceiver`는 `PF_Player`의 모델(`SK_Hero`, Animator가 있는 오브젝트)에 이미 붙어 있다 |
+| **받은 공격 세기별로 다른 소리** (가드·패링) | 큐 항목의 `DamageTiers`에 단계 추가: `MinDamage`(받은 공격 피해 이상) + 그 단계 `Clips`·`PitchMin/Max`·`Filter`. 피해가 넘는 단계 중 가장 높은 단계를 쓰고, 어느 단계에도 못 미치거나 피해를 모르면(점프·다른 피어 재생) 기본 값. **단계 `Clips`를 비우면 기본 클립을 단계 음색으로** 낸다(기준 소리 하나로 무거움/가벼움). 단계의 0인 값은 기본 항목 값 (DEC-079, DEC-080) |
+| **매번 조금씩 다른 음색** | 항목·단계의 `Filter`: `LowPassMin~Max`(이 위 고음 깎기)·`LowPassQ`(1 평탄, 클수록 차단점 근처가 솟아 묵직)·`HighPassMin~Max`(이 아래 저음 깎기). 재생마다 범위 안 무작위, 0이면 필터 꺼짐. 피치 `PitchMin~Max`도 재생마다 무작위 (DEC-080) |
 | 코드에서 n초 뒤 연출 | `PlayerFeedbackPlayer.PlayDelayed(EFeedbackCue, 초)` |
 | 코드에서 즉시 연출 | 소유자 코드: `Play(cue, 위치)` (다른 피어에 자동 전파). 전파가 필요 없을 때: `PlayReplicated(cue, 위치)` |
 | 새 큐 추가 | `EFeedbackCue` 끝에 값 추가 → 에셋에 항목 추가 → 필요하면 코드 훅이나 애니메이션 이벤트에서 호출 |
+
+**무기별 큐** (DEC-081): 휘두르기·강휘두르기·적중·강적중·발사 큐는 무기 수치 데이터(`DA_Weapon_*`의 `FeedbackCues`)에서 고른다. 쌍검 = SwordSwing / SwordSwingHeavy / AttackHit / HeavyHit, 활 = 적중 ArrowImpactBody / 발사 BowRelease. 강 칸이 None이면 보통 칸을 쓴다. 새 무기는 데이터만 넣으면 된다.
+
+[2026-11-20 추가, DEC-081] 코드 훅: 판정 창 열림 → 휘두르기, 강공격·패링 강화 적중 → 강적중, 가드가 깨짐(`bGuardBroken`) → GuardBreak(GuardBlock 대신), 그대로 맞음 → PlayerHurt(피해 단계), 발사 → BowRelease, 화살 지형 박힘 → ArrowImpactWorld(각 피어 로컬), 공중 0.3초 이상 뒤 착지 → Land(`LandMinAirTime`), 체력 0→회복 → Revive(전멸 재시작 포함).
 
 이미 들어 있는 코드 훅(소유자에서만 발생): 점프 시작(`PlayerMotor.Jumped`), 패링 성공·정밀 회피(`PlayerCombatController.IncomingAttackJudged`), 내 공격 적중(`AttackHit`, 적중 지점에 재생), 물약 사용(모든 피어가 `ConsumableCount` 감소를 보고 각자 재생). 같은 큐가 애니메이션 이벤트와 코드 훅으로 겹치면 `MinInterval` 안에서는 한 번만 난다.
 
@@ -58,16 +64,26 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 | 큐 | 사운드 (`Assets/Audio/Player`, VARCO Sound 프로젝트 → 테이크 3개, 트림 길이) | 이펙트 (`Assets/VFX/Player`) | 위치 |
 |---|---|---|---|
 | Jump | `SFX_Player_Jump_1~3.wav` ("jump sfx", 0.88/0.47/0.28s) | `PF_FX_JumpDust` 발밑 먼지 링 | 발 |
-| ParrySuccess | `SFX_Player_ParrySuccess_1~3.wav` ("sword parry", 0.62/0.81/0.29s) | `PF_FX_ParrySpark` 노란 불꽃 + 흰 플래시 | 몸 중심 |
+| ParrySuccess | `SFX_Player_ParrySuccess_Counter_1.wav` (원본 `Raw/VARCO_Parry_CounterB_3.wav` 첫 소리, 칼날 간파 반격 느낌, 첫 40 ms +6 dB 후 60 ms에 걸쳐 원래대로 = 임팩트 강조, 1.2s·끝 0.35s 페이드). 기본 피치 0.97~1.03, 피해 0↑ 가벼움(1.04~1.10, 저음 250~400 Hz 깎기), 25↑ 무거움(0.88~0.94, 고음 5~7 kHz 깎기, Q 1.4). 이전 `SFX_Player_ParrySuccess_1~3.wav`는 미연결로 남김 | `PF_FX_ParrySpark` 노란 불꽃 + 흰 플래시 | 몸 중심 |
 | PerfectDodge | `SFX_Player_PerfectDodge_1~3.wav` ("narrow escape", 0.22/0.16/0.26s) | `PF_FX_PerfectDodge` 청록 확산 + 줄무늬 | 몸 중심 |
-| AttackHit | `SFX_Player_AttackHit_1~3.wav` ("sword hit", 0.70/0.53/0.64s) | `PF_FX_HitSpark` 주황 불꽃 + 플래시 | **적중 지점** |
+| AttackHit | `SFX_Player_FleshHit_1~2.wav` (살 타격음: `Hit_FleshSlash_2` 첫 소리 0.31s, `Hit_FleshStab_3` 첫 소리 0.24s, 무작위). 이전 `SFX_Player_AttackHit_1~3`("sword hit")은 미연결로 남김 | `PF_FX_HitSpark` 주황 불꽃 + 플래시 | **적중 지점** |
 | ItemUse | `SFX_Player_ItemUse_1~3.wav` ("heal potion", 1.21/0.47/0.32s) | `PF_FX_HealGlow` 초록 입자 상승 (플레이어에 붙음) | 플레이어 |
-| BowDraw | `SFX_Player_BowDraw_1.wav` ("bow draw", 0.81s, 트림 없음 — 연속음이라 원본 그대로. 원본·미연결 후보 1.32s는 `Raw/VARCO_Bow_draw_1~2.wav`) | 없음 | 플레이어 (충전 진입 재생·이탈 정지) |
-| [2026-11-10] Footstep | **비어 있음** (VARCO 로그인 없음) | 없음 | 발바닥 (`FootWaterEmitter`, 클립 이벤트 `Footstep`) |
-| [2026-11-10] FootstepWater | **비어 있음** | 없음 | 수면 위 발 위치 |
-| [2026-11-10] WaterSplash | **비어 있음** | `PF_FX_WaterSplash_L` 큰 물보라 | 수면 진입 지점 |
+| BowDraw | `SFX_Player_BowDraw_Joseon_1.wav` (조선 나무활, 원본 `Raw/VARCO_BowDraw_Joseon_1.wav` 앞 0.115s만 자름, 0.86s, +8 dB 정규화), 고음 10~16 kHz 무작위. 이전 `SFX_Player_BowDraw_1.wav`(현대 활 느낌)는 미연결로 남김 | 없음 | 플레이어 (충전 진입 재생·이탈 정지) |
+| Footstep | `SFX_Player_Footstep_1~4.wav` (원본 `Raw/VARCO_Footstep_Stone_3.wav`의 걸음 4개, 0.45/0.23/0.28/0.26s. 3·4는 원본이 작아 +13 dB 정규화 — 잡음 커지면 빼기), 저역 통과 9~16 kHz 무작위 | 없음 | 발바닥 (`FootWaterEmitter`, 클립 이벤트 `Footstep`) |
+| FootstepWater | `SFX_Player_FootstepWater_1.wav` (원본 `FootstepWater_3`의 두 번째 소리, 0.47s), 저역 통과 8~14 kHz | 없음 | 수면 위 발 위치 |
+| WaterSplash | **소리 없음** (개발자: 너무 번잡해서 뺌, 2026-11-20). `SFX_Player_WaterSplash_1.wav`는 미연결로 남김 | `PF_FX_WaterSplash_L` 큰 물보라 | 수면 진입 지점 |
 | [2026-11-10] WaterWade | 없음 (발소리는 FootstepWater가 냄) | `PF_FX_WaterSplash_S` 작은 물보라 | 물속 보행 걸음 |
-| [2026-11-13] GuardBlock | 패링 소리 3종 낮은 피치 0.74~0.84 (임시 — 전용 막기 소리 필요) | `PF_FX_HitSpark` 정면 0.45m | 가드로 막음 (Guarded 판정, 가드 브레이크 포함) — DEC-060 |
+| GuardBlock | **1차(기준 소리 하나):** `SFX_Player_GuardBlock_1.wav` (원본 `GuardBlock_Heavy_1` 첫 소리, 0.58s). 기본 피치 0.96~1.04 필터 없음(피해 모름·다른 피어). 단계 피해 0 이상 = 가벼움(피치 1.06~1.14, 저음 350~500 Hz 깎기), 25 이상 = 무거움(피치 0.86~0.92, 고음 3.5~5 kHz 깎기, Q 1.6). 비교용 `SFX_Player_GuardBlock_Light_1.wav`(원본 `GuardBlock_Light_2`, 0.85s)는 미연결 — 2차(분리안)는 가벼움 단계 `Clips`에 이 파일을 넣고 그 단계 피치·필터를 0으로 | `PF_FX_HitSpark` 정면 0.45m | 가드로 막음 (Guarded 판정, 가드 브레이크 포함) — DEC-060 |
+
+| SwordSwing / SwordSwingHeavy | `SFX_Player_SwordSwing_1.wav` (원본 `SwordSwing_Light_2` 첫 소리, 0.31s) 하나. 보통 피치 0.95~1.08·고음 10~16 kHz, 강 피치 0.78~0.86·고음 3.5~5 kHz·Q 1.5 | 없음 | 몸 중심 |
+| HeavyHit | `SFX_Player_FleshHit_1~2`, 피치 0.86~0.92·고음 4~6 kHz·Q 1.5 | `PF_FX_HitSpark` | 적중 지점 |
+| GuardBreak | `SFX_Player_GuardBreak_1.wav` (원본 `GuardBreak_1` 마지막 소리, 1.16s) | `PF_FX_HitSpark` 정면 | 몸 중심 |
+| BowRelease | `SFX_Player_BowRelease_1.wav` (원본 `BowRelease_2` 첫 소리, 0.28s) | 없음 | 발사 위치 |
+| ArrowImpactBody | `SFX_Player_ArrowImpact_Body_1.wav` (원본 `ArrowImpact_Flesh_5` 첫 소리, 0.16s) | `PF_FX_HitSpark` | 적중 지점 |
+| ArrowImpactWorld | `SFX_Player_ArrowImpact_Wood_1.wav` (원본 `ArrowImpact_Wood_2` 첫 소리, 0.33s) | 없음 | 박힌 지점 |
+| Land | `SFX_Player_Land_1.wav` (원본 `Land_3` 마지막 소리, 0.41s), 간격 0.2s | 없음 | 발 |
+| Revive | `SFX_Player_Revive_1.wav` (원본 `Revive_1`, 5.07s 종소리) | 없음 | 몸 중심 |
+| PlayerHurt | `SFX_Player_FleshHit_1~2`. 단계: 피해 0↑ 가벼움(1.04~1.10, 저음 250~400 Hz 깎기), 25↑ 무거움(0.86~0.92, 고음 4~6 kHz·Q 1.5) | 없음 | 몸 중심 |
 
 - [2026-11-10] 발소리·물 큐 4개는 `Design/Gameplay/Water_Ripple_Footstep.md`. 애니메이션 이벤트 함수는 `PlayCue`가 아니라 `Footstep(int 발)`이며 `FootWaterEmitter`가 받는다(표면 판정이 필요해서).
 
@@ -95,10 +111,19 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 ## 7. 미해결·다음 단계
 - **VARCO 클립 선별·재생성:** 테이크를 들어 보고 빼거나, 마음에 안 들면 같은 프로젝트에서 Variation/재생성 후 `Raw/`에 두고 트림 스크립트 기준(첫 이벤트)으로 다시 자른다. 추가 생성은 내장 브라우저에 로그인돼 있으면 AI가 할 수 있다.
 - **애니메이션 이벤트 찍기:** 현재 클립(`A_Hero_*`)은 VARCO 생성 FBX라 임포터의 Animation 탭에서 이벤트를 추가해야 한다. 어디에 찍을지는 애니메이션 담당 결정(예: 회피 클립 무적 시작 프레임에 `PerfectDodge` 대신 `Dodge` 바람 소리 등). 에셋 교체(`/hero-asset-swap`) 뒤에 하는 편이 안전.
-- 적 피격·그로기·보스 연출, 히트스톱, 카메라 흔들림은 범위 밖. [2026-11-18 추가] 적 연출은 별도 구조로 만들었다 — `EnemyFeedbackPlayer` + `DA_EnemyFeedback_*` (DEC-070, `Enemy_MiniBoss01.md` §5.10). 이 문서의 플레이어 큐(`EFeedbackCue`·`PlayerFeedbackPlayer`)는 그대로다.
+- 적 피격·그로기·보스 연출, 히트스톱, 카메라 흔들림은 범위 밖. [2026-11-18 추가] 적 연출은 별도 구조로 만들었다 — `EnemyFeedbackPlayer` + `DA_EnemyFeedback_*` (DEC-078, `Enemy_MiniBoss01.md` §5.10). 이 문서의 플레이어 큐(`EFeedbackCue`·`PlayerFeedbackPlayer`)는 그대로다.
 - 수치(볼륨·수명·입자 수)는 전부 `[임시]`.
+- [2026-11-20] **세기별 소리는 소유자 화면에서만 구분된다.** 다른 피어로 가는 `FFeedbackCueMessage`(byte 큐 + 위치)에 피해 정보가 없어 상대 화면에서는 기본 `Clips`가 난다. 같게 하려면 메시지에 단계 1바이트 추가 필요(네트워크 메시지 형식 변경 — 승인 대기).
+- [2026-11-20] **필요한 효과음 목록** (뼈대 1 + 변형 2~3, ⚖️ = 가벼움/무거움 단계): ⚖️ 가드 막기, ⚖️ 패링 성공, 가드 브레이크, 검 휘두르기(약·강), 강화 공격·백어택 적중, 활 발사·화살 적중, 활시위 변형, 구르기, ⚖️ 플레이어 피격·넉백, 사망·부활, 발소리(돌·나무)·물 발소리·첨벙·착지, 적 공격 예고(일반·잡기)·휘두르기·피격·사망·그로기 진입/해제·페이즈 전환, 컷씬(가면 낙하·뼈 꺾임·붉은 달빛 스팅어), UI(줍기·장착·인벤토리·클릭)·체크포인트. 피격·휘두르기 등은 큐(`EFeedbackCue`) 자체가 아직 없다.
 
 ## 변경 이력
+- 2026-11-20 Play 1인 2차 (개발자 승인 "AI가 Play 확인", `LV_NetSpike`, 소리 + 아트 이펙트 통합): PASS — 패링 `ParrySuccess_Counter_1` + `FX_Parry_01`, 막기 `GuardBlock_1` + `PF_FX_HitSpark`, 1타 휘두르기 + 검기 트레일(양손 on/off) + `FleshHit_1~2` + `FX_Hit_Slash_01`, 패링 강화·완충 강공격 `HeavyHit`(p0.88~0.90, 고음 깎기) + `FX_Hit_Slash_01`, 강휘두르기 p0.86 lp4203, 후방 피격 `PlayerHurt` = `FleshHit_1` p1.05 hp272(가벼움 단계), 활 당김·발사 → 적 적중 `ArrowImpact_Body_1`, 빗나간 화살 → `ArrowImpact_Wood_1`. 콘솔 Error 0, 씬 더티 없음, 작업 씬 복원. 2인·청취 NOT RUN.
+- 2026-11-20: 살 타격음 연결 — AttackHit·HeavyHit·PlayerHurt = `SFX_Player_FleshHit_1~2`(개발자 선별 `Hit_FleshSlash_2`·`Hit_FleshStab_3` 첫 소리), ArrowImpactBody = `SFX_Player_ArrowImpact_Body_1`(`ArrowImpact_Flesh_5` 첫 소리). 데이터만 변경, 클립 참조 Null 0, 콘솔 Error 0, Play·청취 NOT RUN.
+- 2026-11-20 Play 1인 (개발자 승인 "AI가 실행해", `LV_NetSpike`, 41 가드 시나리오 변형 + 휘두르기·활·점프 시나리오, 보이스 클립·피치·필터 모니터): PASS — 패링 `ParrySuccess_Counter_1` p1.04 hp395(피해 20 → 가벼움 단계), 막기 `GuardBlock_1` p1.09 hp385, 1타 `SwordSwing` p1.02~1.06 lp10~14k + `AttackHit`, 패링 강화 1타 `HeavyHit` p0.87 lp4000 q1.5, 가드 브레이크 `GuardBreak_1`(막기 소리 대신), 후방·잡기 `PlayerHurt` 큐(클립 없음 = 무음, 의도), 완충 강공격 `SwordSwingHeavy` p0.84 lp3692 q1.5 + `HeavyHit`, 활 `BowDraw_Joseon_1` → `BowRelease_1` → 적중 `ArrowImpactBody`(임시 AttackHit 클립), 바닥 조준 → `ArrowImpact_Wood_1` lp8431, 점프 → 착지 `Land_1`(공중 0.6s), 전멸 재시작 때 `Revive_1`. 콘솔 Error 0, 씬 더티 없음, 작업 씬(LV_DEV/Game/ART_Gyeongbokgung) 복원. 2인 전파·청취 NOT RUN.
+- 2026-11-20 (DEC-081): 큐 12~21 추가, 무기별 `FWeaponFeedbackCues`, 투사체 `Stuck`·모터 `Landed`·전투 `SwingStarted`·`ProjectileStuck`·판정 `bGuardBroken` 추가, `WeaponDefinition.SpawnCosmeticProjectile`이 투사체를 돌려줌. 건드린 파일의 주석 제거(DEC-077). 클립 6개 연결, 살 타격음 3큐는 선별 대기(HeavyHit·ArrowImpactBody는 이전 AttackHit 클립 임시, PlayerHurt 무음). Unity 컴파일 Error 0, 클립 참조 Null 0, EditMode 575/576(실패 `BossIntroTests.MiniBoss01Petals_StopDuringIntro_WithoutPopping` — 미니보스 전투 전 연출 데이터가 1개뿐, 이번 변경과 무관), Play·2인 NOT RUN.
+- 2026-11-20 (DEC-080 데이터): ParrySuccess를 간파 반격풍 1개(임팩트 +6 dB 강조) + 가드와 같은 가벼움/무거움 단계로 교체, BowDraw를 조선 나무활로 교체, WaterSplash 소리 뺌(이펙트는 유지). 이전 클립 파일은 지우지 않고 미연결. 코드 변경 없음, Unity 임포트·Play·청취 NOT RUN.
+- 2026-11-20 (DEC-080): `FFeedbackFilter`(저역·고역 통과 범위·Q) 추가, 항목·단계에 피치·필터, 단계 클립이 비면 기본 클립 + 단계 음색. `FFeedbackCueEntry.ClipsFor` → `SoundFor`(`FFeedbackSound`). `PlayerFeedbackPlayer` 슬롯마다 필터 2개(안 쓰면 꺼짐). Footstep·FootstepWater·WaterSplash 클립 연결, GuardBlock 기준 소리 1개 + 가벼움/무거움 단계(피해 25). dotnet 컴파일 PASS(Unity 꺼짐), EditMode `FeedbackCueDataTests` 5개 NOT RUN, Play·청취 NOT RUN. `.meta`는 Unity가 꺼져 있어 기존 WAV 메타를 복사해 새 GUID로 만듦.
+- 2026-11-20 (DEC-079): 피해량 단계 클립 `FFeedbackClipTier`·`FFeedbackCueEntry.DamageTiers`·`ClipsFor(피해)` 추가. `FIncomingAttackJudgement.IncomingDamage`(적 공격 정의 피해)를 가드(GuardBlock)·패링(ParrySuccess) 재생에 넘김. 에셋 단계는 비어 있어 지금 소리는 이전과 같음. dotnet 컴파일 PASS(Unity 꺼짐), EditMode `FeedbackCueDataTests` 4개 NOT RUN, Play NOT RUN.
 - 2026-11-13: GuardBlock(11) 큐 추가 — 가드 성공 효과음·이펙트 (DEC-060, 임시 에셋 재사용).
 - 2026-11-04 (DEC-033): 큐 `BowDraw`(6) 추가 — 무기 데이터의 `ChargeCue`로 충전 진입 시 재생, 충전 이탈 시 `PlayerFeedbackPlayer.StopCue`로 정지(로컬). `DA_PlayerFeedbackCues`에 항목만 추가, 클립은 VARCO Sound에서 받을 예정(비어 있으면 무음).
 - 2026-11-04 (DEC-037): `BowDraw`(6) 클립 연결 — `Assets/Audio/Player/SFX_Player_BowDraw_1.wav`(VARCO Sound 웹 생성, 0.81초·모노·48kHz, 원본 `Raw/VARCO_Bow_draw_1.wav`와 동일). 후보 `Raw/VARCO_Bow_draw_2.wav`(1.32초)는 미연결 보관. 무료 플랜 결과물은 비상업 한정이라 출시 전 교체·플랜 확인 필요. 개발자 직접 Play 테스트(이상 보고 없음).

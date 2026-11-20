@@ -6,16 +6,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>
-    /// [2026-11-02 추가] 플레이어 연출(사운드 + 이펙트) 재생기. 네트워크를 모른다.
-    /// 큐가 들어오는 길 세 가지:
-    ///  1) 코드 훅 — 점프(PlayerMotor.Jumped), 적중(PlayerCombatController.AttackHit), 패링 성공·정밀 회피(IncomingAttackJudged). 소유자에서만 발생.
-    ///  2) 애니메이션 이벤트 — 클립 타임라인에 <see cref="FeedbackAnimEventReceiver"/>의 PlayCue("Jump") 같은 이벤트를 찍는다(anim notify).
-    ///     NetworkAnimator가 클립을 모든 피어에서 재생하므로 각 피어가 스스로 재생하고 전파하지 않는다.
-    ///  3) 지연 예약 — PlayDelayed(cue, 초)로 코드 타이밍에 맞춰 예약 (<see cref="DelayedCueQueue"/>).
-    /// 소유자가 직접 일으킨 큐는 <see cref="CueTriggered"/>로 알리고, Networking(NetworkPlayer)이 다른 피어에 보내 <see cref="PlayReplicated"/>로 재생한다.
-    /// 사운드는 AudioSource 몇 개를 돌려 쓰고(피치 변화 때문에 PlayOneShot 공유 금지), 이펙트는 프리팹별 풀에서 꺼내 수명 뒤 돌려보낸다.
-    /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerFeedbackPlayer : MonoBehaviour
     {
@@ -32,9 +22,13 @@ namespace ProjectEXO.Gameplay
         [Header("위치")]
         [Tooltip("위치를 따로 주지 않은 큐(패링·회피·아이템)의 기준 높이.")]
         [SerializeField] private float BodyCenterHeight = 1.1f;
+        [Tooltip("이 시간(초) 이상 공중에 있다가 땅에 닿아야 착지 소리를 낸다 (계단·경사 떨림 방지).")]
+        [SerializeField] private float LandMinAirTime = 0.3f;
 
         private AudioSource[] Voices;
-        // [2026-11-04 추가] 각 보이스가 지금 어떤 큐를 내는지 (충전 큐를 멈추기 위해, DEC-033)
+        private AudioLowPassFilter[] LowPasses;
+        private AudioHighPassFilter[] HighPasses;
+
         private EFeedbackCue[] VoiceCues = Array.Empty<EFeedbackCue>();
         private EFeedbackCue PlayingChargeCue;
         private int NextVoice;
@@ -51,7 +45,6 @@ namespace ProjectEXO.Gameplay
             public float ReturnTime;
         }
 
-        /// <summary>이 플레이어가 직접 일으킨 큐(소유자). Networking이 다른 피어에 전파한다. 애니메이션 이벤트·수신 재생은 올리지 않는다.</summary>
         public event Action<EFeedbackCue, Vector3> CueTriggered;
 
         public bool bHasData => Data != null;
@@ -81,12 +74,16 @@ namespace ProjectEXO.Gameplay
             {
                 Combat.AttackHit += OnAttackHit;
                 Combat.IncomingAttackJudged += OnIncomingAttackJudged;
-                Combat.StateChanged += OnCombatStateChanged; // [2026-11-04 추가] 충전 연출 (DEC-033)
+                Combat.StateChanged += OnCombatStateChanged;
+                Combat.SwingStarted += OnSwingStarted;
+                Combat.ProjectileFired += OnProjectileFired;
+                Combat.ProjectileStuck += OnProjectileStuck;
             }
 
             if (Motor != null)
             {
                 Motor.Jumped += OnJumped;
+                Motor.Landed += OnLanded;
             }
         }
 
@@ -97,11 +94,15 @@ namespace ProjectEXO.Gameplay
                 Combat.AttackHit -= OnAttackHit;
                 Combat.IncomingAttackJudged -= OnIncomingAttackJudged;
                 Combat.StateChanged -= OnCombatStateChanged;
+                Combat.SwingStarted -= OnSwingStarted;
+                Combat.ProjectileFired -= OnProjectileFired;
+                Combat.ProjectileStuck -= OnProjectileStuck;
             }
 
             if (Motor != null)
             {
                 Motor.Jumped -= OnJumped;
+                Motor.Landed -= OnLanded;
             }
 
             Delayed.Clear();
@@ -135,28 +136,25 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        // ---- 공개 API ----
-
-        /// <summary>소유자 코드에서 큐를 일으킨다. 재생되면 CueTriggered로 전파를 요청한다.</summary>
         public void Play(EFeedbackCue Cue) => Play(Cue, BodyCenter);
 
-        public void Play(EFeedbackCue Cue, Vector3 WorldPosition)
+        public void Play(EFeedbackCue Cue, Vector3 WorldPosition) => Play(Cue, WorldPosition, -1f);
+
+        public void Play(EFeedbackCue Cue, Vector3 WorldPosition, float Damage)
         {
-            if (PlayInternal(Cue, WorldPosition))
+            if (PlayInternal(Cue, WorldPosition, Damage))
             {
                 CueTriggered?.Invoke(Cue, WorldPosition);
             }
         }
 
-        /// <summary>다른 피어에서 받았거나 애니메이션 이벤트로 온 큐: 이 피어에서만 재생하고 전파하지 않는다.</summary>
         public void PlayReplicated(EFeedbackCue Cue, Vector3 WorldPosition)
         {
-            PlayInternal(Cue, WorldPosition);
+            PlayInternal(Cue, WorldPosition, -1f);
         }
 
         public void PlayReplicated(EFeedbackCue Cue) => PlayReplicated(Cue, BodyCenter);
 
-        /// <summary>코드 타이밍 예약 (anim notify 대용). 가득 차면 false.</summary>
         public bool PlayDelayed(EFeedbackCue Cue, float DelaySeconds, bool bReplicate = true)
         {
             return PlayDelayed(Cue, DelaySeconds, BodyCenter, bReplicate);
@@ -174,16 +172,34 @@ namespace ProjectEXO.Gameplay
             return Delayed.TryAdd(in Item);
         }
 
-        // ---- 코드 훅 (소유자에서만 발생) ----
-
         private void OnJumped()
         {
             Play(EFeedbackCue.Jump, transform.position);
         }
 
+        private void OnLanded(float AirTime)
+        {
+            if (AirTime >= LandMinAirTime) Play(EFeedbackCue.Land, transform.position);
+        }
+
+        private void OnSwingStarted(EPlayerSkill Skill)
+        {
+            Play(Combat.WeaponCues.SwingFor(Skill == EPlayerSkill.HeavyAttack));
+        }
+
+        private void OnProjectileFired(FProjectileLaunch Launch)
+        {
+            Play(Combat.WeaponCues.Release, Launch.Origin);
+        }
+
+        private void OnProjectileStuck(Vector3 Point)
+        {
+            PlayReplicated(EFeedbackCue.ArrowImpactWorld, Point);
+        }
+
         private void OnAttackHit(FAttackHitEvent Hit)
         {
-            Play(EFeedbackCue.AttackHit, Hit.Point);
+            Play(Combat.WeaponCues.HitFor(Hit.bEmpowered || Hit.Skill == EPlayerSkill.HeavyAttack), Hit.Point);
         }
 
         private void OnIncomingAttackJudged(FIncomingAttackJudgement Judgement)
@@ -191,10 +207,13 @@ namespace ProjectEXO.Gameplay
             switch (Judgement.Result)
             {
                 case EIncomingAttackResult.Parried:
-                    Play(EFeedbackCue.ParrySuccess, BodyCenter);
+                    Play(EFeedbackCue.ParrySuccess, BodyCenter, Judgement.IncomingDamage);
                     break;
                 case EIncomingAttackResult.Guarded:
-                    Play(EFeedbackCue.GuardBlock, BodyCenter); // [2026-11-13 추가] 가드 성공 효과음·이펙트 (가드 브레이크 포함 — 막는 소리는 난다)
+                    Play(Judgement.bGuardBroken ? EFeedbackCue.GuardBreak : EFeedbackCue.GuardBlock, BodyCenter, Judgement.IncomingDamage);
+                    break;
+                case EIncomingAttackResult.Hit:
+                    Play(EFeedbackCue.PlayerHurt, BodyCenter, Judgement.IncomingDamage);
                     break;
                 case EIncomingAttackResult.Dodged:
                     if (Judgement.bPreciseDodge) Play(EFeedbackCue.PerfectDodge, BodyCenter);
@@ -202,10 +221,6 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        /// <summary>
-        /// [2026-11-04 추가] 충전 연출 (DEC-033): 충전에 들어가면 무기의 충전 큐(활시위 당기기 등)를 재생하고, 충전을 벗어나면(발사·취소·피격) 멈춘다.
-        /// 멈춤은 이 피어에서만 한다 — 다른 피어는 짧은 소리를 끝까지 재생한다.
-        /// </summary>
         private void OnCombatStateChanged(EPlayerActionState State)
         {
             if (State == EPlayerActionState.Charging)
@@ -227,7 +242,6 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        /// <summary>[2026-11-04 추가] 이 큐로 재생 중인 소리를 멈춘다 (이펙트는 그대로).</summary>
         public void StopCue(EFeedbackCue Cue)
         {
             if (Voices == null)
@@ -245,9 +259,7 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        // ---- 재생 ----
-
-        private bool PlayInternal(EFeedbackCue Cue, Vector3 WorldPosition)
+        private bool PlayInternal(EFeedbackCue Cue, Vector3 WorldPosition, float Damage)
         {
             if (Data == null || Cue == EFeedbackCue.None || !Data.TryGetEntry(Cue, out FFeedbackCueEntry Entry))
             {
@@ -268,33 +280,62 @@ namespace ProjectEXO.Gameplay
             }
 
             LastPlayTime[Index] = Now;
-            PlaySound(Entry, WorldPosition);
+            PlaySound(Entry, WorldPosition, Damage);
             SpawnEffect(Entry, WorldPosition);
             return true;
         }
 
-        private void PlaySound(FFeedbackCueEntry Entry, Vector3 WorldPosition)
+        private void PlaySound(FFeedbackCueEntry Entry, Vector3 WorldPosition, float Damage)
         {
-            if (!Entry.bHasSound || Voices == null || Voices.Length == 0)
+            FFeedbackSound Sound = Entry.SoundFor(Damage);
+            AudioClip[] Clips = Sound.Clips;
+            if (Clips == null || Clips.Length == 0 || Voices == null || Voices.Length == 0)
             {
                 return;
             }
 
-            AudioClip Clip = Entry.Clips.Length == 1 ? Entry.Clips[0] : Entry.Clips[UnityEngine.Random.Range(0, Entry.Clips.Length)];
+            AudioClip Clip = Clips.Length == 1 ? Clips[0] : Clips[UnityEngine.Random.Range(0, Clips.Length)];
             if (Clip == null)
             {
                 return;
             }
 
-            AudioSource Voice = Voices[NextVoice];
+            int Slot = NextVoice;
+            AudioSource Voice = Voices[Slot];
             if (VoiceCues.Length != Voices.Length) VoiceCues = new EFeedbackCue[Voices.Length];
-            VoiceCues[NextVoice] = Entry.Cue; // [2026-11-04 추가] StopCue용 기록
+            VoiceCues[Slot] = Entry.Cue;
             NextVoice = (NextVoice + 1) % Voices.Length;
             Voice.transform.position = WorldPosition;
-            Voice.pitch = UnityEngine.Random.Range(Mathf.Min(Entry.PitchMin, Entry.PitchMax), Mathf.Max(Entry.PitchMin, Entry.PitchMax));
+            Voice.pitch = RandomBetween(Sound.PitchMin, Sound.PitchMax);
+            ApplyFilter(Slot, Sound.Filter);
             Voice.volume = Entry.Volume;
             Voice.clip = Clip;
             Voice.Play();
+        }
+
+        private void ApplyFilter(int Slot, in FFeedbackFilter Filter)
+        {
+            AudioLowPassFilter Low = LowPasses[Slot];
+            Low.enabled = Filter.bUsesLowPass;
+            if (Low.enabled)
+            {
+                Low.cutoffFrequency = RandomBetween(Filter.LowPassMin, Filter.LowPassMax);
+                Low.lowpassResonanceQ = Filter.LowPassQ > 0f ? Filter.LowPassQ : 1f;
+            }
+
+            AudioHighPassFilter High = HighPasses[Slot];
+            High.enabled = Filter.bUsesHighPass;
+            if (High.enabled)
+            {
+                High.cutoffFrequency = RandomBetween(Filter.HighPassMin, Filter.HighPassMax);
+            }
+        }
+
+        private static float RandomBetween(float A, float B)
+        {
+            if (A <= 0f) return B;
+            if (B <= 0f || A == B) return A;
+            return UnityEngine.Random.Range(Mathf.Min(A, B), Mathf.Max(A, B));
         }
 
         private void SpawnEffect(FFeedbackCueEntry Entry, Vector3 WorldPosition)
@@ -328,8 +369,6 @@ namespace ProjectEXO.Gameplay
 
             ActiveEffects.Add(new FActiveEffect { Instance = Instance, Prefab = Entry.VfxPrefab, ReturnTime = Time.time + Mathf.Max(0.05f, Entry.VfxLifetime) });
         }
-
-        // ---- 풀 ----
 
         private GameObject Rent(GameObject Prefab)
         {
@@ -388,6 +427,8 @@ namespace ProjectEXO.Gameplay
         {
             int Count = Mathf.Clamp(AudioVoices, 1, 8);
             Voices = new AudioSource[Count];
+            LowPasses = new AudioLowPassFilter[Count];
+            HighPasses = new AudioHighPassFilter[Count];
             for (int I = 0; I < Count; I++)
             {
                 GameObject Child = new GameObject($"AudioVoice_{I}");
@@ -401,6 +442,10 @@ namespace ProjectEXO.Gameplay
                 Source.maxDistance = MaxDistance;
                 Source.dopplerLevel = 0f;
                 Voices[I] = Source;
+                LowPasses[I] = Child.AddComponent<AudioLowPassFilter>();
+                LowPasses[I].enabled = false;
+                HighPasses[I] = Child.AddComponent<AudioHighPassFilter>();
+                HighPasses[I].enabled = false;
             }
         }
     }

@@ -18,9 +18,16 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 4830cd73b3c280042bb5a2eef5401117, type: 3}
     - {fileID: 8300000, guid: 9eb8841caf7ffdf41ab5794f76e86348, type: 3}
     - {fileID: 8300000, guid: 4bdf9b7a105790646856f16c808baccc, type: 3}
+    DamageTiers: []
     Volume: 0.6
     PitchMin: 0.94
     PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 6991694798868548563, guid: 0e715f6eacda6f6408dcfe19bca0d506, type: 3}
     VfxLifetime: 0.9
     bAttachToPlayer: 0
@@ -29,14 +36,39 @@ MonoBehaviour:
     MinInterval: 0.05
   - Cue: 2
     Clips:
-    - {fileID: 8300000, guid: 4f10230f2cc9a9d4792e0f397adbf95d, type: 3}
-    - {fileID: 8300000, guid: f5f8d3889ef15ad49a2b9c429e97840b, type: 3}
-    - {fileID: 8300000, guid: a5f3a2974baaac64283f71108c8a6964, type: 3}
+    - {fileID: 8300000, guid: 40d69c90950f4cb9b274b3812199d1a5, type: 3}
+    DamageTiers:
+    - MinDamage: 0
+      Clips: []
+      PitchMin: 1.04
+      PitchMax: 1.1
+      Filter:
+        LowPassMin: 0
+        LowPassMax: 0
+        LowPassQ: 0
+        HighPassMin: 250
+        HighPassMax: 400
+    - MinDamage: 25
+      Clips: []
+      PitchMin: 0.88
+      PitchMax: 0.94
+      Filter:
+        LowPassMin: 5000
+        LowPassMax: 7000
+        LowPassQ: 1.4
+        HighPassMin: 0
+        HighPassMax: 0
     Volume: 0.9
-    PitchMin: 0.94
-    PitchMax: 1.06
-    VfxPrefab: {fileID: 4056296203618445701, guid: a74e1a50a7d639847859850038d60a3b, type: 3}
-    VfxLifetime: 0.7
+    PitchMin: 0.97
+    PitchMax: 1.03
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 6904715281522605893, guid: 3065586af1a393048bb1e893ae9d28b3, type: 3}
+    VfxLifetime: 1
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
@@ -46,9 +78,16 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 43e9f6e1ee1b8024395bc259902c5a3d, type: 3}
     - {fileID: 8300000, guid: 386e16bd072be10489c051a90521f00a, type: 3}
     - {fileID: 8300000, guid: cb148475d09ad694f83e2742a9ff7ea7, type: 3}
+    DamageTiers: []
     Volume: 0.7
     PitchMin: 0.94
     PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 7160617228067594744, guid: 17aa91ea37f7c264c9fc040c9f5b6b33, type: 3}
     VfxLifetime: 0.6
     bAttachToPlayer: 0
@@ -57,14 +96,20 @@ MonoBehaviour:
     MinInterval: 0.05
   - Cue: 4
     Clips:
-    - {fileID: 8300000, guid: a4c6300f8f4d37b4493cafc8a404e017, type: 3}
-    - {fileID: 8300000, guid: 1e0098d0ebb832241b6af4f543a62a65, type: 3}
-    - {fileID: 8300000, guid: c7613f9db5cd5cf4092cb460360ee564, type: 3}
+    - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
+    - {fileID: 8300000, guid: 65f6aebae2474c62bb3ec256ec73cffa, type: 3}
+    DamageTiers: []
     Volume: 0.85
     PitchMin: 0.94
     PitchMax: 1.06
-    VfxPrefab: {fileID: 7284701125384556576, guid: 769ff6e407499694b9cd0654efa63ced, type: 3}
-    VfxLifetime: 0.5
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 5086910753976163595, guid: 820c950baf99d474aa1e66d14156d175, type: 3}
+    VfxLifetime: 0.7
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
@@ -74,9 +119,16 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f3d10984599f50347923817a8f0c3ca1, type: 3}
     - {fileID: 8300000, guid: 83bd1812ae9ebe84c945d6ae51dc8589, type: 3}
     - {fileID: 8300000, guid: df9aeb91651abdf49bbdbccb42c5c33c, type: 3}
+    DamageTiers: []
     Volume: 0.8
     PitchMin: 0.94
     PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 2746702504619768934, guid: f2e7e043b27e3bd489cb3678da2b7a02, type: 3}
     VfxLifetime: 1.4
     bAttachToPlayer: 1
@@ -85,10 +137,17 @@ MonoBehaviour:
     MinInterval: 0.05
   - Cue: 6
     Clips:
-    - {fileID: 8300000, guid: f720ded0a54b26249a6c3551998638a0, type: 3}
+    - {fileID: 8300000, guid: 09fec70c58c747128fc5725d574a22aa, type: 3}
+    DamageTiers: []
     Volume: 0.8
     PitchMin: 0.97
     PitchMax: 1.03
+    Filter:
+      LowPassMin: 10000
+      LowPassMax: 16000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 0}
     VfxLifetime: 1.4
     bAttachToPlayer: 1
@@ -96,10 +155,21 @@ MonoBehaviour:
     bAlignToPlayerForward: 0
     MinInterval: 0.05
   - Cue: 7
-    Clips: []
+    Clips:
+    - {fileID: 8300000, guid: dad3482fe7d049bb9d63b709ee1cef04, type: 3}
+    - {fileID: 8300000, guid: 3cc3b900c8fc422892b13bbf8130ec8b, type: 3}
+    - {fileID: 8300000, guid: b72f84569aa040718d349f2fd8b5b98a, type: 3}
+    - {fileID: 8300000, guid: 5b7ce90007e64ec08c842e7bc0110cb4, type: 3}
+    DamageTiers: []
     Volume: 0.55
     PitchMin: 0.9
     PitchMax: 1.1
+    Filter:
+      LowPassMin: 9000
+      LowPassMax: 16000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 0}
     VfxLifetime: 1
     bAttachToPlayer: 0
@@ -107,10 +177,18 @@ MonoBehaviour:
     bAlignToPlayerForward: 0
     MinInterval: 0.1
   - Cue: 8
-    Clips: []
+    Clips:
+    - {fileID: 8300000, guid: 7d42c116394143178453fa7db1fc1d7e, type: 3}
+    DamageTiers: []
     Volume: 0.6
     PitchMin: 0.9
     PitchMax: 1.1
+    Filter:
+      LowPassMin: 8000
+      LowPassMax: 14000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 0}
     VfxLifetime: 1
     bAttachToPlayer: 0
@@ -119,9 +197,16 @@ MonoBehaviour:
     MinInterval: 0.1
   - Cue: 9
     Clips: []
+    DamageTiers: []
     Volume: 0.8
     PitchMin: 0.9
     PitchMax: 1.1
+    Filter:
+      LowPassMin: 10000
+      LowPassMax: 16000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 3957353328027408294, guid: b7f151718cb4d5f4b9bb5ba81263ffc9, type: 3}
     VfxLifetime: 1.2
     bAttachToPlayer: 0
@@ -130,9 +215,16 @@ MonoBehaviour:
     MinInterval: 0.08
   - Cue: 10
     Clips: []
+    DamageTiers: []
     Volume: 0.5
     PitchMin: 0.9
     PitchMax: 1.1
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 94425429460317694, guid: 7ec638f8d770de5439bcf0c21a48fd5f, type: 3}
     VfxLifetime: 0.8
     bAttachToPlayer: 0
@@ -141,15 +233,252 @@ MonoBehaviour:
     MinInterval: 0.1
   - Cue: 11
     Clips:
-    - {fileID: 8300000, guid: 4f10230f2cc9a9d4792e0f397adbf95d, type: 3}
-    - {fileID: 8300000, guid: f5f8d3889ef15ad49a2b9c429e97840b, type: 3}
-    - {fileID: 8300000, guid: a5f3a2974baaac64283f71108c8a6964, type: 3}
+    - {fileID: 8300000, guid: 109235d764ed4b379177ed922072c324, type: 3}
+    DamageTiers:
+    - MinDamage: 0
+      Clips: []
+      PitchMin: 1.06
+      PitchMax: 1.14
+      Filter:
+        LowPassMin: 0
+        LowPassMax: 0
+        LowPassQ: 0
+        HighPassMin: 350
+        HighPassMax: 500
+    - MinDamage: 25
+      Clips: []
+      PitchMin: 0.86
+      PitchMax: 0.92
+      Filter:
+        LowPassMin: 3500
+        LowPassMax: 5000
+        LowPassQ: 1.6
+        HighPassMin: 0
+        HighPassMax: 0
     Volume: 0.7
-    PitchMin: 0.74
-    PitchMax: 0.84
+    PitchMin: 0.96
+    PitchMax: 1.04
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
     VfxPrefab: {fileID: 7284701125384556576, guid: 769ff6e407499694b9cd0654efa63ced, type: 3}
     VfxLifetime: 0.5
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0.1, z: 0.45}
     bAlignToPlayerForward: 1
+    MinInterval: 0.05
+  - Cue: 12
+    Clips:
+    - {fileID: 8300000, guid: 3096b2bae62a4b00aa1cc1c38e041a8e, type: 3}
+    DamageTiers: []
+    Volume: 0.6
+    PitchMin: 0.95
+    PitchMax: 1.08
+    Filter:
+      LowPassMin: 10000
+      LowPassMax: 16000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05
+  - Cue: 13
+    Clips:
+    - {fileID: 8300000, guid: 3096b2bae62a4b00aa1cc1c38e041a8e, type: 3}
+    DamageTiers: []
+    Volume: 0.75
+    PitchMin: 0.78
+    PitchMax: 0.86
+    Filter:
+      LowPassMin: 3500
+      LowPassMax: 5000
+      LowPassQ: 1.5
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05
+  - Cue: 14
+    Clips:
+    - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
+    - {fileID: 8300000, guid: 65f6aebae2474c62bb3ec256ec73cffa, type: 3}
+    DamageTiers: []
+    Volume: 0.9
+    PitchMin: 0.86
+    PitchMax: 0.92
+    Filter:
+      LowPassMin: 4000
+      LowPassMax: 6000
+      LowPassQ: 1.5
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 5086910753976163595, guid: 820c950baf99d474aa1e66d14156d175, type: 3}
+    VfxLifetime: 0.7
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.02
+  - Cue: 15
+    Clips:
+    - {fileID: 8300000, guid: 2c4321a0266a4ea2baeb12e87ab4a307, type: 3}
+    DamageTiers: []
+    Volume: 0.85
+    PitchMin: 0.96
+    PitchMax: 1.04
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 7284701125384556576, guid: 769ff6e407499694b9cd0654efa63ced, type: 3}
+    VfxLifetime: 0.5
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0.1, z: 0.45}
+    bAlignToPlayerForward: 1
+    MinInterval: 0.05
+  - Cue: 16
+    Clips:
+    - {fileID: 8300000, guid: 6efa689874a747e693113a4fe281c49c, type: 3}
+    DamageTiers: []
+    Volume: 0.75
+    PitchMin: 0.95
+    PitchMax: 1.05
+    Filter:
+      LowPassMin: 10000
+      LowPassMax: 16000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.05
+  - Cue: 17
+    Clips:
+    - {fileID: 8300000, guid: eee1edfe00e342f4aab5b6f84b7febee, type: 3}
+    DamageTiers: []
+    Volume: 0.85
+    PitchMin: 0.94
+    PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 7284701125384556576, guid: 769ff6e407499694b9cd0654efa63ced, type: 3}
+    VfxLifetime: 0.5
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.02
+  - Cue: 18
+    Clips:
+    - {fileID: 8300000, guid: d2a7cddb1ba6428387d9e802456e1b8e, type: 3}
+    DamageTiers: []
+    Volume: 0.7
+    PitchMin: 0.92
+    PitchMax: 1.08
+    Filter:
+      LowPassMin: 8000
+      LowPassMax: 14000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.02
+  - Cue: 19
+    Clips:
+    - {fileID: 8300000, guid: 9c987203e6d9444183e35ee9809f21d6, type: 3}
+    DamageTiers: []
+    Volume: 0.6
+    PitchMin: 0.92
+    PitchMax: 1.06
+    Filter:
+      LowPassMin: 9000
+      LowPassMax: 15000
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 0.2
+  - Cue: 20
+    Clips:
+    - {fileID: 8300000, guid: 0f2dc81655764cb4aed53dc17377498e, type: 3}
+    DamageTiers: []
+    Volume: 0.8
+    PitchMin: 0.98
+    PitchMax: 1.02
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    MinInterval: 1
+  - Cue: 21
+    Clips:
+    - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
+    - {fileID: 8300000, guid: 65f6aebae2474c62bb3ec256ec73cffa, type: 3}
+    DamageTiers:
+    - MinDamage: 0
+      Clips: []
+      PitchMin: 1.04
+      PitchMax: 1.1
+      Filter:
+        LowPassMin: 0
+        LowPassMax: 0
+        LowPassQ: 0
+        HighPassMin: 250
+        HighPassMax: 400
+    - MinDamage: 25
+      Clips: []
+      PitchMin: 0.86
+      PitchMax: 0.92
+      Filter:
+        LowPassMin: 4000
+        LowPassMax: 6000
+        LowPassQ: 1.5
+        HighPassMin: 0
+        HighPassMax: 0
+    Volume: 0.85
+    PitchMin: 0.97
+    PitchMax: 1.03
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 0}
+    VfxLifetime: 1
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
     MinInterval: 0.05

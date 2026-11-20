@@ -36,6 +36,12 @@ MonoBehaviour:
     bCanParryWhileCharging: 0
     bCanDodgeWhileCharging: 0
     ChargeCue: 0
+    FeedbackCues:
+      Swing: 12
+      HeavySwing: 13
+      Hit: 4
+      HeavyHit: 14
+      Release: 0
     bCanParryCancelInRecovery: 1
     bCanParryCancelDuringAttack: 0
     LightImpacts:

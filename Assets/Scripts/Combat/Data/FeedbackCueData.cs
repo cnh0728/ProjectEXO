@@ -4,7 +4,89 @@ using UnityEngine;
 
 namespace ProjectEXO.Combat.Data
 {
-    /// <summary>[2026-11-02 추가] 큐 하나의 연출 정의. 클립은 여러 개면 무작위, 이펙트는 프리팹 1개.</summary>
+    [Serializable]
+    public struct FFeedbackFilter
+    {
+        [Tooltip("이 주파수(Hz) 위의 고음을 깎는다. 재생마다 Min~Max 사이에서 무작위. 둘 다 0이면 쓰지 않는다.")]
+        public float LowPassMin;
+        public float LowPassMax;
+        [Tooltip("저역 통과 공진. 1이면 평탄하고, 클수록 차단 주파수 근처가 솟아 묵직해진다. 0이면 1.")]
+        public float LowPassQ;
+        [Tooltip("이 주파수(Hz) 아래의 저음을 깎는다. 재생마다 Min~Max 사이에서 무작위. 둘 다 0이면 쓰지 않는다.")]
+        public float HighPassMin;
+        public float HighPassMax;
+
+        public bool bUsesLowPass => LowPassMin > 0f || LowPassMax > 0f;
+        public bool bUsesHighPass => HighPassMin > 0f || HighPassMax > 0f;
+
+        public FFeedbackFilter Over(in FFeedbackFilter Base)
+        {
+            FFeedbackFilter Result = this;
+            if (!bUsesLowPass)
+            {
+                Result.LowPassMin = Base.LowPassMin;
+                Result.LowPassMax = Base.LowPassMax;
+            }
+
+            if (LowPassQ <= 0f) Result.LowPassQ = Base.LowPassQ;
+            if (!bUsesHighPass)
+            {
+                Result.HighPassMin = Base.HighPassMin;
+                Result.HighPassMax = Base.HighPassMax;
+            }
+
+            return Result;
+        }
+    }
+
+    [Serializable]
+    public struct FWeaponFeedbackCues
+    {
+        [Tooltip("약공격·회피공격 판정이 열릴 때.")]
+        public EFeedbackCue Swing;
+        [Tooltip("강공격 판정이 열릴 때. None이면 Swing.")]
+        public EFeedbackCue HeavySwing;
+        [Tooltip("내 공격이 적에 적중.")]
+        public EFeedbackCue Hit;
+        [Tooltip("강공격·패링 강화 공격이 적중. None이면 Hit.")]
+        public EFeedbackCue HeavyHit;
+        [Tooltip("투사체 발사.")]
+        public EFeedbackCue Release;
+
+        public EFeedbackCue SwingFor(bool bHeavy) => bHeavy && HeavySwing != EFeedbackCue.None ? HeavySwing : Swing;
+        public EFeedbackCue HitFor(bool bHeavy) => bHeavy && HeavyHit != EFeedbackCue.None ? HeavyHit : Hit;
+    }
+
+    public readonly struct FFeedbackSound
+    {
+        public readonly AudioClip[] Clips;
+        public readonly float PitchMin;
+        public readonly float PitchMax;
+        public readonly FFeedbackFilter Filter;
+
+        public FFeedbackSound(AudioClip[] Clips, float PitchMin, float PitchMax, in FFeedbackFilter Filter)
+        {
+            this.Clips = Clips;
+            this.PitchMin = PitchMin;
+            this.PitchMax = PitchMax;
+            this.Filter = Filter;
+        }
+    }
+
+    [Serializable]
+    public sealed class FFeedbackClipTier
+    {
+        [Tooltip("받은 공격 피해가 이 값 이상이면 이 단계를 쓴다.")]
+        public float MinDamage;
+        [Tooltip("비워 두면 기본 Clips를 이 단계의 피치·필터로 낸다 (기준 소리 하나로 무거움/가벼움 표현).")]
+        public AudioClip[] Clips = Array.Empty<AudioClip>();
+        [Tooltip("0이면 기본 항목의 피치를 쓴다.")]
+        public float PitchMin;
+        public float PitchMax;
+        [Tooltip("0인 값은 기본 항목의 필터를 쓴다.")]
+        public FFeedbackFilter Filter;
+    }
+
     [Serializable]
     public sealed class FFeedbackCueEntry
     {
@@ -12,9 +94,13 @@ namespace ProjectEXO.Combat.Data
 
         [Header("사운드")]
         public AudioClip[] Clips = Array.Empty<AudioClip>();
+        [Tooltip("피해량별 단계 (가드·패링 등). 피해가 MinDamage 이상인 단계 중 가장 높은 단계를 쓰고, 어느 단계에도 못 미치거나 피해를 모르면 기본 값을 쓴다.")]
+        public FFeedbackClipTier[] DamageTiers = Array.Empty<FFeedbackClipTier>();
         [Range(0f, 1f)] public float Volume = 1f;
         public float PitchMin = 0.95f;
         public float PitchMax = 1.05f;
+        [Tooltip("재생마다 음색을 조금씩 바꾸는 필터. 0이면 쓰지 않는다.")]
+        public FFeedbackFilter Filter;
 
         [Header("이펙트")]
         public GameObject VfxPrefab;
@@ -30,14 +116,53 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("같은 큐가 이 간격(초) 안에 다시 오면 무시한다 (애니메이션 이벤트 + 코드 훅 중복 방지).")]
         public float MinInterval = 0.03f;
 
-        public bool bHasSound => Clips != null && Clips.Length > 0;
+        public bool bHasSound
+        {
+            get
+            {
+                if (HasClips(Clips)) return true;
+                for (int I = 0; DamageTiers != null && I < DamageTiers.Length; I++)
+                {
+                    if (DamageTiers[I] != null && HasClips(DamageTiers[I].Clips)) return true;
+                }
+
+                return false;
+            }
+        }
+
         public bool bHasVfx => VfxPrefab != null;
+
+        public FFeedbackSound SoundFor(float Damage)
+        {
+            FFeedbackClipTier Tier = Damage >= 0f ? TierFor(Damage) : null;
+            if (Tier == null)
+            {
+                return new FFeedbackSound(Clips, PitchMin, PitchMax, Filter);
+            }
+
+            return new FFeedbackSound(
+                HasClips(Tier.Clips) ? Tier.Clips : Clips,
+                Tier.PitchMin > 0f ? Tier.PitchMin : PitchMin,
+                Tier.PitchMax > 0f ? Tier.PitchMax : PitchMax,
+                Tier.Filter.Over(Filter));
+        }
+
+        private FFeedbackClipTier TierFor(float Damage)
+        {
+            FFeedbackClipTier Best = null;
+            for (int I = 0; DamageTiers != null && I < DamageTiers.Length; I++)
+            {
+                FFeedbackClipTier Tier = DamageTiers[I];
+                if (Tier == null || Damage < Tier.MinDamage) continue;
+                if (Best == null || Tier.MinDamage > Best.MinDamage) Best = Tier;
+            }
+
+            return Best;
+        }
+
+        private static bool HasClips(AudioClip[] List) => List != null && List.Length > 0;
     }
 
-    /// <summary>
-    /// [2026-11-02 추가] 플레이어 연출 큐 테이블 (ScriptableObject). 기획자가 클립·프리팹·볼륨·피치·수명을 인스펙터에서 바꾼다.
-    /// 에셋: Assets/Data/Feedback/DA_PlayerFeedbackCues.asset. 재생은 Gameplay의 PlayerFeedbackPlayer.
-    /// </summary>
     [CreateAssetMenu(menuName = "ProjectEXO/Feedback/Player Feedback Cues", fileName = "DA_PlayerFeedbackCues")]
     public sealed class FeedbackCueData : ScriptableObject
     {

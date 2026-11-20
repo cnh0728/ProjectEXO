@@ -38,6 +38,12 @@ MonoBehaviour:
       Knockback: 0
       GroggyDamage: 0
     ChargeCue: 6
+    FeedbackCues:
+      Swing: 0
+      HeavySwing: 0
+      Hit: 17
+      HeavyHit: 0
+      Release: 16
     ProjectileGravity: 9.81
     ProjectileRadius: 0.08
     ProjectileLifetime: 4

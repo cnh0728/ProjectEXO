@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>투사체가 피격 영역에 닿았다. 발사한 소유자가 호스트에 보고한다.</summary>
     public readonly struct FProjectileHit
     {
         public readonly uint AttackInstanceId;
@@ -21,17 +20,10 @@ namespace ProjectEXO.Gameplay
         }
     }
 
-    /// <summary>
-    /// [2026-10-30 추가] 원거리 공격 투사체 (한조식: 홀드 시간에 따라 속도·비거리·배율). 중력 포물선, 스피어캐스트로 통과 방지.
-    /// 발사자 쪽 인스턴스만 적중을 판정하고(Networking/README §3 공격자 판정), 다른 피어의 복제는 연출용이라 판정하지 않는다.
-    /// 자기 자신(발사자 루트 아래 콜라이더)은 무시한다. 수명이 끝나거나 무언가에 박히면 사라진다.
-    /// 적분은 자체 Update의 deltaTime으로 한다 (시각 매개변수 규칙의 예외: 발사 후 소유자가 매 프레임 Tick할 대상이 아니다).
-    /// </summary>
     public sealed class Projectile : MonoBehaviour
     {
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[16];
 
-        /// <summary>[2026-11-04 추가] 벽·바닥(피격 영역이 아닌 곳)에 맞으면 이 시간 동안 꽂혀 있다가 사라진다 (한조식 연출, DEC-033). 0이면 즉시 사라짐. 투사체 프리팹 데이터.</summary>
         [SerializeField] private float StickSeconds = 3f;
 
         private Vector3 Velocity;
@@ -44,15 +36,15 @@ namespace ProjectEXO.Gameplay
         private byte ChargePercent;
         private bool bJudgeHits;
         private bool bDone;
-        // [2026-11-13 추가] 적 원거리 공격: 피격 영역에 근접 궤적과 같은 FTraceHit을 알려 맞은 쪽이 회피·패링·가드를 판정하게 한다
         private bool bStrikesHurtbox;
         private bool bStrikeParryable;
         private float StrikeKnockback;
         private float StrikeDamage;
-        private bool bStrikeGuardable; // [2026-11-14 추가] DEC-064
+        private bool bStrikeGuardable;
         private float StrikeStaminaDamage;
 
         public event Action<Projectile, FProjectileHit> Hit;
+        public event Action<Vector3> Stuck;
 
         public void Launch(Vector3 Origin, Vector3 InVelocity, float InGravity, float InRadius, float Lifetime,
             ECombatTeam InTeam, Transform InOwnerRoot, uint InInstanceId, byte InChargePercent, bool bInJudgeHits)
@@ -75,10 +67,6 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        /// <summary>
-        /// [2026-11-13 추가] 적 투사체: 맞힌 피격 영역에 <see cref="Hurtbox.NotifyStruck"/>을 보낸다 (<see cref="WeaponTrace"/>와 같은 판정 경로).
-        /// <see cref="Launch"/> 뒤에 부른다. 플레이어 화살은 부르지 않는다 (발사자가 적중을 보고하는 경로).
-        /// </summary>
         public void ConfigureStrike(bool bParryable, float Knockback, float Damage, bool bGuardable, float StaminaDamage)
         {
             bStrikesHurtbox = true;
@@ -122,12 +110,12 @@ namespace ProjectEXO.Gameplay
                     bool bIsHurtbox = Candidate.TryGetComponent(out Hurtbox Target);
                     if (bIsHurtbox && Target.CombatTeam == Team)
                     {
-                        continue; // 아군 피격 영역 통과
+                        continue;
                     }
 
                     if (!bIsHurtbox && Candidate.isTrigger)
                     {
-                        continue; // 피격 영역이 아닌 트리거는 무시
+                        continue;
                     }
 
                     if (HitBuffer[I].distance < BestDistance)
@@ -155,9 +143,10 @@ namespace ProjectEXO.Gameplay
 
                     if (!bBestIsHurtbox && StickSeconds > 0f)
                     {
-                        // [2026-11-04 추가] 지형에 꽂힌 채 잠시 남긴다 (판정은 이미 끝, 연출만)
                         bDone = true;
                         Hit = null;
+                        Stuck?.Invoke(Point);
+                        Stuck = null;
                         transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
                         Destroy(gameObject, StickSeconds);
                         return;
