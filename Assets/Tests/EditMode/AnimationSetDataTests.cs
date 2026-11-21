@@ -10,11 +10,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-03 추가] 데이터 ↔ 에셋 어긋남 검증 (DEC-026·027).
-    /// 애니메이션 세트(DA_AnimSet_*)의 클립이 컨트롤러 상태 Motion과 같은지, AC_Player 트리거·상태가 <see cref="EPlayerAnimAction"/> 이름과 같은지,
-    /// 무기 프리팹·PF_Player 참조가 비어 있지 않은지를 Play 없이 확인한다.
-    /// </summary>
     public sealed class AnimationSetDataTests
     {
         private const string PlayerControllerPath = "Assets/Animation/Player/AC_Player.controller";
@@ -57,8 +52,6 @@ namespace ProjectEXO.Tests.EditMode
             return null;
         }
 
-        // [2026-11-06 추가] DEC-044: 상체 충전 레이어·2D 이동 블렌드 구조와 드라이버 파라미터 이름이 맞는지
-        // [2026-11-06 변경] DEC-045: 레이어 이름은 드라이버 상수 하나를 기준으로 검사한다
         private const string UpperBodyLayerName = PlayerAnimatorDriver.UpperBodyLayerName;
         private const string ChargeStateName = "Charge";
 
@@ -93,7 +86,25 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Charge.bHasPose, Is.False, "클립이 없으면 충전 자세 없음");
         }
 
-        // [2026-11-06 추가] DEC-045: 원격 피어도 같은 식으로 충전 비율을 진행한다
+        [Test]
+        public void ChargeAnimation_EvaluateHold_SwaysBackFromEndAndReturns()
+        {
+            FChargeAnimation Charge = new FChargeAnimation { StartNormalizedTime = 0f, EndNormalizedTime = 1f, HoldSwayNormalized = 0.2f, HoldSwayPeriodSeconds = 2f };
+            Assert.That(Charge.EvaluateHold(0f), Is.EqualTo(1f).Within(0.0001f), "완충 순간은 끝 위치에서 시작한다");
+            Assert.That(Charge.EvaluateHold(1f), Is.EqualTo(0.8f).Within(0.0001f), "반 주기에 가장 멀리 되돌아간다");
+            Assert.That(Charge.EvaluateHold(2f), Is.EqualTo(1f).Within(0.0001f), "한 주기 뒤 끝 위치로 돌아온다");
+            Charge.HoldSwayNormalized = 0f;
+            Assert.That(Charge.EvaluateHold(1f), Is.EqualTo(1f).Within(0.0001f), "폭 0이면 흔들지 않는다");
+        }
+
+        [Test]
+        public void ChargePose_SecondsSinceFullCharge_CountsFromFullRatio()
+        {
+            FChargePoseState Pose = new FChargePoseState { bCharging = true, FullChargeSeconds = 1f, StartRatio = 0.25f };
+            Assert.That(PlayerAnimatorDriver.SecondsSinceFullCharge(Pose, 0.75f), Is.EqualTo(0f).Within(0.0001f));
+            Assert.That(PlayerAnimatorDriver.SecondsSinceFullCharge(Pose, 1.75f), Is.EqualTo(1f).Within(0.0001f));
+        }
+
         [Test]
         public void ChargePose_EvaluateRatio_UsesElapsedAndStartRatio()
         {
@@ -116,14 +127,11 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == Name && P.type == AnimatorControllerParameterType.Float), $"AC_Player에 Float '{Name}'가 없습니다.");
             }
 
-            // [2026-11-13 추가] 가드 유지 Bool
             Assert.IsTrue(Array.Exists(Controller.parameters, P => P.name == PlayerAnimatorDriver.GuardingParameter && P.type == AnimatorControllerParameterType.Bool), $"AC_Player에 Bool '{PlayerAnimatorDriver.GuardingParameter}'가 없습니다.");
 
-            // [2026-11-06 변경] DEC-045: bIsCharging은 없앴다 (상체 레이어 가중치가 대신한다)
             Assert.IsFalse(Array.Exists(Controller.parameters, P => P.name == "bIsCharging"), "DEC-045로 없앤 'bIsCharging' 파라미터가 남아 있습니다 (NetworkAnimator가 매 틱 보낸다).");
         }
 
-        // [2026-11-13 추가] 가드 자세 유지: Guard 상태는 GuardPoseTime 위치에 멈춰야 클립 끝(기본 자세)으로 풀리지 않는다
         [Test]
         public void PlayerController_GuardState_IsTimeDrivenByGuardPoseTime()
         {
@@ -133,7 +141,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(PlayerAnimatorDriver.GuardPoseTimeParameter, Guard.timeParameter);
         }
 
-        // [2026-11-13 추가] 가드 성공 반동: 팔을 뺀 마스크 레이어 + GuardHit 트리거·상태, 가드 브레이크는 bIsStunned가 꺼질 때까지 유지
         [Test]
         public void PlayerController_GuardReactLayer_MasksArmsAndHasGuardHitState()
         {
@@ -160,12 +167,10 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-13 추가] 개발자 지적 "쌍검 가드 시 칼이 머리를 뚫음": 근접 무기(슬롯 0)를 장착하고 가드 자세(세트의 Guard 클립 @ GuardPoseTime)에
-        // 손 보정(GuardHandOffset)을 적용했을 때 칼날 선분이 머리 본에서 최소 거리 이상 떨어져 있는지. 클립·보정값·무기 장착 보정이 바뀌어도 잡는다.
         [Test]
         public void MeleeGuardPose_WithHandOffset_KeepsBladesAwayFromHead()
         {
-            const float MinHeadClearance = 0.15f; // 머리 본 중심 기준 (머리 반지름 약 0.1m + 여유)
+            const float MinHeadClearance = 0.15f;
             GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
             UnityEngine.SceneManagement.Scene Preview = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
             GameObject Player = (GameObject)PrefabUtility.InstantiatePrefab(Prefab, Preview);
@@ -228,7 +233,6 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-06 추가] DEC-044: Override는 원본 클립 단위로 바꾸므로, 컨트롤러 안에서 같은 클립을 두 상태가 쓰면 무기 세트가 둘을 따로 바꿀 수 없다
         [Test]
         public void PlayerController_EachClip_UsedOnce()
         {
@@ -248,7 +252,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotNull(Layer.avatarMask, "상체 레이어에 Avatar Mask가 없습니다 (하체까지 덮어씀).");
             Assert.IsFalse(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftLeg), "상체 마스크가 다리를 포함합니다.");
             Assert.IsFalse(Layer.avatarMask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightLeg), "상체 마스크가 다리를 포함합니다.");
-            // [2026-11-06 변경] DEC-045: 빈 상태 + 가중치 1은 평소 상체(쌍검)를 굳혔다. 평소 가중치 0, 충전 중에만 드라이버가 1로 섞는다.
             Assert.AreEqual(0f, Layer.defaultWeight, "상체 레이어 기본 가중치는 0이어야 평소 동작을 덮지 않습니다.");
             Assert.AreEqual(1, Layer.stateMachine.states.Length, "상체 레이어에는 Charge 상태 하나만 둡니다 (빈 상태 금지).");
 
@@ -265,20 +268,20 @@ namespace ProjectEXO.Tests.EditMode
         {
             AnimatorControllerLayer Layer = FindLayer(LoadPlayerController(), UpperBodyLayerName);
             Assert.IsNotNull(Layer);
-            AnimationClip Placeholder = FindStateIn(Layer.stateMachine, ChargeStateName).motion as AnimationClip;
+            AnimationClip BaseChargeClip = FindStateIn(Layer.stateMachine, ChargeStateName).motion as AnimationClip;
 
             foreach (PlayerAnimationSetData Set in LoadAll<PlayerAnimationSetData>("t:PlayerAnimationSetData"))
             {
                 FChargeAnimation Charge = Set.Charge;
                 if (Charge == null || !Charge.bHasPose)
                 {
-                    continue; // 충전 자세 없는 세트(쌍검 등)는 상체 레이어를 켜지 않는다
+                    continue;
                 }
 
                 Assert.LessOrEqual(Charge.StartNormalizedTime, Charge.EndNormalizedTime, $"{Set.name}: 충전 시작 위치가 끝보다 뒤입니다.");
                 AnimatorOverrideController Override = Set.Controller as AnimatorOverrideController;
-                Assert.IsNotNull(Override, $"{Set.name}: 충전 자세는 AC_Player 기반 Override로 Charge 자리표시 클립을 바꿔야 재생됩니다.");
-                Assert.AreEqual(Charge.Clip, Override[Placeholder], $"{Set.name}: 세트 충전 클립과 컨트롤러 Charge 클립이 다릅니다.");
+                AnimationClip Played = Override != null ? Override[BaseChargeClip] : BaseChargeClip;
+                Assert.AreEqual(Charge.Clip, Played, $"{Set.name}: 세트 충전 클립과 컨트롤러 Charge 클립이 다릅니다.");
             }
         }
 
@@ -304,7 +307,6 @@ namespace ProjectEXO.Tests.EditMode
 
             foreach (PlayerAnimationSetData Set in Sets)
             {
-                // 컨트롤러는 AC_Player 또는 AC_Player 기반 Override여야 파라미터가 같아 NetworkAnimator가 동기화된다
                 AnimatorOverrideController Override = Set.Controller as AnimatorOverrideController;
                 if (Set.Controller != null)
                 {
@@ -318,6 +320,8 @@ namespace ProjectEXO.Tests.EditMode
                     Assert.AreNotEqual(EPlayerAnimAction.None, Entry.Action, $"{Set.name}: Action이 None");
                     Assert.IsNotNull(Entry.Clip, $"{Set.name}/{Entry.Action}: Clip이 비었습니다.");
                     Assert.Greater(Entry.RootMotionScale, 0f, $"{Set.name}/{Entry.Action}: RootMotionScale은 0보다 커야 합니다.");
+                    Assert.IsTrue(Entry.TrailStart >= 0f && Entry.TrailStart < Entry.TrailEnd && Entry.TrailEnd <= 1f,
+                        $"{Set.name}/{Entry.Action}: 트레일 구간은 0 ≤ TrailStart < TrailEnd ≤ 1 이어야 합니다 ({Entry.TrailStart}~{Entry.TrailEnd}).");
 
                     AnimatorState State = FindState(BaseController, Entry.Action.ToString());
                     Assert.IsNotNull(State, $"{Set.name}/{Entry.Action}: AC_Player 상태 없음");
@@ -340,7 +344,7 @@ namespace ProjectEXO.Tests.EditMode
                 WeaponDefinition Definition = Prefab.GetComponent<WeaponDefinition>();
                 if (Definition == null)
                 {
-                    continue; // 왼손 시각용 프리팹 등
+                    continue;
                 }
 
                 if (Definition.OffHand != null)

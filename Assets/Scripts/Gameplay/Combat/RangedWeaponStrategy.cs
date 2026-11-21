@@ -24,6 +24,7 @@ namespace ProjectEXO.Gameplay
         public bool bAllowsLockOn => false;
         public bool bAllowsDodgeAttack => true;
         public bool bCanMoveWhileCharging => true;
+        public float ChargeMoveSpeedScale => 1f;
         public bool bFacesAimWhileCharging => true;
         public bool bHasPendingInput => false;
         public float ChargeRatio => bCharging && Config.FullChargeTime > 0f

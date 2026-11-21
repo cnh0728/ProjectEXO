@@ -26,7 +26,8 @@ namespace ProjectEXO.Gameplay
     {
         None = 0,
         BeginCharge = 1,
-        BeginAction = 2
+        BeginAction = 2,
+        EndCharge = 3
     }
 
     public readonly struct FWeaponRequest
@@ -43,6 +44,7 @@ namespace ProjectEXO.Gameplay
         public static FWeaponRequest None => default;
         public static FWeaponRequest Charge() => new FWeaponRequest(EWeaponRequestKind.BeginCharge, default);
         public static FWeaponRequest Begin(in FActionSpec Spec) => new FWeaponRequest(EWeaponRequestKind.BeginAction, in Spec);
+        public static FWeaponRequest EndCharge() => new FWeaponRequest(EWeaponRequestKind.EndCharge, default);
     }
 
     public interface IWeaponHost
@@ -64,6 +66,7 @@ namespace ProjectEXO.Gameplay
         bool bAllowsLockOn { get; }
         bool bAllowsDodgeAttack { get; }
         bool bCanMoveWhileCharging { get; }
+        float ChargeMoveSpeedScale { get; }
         bool bFacesAimWhileCharging { get; }
         bool bHasPendingInput { get; }
         float ChargeRatio { get; }

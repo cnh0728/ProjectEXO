@@ -58,7 +58,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 ```
 - **전파 규칙:** 소유자가 코드로 일으킨 큐만 RPC로 복제한다. 애니메이션 이벤트는 NetworkAnimator가 같은 클립을 모든 피어에서 재생하므로 각 피어가 스스로 재생하고 전파하지 않는다(중복 방지). 물약은 NetworkVariable 변화로 모두가 본다.
 - **판정과 무관:** 연출은 표시용이다. 호스트의 피해·표식 처리(`NetworkEnemy`)와 분리돼 있고, RPC가 늦거나 빠져도 게임 규칙에 영향이 없다.
-- **할당:** 이펙트는 프리팹별 풀(Stack)에서 꺼내 수명 뒤 돌려보낸다. 사운드는 AudioSource 3개를 순환(피치를 바꾸므로 PlayOneShot 공유 안 함). 핫패스 문자열 없음(애니메이션 이벤트의 문자열 파싱은 이벤트 때 1회).
+- **할당:** 이펙트는 프리팹별 풀(Stack)에서 꺼내 수명 뒤 돌려보낸다. 사운드는 AudioSource 3개를 순환(피치를 바꾸므로 PlayOneShot 공유 안 함). [2026-11-21 변경] 쉬고 있는 소스를 먼저 쓰고, 셋 다 재생 중일 때만 순서대로 덮어쓴다 — 긴 소리(부활)가 발소리에 빼앗기지 않게. 핫패스 문자열 없음(애니메이션 이벤트의 문자열 파싱은 이벤트 때 1회).
 
 ## 4. 에셋 (임시, "적당히")
 | 큐 | 사운드 (`Assets/Audio/Player`, VARCO Sound 프로젝트 → 테이크 3개, 트림 길이) | 이펙트 (`Assets/VFX/Player`) | 위치 |
@@ -66,7 +66,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 | Jump | `SFX_Player_Jump_1~3.wav` ("jump sfx", 0.88/0.47/0.28s) | `PF_FX_JumpDust` 발밑 먼지 링 | 발 |
 | ParrySuccess | `SFX_Player_ParrySuccess_Counter_1.wav` (원본 `Raw/VARCO_Parry_CounterB_3.wav` 첫 소리, 칼날 간파 반격 느낌, 첫 40 ms +6 dB 후 60 ms에 걸쳐 원래대로 = 임팩트 강조, 1.2s·끝 0.35s 페이드). 기본 피치 0.97~1.03, 피해 0↑ 가벼움(1.04~1.10, 저음 250~400 Hz 깎기), 25↑ 무거움(0.88~0.94, 고음 5~7 kHz 깎기, Q 1.4). 이전 `SFX_Player_ParrySuccess_1~3.wav`는 미연결로 남김 | `PF_FX_ParrySpark` 노란 불꽃 + 흰 플래시 | 몸 중심 |
 | PerfectDodge | `SFX_Player_PerfectDodge_1~3.wav` ("narrow escape", 0.22/0.16/0.26s) | `PF_FX_PerfectDodge` 청록 확산 + 줄무늬 | 몸 중심 |
-| AttackHit | `SFX_Player_FleshHit_1~2.wav` (살 타격음: `Hit_FleshSlash_2` 첫 소리 0.31s, `Hit_FleshStab_3` 첫 소리 0.24s, 무작위). 이전 `SFX_Player_AttackHit_1~3`("sword hit")은 미연결로 남김 | `PF_FX_HitSpark` 주황 불꽃 + 플래시 | **적중 지점** |
+| AttackHit | `SFX_Player_FleshHit_1~2.wav` (살 타격음: `Hit_FleshSlash_2` 첫 소리 0.31s, `Hit_FleshStab_3` 첫 소리 0.24s, 무작위). 이전 `SFX_Player_AttackHit_1~3`("sword hit")은 미연결로 남김 | `FX_Hit_Slash_Light_01` ([2026-11-21] `FX_Hit_Slash_01`의 은은한 변형 — 조명·큰 빛 번짐 끔, 불꽃 유지) | **적중 지점** |
 | ItemUse | `SFX_Player_ItemUse_1~3.wav` ("heal potion", 1.21/0.47/0.32s) | `PF_FX_HealGlow` 초록 입자 상승 (플레이어에 붙음) | 플레이어 |
 | BowDraw | `SFX_Player_BowDraw_Joseon_1.wav` (조선 나무활, 원본 `Raw/VARCO_BowDraw_Joseon_1.wav` 앞 0.115s만 자름, 0.86s, +8 dB 정규화), 고음 10~16 kHz 무작위. 이전 `SFX_Player_BowDraw_1.wav`(현대 활 느낌)는 미연결로 남김 | 없음 | 플레이어 (충전 진입 재생·이탈 정지) |
 | Footstep | `SFX_Player_Footstep_1~4.wav` (원본 `Raw/VARCO_Footstep_Stone_3.wav`의 걸음 4개, 0.45/0.23/0.28/0.26s. 3·4는 원본이 작아 +13 dB 정규화 — 잡음 커지면 빼기), 저역 통과 9~16 kHz 무작위 | 없음 | 발바닥 (`FootWaterEmitter`, 클립 이벤트 `Footstep`) |
@@ -82,7 +82,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 | ArrowImpactBody | `SFX_Player_ArrowImpact_Body_1.wav` (원본 `ArrowImpact_Flesh_5` 첫 소리, 0.16s) | `PF_FX_HitSpark` | 적중 지점 |
 | ArrowImpactWorld | `SFX_Player_ArrowImpact_Wood_1.wav` (원본 `ArrowImpact_Wood_2` 첫 소리, 0.33s) | 없음 | 박힌 지점 |
 | Land | `SFX_Player_Land_1.wav` (원본 `Land_3` 마지막 소리, 0.41s), 간격 0.2s | 없음 | 발 |
-| Revive | `SFX_Player_Revive_1.wav` (원본 `Revive_1`, 5.07s 종소리) | 없음 | 몸 중심 |
+| Revive | `SFX_Player_Revive_1.wav` (원본 `Raw/VARCO_Revive_1.wav` 0.025s~끝, 6.87s 종소리, +1.38 dB, 마지막 3초 cos² 페이드아웃으로 0까지 — [2026-11-21 변경] 개발자 지시 "뚝 끊기지 않게, 더 길게"), 피치 0.85~0.88(재생 약 7.9s) | 없음 | 몸 중심 |
 | PlayerHurt | `SFX_Player_FleshHit_1~2`. 단계: 피해 0↑ 가벼움(1.04~1.10, 저음 250~400 Hz 깎기), 25↑ 무거움(0.86~0.92, 고음 4~6 kHz·Q 1.5) | 없음 | 몸 중심 |
 
 - [2026-11-10] 발소리·물 큐 4개는 `Design/Gameplay/Water_Ripple_Footstep.md`. 애니메이션 이벤트 함수는 `PlayCue`가 아니라 `Footstep(int 발)`이며 `FootWaterEmitter`가 받는다(표면 판정이 필요해서).

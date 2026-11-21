@@ -378,3 +378,12 @@ VARCO 플로우 `09c5103c…`의 생성 클립 10개(`A_Hero_Idle` 등)는 쌍�
 - 2026-10-30 (3차, DEC-011): 1인 스모크(승인) 결과 기록 — 연타→강공격 아님 확인, 활 발사·적중 PASS, 검 궤적 단독 적중 FAIL → 보조 캡슐·장착 축 추가. 락온 시야각·자동 전환, 아이템(E 줍기/R 사용/재화 자동 흡수/장비 해금) 추가. 재검증 NOT RUN.
 - 2026-10-30 (2차, DEC-010): 조작 개정(좌클릭 탭/홀드, 우클릭 패링, T 락온), 락온을 캐릭터 방향 고정+카메라 자유로 변경, 장비 시스템·임시 무기 프리팹·한조식 투사체 추가. Play Mode 미실행(NOT RUN).
 - 2026-10-30: 초기 작성. 에셋 이동(DEC-009), 입력 액션, 전투 상태기계·검 판정·락온, 적 AI·공격 재생, 보고 RPC, 프리팹·컨트롤러·씬, 1인 스모크 PASS, NRE 1건 수정.
+
+## 2026-11-21 변경 — 쌍검 강공격 충전 자세 (개발자 지시)
+- **클립:** `A_Hero_DualBlade_Combo_04`(30fps, 60프레임)를 커브 복제로 나눔 — `_Windup`(0~9프레임, 0.30s) · `_Release`(10~59프레임, 1.67s). 원본 FBX는 그대로. 위치 `Assets/Art/Animation/Hero/Clips/DualBlade/Attack/`.
+- **연결:** `AC_Player` Heavy 상태 = Release, UpperBody Charge 상태 = Windup(자리표시 클립 대신). `AC_Player_Bow` Override는 새 키로 다시 매핑(Windup→Archer_Combo01_01, Release→Archer_Combo04_01, 활 동작 변화 없음). `Any→Heavy` 전환 0.05→0.2초(하체가 걷기에서 공격 자세로 섞여 넘어감). `DA_AnimSet_DualBlade` Heavy = Release, 충전 클립 = Windup(0~1), 섞임 0.2/0.2초, 숨쉬기 폭 0.2·주기 2.2초.
+- **동작:** 충전 중 하체는 진행 중이던 이동 애니메이션 그대로, 상체(마스크 `AM_Player_UpperBody`)만 충전 비율 = Windup 위치(0%=0프레임, 100%=9프레임). 완충 뒤 `FChargeAnimation.EvaluateHold`가 끝 위치에서 폭만큼 앞쪽으로 갔다 오는 코사인 흔들림(숨쉬기). 상체 레이어 가중치는 선형 진행값에 smoothstep을 씌워 적용(활 포함 공통 — 시작·끝이 부드러움).
+- **규칙 변경:** 완충 전에 놓으면 공격 없이 `EWeaponRequestKind.EndCharge` → Idle, 스태미나 소모 없음(이전: 약한 강공격). 칼에서 `HeavyStaminaCost`·`HeavyMultiplier`는 더 쓰지 않는다. 완충인데 스태미나 부족이면 이전대로 전부 소모 + 약한 강공격. 충전 중 이동 = 입력 × `FMeleeWeaponConfig.ChargeMoveSpeedScale`(쌍검 0.4, 0이면 이동 불가), 활은 1. `HeavyWindup` 0.2→0(준비 동작을 충전 중에 미리 하므로 놓자마자 판정, Release 재생 속도 1.75배로 이전과 같음).
+- **변경 파일:** `PlayerAnimationSetData.cs`, `FMeleeWeaponConfig.cs`, `IWeaponStrategy.cs`, `MeleeWeaponStrategy.cs`, `RangedWeaponStrategy.cs`, `PlayerCombatController.cs`, `PlayerAnimatorDriver.cs`, `AC_Player.controller`, `AC_Player_Bow.overrideController`, `DA_AnimSet_DualBlade.asset`, `DA_AnimSet_Bow.asset`(숨쉬기 0), `DA_Weapon_DualBlade.asset`, 새 클립 2개, `WeaponStrategyTests.cs`, `AnimationSetDataTests.cs`.
+- **검증:** 컴파일 Error 0, EditMode 621/621 PASS(새 테스트 4개, 바뀐 규칙에 맞춰 기대값 수정 2개). Play·2인 NOT RUN.
+- **미해결 위험:** 공격 전환 0.2초 동안 걷는 팔이 약하게 비칠 수 있음, 상체 마스크의 몸통에 골반 회전이 포함되는지 미확인(상하체 비틀림), 걸으며 충전 시 이동 방향으로 몸이 돎(락온이 아니면), 덜 찬 상태 취소 시 상체 0.2초 복귀.

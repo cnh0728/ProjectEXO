@@ -11,22 +11,10 @@ using UnityEngine.SceneManagement;
 
 namespace ProjectEXO.Networking.Flow
 {
-    /// <summary>
-    /// [2026-11-08 추가] 정식 게임 흐름 (DEC-057): 메인 화면 → 로비(호스트 방 생성·참가 코드 / 코드로 참가) → 호스트가 시작 → 로딩 → 게임 → 엔딩 → 메인 화면.
-    /// LV_MainMenu 씬에 NetworkManager와 함께 놓이고 DontDestroyOnLoad로 살아남는다. 레벨 씬(LV_Game_*)에는 NetworkManager·부트스트랩·EventSystem이 없다.
-    /// - 세션: 기존 <see cref="ISessionService"/>(UGS Relay / Direct) 그대로. "2명 모였는가"는 레벨의 NetworkSessionGate가 단일 출처이고,
-    ///   로비 시작 버튼은 호스트의 NGO 접속 수 >= <see cref="MinPlayersToStart"/>일 때만 켠다.
-    /// - 씬 전환: 호스트가 NetworkSceneManager.LoadScene(Single) → 모든 피어가 같이 레벨을 연다. 아트 씬은 레벨의 LevelSceneLoader가 각자 로컬로 붙인다 (DEC-049).
-    /// - 플레이어 스폰: NetworkManager.PlayerPrefab 자동 스폰을 쓰지 않는다(로비에서 스폰되는 것 방지). 레벨 로드 완료(LoadEventCompleted) 후 호스트가 <see cref="PlayerPrefab"/>을 SpawnAsPlayerObject 한다.
-    /// - 종료: <see cref="LevelEndTrigger.Ended"/>(모든 피어) → 엔딩 화면 → "메인으로" → 세션 나가기 → 메인 씬 로컬 로드. 연결 끊김도 같은 경로.
-    /// - 로딩 화면: 씬 로드 시작(Load 이벤트)에 띄우고, 모든 피어 로드 완료 + 아트 씬 준비 + 최소 표시 시간 뒤에 내린다. 다른 시스템도 <see cref="ShowLoading"/>/<see cref="HideLoading"/>을 부를 수 있다.
-    /// - 설정: 메인 화면의 "설정" 버튼이 여는 패널(소리 크기·전체 화면·해상도·[2026-11-11] 물결 수면 테셀레이션·[2026-11-17] 보이스챗 누르고 말하기). PlayerPrefs에 저장하고 바로 적용한다. 닉네임은 메인 화면에 둔다.
-    /// </summary>
     [DefaultExecutionOrder(-500)]
     public sealed class GameFlowController : MonoBehaviour
     {
         public static GameFlowController Instance { get; private set; }
-        /// <summary>[2026-11-17 추가] 보이스챗이 세션 상태·초대코드를 읽는다 (VoiceChatController).</summary>
         public ISessionService SessionService => Service;
 
         [SerializeField] private NetworkManager Manager;
@@ -51,13 +39,11 @@ namespace ProjectEXO.Networking.Flow
         private const string PrefNickname = "Settings.Nickname";
         private const string PrefVolume = "Settings.Volume";
         private const string PrefFullscreen = "Settings.Fullscreen";
-        // [2026-11-08 추가] 해상도는 목록 번호가 아니라 가로·세로를 저장한다 (모니터가 바뀌어도 같은 해상도를 찾게)
         private const string PrefResolutionWidth = "Settings.ResolutionWidth";
         private const string PrefResolutionHeight = "Settings.ResolutionHeight";
-        private const string PrefWaterTessellation = "Settings.WaterTessellation"; // [2026-11-11 추가] 기본 켬
-        private const string PrefPushToTalk = "Settings.PushToTalk"; // [2026-11-17 추가] 보이스챗 누르고 말하기, 기본 끔(항상 켜짐)
+        private const string PrefWaterTessellation = "Settings.WaterTessellation";
+        private const string PrefPushToTalk = "Settings.PushToTalk";
 
-        /// <summary>드롭다운 항목과 같은 순서의 해상도 (가로×세로 중복 제거, 주사율은 무시).</summary>
         private Resolution[] Resolutions = System.Array.Empty<Resolution>();
 
         private ISessionService Service;
@@ -72,14 +58,13 @@ namespace ProjectEXO.Networking.Flow
         {
             if (Instance != null && Instance != this)
             {
-                // 메인 씬으로 되돌아오면 씬 안의 NetworkManager·GameFlow가 한 벌 더 생긴다. NGO는 두 번째 NetworkManager를 스스로 지우지 않으므로 여기서 둘 다 지운다.
                 if (Manager != null && Manager != NetworkManager.Singleton)
                 {
                     Manager.gameObject.SetActive(false);
                     Destroy(Manager.gameObject);
                 }
 
-                gameObject.SetActive(false); // Destroy는 프레임 끝에 실행되므로 그동안 UI·EventSystem이 두 벌 보이지 않게 먼저 끈다
+                gameObject.SetActive(false);
                 Destroy(gameObject);
                 return;
             }
@@ -152,11 +137,8 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        // ---------- UI 바인딩 · 설정 ----------
-
         private void BindView()
         {
-            // [2026-11-11 변경] 게임 시작 → 명식 입력·결과 창 → (확인) → 로비 (DEC-059). 창이 씬에 없으면 예전처럼 바로 로비.
             View.Play.onClick.AddListener(OnPlayClicked);
             if (View.Saju != null)
             {
@@ -169,17 +151,16 @@ namespace ProjectEXO.Networking.Flow
             View.Start.onClick.AddListener(StartGame);
             View.Leave.onClick.AddListener(() => ReturnToMainMenu(null));
             View.Return.onClick.AddListener(() => ReturnToMainMenu(null));
-            View.Settings.onClick.AddListener(() => View.SetSettingsOpen(true)); // [2026-11-08 추가] 설정 패널
+            View.Settings.onClick.AddListener(() => View.SetSettingsOpen(true));
             View.SettingsClose.onClick.AddListener(() => View.SetSettingsOpen(false));
             View.Nickname.onEndEdit.AddListener(_ => SaveSettings());
             View.Volume.onValueChanged.AddListener(_ => SaveSettings());
             View.Fullscreen.onValueChanged.AddListener(_ => SaveSettings());
             View.Resolution.onValueChanged.AddListener(_ => SaveSettings());
-            View.WaterTessellation.onValueChanged.AddListener(_ => SaveSettings()); // [2026-11-11 추가]
-            if (View.PushToTalk != null) View.PushToTalk.onValueChanged.AddListener(_ => SaveSettings()); // [2026-11-17 추가] 보이스챗
+            View.WaterTessellation.onValueChanged.AddListener(_ => SaveSettings());
+            if (View.PushToTalk != null) View.PushToTalk.onValueChanged.AddListener(_ => SaveSettings());
         }
 
-        /// <summary>[2026-11-11 추가] 메인 화면에 있을 때만 명식 창을 연다 (확인 연출 중 다시 눌러도 겹쳐 열리지 않게).</summary>
         private void OnPlayClicked()
         {
             if (StateValue != EGameFlowState.MainMenu)
@@ -205,15 +186,13 @@ namespace ProjectEXO.Networking.Flow
             View.Volume.SetValueWithoutNotify(PlayerPrefs.GetFloat(PrefVolume, 1f));
             View.Fullscreen.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1);
             BuildResolutionOptions(PlayerPrefs.GetInt(PrefResolutionWidth, Screen.width), PlayerPrefs.GetInt(PrefResolutionHeight, Screen.height));
-            // [2026-11-11 추가] 테셀레이션을 못 쓰는 기기는 끈 채로 잠근다 (셰이더도 픽셀만 SubShader로 떨어진다)
             bool bTessSupported = SystemInfo.supportsTessellationShaders;
             View.WaterTessellation.SetIsOnWithoutNotify(bTessSupported && PlayerPrefs.GetInt(PrefWaterTessellation, 1) == 1);
             View.WaterTessellation.interactable = bTessSupported;
-            if (View.PushToTalk != null) View.PushToTalk.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefPushToTalk, 0) == 1); // [2026-11-17 추가]
+            if (View.PushToTalk != null) View.PushToTalk.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefPushToTalk, 0) == 1);
             ApplySettings();
         }
 
-        /// <summary>[2026-11-08 추가] 모니터가 지원하는 해상도를 가로×세로로 묶어 드롭다운에 넣고, 저장된(없으면 현재) 해상도를 고른다.</summary>
         private void BuildResolutionOptions(int SelectedWidth, int SelectedHeight)
         {
             var Unique = new List<Resolution>();
@@ -223,7 +202,7 @@ namespace ProjectEXO.Networking.Flow
             {
                 if (Unique.Exists(U => U.width == R.width && U.height == R.height))
                 {
-                    continue; // 주사율만 다른 항목
+                    continue;
                 }
 
                 if (R.width == SelectedWidth && R.height == SelectedHeight)
@@ -238,7 +217,6 @@ namespace ProjectEXO.Networking.Flow
             Resolutions = Unique.ToArray();
             View.Resolution.ClearOptions();
             View.Resolution.AddOptions(Labels);
-            // 저장된 해상도가 목록에 없으면(모니터 변경) 가장 큰 것을 고른다. 목록이 비면(일부 에디터 환경) 드롭다운은 비어 있고 해상도는 바꾸지 않는다
             View.Resolution.SetValueWithoutNotify(Selected >= 0 ? Selected : Resolutions.Length - 1);
             View.Resolution.interactable = Resolutions.Length > 0;
         }
@@ -248,8 +226,8 @@ namespace ProjectEXO.Networking.Flow
             PlayerPrefs.SetString(PrefNickname, View.Nickname.text);
             PlayerPrefs.SetFloat(PrefVolume, View.Volume.value);
             PlayerPrefs.SetInt(PrefFullscreen, View.Fullscreen.isOn ? 1 : 0);
-            if (View.WaterTessellation.interactable) PlayerPrefs.SetInt(PrefWaterTessellation, View.WaterTessellation.isOn ? 1 : 0); // 미지원 기기의 강제 끔은 저장하지 않는다
-            if (View.PushToTalk != null) PlayerPrefs.SetInt(PrefPushToTalk, View.PushToTalk.isOn ? 1 : 0); // [2026-11-17 추가]
+            if (View.WaterTessellation.interactable) PlayerPrefs.SetInt(PrefWaterTessellation, View.WaterTessellation.isOn ? 1 : 0);
+            if (View.PushToTalk != null) PlayerPrefs.SetInt(PrefPushToTalk, View.PushToTalk.isOn ? 1 : 0);
             if (TryGetSelectedResolution(out Resolution Res))
             {
                 PlayerPrefs.SetInt(PrefResolutionWidth, Res.width);
@@ -262,13 +240,11 @@ namespace ProjectEXO.Networking.Flow
 
         private void ApplySettings()
         {
-            // 닉네임은 세션 참가 시 NetworkPlayer가 호스트에 보내고 PlayerIdentityRules가 검증·확정한다 (DEC-022 ③ 로비 확장 지점)
             LocalPlayerProfile.RequestedNickname = View.Nickname.text;
             AudioListener.volume = View.Volume.value;
-            WaterRippleSystem.TessellationEnabled = View.WaterTessellation.isOn; // [2026-11-11 추가] 레벨의 물 영역이 켜질 때도 이 값을 읽는다
-            VoiceChatController.bPushToTalk = View.PushToTalk != null && View.PushToTalk.isOn; // [2026-11-17 추가] 보이스챗 말하기 방식
+            WaterRippleSystem.TessellationEnabled = View.WaterTessellation.isOn;
+            VoiceChatController.bPushToTalk = View.PushToTalk != null && View.PushToTalk.isOn;
 
-            // [2026-11-08 변경] 해상도와 전체 화면은 한 호출로. 에디터 Game 뷰에서는 효과가 없다
             bool bFullscreen = View.Fullscreen.isOn;
             if (TryGetSelectedResolution(out Resolution Res))
             {
@@ -291,13 +267,10 @@ namespace ProjectEXO.Networking.Flow
             return bValid;
         }
 
-        // ---------- 상태 · 로비 ----------
-
         private void SetState(EGameFlowState NewState)
         {
             StateValue = NewState;
             View.ShowPanel(NewState);
-            // [2026-11-11 변경] 로비 상단의 내 일주·오행 표시 제거 (개발자 지시). 명식 자체는 NetworkPlayer가 계속 동기화한다.
             if (NewState != EGameFlowState.InGame)
             {
                 SetCursorLocked(false);
@@ -369,8 +342,6 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        // ---------- 게임 시작 · 씬 전환 · 스폰 ----------
-
         private void StartGame()
         {
             if (bBusy || !CanHostStart() || Manager.SceneManager == null)
@@ -378,14 +349,12 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            // NetworkSceneManager는 경로가 아니라 씬 이름을 받는다 (빌드 목록에 있어야 한다)
             string SceneName = Path.GetFileNameWithoutExtension(GameScene.ScenePath);
             SceneEventProgressStatus Status = Manager.SceneManager.LoadScene(SceneName, LoadSceneMode.Single);
             if (Status != SceneEventProgressStatus.Started)
             {
                 Debug.LogError($"[GameFlow] 레벨 로드 요청 실패: {Status}");
             }
-            // 로딩 화면은 HandleSceneEvent(Load)에서 모든 피어가 같은 경로로 띄운다
         }
 
         private void HandleClientStarted()
@@ -403,17 +372,11 @@ namespace ProjectEXO.Networking.Flow
                 Manager.SceneManager.OnSceneEvent -= HandleSceneEvent;
             }
 
-            // [2026-11-08 변경] 네트워크가 끝나면(호스트 전송 실패·참가자 끊김·상대가 방을 닫음) 메인으로.
-            // 호스트·참가자 모두 NGO Shutdown 시 이 콜백이 오므로 "내 클라이언트 Disconnected" 이벤트 대신 이 하나로 처리한다.
-            // 우리가 시작한 나가기(bReturning)는 이미 메인으로 가는 중이라 건너뛴다.
             if (bReturning || StateValue == EGameFlowState.MainMenu || StateValue == EGameFlowState.Disconnected)
             {
                 return;
             }
 
-            // [2026-11-14 변경] DEC-064 ② (개발자 지시): 호스트가 끊기면 방은 끝난다(AI·타이머를 이어받지 않는다).
-            // 게임 중이던 참가자는 곧바로 메인으로 보내지 않고 알림 화면을 먼저 보여 주고, "메인으로" 버튼(ReturnToMainMenu)으로 나간다.
-            // 엔딩 화면을 보던 중이면 그 화면을 유지한다. 로비의 참가자·호스트 자신(전송 실패)은 이전처럼 메인으로.
             if (!bWasHost && (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading))
             {
                 HideLoading();
@@ -428,9 +391,6 @@ namespace ProjectEXO.Networking.Flow
 
         private void HandleSceneEvent(SceneEvent Event)
         {
-            // [2026-11-08 추가] 진행 중 재접속: 초기 동기화가 끝났는데 활성 씬이 메인이 아니면 레벨에 들어온 것이다.
-            // 이 이벤트는 호스트(ClientId = 동기화한 참가자)와 그 참가자(ClientId = 자기) 양쪽에 오므로, 참가자 화면 전환과 호스트 스폰을
-            // 같은 조건 한 곳에서 처리한다 — 둘 중 하나만 일어나는 상황이 없다. 로비에서 정상 참가할 때는 양쪽 다 메인 씬이라 아무 일도 하지 않는다.
             if (Event.SceneEventType == SceneEventType.SynchronizeComplete)
             {
                 if (SceneManager.GetActiveScene().path == MainMenuScene.ScenePath)
@@ -442,12 +402,12 @@ namespace ProjectEXO.Networking.Flow
                 {
                     ShowLoading();
                     SetState(EGameFlowState.Loading);
-                    bLevelLoadCompleted = true; // 아트 씬 준비(LevelLoader.bIsReady)는 Update가 기다린다
+                    bLevelLoadCompleted = true;
                     LevelLoader = FindFirstObjectByType<LevelSceneLoader>();
                 }
                 else if (Manager.IsServer)
                 {
-                    ServerSpawnMissingPlayers(); // 참가자가 레벨을 다 받은 뒤에 스폰한다 (접속 직후보다 안전)
+                    ServerSpawnMissingPlayers();
                 }
 
                 return;
@@ -460,7 +420,6 @@ namespace ProjectEXO.Networking.Flow
 
             if (Event.SceneEventType == SceneEventType.Load)
             {
-                // 이 인스턴스가 레벨 로드를 시작했다 (호스트·클라이언트 각자)
                 bLevelLoadCompleted = false;
                 LevelLoader = null;
                 ShowLoading();
@@ -468,7 +427,6 @@ namespace ProjectEXO.Networking.Flow
             }
             else if (Event.SceneEventType == SceneEventType.LoadEventCompleted)
             {
-                // 모든 피어가 레벨 로드를 마쳤다. 아트 씬(Additive)은 LevelSceneLoader.bIsReady를 Update에서 기다린다
                 bLevelLoadCompleted = true;
                 LevelLoader = FindFirstObjectByType<LevelSceneLoader>();
                 if (Manager.IsServer)
@@ -493,26 +451,22 @@ namespace ProjectEXO.Networking.Flow
                     continue;
                 }
 
-                // 위치는 NetworkPlayer가 스폰 시 활성 체크포인트로 직접 옮긴다 (DEC-018)
                 NetworkObject Player = Instantiate(PlayerPrefab);
                 Player.SpawnAsPlayerObject(ClientId);
             }
         }
 
-        /// <summary>로비 인원 표시 갱신만. 끊김 → 메인 복귀는 HandleClientStopped, 재접속 스폰은 HandleSceneEvent(SynchronizeComplete)가 맡는다 (2026-11-08 변경).</summary>
         private void HandleConnectionEvent(NetworkManager InManager, ConnectionEventData Data)
         {
             RefreshLobby();
         }
-
-        // ---------- 엔딩 · 메인으로 ----------
 
         private void HandleGameEnded()
         {
             if (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading)
             {
                 HideLoading();
-                View.SetEndingMessage(null); // [2026-11-14 추가] 끊김 알림 문구가 남아 있지 않게 원래 엔딩 문구로
+                View.SetEndingMessage(null);
                 SetState(EGameFlowState.Ending);
             }
         }
@@ -529,7 +483,6 @@ namespace ProjectEXO.Networking.Flow
             bLevelLoadCompleted = false;
             try
             {
-                // 게임 중에는 활성 씬이 아트 씬이라 메인 씬을 다시 연다. 로비에서 나갈 때는 이미 메인 씬이다
                 bool bNeedSceneLoad = SceneManager.GetActiveScene().path != MainMenuScene.ScenePath;
                 if (bNeedSceneLoad)
                 {
@@ -567,9 +520,6 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        // ---------- 로딩 오버레이 · 커서 ----------
-
-        /// <summary>로딩 화면을 띄운다 (글귀 무작위). 씬 전환 외의 긴 로딩에도 쓸 수 있다.</summary>
         public void ShowLoading()
         {
             LoadingShownAt = Time.unscaledTime;
@@ -581,11 +531,16 @@ namespace ProjectEXO.Networking.Flow
             View.SetLoading(false, null);
         }
 
-        /// <summary>NetworkSpikeBootstrap에서 옮긴 커서 정책: 클릭으로 잠금(카메라 회전·공격), Esc로 해제. 인벤토리가 열려 있으면 건드리지 않는다 (DESIGN-GAMEPLAY-INV-001 §9).</summary>
         private static void TickCursor()
         {
             if (LocalUiFocus.bInventoryOpen || LocalUiFocus.bInventoryClosedThisFrame)
             {
+                return;
+            }
+
+            if (GameplayInputLock.bLockedOrReleasedThisFrame)
+            {
+                if (Cursor.lockState != CursorLockMode.Locked) SetCursorLocked(true);
                 return;
             }
 
@@ -616,7 +571,6 @@ namespace ProjectEXO.Networking.Flow
             SyncScenePath(ref GameScene);
         }
 
-        /// <summary>LevelSceneLoader와 같은 규칙: SceneAsset 직접 참조가 출처이고 경로는 자동 갱신 (DEC-027).</summary>
         private void SyncScenePath(ref LevelSceneLoader.FLevelSceneEntry Entry)
         {
             if (Entry.SceneAsset is UnityEditor.SceneAsset)

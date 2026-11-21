@@ -177,7 +177,8 @@ read_when:
 | Locomotion (블렌드 트리) | Idle → Run_Front | (락온 시) RunStrafe/WalkStrafe 8방향 — 2D 블렌드 트리·방향 파라미터 필요 |
 | Airborne | Jump | Jump_Z1 |
 | Attack1/2/3 | Combo_01_1 / _2 / _3 | 다른 Combo_0X_N 분할 |
-| Heavy | Combo_04 | Attack_Sliding |
+| Heavy | Combo_04_Release (Combo_04 10~59프레임 복제, [2026-11-21]. [2026-11-22] 원본 44~60프레임의 모든 커브(130개)를 44프레임 자세로 고정 — 원본 끝의 되돌림 걸음(뒷발 +1.65m, 몸 +0.81m)을 없앤다. 그 걸음이 끝 속도를 남겨 Locomotion 전환 중 Run 블렌드 루트 모션으로 앞으로 걸어가던 문제. AC_Player Heavy→Locomotion 전환 0.1→0.2초) | Attack_Sliding |
+| (상체 Charge) | Combo_04_Windup (Combo_04 0~9프레임 복제, 강공격 충전 자세, [2026-11-21]) | |
 | Dodge | Roll_Front (회피 방향으로 몸을 돌린 뒤 재생) | Roll_* 방향별, Avoid_* |
 | Parry | Defence_01 | Defence_02, 성공 후속 ParryCounter_0N (반격 전용 트리거 필요) |
 | Hit | Hit_Body_Front | Hit_Head_*, 강타 Hit_Heavy_* |

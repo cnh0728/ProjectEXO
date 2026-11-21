@@ -30,6 +30,8 @@ namespace ProjectEXO.Combat.Data
         public float HeavyWindup = 0.2f;
         public float HeavyActive = 0.25f;
         public float HeavyRecovery = 0.7f;
+        [Tooltip("강공격 충전 중 이동 속도 배율 (평소 속도 대비). 0이면 충전 중 움직이지 못한다.")]
+        [Range(0f, 1f)] public float ChargeMoveSpeedScale = 0.4f;
 
         [Header("강공격 충전 중 방어 [임시]")]
         public bool bCanParryWhileCharging = false;

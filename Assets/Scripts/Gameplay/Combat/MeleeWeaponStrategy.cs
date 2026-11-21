@@ -26,7 +26,8 @@ namespace ProjectEXO.Gameplay
         public EWeaponType Type => EWeaponType.Melee;
         public bool bAllowsLockOn => true;
         public bool bAllowsDodgeAttack => true;
-        public bool bCanMoveWhileCharging => false;
+        public bool bCanMoveWhileCharging => Config.ChargeMoveSpeedScale > 0f;
+        public float ChargeMoveSpeedScale => Config.ChargeMoveSpeedScale;
         public bool bFacesAimWhileCharging => false;
         public bool bCanParryWhileCharging => Config.bCanParryWhileCharging;
         public bool bCanDodgeWhileCharging => Config.bCanDodgeWhileCharging;
@@ -141,7 +142,13 @@ namespace ProjectEXO.Gameplay
                 return FWeaponRequest.None;
             }
 
-            float Cost = bFullyCharged ? Config.HeavyChargedStaminaCost : Config.HeavyStaminaCost;
+            if (!bFullyCharged)
+            {
+                bCharging = false;
+                return FWeaponRequest.EndCharge();
+            }
+
+            float Cost = Config.HeavyChargedStaminaCost;
             if (!Host.TrySpendStamina(Cost, Time))
             {
                 Host.DrainStamina(Time);

@@ -24,15 +24,17 @@ MonoBehaviour:
     - 0.8
     - 0.9
     - 1.3
+    LightComboCancelDelay: 0.1
     HeavyTapThreshold: 0.25
     HeavyStaminaCost: 15
     HeavyMultiplier: 1
     HeavyChargeTime: 1
     HeavyChargedStaminaCost: 30
     HeavyChargedMultiplier: 2.5
-    HeavyWindup: 0.2
+    HeavyWindup: 0
     HeavyActive: 0.25
     HeavyRecovery: 0.7
+    ChargeMoveSpeedScale: 0.4
     bCanParryWhileCharging: 0
     bCanDodgeWhileCharging: 0
     ChargeCue: 0

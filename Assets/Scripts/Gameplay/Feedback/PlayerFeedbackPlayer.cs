@@ -301,10 +301,20 @@ namespace ProjectEXO.Gameplay
             }
 
             int Slot = NextVoice;
+            for (int I = 0; I < Voices.Length; I++)
+            {
+                int Candidate = (NextVoice + I) % Voices.Length;
+                if (!Voices[Candidate].isPlaying)
+                {
+                    Slot = Candidate;
+                    break;
+                }
+            }
+
             AudioSource Voice = Voices[Slot];
             if (VoiceCues.Length != Voices.Length) VoiceCues = new EFeedbackCue[Voices.Length];
             VoiceCues[Slot] = Entry.Cue;
-            NextVoice = (NextVoice + 1) % Voices.Length;
+            NextVoice = (Slot + 1) % Voices.Length;
             Voice.transform.position = WorldPosition;
             Voice.pitch = RandomBetween(Sound.PitchMin, Sound.PitchMax);
             ApplyFilter(Slot, Sound.Filter);

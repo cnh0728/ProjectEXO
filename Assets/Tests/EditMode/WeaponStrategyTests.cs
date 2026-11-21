@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-10-30 추가] 무기 전략(DEC-014) 단위 테스트. 전략은 순수 C#이라 가짜 호스트로 Play Mode 없이 검증한다.
-    /// 조작 규칙 출처: DEC-010 (탭/홀드), DEC-012 (연타 유예·원거리 락온 불가).
-    /// </summary>
     public sealed class WeaponStrategyTests
     {
         private sealed class FakeHost : IWeaponHost
@@ -78,8 +74,6 @@ namespace ProjectEXO.Tests.EditMode
         private static FCombatInput Release() => new FCombatInput { bAttackReleased = true };
         private static FCombatInput Nothing() => new FCombatInput();
 
-        // ---- 근거리 ----
-
         [Test]
         public void Melee_TapReleasedBeforeThreshold_StartsLightComboOne()
         {
@@ -140,7 +134,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void Melee_ReleaseBeforeFullCharge_IsUnchargedHeavy()
+        public void Melee_ReleaseBeforeFullCharge_EndsChargeWithoutAttack()
         {
             FMeleeWeaponConfig Config = new FMeleeWeaponConfig();
             MeleeWeaponStrategy Strategy = new MeleeWeaponStrategy(Config);
@@ -153,9 +147,20 @@ namespace ProjectEXO.Tests.EditMode
             FCombatInput In2 = Release();
             FWeaponRequest Request = Strategy.TickCharge(0.5f, in In2);
 
-            Assert.That(Request.Action.bMarkCondition, Is.False);
-            Assert.That(Request.Action.ChargePercent, Is.EqualTo(0));
-            Assert.That(Host.Stamina, Is.EqualTo(100f - Config.HeavyStaminaCost));
+            Assert.That(Request.Kind, Is.EqualTo(EWeaponRequestKind.EndCharge));
+            Assert.That(Host.Stamina, Is.EqualTo(100f));
+            Assert.That(Strategy.ChargeRatio, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void Melee_ChargeMoveSpeedScale_ComesFromConfig()
+        {
+            MeleeWeaponStrategy Slow = new MeleeWeaponStrategy(new FMeleeWeaponConfig { ChargeMoveSpeedScale = 0.4f });
+            MeleeWeaponStrategy Rooted = new MeleeWeaponStrategy(new FMeleeWeaponConfig { ChargeMoveSpeedScale = 0f });
+
+            Assert.That(Slow.bCanMoveWhileCharging, Is.True);
+            Assert.That(Slow.ChargeMoveSpeedScale, Is.EqualTo(0.4f));
+            Assert.That(Rooted.bCanMoveWhileCharging, Is.False);
         }
 
         [Test]
@@ -234,10 +239,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Strategy.Type, Is.EqualTo(EWeaponType.Melee));
             Assert.That(Strategy.bAllowsLockOn, Is.True);
             Assert.That(Strategy.bAllowsDodgeAttack, Is.True);
-            Assert.That(Strategy.bCanMoveWhileCharging, Is.False);
+            Assert.That(Strategy.bCanMoveWhileCharging, Is.True);
         }
-
-        // ---- 원거리 ----
 
         [Test]
         public void Ranged_Press_RequestsChargeAndSpendsStaminaUpFront()
@@ -300,7 +303,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Strategy.ChargeRatio, Is.EqualTo(0f), "발사 후에는 충전 비율 0");
         }
 
-        // [2026-11-04 추가] 조준선 지점이 있으면 카메라 방향이 아니라 발사 위치 → 조준 지점 방향으로 쏜다 (DEC-032)
         [Test]
         public void Ranged_ReleaseWithAimPoint_FiresFromOriginTowardAimPoint()
         {
@@ -313,18 +315,15 @@ namespace ProjectEXO.Tests.EditMode
             In0.AimDirection = Vector3.forward;
             Strategy.TickIdle(0f, in In0);
             FCombatInput In1 = Release();
-            In1.AimDirection = Vector3.forward; // 카메라 정면 (조준 지점과 다름)
+            In1.AimDirection = Vector3.forward;
             In1.bHasAimPoint = true;
             In1.AimPoint = AimPoint;
             Strategy.TickCharge(0.5f, in In1);
 
-            // 발사 마커가 없으면 발사 위치 = 루트 + 위로 LaunchHeight
             Vector3 Origin = RootObject.transform.position + Vector3.up * Config.LaunchHeight;
             Vector3 Expected = (AimPoint - Origin).normalized;
             Assert.That(Vector3.Angle(Host.LastVelocity, Expected), Is.LessThan(0.01f));
         }
-
-        // ---- [2026-11-04 추가] DEC-033 ----
 
         [Test]
         public void Ranged_AimSway_NoneUntilFullPlusDelay_ThenRampsToAmplitude()
@@ -355,7 +354,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Ranged.ChargeCue, Is.EqualTo(EFeedbackCue.BowDraw));
         }
 
-        // [2026-11-06 추가] DEC-042: 연타 후딜 캔슬 — 1·2타만 켜지고 마지막 타·강공격은 꺼진다. 지연은 무기 데이터 값.
         [Test]
         public void Melee_ChainCancel_OnlyNonFinalLightHits_UseDataDelay()
         {
@@ -384,7 +382,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Tap(Strategy, 0f).Action.bCanChainCancel, Is.False);
         }
 
-        // 컨트롤러는 캔슬 시점에 OnActionFinished를 부르고 같은 입력을 TickIdle로 넘긴다 — 후딜 도중이어도 다음 타로 이어져야 한다
         [Test]
         public void Melee_ChainCancel_FinishMidRecoveryThenTap_AdvancesCombo()
         {
@@ -399,7 +396,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Tap(Strategy, CancelTime).Action.ComboIndex, Is.EqualTo(2));
         }
 
-        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 기본값 = 후딜만 켜짐, 전 구간 꺼짐 (근거리·원거리 공통)
         [Test]
         public void ParryCancel_Defaults_RecoveryOn_DuringAttackOff()
         {
@@ -409,7 +405,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Melee.bCanParryCancelDuringAttack || Ranged.bCanParryCancelDuringAttack, Is.False);
         }
 
-        // [2026-11-06 추가] DEC-041: 무기 데이터 값이 전략으로 그대로 전달되는지
         [Test]
         public void ParryCancel_FlagsComeFromWeaponData()
         {
@@ -455,7 +450,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void Ranged_Policy_DisallowsLockOn_AllowsDodgeAttackAndMoveWhileCharging()
         {
-            // Combat_Player.md §3 (확인됨): 반격·회피공격은 원거리 장비 중에도 사용 가능. 반격은 컨트롤러가 무기와 무관하게 처리한다.
             IWeaponStrategy Strategy = new RangedWeaponStrategy(new FRangedWeaponConfig(), null);
             Assert.That(Strategy.Type, Is.EqualTo(EWeaponType.Ranged));
             Assert.That(Strategy.bAllowsLockOn, Is.False);
@@ -475,8 +469,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Strategy.TickIdle(0f, in In0).Kind, Is.EqualTo(EWeaponRequestKind.None));
             Assert.That(Host.LaunchCount, Is.EqualTo(0));
         }
-
-        // ---- 공통 ----
 
         private static FWeaponRequest Tap(MeleeWeaponStrategy Strategy, float Time)
         {

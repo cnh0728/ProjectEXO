@@ -161,6 +161,9 @@ namespace ProjectEXO.Gameplay
         public bool bIsDead => State == EPlayerActionState.Dead;
         public bool bIsAttacking => State == EPlayerActionState.LightAttack || State == EPlayerActionState.HeavyAttack
                                      || State == EPlayerActionState.DodgeAttack;
+        public EPlayerAnimAction CurrentActionAnim => CurrentAction.Anim;
+        public float ActionProgress => CurrentAction.TotalDuration > 0f
+            ? Mathf.Clamp01((LastTickTime - StateStartTime) / CurrentAction.TotalDuration) : 1f;
         public bool bHasParryEmpower => LastTickTime <= EmpowerUntil;
         public bool bIsAiming => Strategy != null && Strategy.bFacesAimWhileCharging
                                  && (State == EPlayerActionState.Charging || State == EPlayerActionState.RangedRelease);
@@ -408,6 +411,9 @@ namespace ProjectEXO.Gameplay
                     break;
                 case EWeaponRequestKind.BeginAction:
                     BeginAction(in Request.Action, Time);
+                    break;
+                case EWeaponRequestKind.EndCharge:
+                    ChangeState(EPlayerActionState.Idle, Time);
                     break;
             }
         }
@@ -680,7 +686,7 @@ namespace ProjectEXO.Gameplay
             bool bHasPending = Strategy != null && Strategy.bHasPendingInput;
             FMotorInput MotorInput = new FMotorInput
             {
-                Move = Input.Move,
+                Move = bCharging && Strategy != null ? Input.Move * Strategy.ChargeMoveSpeedScale : Input.Move,
                 bJump = Input.bJump && State == EPlayerActionState.Idle && !bHasPending && Stamina >= Config.JumpStaminaCost,
                 CameraYawDegrees = Input.CameraYawDegrees,
                 bLockMovement = bLock,

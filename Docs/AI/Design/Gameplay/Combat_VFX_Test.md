@@ -365,3 +365,27 @@
 - 2026-11-20: 남은 프리팹·재질·텍스처 58개 이름을 아트 이름 규칙에 맞춤 (`FX_Trail_Slash_01`·`FX_Hit_Slash_01`·`FX_Parry_01` 등, GUID 유지, §6-22)
 - 2026-11-20: `_Test` 폴더 해체 — 이펙트는 `Assets/Art/VFX/Combat/`, 셰이더는 `Assets/Art/Shaders/FX/`, `WeaponTrailEmitter`는 `Assets/Scripts/Gameplay/Feedback/`로(GUID 유지), 테스트 주입 도구·데이터 삭제 (§6-23)
 - 2026-11-20: 피를 히트에서 분리해 `FX_Blood_Slash_01`로 (§6-24)
+
+## 2026-11-21 변경 — 공격 동작 전체 트레일 (개발자 지시 "중간에 끊기는 느낌, 애니메이션 동안 전부, 끝나도 자기 소멸시간까지")
+- `WeaponTrailEmitter`: 켜짐 조건 = 판정 창 **또는** 상위 `PlayerCombatController.bIsAttacking`(약·강·회피공격 상태 전체). 콤보 사이에도 끊기지 않고 이어진다. 상위에 전투 컨트롤러가 없으면(적 무기 등) 판정 창만.
+- 켜질 때·방향 뒤집기 때의 `TrailRenderer.Clear()` 제거 — 사라지는 중인 이전 궤적을 지우지 않고 트레일 `time`(0.18/0.12초) 동안 자연 소멸.
+- 위험: 콤보 중 방향 뒤집기(Y 180°)와 직전 궤적이 이어지는 부분이 꺾여 보일 수 있다, 0.18초 안에 다시 켜지면 이전 끝점과 직선으로 이어질 수 있다 — 눈으로 확인 필요. 원격 피어는 여전히 안 보임(소유자 상태).
+- 검증: 컴파일 Error 0, EditMode 618/618 PASS. Play NOT RUN.
+
+## 2026-11-21 변경 — 일반 적중 이펙트 축소 (개발자 지시 "칼 휘두르는데 광휘가 나와 이상, 은은하게 반짝여도 됨")
+- 새 프리팹 변형 `Assets/Art/VFX/Combat/FX_Hit_Slash_Light_01.prefab` (원본 `FX_Hit_Slash_01` 변형, 원본은 그대로): 모든 파티클의 Lights 모듈 끔(점광원 `FX_HitLight_01` 안 나옴), `VolumeGlow`·`FlareHit007`·`Fountain001` 끔, `FX_Hit_Slash_01`·`FlareHit005`·`FlareHit006`·`Fountain_Light` 시작 크기 ×0.35, 불꽃(`sparks001`·`sparks_hero`) 유지.
+- `DA_PlayerFeedbackCues` AttackHit(4) → 변형, HeavyHit(14)은 원본 유지.
+- 검증: 참조 로드 확인(AttackHit=FX_Hit_Slash_Light_01), 콘솔 Error 0, EditMode 618/618 PASS. 화면 확인 NOT RUN.
+
+## 2026-11-22 변경 — 검기 빌보드 정렬 (개발자 지시 "2연격에서 각도 때문에 잘 안 보임, 빌보드로")
+- `FX_Trail_Slash_01`의 TrailRenderer 2개(본체·Edge) `alignment` TransformZ(1) → View(0). 리본이 칼날 면 대신 카메라를 향한다. 폭 0.66·위치·코드 변경 없음. 무기 프리팹 쪽 덮어쓰기 없음 → `PF_Weapon_DualBlade`·`_OffHand`에 그대로 적용.
+- 영향: `WeaponTrailEmitter`의 방향 뒤집기(Y 180°)는 View 정렬에선 효과 없음(남겨 둠, 해 없음). 리본 폭 방향은 화면상 이동 방향의 수직.
+- 위험: 칼끝 밝은 테두리(마스크 V=1)가 휘두르는 방향에 따라 화면 위/아래로 바뀌어 좌우 교대 콤보에서 손잡이 쪽에 보일 수 있다 — 눈으로 확인 필요, 문제면 방향별 V 뒤집기 코드를 별도 상의.
+- 검증: 콘솔 Error 0, EditMode 635/635 PASS. Play·화면 확인 NOT RUN.
+
+## 2026-11-22 변경 — 동작별 트레일 구간 (개발자 지시 "3번째 콤보 시작·끝에 손 주위에서 원 그리며 도는 것 없애줘")
+- 원인: 트레일이 공격 상태 전체에서 켜져 3타 클립의 칼 돌리기(준비·마무리)까지 그림. 판정 창 시간은 1~3타 공통값이라 타별로 자를 수 없음.
+- `FActionAnimation.TrailStart`·`TrailEnd`(0~1, 동작 시간 비율 = `ActionSpeed`로 맞춘 클립 위치) 추가. `WeaponTrailEmitter`는 상위 `PlayerCombatController`가 있으면 `bIsAttacking && 구간 안`일 때만 켠다(세트·항목이 없으면 전체). 전투 컨트롤러가 없으면 기존처럼 판정 창만.
+- `PlayerCombatController.CurrentActionAnim`·`ActionProgress`(읽기 전용) 추가.
+- 값: `DA_AnimSet_DualBlade` Attack3 = 0.15~0.5, 나머지·`DA_AnimSet_Bow`는 0~1. 3타 클립(`A_Hero_DualBlade_Combo_01_3`, 1.7초) 오른손 샘플링: 0~0.10 손목 회전(시작 돌리기), 0.20~0.33 준비, 0.33~0.40 본 휘두름, 0.72~0.95 손목 회전(마무리 돌리기). 판정 창(진행 0.16~0.37)을 포함.
+- 검증: `AnimationSetDataTests.AnimationSets_EachEntry_ClipMatchesControllerState`에 구간 범위 검사 추가, 콘솔 Error 0, EditMode 635/635 PASS. Play·화면 확인 NOT RUN.

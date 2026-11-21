@@ -19,51 +19,71 @@ MonoBehaviour:
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 2
     Clip: {fileID: -623603649343465320, guid: 8c4fd9ad6117673499d7d082a3983473, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 3
     Clip: {fileID: -623603649343465320, guid: de2dd6df9c8c3ef4ba23029960c0ffe0, type: 3}
     bUseRootMotion: 1
     RootMotionScale: 1
     bStopAtTarget: 1
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 4
     Clip: {fileID: -623603649343465320, guid: 085118331330d79478273f6ecc504427, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 5
     Clip: {fileID: -623603649343465320, guid: 90b2da526af9dad43b4e44632b284259, type: 3}
     bUseRootMotion: 1
     RootMotionScale: 0.92
     bStopAtTarget: 1
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 6
     Clip: {fileID: -623603649343465320, guid: 9d75154f629bc93439ee3306d7ce0353, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 7
     Clip: {fileID: -623603649343465320, guid: e104984746f903448a1b89836c669d4f, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 8
     Clip: {fileID: -623603649343465320, guid: 958476ddbce80af4abdbb26e83ee88b6, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 9
     Clip: {fileID: -623603649343465320, guid: dff824066952d014fb6e134b7d6bee21, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   - Action: 10
     Clip: {fileID: 8993902097722301239, guid: 1ae8fe0eac1028e458fe4d3b3ff4fe84, type: 3}
     bUseRootMotion: 0
     RootMotionScale: 1
     bStopAtTarget: 0
+    TrailStart: 0
+    TrailEnd: 1
   ChargeAnimation:
     Clip: {fileID: -623603649343465320, guid: d7e9deda9d33c9348b6e7200f464c01d, type: 3}
     StartNormalizedTime: 0

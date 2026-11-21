@@ -108,7 +108,7 @@ MonoBehaviour:
       LowPassQ: 0
       HighPassMin: 0
       HighPassMax: 0
-    VfxPrefab: {fileID: 5086910753976163595, guid: 820c950baf99d474aa1e66d14156d175, type: 3}
+    VfxPrefab: {fileID: 754396294043472465, guid: 53d54953f9f8358478ee887f4c89be10, type: 3}
     VfxLifetime: 0.7
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
@@ -428,8 +428,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 0f2dc81655764cb4aed53dc17377498e, type: 3}
     DamageTiers: []
     Volume: 0.8
-    PitchMin: 0.98
-    PitchMax: 1.02
+    PitchMin: 0.85
+    PitchMax: 0.88
     Filter:
       LowPassMin: 0
       LowPassMax: 0
