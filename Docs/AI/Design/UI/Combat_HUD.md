@@ -178,3 +178,22 @@ CombatHud (MonoBehaviour, 씬 오브젝트 "CombatHud")
 - 원인: `EnsureBuilt`가 `RootCanvas != null`만으로 "이미 만들어졌다"고 판단했다. 에디터의 도메인 리로드는 private 필드라도 UnityEngine.Object 참조(`RootCanvas`)는 복원하지만, 일반 C# 객체(`EnemyLayer`·`PartnerNameplate`·`Crosshair`)는 비운다. 주석의 전제("비직렬화 참조가 비면 다시 만든다")와 실제 조건이 달랐다.
 - 수정: `CombatHud.EnsureBuilt`가 네 참조를 모두 검사해 하나라도 비면 자식을 지우고 다시 만든다. 빌드·정상 Play 시작에는 영향 없음. `Inventory_Shared.md` §20.3의 "Play 종료 시 예외"도 같은 경로로 추정되나 종료 시점 재현은 하지 않았다(NOT RUN).
 - 검증: 컴파일 Error 0, EditMode 255/255 PASS(HUD 전용 테스트 없음). Play 중 재컴파일 재현은 NOT RUN.
+
+## 2026-11-21 추가 — 락온 표시 (개발자 요청 "세키로·엘든링처럼 락온 대상 표시")
+- `Networking/Hud/LockOnMarker.cs`(새 파일): 로컬 플레이어의 `PlayerCombatController.LockOn.Current`(`LockOnTarget`)의 `AimPosition`(가슴 높이)을 화면에 투영해 흰 점 + 얇은 원을 띄운다. 대상이 바뀌면 원이 `LockOnPopScale`(1.4)배 → 1배로 `LockOnPopSeconds`(0.12초) 동안 줄어든다(ease-out).
+- 숨김: 락온 없음, 대상 비활성, 카메라 뒤, HUD 오프라인·컷씬(WorldMarkers Canvas가 꺼짐 + `SetOnline(false)`에서 명시적으로 숨김).
+- 위치: `WorldMarkers` 하위 Canvas(매 프레임 움직이는 표시 전용, UI_Batching.md). 원 텍스처는 활 조준점과 같은 것(`AimCrosshair.GetRingSprite`), 점은 새 원판 텍스처(`AimCrosshair.GetDiscSprite`, 코드 생성 1회).
+- 값: `CombatHud` 인스펙터 "락온 표시" — 점 크기 6, 원 지름 22, 색, 팝 배율·시간. 원 두께 비율은 조준점 원과 공유한다(텍스처 1장).
+- 네트워크 없음(로컬 화면 전용). 세키로식 위급 공격 빨간 표시·그로기 표시는 범위 밖.
+- 건드린 파일 주석 제거(DEC-077): `CombatHud.cs`, `AimCrosshair.cs`.
+- 검증: 컴파일 Error 0, EditMode 621/621 PASS. Play(화면 위치·크기·팝) NOT RUN.
+
+## 2026-11-22 추가 — 연계 표식 표시 (DEC-083)
+- 목적: 개발자 지시 "표식 UI — 보스 체력은 화면 하단 고정이라 적당한 위치에, 체력바랑 연계해서 만들지 마". 이전에는 표식이 디버그 HUD(`CombatDebugHud`)에만 보였다.
+- 화면: 하단 가운데 고정 `CoopMarkIndicator` (`CombatHud.MarkBottomOffset` 170px 위 — 그 아래는 보스 게이지 자리로 비워 둠). 원형 남은 시간(표식 유지 6초 → 줄어듦), 가운데 마름모, 아래 글자. 색: 내 표식 벚꽃색 / 동료 표식 하늘색. 소유자나 대상이 바뀌면 1.35배에서 줄어드는 팝.
+- 대상: 락온 대상이 표식을 가지면 그 적, 아니면 `MarkMaxDistance`(30m) 안 표식이 붙은 적 중 가장 가까운 적. 표식이 없으면 숨김.
+- 데이터: `NetworkEnemy.MarkOwner`(기존) + `MarkExpireServerTime`(신규, 서버 시각) — 남은 시간 = 만료 시각 − `NetworkManager.ServerTime`. 소유자가 같은 갱신(`MarkRefreshed`)도 만료 시각이 바뀌어 원이 다시 찬다.
+- 위치·크기·색·글자는 전부 `CombatHud` 인스펙터 값 (`[Header("연계 표식 (화면 하단 고정)")]`). 정식 아트가 오면 마름모·원 스프라이트만 바꾼다.
+- 범위 밖: 내 표식 쿨타임(8초) 표시 — 호스트만 가진 값이라 동기화가 더 필요하다. 연계 성공 순간 연출.
+- 변경 파일: `Networking/Hud/CoopMarkIndicator.cs`(신규), `Networking/Hud/CombatHud.cs`, `Networking/NetworkEnemy.cs`.
+- 검증: 컴파일 Error 0, EditMode 632/632 PASS. Play(위치·남은 시간·색·2인 소유자 구분) NOT RUN.

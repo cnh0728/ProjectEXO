@@ -2522,6 +2522,25 @@ MonoBehaviour:
   CrosshairRingThickness: 2
   CrosshairRingColor: {r: 1, g: 1, b: 1, a: 0.75}
   CrosshairChargeColor: {r: 1, g: 1, b: 1, a: 0.3}
+  LockOnDotSize: 6
+  LockOnDotColor: {r: 1, g: 1, b: 1, a: 0.95}
+  LockOnRingDiameter: 22
+  LockOnRingColor: {r: 1, g: 1, b: 1, a: 0.6}
+  LockOnPopScale: 1.4
+  LockOnPopSeconds: 0.12
+  MarkBottomOffset: 170
+  MarkDiameter: 56
+  MarkIconSize: 18
+  MarkFontSize: 14
+  MarkFont: {fileID: 11400000, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}
+  MarkMaxDistance: 30
+  MarkTrackColor: {r: 1, g: 1, b: 1, a: 0.18}
+  MarkMineColor: {r: 1, g: 0.72, b: 0.8, a: 1}
+  MarkPartnerColor: {r: 0.55, g: 0.86, b: 0.95, a: 1}
+  MarkMineText: "\uB0B4 \uD45C\uC2DD"
+  MarkPartnerText: "\uB3D9\uB8CC \uD45C\uC2DD"
+  MarkPopScale: 1.35
+  MarkPopSeconds: 0.15
   LetterboxSortingOrder: 100
 --- !u!4 &1820972341
 Transform:
