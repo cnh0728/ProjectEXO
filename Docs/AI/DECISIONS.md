@@ -40,6 +40,8 @@
 - [DEC-061](Decisions/CombatRules/DEC-061.md) 2026-11-13 백어택: 등 뒤 강공격 피해 배수
 - [DEC-067](Decisions/CombatRules/DEC-067.md) 2026-11-16 태세: 보스별 감소 표·단독 적중 축적 끄기
 - [DEC-068](Decisions/CombatRules/DEC-068.md) 2026-11-16 일반공격 표식 조건 = 1·2·3타 모두 적중
+- [DEC-083](Decisions/CombatRules/DEC-083.md) 2026-11-22 강공격 = 백어택, 원거리 = 약점 부위 표식 조건 + 화면 하단 표식 UI
+- [DEC-085](Decisions/CombatRules/DEC-085.md) 2026-11-22 약점: 30초 주기 중 10초만, 활을 들었을 때만, 적중 피해 ×1.5
 - 관련: [DEC-007](Decisions/Progression/DEC-007.md) 표식 쿨타임 개인 적용 외 (전투·저장·진행), [DEC-050](Decisions/Saju/DEC-050.md) 사주 스탯 기여 규칙·DA_SajuStat, [DEC-060](Decisions/ParryGuard/DEC-060.md) 가드 추가·패링 강화 공격 (자동 반격 제거), [DEC-064](Decisions/EnemyMob01/DEC-064.md) 금군: 기획 대비 변경·MobRules, [DEC-066](Decisions/EnemyMiniBoss01/DEC-066.md) 보스 규칙 코어 BossRules·단계 진행
 
 ### 패링·가드·회피 — `Decisions/ParryGuard/`
@@ -116,7 +118,8 @@
 - [DEC-075](Decisions/EnemyMiniBoss01/DEC-075.md) 2026-11-18 진입 컷씬 기획 맞춤 (꺾임 → 가면 → 붉은 달빛)
 - [DEC-076](Decisions/EnemyMiniBoss01/DEC-076.md) 2026-11-20 본 체인 흔들림 SpringChain
 - [DEC-078](Decisions/EnemyMiniBoss01/DEC-078.md) 2026-11-18 적 연출 큐 구조 + 미니보스 1 임시 연출
-- 관련: [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
+- [DEC-084](Decisions/EnemyMiniBoss01/DEC-084.md) 2026-11-22 근거리 가드 브레이크·처치 체크포인트 그대로·타겟 전환 2회
+- 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
 
