@@ -41,6 +41,36 @@ MonoBehaviour:
     UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
+    WeakPoint:
+      Bones:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 54
+      HitRadius: 0.3
+      HostTolerance: 0.25
+      GlowRadius: 0.3
+      CycleSeconds: 30
+      ActiveSeconds: 10
+      DamageMultiplier: 1.5
     Attacks:
     - Name: Slash
       AnimatorTrigger: Attack0

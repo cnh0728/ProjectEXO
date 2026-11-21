@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 5543319452069348885}
   - component: {fileID: 7475556904015456735}
   - component: {fileID: 1261853271540852056}
+  - component: {fileID: 9206581155304036377}
   m_Layer: 0
   m_Name: PF_Enemy
   m_TagString: Untagged
@@ -259,6 +260,8 @@ MonoBehaviour:
   Playback: {fileID: 614282792461086611}
   AnimatorDriver: {fileID: 2051266901468816815}
   Gravity: -25
+  PatrolPointB: {fileID: 0}
+  Arena: {fileID: 0}
 --- !u!114 &5543319452069348885
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,6 +311,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyUnparryableWarning
   Playback: {fileID: 614282792461086611}
   Brain: {fileID: 5707519597107116623}
+--- !u!114 &9206581155304036377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3625312950973831448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e286c7b34a328b4aabaab699ab0218e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyWeakPoint
+  BodyAnimator: {fileID: 4958732284726281429}
+  GlowTargets:
+  - {fileID: 810832494378001624}
+  GlowMaterial: {fileID: 2100000, guid: e51461bdae316d9439b5af26108cead9, type: 2}
 --- !u!1 &6019858971949961928
 GameObject:
   m_ObjectHideFlags: 0
@@ -378,6 +397,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.Hurtbox
   Team: 1
   OwnerRoot: {fileID: 5220664560760075330}
+  bProjectileOnly: 0
 --- !u!1001 &1565670560948533572
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -470,6 +490,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 8169680740109681428}
   m_SourcePrefab: {fileID: 100100000, guid: 2dd05a0570d418c44a7b8c4022849ae4, type: 3}
+--- !u!137 &810832494378001624 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2232315161889283484, guid: 2dd05a0570d418c44a7b8c4022849ae4, type: 3}
+  m_PrefabInstance: {fileID: 1565670560948533572}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1310785437218037423 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd05a0570d418c44a7b8c4022849ae4, type: 3}

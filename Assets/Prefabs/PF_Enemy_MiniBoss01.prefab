@@ -1466,6 +1466,22 @@ PrefabInstance:
       propertyPath: BladeDirectionReference
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 9206581155304036377, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: BodyAnimator
+      value: 
+      objectReference: {fileID: 4301329951669150416}
+    - target: {fileID: 9206581155304036377, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: GlowTargets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9206581155304036377, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: 'GlowTargets.Array.data[0]'
+      value: 
+      objectReference: {fileID: 4810527973837306029}
+    - target: {fileID: 9206581155304036377, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: 'GlowTargets.Array.data[1]'
+      value: 
+      objectReference: {fileID: 999882987162442606}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 1836070917710709781, guid: d45b5082854612d429b7865d93f933a6, type: 3}
@@ -1757,9 +1773,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -2269865750516809407, guid: e0fa80b806a89dd449190cc8d7c882dd, type: 3}
   m_PrefabInstance: {fileID: 7700013403162304321}
   m_PrefabAsset: {fileID: 0}
+--- !u!137 &999882987162442606 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1784624866214132689, guid: e0fa80b806a89dd449190cc8d7c882dd, type: 3}
+  m_PrefabInstance: {fileID: 7700013403162304321}
+  m_PrefabAsset: {fileID: 0}
 --- !u!95 &4301329951669150416 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: e0fa80b806a89dd449190cc8d7c882dd, type: 3}
+  m_PrefabInstance: {fileID: 7700013403162304321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &4810527973837306029 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6333858980605286420, guid: e0fa80b806a89dd449190cc8d7c882dd, type: 3}
   m_PrefabInstance: {fileID: 7700013403162304321}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &4878151171719561401 stripped
