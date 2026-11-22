@@ -958,6 +958,52 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1f, Trace.FindProperty("ForwardBias").floatValue, "판정 방향은 항상 보스 정면이어야 한다.");
         }
 
+        [Test]
+        public void MiniBoss01Data_LungeTraceLength_ReachesStopDistanceNearBodyFront()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            float BladeRadius = new SerializedObject(Prefab.GetComponentInChildren<ProjectEXO.Gameplay.WeaponTrace>(true)).FindProperty("BladeRadius").floatValue;
+            float BodyFront = Prefab.GetComponentInChildren<ProjectEXO.Gameplay.Hurtbox>(true).GetComponent<UnityEngine.CapsuleCollider>().radius;
+            UnityEngine.GameObject Player = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Player.prefab");
+            float PlayerRadius = Player.GetComponentInChildren<ProjectEXO.Gameplay.Hurtbox>(true).GetComponent<UnityEngine.CapsuleCollider>().radius;
+            FEnemyCombatConfig C = MiniBoss01Config();
+
+            FEnemyAttackDefinition Charge = System.Array.Find(C.Attacks, A => A.Name == "MB1_P03");
+            Assert.IsNotNull(Charge, "MB1_P03");
+            Assert.Greater(Charge.TraceLength, 0f, "돌진 P03은 몸으로 부딪는 동작이라 판정 길이를 따로 줄여야 한다 — 프리팹 길이(근접 사거리)를 쓰면 몸보다 약 1.4m 앞에서 맞는다.");
+
+            foreach (FEnemyAttackDefinition A in C.Attacks)
+            {
+                Assert.GreaterOrEqual(A.TraceLength, 0f, A.Name);
+                if (A.TraceLength <= 0f || A.LungeDistance <= 0f)
+                {
+                    continue;
+                }
+
+                float Reach = A.TraceLength + BladeRadius;
+                Assert.GreaterOrEqual(Reach + PlayerRadius, C.StopDistance + 0.1f, A.Name + ": 돌진은 멈추는 거리(" + C.StopDistance + "m)에서 멈추므로 판정이 거기까지 닿아야 가만히 선 플레이어도 맞는다.");
+                Assert.LessOrEqual(Reach - BodyFront, 1.0f, A.Name + ": 판정 끝이 몸 앞면보다 1m 넘게 나가면 허공에서 맞아 보인다.");
+            }
+        }
+
+        [Test]
+        public void EnemyData_TraceLength_OnlyMiniBoss01OverridesPrefabLength()
+        {
+            foreach (string Guid in AssetDatabase.FindAssets("t:EnemyCombatData"))
+            {
+                EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>(AssetDatabase.GUIDToAssetPath(Guid));
+                if (Data == null || Data.name == "DA_Enemy_MiniBoss01")
+                {
+                    continue;
+                }
+
+                foreach (FEnemyAttackDefinition A in Data.Config.Attacks)
+                {
+                    Assert.AreEqual(0f, A.TraceLength, Data.name + "/" + A.Name + ": 공용 적 데이터는 프리팹 판정 길이를 그대로 쓴다 (금군·훈련 보스 동작 유지).");
+                }
+            }
+        }
+
         private static float AuthoredModelHeight(UnityEngine.Animator Model)
         {
             UnityEngine.GameObject Source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(Model.gameObject);
@@ -1130,6 +1176,108 @@ namespace ProjectEXO.Tests.EditMode
             finally
             {
                 UnityEngine.Object.DestroyImmediate(Instance);
+            }
+        }
+
+        [Test]
+        public void MiniBoss01Controller_ChaseClipFootSpeed_MatchesMoveSpeed()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator PrefabAnimator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
+            UnityEditor.Animations.AnimatorController Controller = PrefabAnimator.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            UnityEditor.Animations.BlendTree Tree = Controller.layers[0].stateMachine.defaultState.motion as UnityEditor.Animations.BlendTree;
+            Assert.IsNotNull(Tree, "기본 상태는 이동 블렌드 트리여야 한다.");
+            UnityEditor.Animations.ChildMotion Chase = Tree.children[Tree.children.Length - 1];
+            Assert.AreEqual(1f, Chase.threshold, 1e-4f, "추적 칸은 블렌드 위치 1(= MoveSpeed)이어야 한다.");
+            UnityEngine.AnimationClip Clip = Chase.motion as UnityEngine.AnimationClip;
+            Assert.IsNotNull(Clip, "추적 칸이 비어 있습니다.");
+
+            UnityEngine.GameObject Model = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(AssetDatabase.GetAssetPath(PrefabAnimator.avatar));
+            Assert.IsNotNull(Model, "보스 아바타의 모델 파일을 찾지 못했습니다.");
+            UnityEngine.GameObject Instance = UnityEngine.Object.Instantiate(Model);
+            Instance.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
+            try
+            {
+                Clip.SampleAnimation(Instance, 0f);
+                UnityEngine.Vector3 Start = Instance.transform.position;
+                Clip.SampleAnimation(Instance, Clip.length);
+                UnityEngine.Vector3 Delta = Instance.transform.position - Start;
+
+                FEnemyCombatConfig C = MiniBoss01Config();
+                float ModelScale = PrefabAnimator.transform.lossyScale.z;
+                float FootSpeed = Delta.z * ModelScale / Clip.length * Chase.timeScale;
+                Assert.AreEqual(C.MoveSpeed, FootSpeed, C.MoveSpeed * 0.05f,
+                    Clip.name + ": 추적 클립의 발 속도(전진 " + Delta.z.ToString("F2") + "m ÷ " + Clip.length.ToString("F2") + "초 × 재생 속도 " + Chase.timeScale + ")가 MoveSpeed와 5% 넘게 다릅니다.");
+                Assert.Less(UnityEngine.Mathf.Abs(Delta.x), Delta.z * 0.05f, Clip.name + ": 추적 클립이 옆으로 이동합니다 — 보스는 정면으로 달린다.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(Instance);
+            }
+        }
+
+        [Test]
+        public void MiniBoss01Controller_LocomotionClips_HeadJitterBelowLimit()
+        {
+            const float FrameSeconds = 1f / 60f;
+            const int WarmupFrames = 30, SampleFrames = 240, Window = 3;
+            const float MaxHeadJitterDegrees = 8f;
+
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator PrefabAnimator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
+            UnityEditor.Animations.AnimatorController Controller = PrefabAnimator.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            UnityEditor.Animations.BlendTree Tree = Controller.layers[0].stateMachine.defaultState.motion as UnityEditor.Animations.BlendTree;
+            Assert.IsNotNull(Tree, "기본 상태는 이동 블렌드 트리여야 한다.");
+
+            foreach (UnityEditor.Animations.ChildMotion Child in Tree.children)
+            {
+                UnityEngine.AnimationClip Clip = Child.motion as UnityEngine.AnimationClip;
+                Assert.IsNotNull(Clip, "이동 블렌드 트리에 빈 칸이 있습니다.");
+
+                UnityEngine.GameObject Instance = UnityEngine.Object.Instantiate(PrefabAnimator.gameObject);
+                Instance.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
+                UnityEngine.Playables.PlayableGraph Graph = UnityEngine.Playables.PlayableGraph.Create();
+                try
+                {
+                    UnityEngine.Animator Animator = Instance.GetComponent<UnityEngine.Animator>();
+                    Animator.runtimeAnimatorController = null;
+                    Animator.applyRootMotion = false;
+                    Graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                    UnityEngine.Animations.AnimationPlayableOutput Output = UnityEngine.Animations.AnimationPlayableOutput.Create(Graph, "Locomotion", Animator);
+                    UnityEngine.Animations.AnimationClipPlayable Playable = UnityEngine.Animations.AnimationClipPlayable.Create(Graph, Clip);
+                    UnityEngine.Playables.PlayableExtensions.SetSpeed(Playable, (double)Child.timeScale);
+                    UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(Output, Playable);
+                    Graph.Play();
+
+                    UnityEngine.Transform Head = Animator.GetBoneTransform(UnityEngine.HumanBodyBones.Head);
+                    Assert.IsNotNull(Head, "보스 아바타에 Head 뼈가 없습니다.");
+                    for (int I = 0; I < WarmupFrames; I++) Graph.Evaluate(FrameSeconds);
+                    UnityEngine.Quaternion[] Rotations = new UnityEngine.Quaternion[SampleFrames];
+                    for (int I = 0; I < SampleFrames; I++)
+                    {
+                        Graph.Evaluate(FrameSeconds);
+                        Rotations[I] = UnityEngine.Quaternion.Inverse(Instance.transform.rotation) * Head.rotation;
+                    }
+
+                    double SquareSum = 0;
+                    int Count = 0;
+                    for (int I = Window; I < SampleFrames - Window; I++)
+                    {
+                        UnityEngine.Quaternion Smooth = UnityEngine.Quaternion.Slerp(Rotations[I - Window], Rotations[I + Window], 0.5f);
+                        float Angle = UnityEngine.Quaternion.Angle(Smooth, Rotations[I]);
+                        SquareSum += Angle * Angle;
+                        Count++;
+                    }
+
+                    float Jitter = (float)System.Math.Sqrt(SquareSum / Count);
+                    Assert.LessOrEqual(Jitter, MaxHeadJitterDegrees,
+                        Clip.name + " ×" + Child.timeScale + ": 머리 떨림(0.1초 평균 대비 RMS) " + Jitter.ToString("F1") + "°가 상한 " + MaxHeadJitterDegrees + "°를 넘습니다 — 전투 중 상체가 진동해 보인다.");
+                }
+                finally
+                {
+                    Graph.Destroy();
+                    UnityEngine.Object.DestroyImmediate(Instance);
+                }
             }
         }
 

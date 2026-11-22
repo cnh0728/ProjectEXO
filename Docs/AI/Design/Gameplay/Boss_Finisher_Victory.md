@@ -103,7 +103,7 @@ read_when:
 | `Assets/VFX/Screen/M_UI_InkSpread.mat` | [새로] 위 셰이더. 실행 중에는 뷰가 인스턴스 1개를 만들어 파라미터만 바꾼다 |
 | `Assets/Data/Feedback/VP_VictoryBanner.asset` | 비네트·색 보정 프로필 (그대로) |
 | `DA_EnemyFeedback_MiniBoss01` | 사망 입자 줄의 큐 Death(10) → FinisherImpact(14) |
-| (쓰이지 않음) `T_FX_VictoryBand.png`·`T_FX_SoftDot.png`·`M_FX_VictoryEmber.mat` | 이전 배너의 띠·불씨. 개편으로 참조가 없어졌지만 삭제하지 않았다(삭제는 승인 필요) |
+| (삭제됨) `T_FX_VictoryBand.png`·`T_FX_SoftDot.png`·`M_FX_VictoryEmber.mat` | 이전 배너의 띠·불씨. 개편으로 참조가 없어져 개발자 지시("안쓰는 에셋 3개지워줘")로 .meta와 함께 Windows 휴지통으로 옮겼다(2026-11-22, 체크인된 적 없음 — cs:82에서 제외) |
 
 - 폰트: 덕온공주체 TTF는 원본 그대로이고, DEC-091에서 만든 TMP Dynamic SDF `KR_Deogon SDF`(실행 중 원본 TTF에서 필요한 글자만 그림, 빌드 때 동적 데이터 비움)를 다시 썼다. 새 폰트 변환은 없다(개발자 결정 "권장안대로", 라이선스 판단은 개발자). [2026-11-22 21:44 복구] 이 에셋은 만든 뒤 머티리얼·아틀라스 하위 에셋과 최종 설정이 한 번도 파일로 저장되지 않았다 — 프로젝트의 `DynamicFontSaveGuard`(`Assets/Editor/DynamicFontSaveGuard.cs`, 11-04)가 `Assets/Art/UI/Fonts/` 안 Dynamic 폰트의 자동 저장을 막기 때문. Unity가 메모리 부족으로 꺼진 뒤 두 프리팹의 머티리얼 참조가 끊겨 `MissingReferenceException`이 났고, 같은 GUID로 다시 만들어 가드의 1회 통과로 저장, 두 프리팹(`PF_UI_VictoryBanner`·`PF_UI_BossHealthBar`) 라벨 머티리얼을 새 하위 에셋으로 다시 연결했다(개발자 승인 "1~3번 진행"). 이후 이 폰트를 다시 만들거나 설정을 바꾸면 메뉴 `ProjectEXO/UI/Save Dynamic Font Assets (Deliberate)`로 저장해야 한다. `VictoryBannerTests.DeogonFont_*`가 파일 저장·프리팹 참조를 검사한다.
 - 글로우: 폰트 셰이더가 모바일 SDF라 Underlay로 그린다(재생 때 라벨 인스턴스 머티리얼에 한 번 설정).

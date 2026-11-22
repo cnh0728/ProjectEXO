@@ -85,13 +85,30 @@ MonoBehaviour:
     bLookAtCamera: 0
     bSnap: 1
     SnapBone: 15
-    SnapEuler: {x: 0, y: 0, z: -80}
+    SnapEuler: {x: 0, y: 0, z: -115}
     bFlicker: 1
     bLightKey: 1
     MoonScale: 0.48
     CoolBlend: 1
     RevealBlend: 0
     LightBlendSeconds: 0.15
+  - Note: "\uBCF4\uC815 \u2014 \uC67C \uC190\uBAA9\uC744 \uBC18\uB300\uB85C \uAEBE\uC5B4
+      \uC9C0\uADF8\uC7AC\uADF8 (\uD314\uAFC8\uCE58\uC640 \uAC19\uC740 \uC21C\uAC04)"
+    StepIndex: 1
+    Delay: 3
+    Cue: 0
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 1
+    SnapBone: 17
+    SnapEuler: {x: 0, y: 0, z: 75}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
   - Note: "\uAEBE\uC784 \u2014 \uD5C8\uB9AC (\uC815\uBA74\uC744 \uBCF8 \uCC44 \uC0C1\uCCB4\uAC00
       \uC606\uC73C\uB85C \uD06C\uAC8C \uAEBE\uC784, \uAC1C\uBC1C\uC790 \uB808\uD37C\uB7F0\uC2A4)"
     StepIndex: 1

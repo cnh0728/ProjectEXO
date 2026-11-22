@@ -124,6 +124,8 @@
 - [DEC-088](Decisions/EnemyMiniBoss01/DEC-088.md) 2026-11-22 한삼 = 숨긴 계산용 천(Unity Cloth) + 뼈 따라가기 + 원본 메시
 - [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 2026-11-22 막타 컷씬(피니셔 동작)·사망 클립 Death02·승리 배너·사망 연출 개편(먹 번짐·자막)
 - [DEC-090](Decisions/EnemyMiniBoss01/DEC-090.md) 2026-11-22 댕기머리 끝 강성 배율 → 뿌리도 풀기·뿌리 충돌 제외·속도 상한
+- [DEC-092](Decisions/EnemyMiniBoss01/DEC-092.md) 2026-11-22 전투 중 경련 — 이동 클립 교체 + BossTwitch
+- [DEC-093](Decisions/EnemyMiniBoss01/DEC-093.md) 2026-11-23 타격 피 — 평소는 적게, 합동 성공 때 1배
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
