@@ -14,14 +14,6 @@ using UnityEngine.TestTools;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-11 추가] UI 배칭 전·후 비교 (DEC-039): 인벤토리 Sprite Atlas·HUD 하위 Canvas 분리 작업의 측정 도구.
-    /// 측정 대상 Canvas를 Screen Space - Camera로 바꿔 1920×1080 RenderTexture에 직접 렌더하고,
-    /// 에디터 Profiler의 UI 모듈 데이터(Canvas별 배치 수·배치가 끊긴 이유)를 읽는다. Frame Debugger·Game View 통계는 편집 모드에서 이 Canvas만 따로 잡지 못해 쓰지 않는다.
-    /// 배치 수 = 이 Canvas(하위 Canvas 포함)가 내는 UI 드로우 배치 수. 카메라 클리어·월드 렌더는 포함하지 않는다.
-    /// HUD는 적 HP 바·이름표를 매 프레임 움직이며 메인 스레드 "Canvas.BuildBatch" 시간 평균도 잰다 (편집 모드·다른 Canvas 포함 값이라 같은 조건 상대 비교용).
-    /// 결과는 Debug.Log로 남기고 실패 조건은 측정 불가(Inconclusive)뿐이다. 비주얼 비교용 PNG는 Temp/UiBatching/에 저장한다.
-    /// </summary>
     [Category("Benchmark")]
     public sealed class UiBatchingBenchmarkTests
     {
@@ -54,9 +46,6 @@ namespace ProjectEXO.Tests.EditMode
             public string Detail;
         }
 
-        // ---------- 인벤토리 ----------
-
-        /// <summary>예시 내용: 물약 1행(3/5), 장비 카드 2장(쌍검 장착·선택, 활 자물쇠), 획득 칸 10칸(앞 2칸 아이템). 인벤토리를 연 상태.</summary>
         [UnityTest]
         public IEnumerator InventoryCanvas_OpenWithSampleItems_ReportsBatchCount()
         {
@@ -101,7 +90,6 @@ namespace ProjectEXO.Tests.EditMode
             InventoryUiStrings Strings = (InventoryUiStrings)GetPrivateField(View, "Strings");
 
             FindDeep(Root, "InventoryPanel").gameObject.SetActive(true);
-            // 열림 애니메이션이 끝난 상태: 패널·먹·내용 알파 1
             foreach (string Name in new[] { "InventoryPanel", "BackgroundDimmer", "InventoryRoot" })
             {
                 CanvasGroup Group = FindDeep(Root, Name).GetComponent<CanvasGroup>();
@@ -134,9 +122,6 @@ namespace ProjectEXO.Tests.EditMode
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Root);
         }
 
-        // ---------- 전투 HUD ----------
-
-        /// <summary>HUD를 코드로 만든 뒤(CombatHud.Build) 적 HP 바 4개·동료 이름표를 켜고, 매 프레임 위치를 옮기며 잰다.</summary>
         [UnityTest]
         public IEnumerator CombatHud_WithMovingEnemyBarsAndNameplate_ReportsBatchCountAndBuildTime()
         {
@@ -197,16 +182,10 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // ---------- [2026-11-11 추가] 명식 입력·결과 창 (LV_MainMenu의 SajuPanel, DEC-059) ----------
-
         private const string MenuScenePath = "Assets/Scenes/LV_MainMenu.unity";
         private const string SajuPanelName = "SajuPanel";
         private const string SajuProbeName = "__UiBatchProbe_Saju";
 
-        /// <summary>
-        /// 씬의 SajuPanel 사본을 임시 Canvas(1920×1080 기준)에 올려 입력 창·결과 창 각각의 배치 수를 잰다.
-        /// 결과 창 내용은 기획안 4-7 명식(己卯 / 乙巳 / 丙申 / 辛巳, 본명 표시). 씬은 저장하지 않는다 (열려 있지 않으면 잠깐 Additive로 열었다 닫는다).
-        /// </summary>
         [UnityTest]
         public IEnumerator SajuPanel_InputAndResultPages_ReportBatchCount()
         {
@@ -249,7 +228,6 @@ namespace ProjectEXO.Tests.EditMode
                 CanvasGroup Group = Panel.GetComponent<CanvasGroup>();
                 if (Group != null) Group.alpha = 1f;
 
-                // 입력 창
                 View.GetType().GetMethod("ShowInput", Flags).Invoke(View, null);
                 for (int I = 0; I < SettleFrames; I++)
                 {
@@ -260,7 +238,6 @@ namespace ProjectEXO.Tests.EditMode
                 FBatchReport InputReport = ReadBatchReport(SajuProbeName);
                 SavePng(ProbeCamera, "SajuInput");
 
-                // 결과 창
                 ProjectEXO.Combat.Core.FSajuChart Chart = ProjectEXO.Combat.Core.SajuChartRules.Build(17, ProjectEXO.Combat.Core.EEarthlyBranch.Sin, 41, ProjectEXO.Combat.Core.EEarthlyBranch.Myo);
                 View.GetType().GetMethod("ShowResult", Flags).Invoke(View, new object[] { ProjectEXO.Combat.Core.SajuChartRules.Pack(Chart, true) });
                 for (int I = 0; I < SettleFrames; I++)
@@ -290,7 +267,6 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        /// <summary>적 HP 바(풀링된 비활성 바)를 켜고 동료 이름표를 보이게 한다. 움직일 루트 목록을 돌려준다.</summary>
         private static List<RectTransform> PrepareHud(Transform CanvasRoot)
         {
             List<RectTransform> Movers = new List<RectTransform>();
@@ -327,7 +303,6 @@ namespace ProjectEXO.Tests.EditMode
             return Movers;
         }
 
-        /// <summary>테스트 asmdef가 TMP를 참조하지 않으므로 TMP 글자는 리플렉션으로 채운다 (text 속성이 있는 Graphic만).</summary>
         private static void SetTextIfEmpty(UnityEngine.UI.Graphic Target, string Value)
         {
             PropertyInfo TextProperty = Target.GetType().GetProperty("text", BindingFlags.Instance | BindingFlags.Public);
@@ -342,7 +317,87 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // ---------- 공통: 렌더 ----------
+        private const string BossBarPrefabPath = "Assets/Prefabs/UI/PF_UI_BossHealthBar.prefab";
+        private const string BossBarDataPath = "Assets/Data/UI/DA_BossHealthBar_MiniBoss01.asset";
+        private const string BossBarProbeName = "__UiBatchProbe_BossBar";
+
+        [UnityTest]
+        public IEnumerator BossHealthBar_VisibleAfterHit_ReportsBatchCountAndIdleState()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossBarPrefabPath);
+            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(BossBarDataPath);
+            Assert.That(Prefab, Is.Not.Null, BossBarPrefabPath);
+            Assert.That(Data, Is.Not.Null, BossBarDataPath);
+
+            GameObject Instance = (GameObject)PrefabUtility.InstantiatePrefab(Prefab);
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                Instance.name = BossBarProbeName;
+                Canvas Target = Instance.GetComponent<Canvas>();
+                AttachToCamera(Target, ProbeCamera);
+                BossHealthBar Bar = Instance.GetComponent<BossHealthBar>();
+                MethodInfo Tick = typeof(BossHealthBar).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(Tick, Is.Not.Null);
+
+                Bar.Init(Data, 1000f);
+                Bar.ShowAppear(1000f);
+                Bar.SetHealth(700f);
+
+                BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(BossHealthBar).GetField("AppearStart", Private).SetValue(Bar, float.NegativeInfinity);
+                typeof(BossHealthBar).GetField("HitTime", Private).SetValue(Bar, float.NegativeInfinity);
+                ((ProjectEXO.Combat.Core.BossGaugeDelayTracker)typeof(BossHealthBar).GetField("Tracker", Private).GetValue(Bar)).Reset(0.7f);
+
+                int TickFrames = 0;
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    if (Bar.enabled)
+                    {
+                        Tick.Invoke(Bar, null);
+                        TickFrames++;
+                    }
+
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    if (Bar.enabled) Tick.Invoke(Bar, null);
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                yield return null;
+                FBatchReport Report = ReadBatchReport(BossBarProbeName);
+                SavePng(ProbeCamera, "BossBar");
+                if (!Report.bFound)
+                {
+                    Assert.Inconclusive("Profiler UI 데이터에서 보스 체력바 Canvas를 찾지 못했다 (측정 불가)");
+                }
+
+                int ActiveGraphics = 0;
+                int TransparentGraphics = 0;
+                foreach (UnityEngine.UI.Graphic Graphic in Instance.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
+                {
+                    if (!Graphic.enabled) continue;
+                    ActiveGraphics++;
+                    if (Graphic.color.a <= 0f) TransparentGraphics++;
+                }
+
+                Debug.Log($"[UiBatchingBenchmark] BossHealthBar (HP 70%, idle after hit): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
+                          $"activeGraphics={ActiveGraphics} transparentGraphics={TransparentGraphics} idleUpdateEnabled={Bar.enabled} tickFrames={TickFrames} fill={Bar.FillRatio:F2} delay={Bar.DelayRatio:F2}\n{Report.Detail}");
+                Assert.That(Report.TotalBatches, Is.GreaterThan(0));
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                Object.DestroyImmediate(Instance);
+            }
+        }
 
         private static Camera CreateProbeCamera()
         {
@@ -404,8 +459,6 @@ namespace ProjectEXO.Tests.EditMode
             Debug.Log($"[UiBatchingBenchmark] saved {Path}");
         }
 
-        // ---------- 공통: Profiler UI 데이터 ----------
-
         private struct FProfilerState
         {
             public bool bEnabled;
@@ -438,7 +491,6 @@ namespace ProjectEXO.Tests.EditMode
             ProfilerDriver.SetAreaEnabled(UnityEngine.Profiling.ProfilerArea.UIDetails, Saved.bUiDetails);
         }
 
-        /// <summary>가장 최근 프레임부터 거꾸로 찾아, 이름이 같은 루트 Canvas와 그 하위 Canvas의 배치 수·끊긴 이유를 모은다.</summary>
         private static FBatchReport ReadBatchReport(string RootName)
         {
             MethodInfo NameByOffset = typeof(ProfilerProperty).GetMethod("GetUISystemProfilerNameByOffset", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -479,7 +531,6 @@ namespace ProjectEXO.Tests.EditMode
 
         private static FBatchReport Collect(UISystemProfilerInfo[] Infos, ProfilerProperty Property, MethodInfo NameByOffset, string RootName)
         {
-            // 배열은 Canvas 항목 뒤에 그 Canvas의 배치 항목이 이어진다. 하위 Canvas는 parentId가 상위 Canvas의 objectInstanceId다.
             HashSet<int> Owned = new HashSet<int>();
             FBatchReport Report = default;
             StringBuilder Detail = new StringBuilder();
@@ -530,7 +581,6 @@ namespace ProjectEXO.Tests.EditMode
             return Report;
         }
 
-        /// <summary>프레임 구간의 메인 스레드 마커 시간 합의 프레임 평균 (ms). 마커가 없는 프레임은 0으로 센다.</summary>
         private static float AverageMarkerMs(string MarkerName, int FirstFrame, int LastFrame, out int Frames)
         {
             Frames = 0;
@@ -564,8 +614,6 @@ namespace ProjectEXO.Tests.EditMode
 
             return Frames > 0 ? (float)(Sum / Frames) : 0f;
         }
-
-        // ---------- 공통: 도우미 ----------
 
         private static T Load<T>(string Path) where T : Object
         {

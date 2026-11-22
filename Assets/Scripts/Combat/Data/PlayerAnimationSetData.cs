@@ -76,7 +76,25 @@ namespace ProjectEXO.Combat.Data
         }
     }
 
-    [CreateAssetMenu(fileName = "DA_AnimSet_", menuName = "ProjectEXO/Animation/Player Animation Set")]
+    [Serializable]
+    public sealed class FFinisherAnimation
+    {
+        [Tooltip("보스 막타 컷씬에서 처치자가 하는 동작. 비우면 동작 없이 카메라만 움직인다.")]
+        public AnimationClip Clip;
+        [Tooltip("칼·화살이 보스에 맞는 순간 (0~1, 클립 길이 비율). 이 순간 보스가 사망 동작을 시작한다.")]
+        [Range(0f, 1f)] public float ImpactNormalizedTime = 0.5f;
+        [Min(0.05f)] public float PlaybackSpeed = 1f;
+        [Tooltip("켜면 보스 정면 가까이 세운다 (근접 무기). 끄면 제자리에서 보스를 본다 (활).")]
+        public bool bApproachTarget = true;
+        [Min(0f)] public float BlendInSeconds = 0.1f;
+        [Min(0f)] public float BlendOutSeconds = 0.3f;
+
+        public bool bHasClip => Clip != null;
+
+        public float ImpactSeconds => Clip != null ? Clip.length * ImpactNormalizedTime / PlaybackSpeed : 0f;
+    }
+
+    [CreateAssetMenu(fileName = "DA_AnimSet_",menuName = "ProjectEXO/Animation/Player Animation Set")]
     public sealed class PlayerAnimationSetData : ScriptableObject
     {
         [SerializeField] private RuntimeAnimatorController AnimatorController;
@@ -95,7 +113,11 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("가드 손 보정이 켜지고 꺼지는 섞임 시간(초).")]
         [SerializeField, Min(0f)] private float GuardHandBlendSeconds = 0.1f;
 
+        [Header("보스 막타 피니셔")]
+        [SerializeField] private FFinisherAnimation FinisherAnimation = new FFinisherAnimation();
+
         public RuntimeAnimatorController Controller => AnimatorController;
+        public FFinisherAnimation Finisher => FinisherAnimation;
         public Vector3 GuardHandOffsetLocal => GuardHandOffset;
         public float GuardHandBlend => GuardHandBlendSeconds;
         public float GuardHitBlendIn => GuardHitBlendInSeconds;

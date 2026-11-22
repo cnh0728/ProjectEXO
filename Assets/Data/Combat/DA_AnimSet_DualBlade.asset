@@ -102,3 +102,10 @@ MonoBehaviour:
   GuardHitBlendOutSeconds: 0.15
   GuardHandOffset: {x: 0, y: -0.1, z: 0.18}
   GuardHandBlendSeconds: 0.1
+  FinisherAnimation:
+    Clip: {fileID: 8993902097722301239, guid: b1d7c10948b16124d9142513fcc50863, type: 3}
+    ImpactNormalizedTime: 0.55
+    PlaybackSpeed: 1
+    bApproachTarget: 1
+    BlendInSeconds: 0.1
+    BlendOutSeconds: 0.3

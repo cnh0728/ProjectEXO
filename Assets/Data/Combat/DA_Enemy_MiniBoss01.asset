@@ -117,13 +117,13 @@ MonoBehaviour:
       MinRange: 0
       Weight: 1
       Name: MB1_P01
-      AnimatorTrigger: Attack0
-      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      AnimatorTrigger: Attack5
+      Clip: {fileID: -623603649343465320, guid: 73505f66500511241b9b4952223e2298, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.6
+      Windup: 0.456
       Active: 0.2
-      Recovery: 1
+      Recovery: 1.526
       Damage: 24
       Range: 2.5
       Knockback: 0
@@ -136,20 +136,20 @@ MonoBehaviour:
       bGuardable: 1
       StaminaDamage: 0
       HitCount: 3
-      HitInterval: 0.4
+      HitInterval: 0.2
       LungeDistance: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 1
       Name: MB1_P02
-      AnimatorTrigger: Attack0
-      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      AnimatorTrigger: Attack6
+      Clip: {fileID: 8993902097722301239, guid: 98e37a92ed4c0e748a68a62c654a1172, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.6
+      Windup: 0.5
       Active: 0.2
-      Recovery: 1
+      Recovery: 0.95
       Damage: 25.5
       Range: 2.5
       Knockback: 0
@@ -162,7 +162,7 @@ MonoBehaviour:
       bGuardable: 1
       StaminaDamage: 0
       HitCount: 3
-      HitInterval: 0.3
+      HitInterval: 0.1
       LungeDistance: 0
     - bExcludedFromFirstAttack: 1
       MinPhase: 0

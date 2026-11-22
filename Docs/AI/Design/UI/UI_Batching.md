@@ -156,6 +156,11 @@ read_when:
 - **측정 범위 밖:** 드롭다운을 펼친 상태(스크롤 마스크·uGUI 내장 스프라이트 때문에 배치가 늘어난다, 열려 있는 동안만), 페이드 중(CanvasGroup alpha는 배치 수에 영향 없음 — 추론), Play 모드 값.
 - **§8 규칙과의 관계:** "다른 화면 전용 스프라이트는 `SA_UI_Inventory`에 넣지 않는다"는 그대로다 — 이번에는 새 스프라이트를 넣지 않고 **이미 있는 것을 다시 썼다.** 메인 메뉴 전용 아트(한지 배경·낙관 등)가 생기면 그때 `SA_UI_Menu`를 따로 만들고, 그 화면이 쓰는 공용 스프라이트를 어느 쪽에 둘지 다시 정한다.
 
+## 10. 보스 체력바 (`PF_UI_BossHealthBar`, 2026-11-22, DEC-091)
+- 전용 Overlay Canvas + 전용 아틀라스 `SA_UI_BossBar`(2048×256). 측정 테스트 `BossHealthBar_VisibleAfterHit_ReportsBatchCountAndIdleState`로 **배치 2(이미지 1 + 이름 TMP 1), 정점 40**. 전·후 표와 판단 근거는 `Design/UI/Boss_HealthBar.md` §8.
+- `SA_UI_Inventory`와 합치지 않는다 — Canvas가 달라 배치가 줄지 않고 메모리만 함께 올라간다.
+
 ## 변경 이력
+- 2026-11-22 (DEC-091): §10 보스 체력바 측정 추가, 측정 파일의 주석 제거(DEC-077). EditMode 681/681 PASS.
 - 2026-11-11 (DEC-059): §9 명식 창 배칭. 입력 5→2 배치·1312→616 정점, 결과 3→2 배치·2012→1476 정점. 새 아틀라스 없음(`SA_UI_Inventory` 재사용). EditMode 311/311 PASS, Play NOT RUN.
 - 2026-11-11 (DEC-058): 최초 작성. Sprite Packer V2 켜기, `SA_UI_Inventory`, HUD `WorldMarkers` 하위 Canvas, 측정 도구. 인벤토리 25→4 배치, HUD 2→4 배치, 비주얼 동일. 컴파일 Error 0, EditMode 299/299 PASS. 같은 날 Play 1인 호스트 PASS(§6.1, 실제 데이터 인벤토리 6 배치·HUD 3 배치), 2인 NOT RUN.

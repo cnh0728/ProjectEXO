@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46edddf709fba544b90c1cb3d2394857, type: 3}
+  m_Name: DA_VictoryBanner_MiniBoss01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.VictoryBannerData
+  ViewPrefab: {fileID: 2533279646499455668, guid: 22faf6ac067136848b436e40eae7bfe3, type: 3}
+  Text: "\uC0B4\uC774 \uD480\uB9AC\uB2E4"
+  TextColor: {r: 0.9019608, g: 0.8627451, b: 0.7647059, a: 1}
+  FontSize: 120
+  CharacterSpacing: 40
+  GlowColor: {r: 0.95, g: 0.9, b: 0.78, a: 0.22}
+  GlowSoftness: 1
+  GlowDilate: 0
+  FaceDilate: -0.25
+  RevealSoftness: 0.2
+  InkColor: {r: 1, g: 1, b: 1, a: 0.92}
+  InkReach: 1.5
+  InkEdgeNoise: 0.35
+  InkNoiseScale: 6
+  InkEdgeSoftness: 0.06
+  InkFadeWidth: 0.45
+  InkEdgeAlpha: 0.35
+  DimWeight: 1
+  Timing:
+    DimInSeconds: 0.8
+    InkAt: 0.8
+    InkInSeconds: 1.5
+    TextInAt: 1.5
+    TextRevealSeconds: 1.8
+    TextOutAt: 5
+    TextOutSeconds: 1.5
+    BgmRestoreAt: 5
+    ExitAt: 6.5
+    ExitSeconds: 0.5
+  Stinger: {fileID: 0}
+  StingerVolume: 0.9
+  BgmDuckVolume: 0.3
+  BgmDuckFadeSeconds: 0.8
+  BgmRestoreSeconds: 2
+  bSlowMotion: 0
+  SlowMotionScale: 0.4
+  SlowMotionSeconds: 0.8
+  SlowMotionImpact: {fileID: 0}
+  SlowMotionImpactVolume: 1
+  bLockInput: 0

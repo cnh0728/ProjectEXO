@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d733043b8ddaec74891b6b447ab3385b, type: 3}
+  m_Name: DA_BossHealthBar_MiniBoss01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossHealthBarData
+  DisplayName: "\uAF43\uC790\uB9AC \uC5EC\uB839"
+  Subtitle: 
+  ViewPrefab: {fileID: 5884201503811677657, guid: 909354cee73da064f8b2108dfc53b182, type: 3}
+  Style:
+    Frame: {fileID: 21300000, guid: 511fc01b7d4068f439a8c15f7ca15400, type: 3}
+    Back: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
+    Fill: {fileID: 21300000, guid: 3f417310b9b9c304b83f78f75de30728, type: 3}
+    Delay: {fileID: 0}
+    Ink: {fileID: 21300000, guid: 9261410aaceed6c45a28f33e92e3899a, type: 3}
+    GaugeRect:
+      serializedVersion: 2
+      x: 0.14213
+      y: 0.32184
+      width: 0.78016
+      height: 0.24713
+    BackColor: {r: 0.078431375, g: 0.07058824, b: 0.0627451, a: 1}
+    FillColor: {r: 1, g: 1, b: 1, a: 1}
+    DelayColor: {r: 0.84705883, g: 0.7882353, b: 0.627451, a: 1}
+    NameColor: {r: 0.9019608, g: 0.8627451, b: 0.7647059, a: 1}
+    FrameColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    FrameFlashColor: {r: 1, g: 1, b: 1, a: 1}
+    InkColor: {r: 0.039215688, g: 0.03529412, b: 0.03137255, a: 1}
+  Layout:
+    Width: 1100
+    BottomMargin: 18
+    NameGap: -14
+    NameLeftInset: 0.14724
+    NameFontSize: 30
+    NameHeight: 36
+    SubtitleFontScale: 0.7
+  Timing:
+    AppearSeconds: 0.8
+    AppearRisePixels: 24
+    DelayHoldSeconds: 0
+    DelayDrainSeconds: 0
+    ShakeSeconds: 0.1
+    ShakePixels: 2.5
+    FrameFlashSeconds: 0.15
+    DeathGraceSeconds: 0.2
+    DeathFadeSeconds: 1.2
+    DeathInkPortion: 0.6

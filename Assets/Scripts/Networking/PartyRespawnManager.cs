@@ -8,13 +8,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking
 {
-    /// <summary>
-    /// [2026-11-01 추가] 사망·부활·체크포인트의 호스트 소유 상태 (DEC-018). 씬에 하나 두는 NetworkObject.
-    /// - 동료 부활: 사망한 플레이어마다, 살아 있는 플레이어가 반경 안에 있는 동안 <see cref="ReviveRules"/>로 게이지를 올리고 가득 차면 그 자리에서 부활(체력 비율, 물약 리필).
-    /// - 전멸: 접속 플레이어 전원 사망이면 대기 시간 뒤 활성 체크포인트에서 전원 재시작(체력 전부, 물약 리필, 적 리셋).
-    /// - 체크포인트: 중간보스(<see cref="NetworkEnemy"/>의 CheckpointIndexOnDeath)가 죽으면 호스트가 활성 인덱스를 올린다. 위치는 씬의 <see cref="Checkpoint"/>.
-    /// 클라이언트는 NetworkVariable(활성 체크포인트, 전멸 재시작 시각)과 각 플레이어의 ReviveProgress를 읽어 HUD만 그린다.
-    /// </summary>
     public sealed class PartyRespawnManager : NetworkBehaviour
     {
         public static PartyRespawnManager Instance { get; private set; }
@@ -22,9 +15,7 @@ namespace ProjectEXO.Networking
         [SerializeField] private RespawnRuleData Rules;
 
         public readonly NetworkVariable<int> ActiveCheckpointIndex = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        /// <summary>전멸 재시작 예정 시각 (서버 시간, 초). 없으면 -1.</summary>
         public readonly NetworkVariable<double> WipeRespawnAtServerTime = new NetworkVariable<double>(-1.0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        /// <summary>[2026-11-01 추가] 호스트에서 활성 체크포인트가 올라갔을 때 (새 인덱스). 스냅샷 저장이 듣는다 (Phase F, DEC-019).</summary>
         public event Action<int> CheckpointActivated;
 
         private static readonly FReviveRuleConfig FallbackConfig = new FReviveRuleConfig();
@@ -47,7 +38,6 @@ namespace ProjectEXO.Networking
         }
 
         public bool bIsWipeCountdownRunning => WipeRespawnAtServerTime.Value >= 0.0;
-        /// <summary>HUD용: 전멸 재시작까지 남은 초 (카운트다운 중이 아니면 0).</summary>
         public float WipeCountdownRemaining => bIsWipeCountdownRunning ? Mathf.Max(0f, (float)(WipeRespawnAtServerTime.Value - NetworkManager.ServerTime.Time)) : 0f;
 
         public override void OnNetworkSpawn()
@@ -85,11 +75,11 @@ namespace ProjectEXO.Networking
                 if (!Players[I].bIsDead) Alive++;
             }
 
-            // 1) 동료 부활 게이지 (사망자마다 생존자 거리 확인)
+            bool bRevivePaused = GameplayInputLock.bLocked;
             for (int I = 0; I < Players.Count; I++)
             {
                 NetworkPlayer Dead = Players[I];
-                if (!Dead.bIsDead) continue;
+                if (!Dead.bIsDead || bRevivePaused) continue;
 
                 bool bInRange = false;
                 for (int J = 0; J < Players.Count && !bInRange; J++)
@@ -107,13 +97,11 @@ namespace ProjectEXO.Networking
 
                 if (ReviveRules.IsComplete(Next, Cfg))
                 {
-                    // [2026-11-04 변경] 물약 리필은 공유 인벤토리에 한 번만 (플레이어별 리필 폐기)
                     PartyInventory.Instance?.ServerRefillConsumables(Cfg);
                     Dead.ServerReviveInPlace(ReviveRules.ComputeRevivedHealth(Dead.CombatController.CombatConfig.MaxHealth, Cfg));
                 }
             }
 
-            // 2) 전멸 → 대기 → 체크포인트 재시작
             NetworkSessionGate Gate = NetworkSessionGate.Instance;
             bool bStarted = Gate != null && Gate.bIsStarted;
             if (bStarted && PartyRules.IsPartyWiped(Alive, Players.Count))
@@ -130,11 +118,10 @@ namespace ProjectEXO.Networking
             }
             else if (bIsWipeCountdownRunning)
             {
-                WipeRespawnAtServerTime.Value = -1.0; // 누군가 살아났으면 취소
+                WipeRespawnAtServerTime.Value = -1.0;
             }
         }
 
-        /// <summary>중간보스 처치 등으로 체크포인트를 올린다. 뒤로는 가지 않는다.</summary>
         public void ServerActivateCheckpoint(int Index)
         {
             if (!IsServer || Index < 0) return;
@@ -147,15 +134,14 @@ namespace ProjectEXO.Networking
             if (Index > ActiveCheckpointIndex.Value)
             {
                 ActiveCheckpointIndex.Value = Index;
-                CheckpointActivated?.Invoke(Index); // [2026-11-01 추가] 스냅샷 저장 훅 (Phase F)
+                CheckpointActivated?.Invoke(Index);
             }
         }
 
-        /// <summary>플레이어 한 명을 활성 체크포인트에서 재시작시킨다 (체력 전부, 물약 리필).</summary>
         public void ServerRespawnPlayerAtCheckpoint(NetworkPlayer Player)
         {
             if (!IsServer || Player == null) return;
-            PartyInventory.Instance?.ServerRefillConsumables(Config); // [2026-11-04 변경] 공유 리필 (최대로 "설정"이라 반복 호출에 안전)
+            PartyInventory.Instance?.ServerRefillConsumables(Config);
             Player.ServerRespawnAt(GetCheckpointSpawnPosition(Player));
         }
 
@@ -167,13 +153,13 @@ namespace ProjectEXO.Networking
                 return Position;
             }
 
-            return new Vector3(Slot * 2.5f, 0.05f, 0f); // 체크포인트가 없는 씬의 임시 규칙
+            return new Vector3(Slot * 2.5f, 0.05f, 0f);
         }
 
         private void ServerRespawnPartyAtCheckpoint()
         {
             FReviveRuleConfig Cfg = Config;
-            PartyInventory.Instance?.ServerRefillConsumables(Cfg); // [2026-11-04 변경] 전원 재시작에도 공유 인벤토리는 한 번만 리필
+            PartyInventory.Instance?.ServerRefillConsumables(Cfg);
             for (int I = 0; I < Players.Count; I++)
             {
                 Players[I].ServerRespawnAt(GetCheckpointSpawnPosition(Players[I]));
@@ -191,7 +177,6 @@ namespace ProjectEXO.Networking
             WipeRespawnAtServerTime.Value = -1.0;
         }
 
-        /// <summary>접속 순서(클라이언트 ID 오름차순)로 0, 1 슬롯을 준다.</summary>
         private int ResolveSlot(NetworkPlayer Player)
         {
             CollectPlayers();

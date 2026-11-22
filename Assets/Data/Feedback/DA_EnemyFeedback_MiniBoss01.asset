@@ -148,7 +148,7 @@ MonoBehaviour:
         bFollow: 0
         bScaleWithBody: 1
       MinInterval: 0.05
-  - Cue: 10
+  - Cue: 14
     Entry:
       Clips: []
       Volume: 1

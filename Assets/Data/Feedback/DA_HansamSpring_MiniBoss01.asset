@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DA_HansamSpring_MiniBoss01
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.HairSpringData
   Config:
-    Stiffness: 0
+    Stiffness: 0.03
     Damping: 0.08
     Gravity: {x: 0, y: -4.9, z: 0}
     Substeps: 4

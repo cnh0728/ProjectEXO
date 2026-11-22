@@ -42,6 +42,8 @@ namespace ProjectEXO.Networking
         private readonly Queue<uint> RecentAttackOrder = new Queue<uint>(RecentAttackCapacity);
         private readonly List<NetworkPlayer> PlayerCache = new List<NetworkPlayer>(2);
         private readonly List<IBackAttackKillPresenter> BackAttackKillPresenters = new List<IBackAttackKillPresenter>(1);
+        private readonly List<IKillFinisherPresenter> KillFinisherPresenters = new List<IKillFinisherPresenter>(1);
+        private NetworkPlayer ServerLastAttacker;
 
         private EnemyRuleState Rules;
         private readonly EmberTracker Embers = new EmberTracker();
@@ -133,6 +135,7 @@ namespace ProjectEXO.Networking
             ApplyStatePresentation(State);
             if (Feedback != null) Feedback.SyncState(State);
             GetComponentsInChildren(true, BackAttackKillPresenters);
+            GetComponentsInChildren(true, KillFinisherPresenters);
         }
 
         public override void OnNetworkDespawn()
@@ -399,10 +402,31 @@ namespace ProjectEXO.Networking
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void DeathRpc()
+        private void DeathRpc(bool bHasKiller, NetworkObjectReference KillerRef)
         {
             Playback.Cancel();
-            AnimatorDriver.PlayDeath();
+            NetworkPlayer Killer = bHasKiller && KillerRef.TryGet(out NetworkObject KillerObject) ? KillerObject.GetComponent<NetworkPlayer>() : null;
+            if (!TryPlayKillFinisher(Killer))
+            {
+                AnimatorDriver.PlayDeath();
+            }
+        }
+
+        private bool TryPlayKillFinisher(NetworkPlayer Killer)
+        {
+            if (KillFinisherPresenters.Count == 0)
+            {
+                return false;
+            }
+
+            NetworkFinisherActor Actor = NetworkFinisherActor.TryCreate(Killer);
+            bool bHandled = false;
+            for (int I = 0; I < KillFinisherPresenters.Count; I++)
+            {
+                bHandled |= KillFinisherPresenters[I].TryPlayFinisher(Actor);
+            }
+
+            return bHandled;
         }
 
         [Rpc(SendTo.ClientsAndHost)]
@@ -555,6 +579,7 @@ namespace ProjectEXO.Networking
             bQualifiesForMark |= Msg.bEmpowered;
 
             LastDamageApplied = Damage;
+            ServerLastAttacker = Attacker;
             ServerApplyHpDamage(Damage);
             if (State == EEnemyState.Dead)
             {
@@ -799,7 +824,8 @@ namespace ProjectEXO.Networking
             StateValue.Value = (byte)EEnemyState.Dead;
             Brain.SetState(EEnemyState.Dead);
             DeathTime = Time.time;
-            DeathRpc();
+            bool bHasKiller = ServerLastAttacker != null && ServerLastAttacker.IsSpawned;
+            DeathRpc(bHasKiller, bHasKiller ? new NetworkObjectReference(ServerLastAttacker.NetworkObject) : default);
 
             if (CheckpointIndexOnDeath >= 0 && PartyRespawnManager.Instance != null)
             {
@@ -820,8 +846,32 @@ namespace ProjectEXO.Networking
             ServerResetState();
         }
 
+        public void ServerDebugKill(NetworkPlayer Killer)
+        {
+            if (!IsServer || State == EEnemyState.Dead)
+            {
+                return;
+            }
+
+            ServerLastAttacker = Killer;
+            Health.Value = 0f;
+            ServerDie();
+        }
+
+        public void ServerDebugDamage(float MaxHealthFraction, NetworkPlayer Attacker)
+        {
+            if (!IsServer || State == EEnemyState.Dead || Config == null)
+            {
+                return;
+            }
+
+            ServerLastAttacker = Attacker;
+            ServerApplyHpDamage(Config.MaxHealth * MaxHealthFraction);
+        }
+
         private void ServerResetState()
         {
+            ServerLastAttacker = null;
             if (Config.bUsesMobRules)
             {
                 Vector3 Start = Brain.PatrolStart;

@@ -642,12 +642,16 @@ MonoBehaviour:
     - {fileID: 8748682865287819250}
     - {fileID: 5082993255294033082}
     - {fileID: 3208170742463788822}
-    NoCollisionRootCount: 0
+    NoCollisionRootCount: 1
+    StrandStart: 0
+    StrandEnd: 0.6666667
   - Bones:
     - {fileID: 8469091609250259227}
     - {fileID: 8041004555629729539}
     - {fileID: 7305191438813377762}
     NoCollisionRootCount: 0
+    StrandStart: 0.6666667
+    StrandEnd: 1
   Weight: 1
 --- !u!114 &2649961631625183557
 MonoBehaviour:
@@ -670,48 +674,64 @@ MonoBehaviour:
     - {fileID: 8266231163577851291}
     - {fileID: 7009319363745726997}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 9192791551569327328}
     - {fileID: 7237179090059253575}
     - {fileID: 4874444035285401608}
     - {fileID: 782644142437640034}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 7373298331548797103}
     - {fileID: 555137440973144620}
     - {fileID: 913768013325263010}
     - {fileID: 4029366316324830771}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 3673868436536133143}
     - {fileID: 3777444437687638564}
     - {fileID: 4586276493747327318}
     - {fileID: 5336234147912238023}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 4872206925551419235}
     - {fileID: 7230291005180705734}
     - {fileID: 8068516028187955369}
     - {fileID: 95568290018529549}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 1192669882639679764}
     - {fileID: 8788637493265651635}
     - {fileID: 1478631546091998593}
     - {fileID: 7033226541456754152}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 936374797847342234}
     - {fileID: 5182267255393230080}
     - {fileID: 6386852332621642931}
     - {fileID: 184343002668379093}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 8109046138409788125}
     - {fileID: 1964009949895368628}
     - {fileID: 956560918546657580}
     - {fileID: 1658006345237868128}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   Weight: 1
 --- !u!114 &7487728408180343651
 MonoBehaviour:
@@ -742,6 +762,8 @@ MonoBehaviour:
     - {fileID: 1698989220307067503}
     - {fileID: 6048494011923224752}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 7653901763468863116}
     - {fileID: 1450514543121858440}
@@ -756,6 +778,8 @@ MonoBehaviour:
     - {fileID: 1220892792502289721}
     - {fileID: 5017821538984293794}
     NoCollisionRootCount: 1
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 2252912633520526214}
     - {fileID: 4243403264456066037}
@@ -770,6 +794,8 @@ MonoBehaviour:
     - {fileID: 201869003234700427}
     - {fileID: 8522395536774898308}
     NoCollisionRootCount: 1
+    StrandStart: 0
+    StrandEnd: 1
   Weight: 1
 --- !u!114 &8157651598577669824
 MonoBehaviour:
@@ -800,6 +826,8 @@ MonoBehaviour:
     - {fileID: 4744646816920863231}
     - {fileID: 5599789211432605540}
     NoCollisionRootCount: 0
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 6149059766895381228}
     - {fileID: 5722916122821796833}
@@ -814,6 +842,8 @@ MonoBehaviour:
     - {fileID: 1764409431997632637}
     - {fileID: 8962278851207474177}
     NoCollisionRootCount: 1
+    StrandStart: 0
+    StrandEnd: 1
   - Bones:
     - {fileID: 7917826506721489105}
     - {fileID: 838147313564869672}
@@ -828,6 +858,8 @@ MonoBehaviour:
     - {fileID: 6697670784957785449}
     - {fileID: 5812925499207378891}
     NoCollisionRootCount: 1
+    StrandStart: 0
+    StrandEnd: 1
   Weight: 1
 --- !u!4 &8469091609250259227 stripped
 Transform:

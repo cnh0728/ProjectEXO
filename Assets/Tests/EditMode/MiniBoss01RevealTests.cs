@@ -89,7 +89,7 @@ namespace ProjectEXO.Tests.EditMode
             int Hansam = 0;
             foreach (SkinnedMeshRenderer Renderer in Prefab.GetComponent<EnemyAnimatorDriver>().Animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                if (!Renderer.name.Contains("Hansam")) continue;
+                if (!Renderer.name.StartsWith("SM_Hanbok_Hansam")) continue;
                 foreach (Material Material in Renderer.sharedMaterials)
                 {
                     Hansam++;

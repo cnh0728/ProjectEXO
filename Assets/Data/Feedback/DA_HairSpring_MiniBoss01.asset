@@ -13,37 +13,45 @@ MonoBehaviour:
   m_Name: DA_HairSpring_MiniBoss01
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.HairSpringData
   Config:
-    Stiffness: 0.05
-    Damping: 0.12
+    Stiffness: 0.0005
+    Damping: 0.02
     Gravity: {x: 0, y: -9.8, z: 0}
     Substeps: 4
     ConstraintIterations: 2
     MaxFrameSeconds: 0.05
     RingLinkStiffness: 0
+    bRingLinkOpen: 0
     bHasFloor: 0
     FloorHeight: 0.02
     FloorClearance: 0
     FloorWidthAxis: {x: 0, y: 1, z: 0}
-    bCollideSegments: 0
-    MaxParticleSpeed: 0
+    bCollideSegments: 1
+    MaxParticleSpeed: 6
     FlutterAccel: 0
     FlutterFrequency: 1.2
     FlutterWaves: 1
+    BendStiffness: 0
+    bTransportTwist: 0
+    NormalDamping: 0
+    TipDampingScale: 1
+    TipStiffnessScale: 0.1
+    RootFollow: 0.7
+    DampingReferenceSeconds: 0
     Capsules:
     - Note: "\uC800\uACE0\uB9AC \uB4F1\uD310\xB7\uC5B4\uAE68"
       StartBone: 54
       bHasEnd: 1
       EndBone: 9
       Extend: 0
-      RadiusStartRatio: 0.222
-      RadiusEndRatio: 0.191
+      RadiusStartRatio: 0.287
+      RadiusEndRatio: 0.25599998
     - Note: "\uC800\uACE0\uB9AC \uBC11\uB2E8\xB7\uD5C8\uB9AC\uB760"
       StartBone: 8
       bHasEnd: 1
       EndBone: 54
       Extend: 0
-      RadiusStartRatio: 0.204
-      RadiusEndRatio: 0.222
+      RadiusStartRatio: 0.269
+      RadiusEndRatio: 0.287
     - Note: "\uCE58\uB9C8 \uC6D0\uBFD4 (\uD5C8\uB9AC \u2192 \uBB34\uB98E \uC544\uB798)"
       StartBone: 8
       bHasEnd: 1
@@ -79,3 +87,31 @@ MonoBehaviour:
       Extend: 0
       RadiusStartRatio: 0.185
       RadiusEndRatio: 0.185
+    - Note: "\uC67C \uC5B4\uAE68 (\uBA38\uB9AC \uC804\uC6A9)"
+      StartBone: 11
+      bHasEnd: 1
+      EndBone: 13
+      Extend: 0
+      RadiusStartRatio: 0.14
+      RadiusEndRatio: 0.14
+    - Note: "\uC624\uB978 \uC5B4\uAE68 (\uBA38\uB9AC \uC804\uC6A9)"
+      StartBone: 12
+      bHasEnd: 1
+      EndBone: 14
+      Extend: 0
+      RadiusStartRatio: 0.14
+      RadiusEndRatio: 0.14
+    - Note: "\uC67C \uC704\uD314 (\uBA38\uB9AC \uC804\uC6A9)"
+      StartBone: 13
+      bHasEnd: 1
+      EndBone: 15
+      Extend: 0
+      RadiusStartRatio: 0.11
+      RadiusEndRatio: 0.0935
+    - Note: "\uC624\uB978 \uC704\uD314 (\uBA38\uB9AC \uC804\uC6A9)"
+      StartBone: 14
+      bHasEnd: 1
+      EndBone: 16
+      Extend: 0
+      RadiusStartRatio: 0.11
+      RadiusEndRatio: 0.0935

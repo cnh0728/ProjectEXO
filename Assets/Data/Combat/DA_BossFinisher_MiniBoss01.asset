@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28a00d41b96ca084586c9c1589a950df, type: 3}
+  m_Name: DA_BossFinisher_MiniBoss01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossFinisherData
+  Screen:
+    LetterboxAspect: 2.39
+    LetterboxInSeconds: 0.5
+    LetterboxOutSeconds: 0.5
+  LockCoastSeconds: 0.15
+  MeleeStandDistance: 1.8
+  FallbackImpactSeconds: 0.4
+  PostImpactSeconds: 2
+  SlowMotionScale: 0.4
+  SlowMotionSeconds: 0.8
+  Shots:
+  - StartFrom: 0
+    StartSeconds: 0
+    BlendSeconds: 0
+    DurationSeconds: 1.5
+    Focus: 2
+    BossBone: 8
+    LookOffset: {x: 0, y: -0.3, z: 0}
+    YawDegrees: -65
+    PitchDegrees: 8
+    StartDistance: 6.5
+    EndDistance: 5.5
+    StartFieldOfView: 45
+    EndFieldOfView: 40
+  - StartFrom: 1
+    StartSeconds: 0
+    BlendSeconds: 0.25
+    DurationSeconds: 2
+    Focus: 0
+    BossBone: 8
+    LookOffset: {x: 0, y: -0.6, z: 0}
+    YawDegrees: -25
+    PitchDegrees: 14
+    StartDistance: 6.5
+    EndDistance: 8.5
+    StartFieldOfView: 40
+    EndFieldOfView: 48
+  ReleaseSeconds: 0.6
+  FarCutDistance: 20
+  Banner: {fileID: 11400000, guid: f591df21c6056514a9168ccd7b3a0457, type: 2}

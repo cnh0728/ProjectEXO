@@ -95,3 +95,17 @@ MonoBehaviour:
     AimToBone: 17
     MaxAimCorrectionDegrees: 150
     PoseCompleteRatio: 0.4
+    HoldSwayNormalized: 0
+    HoldSwayPeriodSeconds: 2.2
+  GuardPoseNormalizedTime: 0.3
+  GuardHitBlendInSeconds: 0.05
+  GuardHitBlendOutSeconds: 0.15
+  GuardHandOffset: {x: 0, y: 0, z: 0}
+  GuardHandBlendSeconds: 0.1
+  FinisherAnimation:
+    Clip: {fileID: -623603649343465320, guid: 38b60850c0401a34399d0f34eeebab1a, type: 3}
+    ImpactNormalizedTime: 0.65
+    PlaybackSpeed: 1
+    bApproachTarget: 0
+    BlendInSeconds: 0.1
+    BlendOutSeconds: 0.3

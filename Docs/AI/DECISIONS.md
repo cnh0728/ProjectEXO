@@ -121,6 +121,9 @@
 - [DEC-084](Decisions/EnemyMiniBoss01/DEC-084.md) 2026-11-22 근거리 가드 브레이크·처치 체크포인트 그대로·타겟 전환 2회
 - [DEC-086](Decisions/EnemyMiniBoss01/DEC-086.md) 2026-11-22 정식 모델 SK_MiniBoss01 교체·키 3.6m·몸 크기 한 곳(BodyHeight)
 - [DEC-087](Decisions/EnemyMiniBoss01/DEC-087.md) 2026-11-22 전투 시작 순간 컬러 전환(쇼크웨이브 — 임시)·비명·꺾임 피 흑백 예외·얼굴 조명
+- [DEC-088](Decisions/EnemyMiniBoss01/DEC-088.md) 2026-11-22 한삼 = 숨긴 계산용 천(Unity Cloth) + 뼈 따라가기 + 원본 메시
+- [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 2026-11-22 막타 컷씬(피니셔 동작)·사망 클립 Death02·승리 배너·사망 연출 개편(먹 번짐·자막)
+- [DEC-090](Decisions/EnemyMiniBoss01/DEC-090.md) 2026-11-22 댕기머리 끝 강성 배율 → 뿌리도 풀기·뿌리 충돌 제외·속도 상한
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
@@ -146,7 +149,8 @@
 
 - [DEC-021](Decisions/UI/DEC-021.md) 2026-11-02 전투 HUD 구현 방식
 - [DEC-058](Decisions/UI/DEC-058.md) 2026-11-11 UI 배칭 (아틀라스·Canvas 분리)
-- 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스
+- [DEC-091](Decisions/UI/DEC-091.md) 2026-11-22 보스 체력바 (미니보스 1 디자인, 보스 공용 구조)
+- 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ## 기록 절차
 1. **기능 폴더 고르기**: 위 목록에서 주 기능 하나를 정한다. 맞는 폴더가 없으면 기능 단위가 분명할 때만 새 폴더와 섹션을 만들고, 애매하면 개발자에게 묻는다.

@@ -1162,6 +1162,200 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void MiniBoss01Prefab_SpringChains_MatchTestPrefabOnActiveModel()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.GameObject TestPrefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Art/Characters/MiniBoss_01/_Test/PF_MiniBoss01_SpringTest.prefab");
+            Assert.IsNotNull(TestPrefab, "흔들림 테스트 프리팹이 없습니다.");
+            UnityEngine.Animator Model = Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+            Assert.IsTrue(Model.gameObject.activeSelf, "보스 모델이 꺼져 있습니다.");
+
+            ProjectEXO.Gameplay.SpringChain[] Springs = Model.GetComponents<ProjectEXO.Gameplay.SpringChain>();
+            ProjectEXO.Gameplay.SpringChain[] Sources = TestPrefab.GetComponents<ProjectEXO.Gameplay.SpringChain>();
+            Assert.AreEqual(Sources.Length, Springs.Length, "보스 모델의 흔들림 수가 테스트 프리팹과 다릅니다 (머리·치마·한삼 왼쪽·오른쪽).");
+            Assert.AreEqual(Springs.Length, Prefab.GetComponentsInChildren<ProjectEXO.Gameplay.SpringChain>(true).Length, "흔들림은 보스 모델 오브젝트에만 둔다.");
+
+            for (int S = 0; S < Springs.Length; S++)
+            {
+                UnityEditor.SerializedObject Target = new UnityEditor.SerializedObject(Springs[S]);
+                bool bHansam = Target.FindProperty("Data").objectReferenceValue.name.Contains("Hansam");
+                Assert.AreEqual(!bHansam, Springs[S].enabled, "흔들림 " + S + ": 머리·치마는 켜고, 한삼은 계산용 천(ClothBoneFollower)으로 바꿔 끈다.");
+                UnityEditor.SerializedObject Source = new UnityEditor.SerializedObject(Sources[S]);
+                Assert.AreSame(Source.FindProperty("Data").objectReferenceValue, Target.FindProperty("Data").objectReferenceValue, "흔들림 " + S + " 데이터");
+                Assert.AreSame(Model, Target.FindProperty("TargetAnimator").objectReferenceValue, "흔들림 " + S + " TargetAnimator는 보스 모델이어야 한다.");
+
+                UnityEditor.SerializedProperty TargetChains = Target.FindProperty("Chains");
+                UnityEditor.SerializedProperty SourceChains = Source.FindProperty("Chains");
+                Assert.AreEqual(SourceChains.arraySize, TargetChains.arraySize, "흔들림 " + S + " 체인 수");
+                for (int C = 0; C < TargetChains.arraySize; C++)
+                {
+                    UnityEditor.SerializedProperty TargetBones = TargetChains.GetArrayElementAtIndex(C).FindPropertyRelative("Bones");
+                    UnityEditor.SerializedProperty SourceBones = SourceChains.GetArrayElementAtIndex(C).FindPropertyRelative("Bones");
+                    Assert.AreEqual(SourceBones.arraySize, TargetBones.arraySize, "흔들림 " + S + " 체인 " + C + " 본 수");
+                    Assert.AreEqual(SourceChains.GetArrayElementAtIndex(C).FindPropertyRelative("NoCollisionRootCount").intValue,
+                        TargetChains.GetArrayElementAtIndex(C).FindPropertyRelative("NoCollisionRootCount").intValue, "흔들림 " + S + " 체인 " + C + " 뿌리 충돌 제외");
+                    for (int B = 0; B < TargetBones.arraySize; B++)
+                    {
+                        UnityEngine.Transform Bone = TargetBones.GetArrayElementAtIndex(B).objectReferenceValue as UnityEngine.Transform;
+                        UnityEngine.Transform SourceBone = SourceBones.GetArrayElementAtIndex(B).objectReferenceValue as UnityEngine.Transform;
+                        Assert.IsNotNull(Bone, "흔들림 " + S + " 체인 " + C + " 본 " + B);
+                        Assert.IsTrue(Bone.IsChildOf(Model.transform), Bone.name + ": 보스 모델 밖의 본");
+                        Assert.AreEqual(SourceBone.name, Bone.name, "흔들림 " + S + " 체인 " + C + " 본 " + B);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void MiniBoss01Prefab_HansamClothProxy_DrivesOriginalHansamBones()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.SceneManagement.Scene Preview = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+            try
+            {
+                UnityEngine.GameObject Instance = (UnityEngine.GameObject)PrefabUtility.InstantiatePrefab(Prefab, Preview);
+                UnityEngine.Animator Model = Instance.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+                ProjectEXO.Gameplay.ClothBoneFollower[] Followers = Model.GetComponentsInChildren<ProjectEXO.Gameplay.ClothBoneFollower>(true);
+                Assert.AreEqual(1, Followers.Length, "한삼 계산용 천은 하나");
+                ProjectEXO.Gameplay.ClothBoneFollower Follower = Followers[0];
+                Assert.IsTrue(Follower.enabled && Follower.gameObject.activeSelf, "계산용 천이 꺼져 있습니다.");
+                Assert.IsNotNull(Follower.Cloth, "ProxyCloth");
+                Assert.AreSame(Follower.gameObject, Follower.Cloth.gameObject, "Cloth는 따라가기와 같은 오브젝트");
+
+                UnityEngine.SkinnedMeshRenderer Proxy = Follower.GetComponent<UnityEngine.SkinnedMeshRenderer>();
+                Assert.AreEqual("ProjectEXO/FX/Invisible", Proxy.sharedMaterial.shader.name, "계산용 천은 화면에 그리지 않는다.");
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, Proxy.shadowCastingMode, "계산용 천 그림자");
+
+                UnityEngine.LODGroup Group = Model.GetComponent<UnityEngine.LODGroup>();
+                int Hansam = 0;
+                foreach (UnityEngine.SkinnedMeshRenderer Renderer in Model.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))
+                {
+                    if (!Renderer.name.StartsWith("SM_Hanbok_Hansam")) continue;
+                    Hansam++;
+                    Assert.IsTrue(Renderer.gameObject.activeSelf, Renderer.name + ": 원본 한삼이 꺼져 있습니다.");
+                    Assert.IsNull(Renderer.GetComponent<UnityEngine.Cloth>(), Renderer.name + ": 원본 한삼에는 Cloth를 달지 않는다.");
+                    Assert.AreSame(PrefabUtility.GetCorrespondingObjectFromOriginalSource(Renderer).sharedMesh, Renderer.sharedMesh, Renderer.name + ": 원본 메시를 써야 한다.");
+                    bool bInLod = false;
+                    foreach (UnityEngine.LOD Lod in Group.GetLODs()) if (System.Array.IndexOf(Lod.renderers, Renderer) >= 0) bInLod = true;
+                    Assert.IsTrue(bInLod, Renderer.name + ": LOD에 들어 있어야 한다.");
+                }
+
+                Assert.AreEqual(3, Hansam, "한삼 LOD 3단계");
+
+                ProjectEXO.Gameplay.FSpringChainBones[] Chains = Follower.ChainBones;
+                Assert.Greater(Chains.Length, 0, "뼈 줄");
+                UnityEngine.ClothSkinningCoefficient[] Coefficients = Follower.Cloth.coefficients;
+                Assert.AreEqual(ProjectEXO.Gameplay.ClothBoneFollower.PointCount(Chains), Coefficients.Length, "천 점 수 = 뼈 줄 점 수 (뼈가 바뀌면 계산용 천을 다시 만든다)");
+                UnityEngine.Vector3[] Points = Proxy.sharedMesh.vertices;
+                int Next = 0;
+                foreach (ProjectEXO.Gameplay.FSpringChainBones Chain in Chains)
+                {
+                    for (int I = 0; I <= Chain.Bones.Length; I++)
+                    {
+                        if (I < Chain.Bones.Length)
+                        {
+                            Assert.IsNotNull(Chain.Bones[I], "뼈 빈칸");
+                            Assert.IsTrue(Chain.Bones[I].IsChildOf(Model.transform), Chain.Bones[I].name + ": 모델 밖의 뼈");
+                        }
+
+                        UnityEngine.Vector3 Expected = ProjectEXO.Gameplay.ClothBoneFollower.TipPointOf(Chain.Bones, I);
+                        float Gap = UnityEngine.Vector3.Distance(Expected, Proxy.transform.TransformPoint(Points[Next]));
+                        Assert.Less(Gap, 0.01f, "계산용 천 점 " + Next + "이 뼈 위치와 어긋남 — 계산용 천을 다시 만든다.");
+                        if (I == 0) Assert.AreEqual(0f, Coefficients[Next].maxDistance, "손목 점은 고정");
+                        else Assert.Greater(Coefficients[Next].maxDistance, 0f, "손목 밖 점은 움직여야 한다");
+                        Next++;
+                    }
+                }
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(Preview);
+            }
+        }
+
+        [Test]
+        public void MiniBoss01Prefab_SkinnedBounds_CoverWholeReach()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator Model = Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+            int Count = 0;
+            foreach (UnityEngine.SkinnedMeshRenderer Renderer in Model.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))
+            {
+                if (!Renderer.gameObject.activeSelf || Renderer.updateWhenOffscreen) continue;
+                UnityEngine.Transform Origin = Renderer.rootBone != null ? Renderer.rootBone : Renderer.transform;
+                float Reach = 0f;
+                foreach (UnityEngine.Transform Bone in Model.GetComponentsInChildren<UnityEngine.Transform>(true))
+                    Reach = UnityEngine.Mathf.Max(Reach, Origin.InverseTransformPoint(Bone.position).magnitude);
+                UnityEngine.Bounds Local = Renderer.localBounds;
+                UnityEngine.Vector3 Min = Local.min, Max = Local.max;
+                float Covered = UnityEngine.Mathf.Min(UnityEngine.Mathf.Min(-Min.x, Max.x), UnityEngine.Mathf.Min(UnityEngine.Mathf.Min(-Min.y, Max.y), UnityEngine.Mathf.Min(-Min.z, Max.z)));
+                Assert.GreaterOrEqual(Covered, Reach, Renderer.name + ": 화면 판정 범위가 손·한삼이 닿는 거리보다 작아 근접 컷에서 잘린다 (ProjectEXO/Enemy/렌더러 화면 범위 맞추기).");
+                Count++;
+            }
+
+            Assert.Greater(Count, 0);
+        }
+
+        [Test]
+        public void MiniBoss01Data_MultiHitAttacks_HitWindowsMatchClipSwings()
+        {
+            EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset");
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.SceneManagement.Scene Preview = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+            int Checked = 0;
+            try
+            {
+                UnityEngine.GameObject Instance = (UnityEngine.GameObject)PrefabUtility.InstantiatePrefab(Prefab, Preview);
+                UnityEngine.Animator Model = Instance.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+                UnityEngine.Transform[] Hands = { Model.GetBoneTransform(UnityEngine.HumanBodyBones.LeftHand), Model.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand) };
+                foreach (FEnemyAttackDefinition Attack in Data.Config.Attacks)
+                {
+                    if (Attack.Hits < 2 || Attack.Clip == null) continue;
+                    UnityEngine.AnimationClip Clip = Attack.Clip;
+                    float Speed = Clip.length / Attack.TotalDuration;
+                    int Frames = UnityEngine.Mathf.CeilToInt(Clip.length * 60f);
+                    float[] HandSpeed = new float[Frames];
+                    UnityEngine.Vector3[] Previous = new UnityEngine.Vector3[2];
+                    for (int F = 0; F < Frames; F++)
+                    {
+                        Clip.SampleAnimation(Model.gameObject, F / 60f);
+                        for (int K = 0; K < 2; K++)
+                        {
+                            UnityEngine.Vector3 Local = Model.transform.InverseTransformPoint(Hands[K].position);
+                            if (F > 0) HandSpeed[F] = UnityEngine.Mathf.Max(HandSpeed[F], (Local - Previous[K]).magnitude * 60f);
+                            Previous[K] = Local;
+                        }
+                    }
+
+                    float Max = 0f;
+                    foreach (float S in HandSpeed) Max = UnityEngine.Mathf.Max(Max, S);
+                    System.Collections.Generic.List<float> Peaks = new System.Collections.Generic.List<float>();
+                    for (int F = 2; F < Frames - 2; F++)
+                    {
+                        float Here = HandSpeed[F - 1] + HandSpeed[F] + HandSpeed[F + 1];
+                        if (Here >= Max * 0.45f * 3f && Here >= HandSpeed[F - 2] + HandSpeed[F - 1] + HandSpeed[F] && Here >= HandSpeed[F] + HandSpeed[F + 1] + HandSpeed[F + 2]) Peaks.Add(F / 60f);
+                    }
+
+                    for (int Hit = 0; Hit < Attack.Hits; Hit++)
+                    {
+                        float Center = (Attack.Windup + Attack.Active * 0.5f + Hit * (Attack.Active + Attack.HitInterval)) * Speed;
+                        float Nearest = float.MaxValue;
+                        foreach (float Peak in Peaks) Nearest = UnityEngine.Mathf.Min(Nearest, UnityEngine.Mathf.Abs(Peak - Center));
+                        Assert.LessOrEqual(Nearest / Speed, 0.12f, Attack.Name + " " + (Hit + 1) + "타: 피해 순간(" + (Center / Speed).ToString("F2") + "초)에 클립의 휘두름이 없습니다 — 클립을 바꿨으면 준비·간격 시간을 휘두름에 맞춘다.");
+                    }
+
+                    Checked++;
+                }
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(Preview);
+            }
+
+            Assert.Greater(Checked, 0, "여러 번 치는 공격이 없습니다.");
+        }
+
+        [Test]
         public void GameLevelScene_HasOneMiniBoss01()
         {
             string Scene = System.IO.File.ReadAllText("Assets/Scenes/LV_Game_Gyeongbokgung.unity");
