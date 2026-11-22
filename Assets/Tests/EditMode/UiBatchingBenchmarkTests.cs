@@ -400,6 +400,62 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        private const string QuickSlotPrefabPath = "Assets/Prefabs/UI/PF_UI_QuickSlot.prefab";
+        private const string QuickSlotProbeName = "__UiBatchProbe_QuickSlot";
+
+        [UnityTest]
+        public IEnumerator QuickSlot_CountShownWithAndWithoutCheatIndicator_ReportsBatchCount()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(QuickSlotPrefabPath);
+            Assert.That(Prefab, Is.Not.Null, QuickSlotPrefabPath);
+            GameObject Instance = (GameObject)PrefabUtility.InstantiatePrefab(Prefab);
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                Instance.name = QuickSlotProbeName;
+                Canvas Target = Instance.GetComponent<Canvas>();
+                AttachToCamera(Target, ProbeCamera);
+                QuickSlotView View = Instance.GetComponent<QuickSlotView>();
+                View.Apply(3, true);
+                Canvas Cheat = (Canvas)new SerializedObject(View).FindProperty("CheatIndicatorCanvas").objectReferenceValue;
+
+                Cheat.enabled = false;
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                FBatchReport Off = ReadBatchReport(QuickSlotProbeName);
+                SavePng(ProbeCamera, "QuickSlot");
+
+                Cheat.enabled = true;
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                FBatchReport On = ReadBatchReport(QuickSlotProbeName);
+                SavePng(ProbeCamera, "QuickSlotCheatOn");
+                if (!Off.bFound || !On.bFound)
+                {
+                    Assert.Inconclusive("Profiler UI 데이터에서 퀵슬롯 Canvas를 찾지 못했다 (측정 불가)");
+                }
+
+                Debug.Log($"[UiBatchingBenchmark] QuickSlot (count 3, cheat off): batches={Off.TotalBatches} canvases={Off.CanvasCount} verts={Off.Vertices}\n{Off.Detail}");
+                Debug.Log($"[UiBatchingBenchmark] QuickSlot (count 3, cheat on): batches={On.TotalBatches} canvases={On.CanvasCount} verts={On.Vertices}\n{On.Detail}");
+                Assert.That(Off.TotalBatches, Is.GreaterThan(0));
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                Object.DestroyImmediate(Instance);
+            }
+        }
+
         private static Camera CreateProbeCamera()
         {
             GameObject CameraObject = new GameObject("__UiBatchProbe_Camera");

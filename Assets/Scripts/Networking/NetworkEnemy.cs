@@ -77,6 +77,7 @@ namespace ProjectEXO.Networking
         }
 
         private EnemyWeakPoint WeakPointView;
+        private BossAttackPauseCheat AttackPause;
         private float WeakPointCycleElapsed;
         private NetworkPlayer LocalPlayer;
 
@@ -106,6 +107,7 @@ namespace ProjectEXO.Networking
             ApplyStateVisuals((EEnemyState)StateValue.Value);
 
             TryGetComponent(out Feedback);
+            TryGetComponent(out AttackPause);
             Health.OnValueChanged += OnHealthChangedForFeedback;
             if (TryGetComponent(out Intro)) Intro.SkipRequested += OnIntroSkipRequestedLocally;
             if (TryGetComponent(out WeakPointView))
@@ -336,7 +338,8 @@ namespace ProjectEXO.Networking
                     ServerTickBossPreFight(bCanAct);
                 }
 
-                Transform Target = !bCanAct ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : FindNearestAlivePlayer();
+                bool bAttacksPaused = AttackPause != null && AttackPause.bAttacksPaused;
+                Transform Target = !bCanAct || bAttacksPaused ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : FindNearestAlivePlayer();
                 Brain.BossHealthRatio = Config.MaxHealth > 0f ? Health.Value / Config.MaxHealth : 0f;
                 Brain.Tick(Now, Time.deltaTime, Target);
 
@@ -772,7 +775,7 @@ namespace ProjectEXO.Networking
 
         public void ServerResolveIncomingAttack(NetworkPlayer Victim, in FIncomingAttackReportMessage Msg)
         {
-            if (!IsServer || Victim == null)
+            if (!IsServer || Victim == null || (AttackPause != null && AttackPause.bAttacksPaused))
             {
                 return;
             }

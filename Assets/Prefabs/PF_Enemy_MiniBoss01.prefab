@@ -2016,6 +2016,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8341087222273848759}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5566775429751460396}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!1 &2065907373911552173 stripped
 GameObject:
@@ -2159,6 +2162,25 @@ MonoBehaviour:
   Playback: {fileID: 2765913677167560230}
   Intro: {fileID: 7783284153489581413}
   Finisher: {fileID: 1195263829279182484}
+--- !u!114 &5566775429751460396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065907373911552173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09746586ea700d14baefabf927e39486, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.BossAttackPauseCheat
+  ShowTopMostFoldoutHeaderGroup: 1
+  ToggleKey: 96
+  HitPlaySeconds: 0.7
+  Playback: {fileID: 2765913677167560230}
+  Enemy: {fileID: 5285715516634153066}
+  AnimatorDriver: {fileID: 3644451432093977626}
+  Twitch: {fileID: 8341087222273848759}
 --- !u!114 &2765913677167560230 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 614282792461086611, guid: d45b5082854612d429b7865d93f933a6, type: 3}

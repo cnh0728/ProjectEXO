@@ -160,7 +160,22 @@ read_when:
 - 전용 Overlay Canvas + 전용 아틀라스 `SA_UI_BossBar`(2048×256). 측정 테스트 `BossHealthBar_VisibleAfterHit_ReportsBatchCountAndIdleState`로 **배치 2(이미지 1 + 이름 TMP 1), 정점 40**. 전·후 표와 판단 근거는 `Design/UI/Boss_HealthBar.md` §8.
 - `SA_UI_Inventory`와 합치지 않는다 — Canvas가 달라 배치가 줄지 않고 메모리만 함께 올라간다.
 
+## 11. 퀵슬롯 (`PF_UI_QuickSlot`, 2026-11-23, DEC-094)
+전용 Overlay Canvas, 스프라이트는 전부 `SA_UI_Inventory` 재사용(새 아틀라스 없음), 수량 글자·협동공격 표시는 하위 Canvas. 측정 `QuickSlot_CountShownWithAndWithoutCheatIndicator_ReportsBatchCount` (§6과 같은 Profiler UI 방식, 에디터 6000.3.27f1, 편집 모드, 1920×1080, 수량 3). Frame Debugger는 편집 모드에서 Canvas 하나만 잡지 못해 쓰지 않았다(§6).
+
+| 항목 | 단위 | 전 (퀵슬롯 없음) | 후 | 차이 |
+|---|---|---|---|---|
+| 게임 화면 UI 배치 (전투 HUD + 보스 체력바 + 퀵슬롯) | 배치/프레임 | 6 (HUD 4 + 보스바 2) | 9 (+ 퀵슬롯 3) | +3 |
+| 같은 조건, 협동공격 표시 ON | 배치/프레임 | — | 11 (+ 퀵슬롯 5) | +5 (발표 치트 켰을 때만) |
+| 퀵슬롯 정점 | 개 | — | 72 (표시 ON 144) | — |
+| 수량이 바뀔 때 다시 배칭되는 정점 | 개 | — | 8 (`CountCanvas`만) | 하위 Canvas가 없었다면 72 (uGUI 동작에 따른 추론, 직접 계측 아님) |
+
+- 퀵슬롯 3 배치 = 루트(이미지 3장 1 + 키 글자 1) + `CountCanvas` 글자 1. 이미지 3장은 같은 아틀라스라 1 배치로 묶였다(끊긴 이유에 텍스처 변경 없음).
+- 이것은 최소화한 추가이지 최적화(감소)가 아니다. 더 줄이려면 하위 Canvas를 없애야 하는데(−1), 그러면 수량이 바뀔 때마다 루트 Canvas 전체가 다시 배칭된다 — 수량은 드물게 바뀌므로 어느 쪽이든 체감 차이는 작다.
+- Play Frame Debugger 실측: NOT RUN.
+
 ## 변경 이력
+- 2026-11-23 (DEC-094): §11 퀵슬롯 측정 추가. 게임 화면 UI 6 → 9 배치(협동 표시 ON 11). EditMode 716/716 PASS.
 - 2026-11-22 (DEC-091): §10 보스 체력바 측정 추가, 측정 파일의 주석 제거(DEC-077). EditMode 681/681 PASS.
 - 2026-11-11 (DEC-059): §9 명식 창 배칭. 입력 5→2 배치·1312→616 정점, 결과 3→2 배치·2012→1476 정점. 새 아틀라스 없음(`SA_UI_Inventory` 재사용). EditMode 311/311 PASS, Play NOT RUN.
 - 2026-11-11 (DEC-058): 최초 작성. Sprite Packer V2 켜기, `SA_UI_Inventory`, HUD `WorldMarkers` 하위 Canvas, 측정 도구. 인벤토리 25→4 배치, HUD 2→4 배치, 비주얼 동일. 컴파일 Error 0, EditMode 299/299 PASS. 같은 날 Play 1인 호스트 PASS(§6.1, 실제 데이터 인벤토리 6 배치·HUD 3 배치), 2인 NOT RUN.

@@ -126,6 +126,8 @@
 - [DEC-090](Decisions/EnemyMiniBoss01/DEC-090.md) 2026-11-22 댕기머리 끝 강성 배율 → 뿌리도 풀기·뿌리 충돌 제외·속도 상한
 - [DEC-092](Decisions/EnemyMiniBoss01/DEC-092.md) 2026-11-22 전투 중 경련 — 이동 클립 교체 + BossTwitch
 - [DEC-093](Decisions/EnemyMiniBoss01/DEC-093.md) 2026-11-23 타격 피 — 평소는 적게, 합동 성공 때 1배
+- [DEC-095](Decisions/EnemyMiniBoss01/DEC-095.md) 2026-11-23 발표용 협동공격 모드 치트 (F3, 보스 공격·추적 정지)
+- [DEC-096](Decisions/EnemyMiniBoss01/DEC-096.md) 2026-11-23 협동공격 모드 = 화면 일시정지 (애니메이션 굳힘, 피격 때만 잠깐 재생)
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
@@ -138,7 +140,7 @@
 - [DEC-053](Decisions/Inventory/DEC-053.md) 2026-11-08 장비 점유 배타 플래그 (DEC-054로 대체)
 - [DEC-054](Decisions/Inventory/DEC-054.md) 2026-11-08 장비 점유 = 수량 기준
 - [DEC-055](Decisions/Inventory/DEC-055.md) 2026-11-09 아이템 드롭 (드래그 1개)
-- 관련: [DEC-010](Decisions/WeaponControls/DEC-010.md) 조작 키·장비·락온·작업 절차
+- 관련: [DEC-010](Decisions/WeaponControls/DEC-010.md) 조작 키·장비·락온·작업 절차, [DEC-094](Decisions/UI/DEC-094.md) 퀵슬롯 1칸 (회복약·R)
 
 ### 사망·부활·저장 — `Decisions/Progression/`
 
@@ -152,6 +154,7 @@
 - [DEC-021](Decisions/UI/DEC-021.md) 2026-11-02 전투 HUD 구현 방식
 - [DEC-058](Decisions/UI/DEC-058.md) 2026-11-11 UI 배칭 (아틀라스·Canvas 분리)
 - [DEC-091](Decisions/UI/DEC-091.md) 2026-11-22 보스 체력바 (미니보스 1 디자인, 보스 공용 구조)
+- [DEC-094](Decisions/UI/DEC-094.md) 2026-11-23 퀵슬롯 1칸: 회복약·R 키 표시·SA_UI_Inventory 재사용
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ## 기록 절차
