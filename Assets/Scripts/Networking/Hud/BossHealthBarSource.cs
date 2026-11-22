@@ -47,6 +47,7 @@ namespace ProjectEXO.Networking.Hud
 
             Enemy.Health.OnValueChanged += OnHealthChanged;
             Enemy.StateValue.OnValueChanged += OnStateChanged;
+            Enemy.Posture.OnValueChanged += OnPostureChanged;
             bPendingSync = true;
             enabled = true;
         }
@@ -84,6 +85,22 @@ namespace ProjectEXO.Networking.Hud
             {
                 ShowBar();
             }
+        }
+
+        private void OnPostureChanged(float Previous, float Current)
+        {
+            BossHealthBar Bar = ActiveView;
+            if (Bar != null)
+            {
+                PushPosture(Bar);
+            }
+        }
+
+        private void PushPosture(BossHealthBar Bar)
+        {
+            FEnemyCombatConfig Config = Enemy.Config;
+            float Max = Config != null && Config.bUsesPosture ? Config.MaxPosture : 0f;
+            Bar.SetPosture(Enemy.Posture.Value, Max, Enemy.State == EEnemyState.Groggy);
         }
 
         private void OnStateChanged(byte Previous, byte Current)
@@ -128,6 +145,7 @@ namespace ProjectEXO.Networking.Hud
             if (Bar != null && Bar.bIsShowing && !Bar.bIsDying)
             {
                 Bar.SetHealth(Enemy.Health.Value);
+                PushPosture(Bar);
                 return;
             }
 
@@ -147,6 +165,7 @@ namespace ProjectEXO.Networking.Hud
             Bar.Claim(this);
             FEnemyCombatConfig Config = Enemy.Config;
             Bar.Init(Data, Config != null ? Config.MaxHealth : 1f);
+            PushPosture(Bar);
             Bar.ShowAppear(Enemy.Health.Value);
         }
 
@@ -181,6 +200,7 @@ namespace ProjectEXO.Networking.Hud
             {
                 Enemy.Health.OnValueChanged -= OnHealthChanged;
                 Enemy.StateValue.OnValueChanged -= OnStateChanged;
+                Enemy.Posture.OnValueChanged -= OnPostureChanged;
             }
 
             UnsubscribeRespawn();

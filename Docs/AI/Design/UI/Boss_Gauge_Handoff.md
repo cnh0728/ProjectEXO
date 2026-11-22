@@ -1,6 +1,6 @@
 # 보스 게이지 UI — 팀원 인수인계
 
-상태: **HP 바 구현됨 (2026-11-22, DEC-091 → `Boss_HealthBar.md`)** · 태세(그로기) 게이지는 대기 · 작성 2026-11-22
+상태: **HP 바·태세(그로기) 게이지 구현됨 (2026-11-22, DEC-091 → `Boss_HealthBar.md` §10)** · 작성 2026-11-22
 관련: `Design/Gameplay/Enemy_MiniBoss01.md` §3 7단계, `Design/UI/Combat_HUD.md`, DEC-083(표식 UI)
 
 ## 1. 할 일

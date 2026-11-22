@@ -339,7 +339,7 @@ MonoBehaviour:
   - Bone: {fileID: 5488593519864355229}
     Parent: 54
   Data: {fileID: 11400000, guid: 0574ad3448f5da84eb7117f82aa25fda, type: 2}
-  ProjectilePrefab: {fileID: 8205115725718526590, guid: c8b8aa3821a271848ae8a1cc3dbc3a9f, type: 3}
+  ProjectilePrefab: {fileID: 6234490317094108253, guid: 3298213a479b93247a1d1533baf0c297, type: 3}
 --- !u!120 &8993563412616628244
 LineRenderer:
   serializedVersion: 3

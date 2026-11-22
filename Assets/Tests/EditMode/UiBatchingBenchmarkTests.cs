@@ -344,6 +344,7 @@ namespace ProjectEXO.Tests.EditMode
                 Bar.Init(Data, 1000f);
                 Bar.ShowAppear(1000f);
                 Bar.SetHealth(700f);
+                Bar.SetPosture(60f, 100f, false);
 
                 BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
                 typeof(BossHealthBar).GetField("AppearStart", Private).SetValue(Bar, float.NegativeInfinity);
@@ -387,7 +388,7 @@ namespace ProjectEXO.Tests.EditMode
                     if (Graphic.color.a <= 0f) TransparentGraphics++;
                 }
 
-                Debug.Log($"[UiBatchingBenchmark] BossHealthBar (HP 70%, idle after hit): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
+                Debug.Log($"[UiBatchingBenchmark] BossHealthBar (HP 70%, posture 60%, idle after hit): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
                           $"activeGraphics={ActiveGraphics} transparentGraphics={TransparentGraphics} idleUpdateEnabled={Bar.enabled} tickFrames={TickFrames} fill={Bar.FillRatio:F2} delay={Bar.DelayRatio:F2}\n{Report.Detail}");
                 Assert.That(Report.TotalBatches, Is.GreaterThan(0));
             }

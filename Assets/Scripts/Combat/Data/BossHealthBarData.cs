@@ -25,6 +25,17 @@ namespace ProjectEXO.Combat.Data
         public Color FrameColor = new Color(0.85f, 0.85f, 0.85f, 1f);
         public Color FrameFlashColor = Color.white;
         public Color InkColor = new Color32(0x0A, 0x09, 0x08, 0xFF);
+
+        [Header("그로기(태세) 게이지")]
+        [Tooltip("태세 채움. Filled(가로, 왼쪽 기준). 배경은 Back 스프라이트를 PostureBackColor로 쓴다.")]
+        public Sprite PostureFill;
+        [Tooltip("태세가 0이 되어 그로기인 동안 채움 대신 보이는 깨진 모양(흰색 + 알파). 색은 PostureBrokenColor.")]
+        public Sprite PostureBroken;
+        [Tooltip("프레임 이미지 안에서 태세 게이지 영역 (0~1, 왼쪽 아래 기준). 프레임보다 먼저 그려져 장식이 위를 덮는다.")]
+        public Rect PostureRect = new Rect(0.150f, 0.705f, 0.745f, 0.085f);
+        public Color PostureBackColor = new Color32(0x14, 0x12, 0x10, 0xFF);
+        public Color PostureFillColor = new Color32(0xE8, 0xB8, 0x3A, 0xFF);
+        public Color PostureBrokenColor = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
     }
 
     [Serializable]

@@ -25,6 +25,8 @@ namespace ProjectEXO.Gameplay
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[16];
 
         [SerializeField] private float StickSeconds = 3f;
+        [Tooltip("날아가는 동안 그리는 트레일. 적중으로 화살이 사라지면 떼어 내 남은 꼬리가 자연스럽게 사라지게 한다.")]
+        [SerializeField] private TrailRenderer[] Trails = Array.Empty<TrailRenderer>();
 
         private Vector3 Velocity;
         private float Gravity;
@@ -64,6 +66,13 @@ namespace ProjectEXO.Gameplay
             if (Velocity.sqrMagnitude > 0.0001f)
             {
                 transform.rotation = Quaternion.LookRotation(Velocity.normalized, Vector3.up);
+            }
+
+            for (int I = 0; I < Trails.Length; I++)
+            {
+                if (Trails[I] == null) continue;
+                Trails[I].Clear();
+                Trails[I].emitting = true;
             }
         }
 
@@ -148,6 +157,7 @@ namespace ProjectEXO.Gameplay
                         Stuck?.Invoke(Point);
                         Stuck = null;
                         transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
+                        StopTrails();
                         Destroy(gameObject, StickSeconds);
                         return;
                     }
@@ -170,7 +180,24 @@ namespace ProjectEXO.Gameplay
         {
             bDone = true;
             Hit = null;
+            for (int I = 0; I < Trails.Length; I++)
+            {
+                TrailRenderer Trail = Trails[I];
+                if (Trail == null) continue;
+                Trail.emitting = false;
+                Trail.transform.SetParent(null, true);
+                Destroy(Trail.gameObject, Trail.time);
+            }
+
             Destroy(gameObject);
+        }
+
+        private void StopTrails()
+        {
+            for (int I = 0; I < Trails.Length; I++)
+            {
+                if (Trails[I] != null) Trails[I].emitting = false;
+            }
         }
     }
 }

@@ -20,12 +20,16 @@ MonoBehaviour:
     JumpStaminaCost: 10
     AttackPower: 100
     ParryWindow: 0.2
+    ParryFrontArcDegrees: 60
     ParryRecovery: 0.5
-    ParryStaminaCost: 15
+    ParryStaminaCost: 5
     CounterMultiplier: 1.2
-    CounterWindup: 0.1
-    CounterActive: 0.2
-    CounterRecovery: 0.5
+    ParryEmpowerDuration: 3
+    GuardBlockPushback: 0.25
+    GuardStaminaPerDamage: 2
+    GuardBreakStunPerDamage: 0.05
+    GuardBreakStunMin: 0.8
+    GuardBreakStunMax: 3
     DodgeStaminaCost: 20
     DodgeDuration: 0.55
     DodgeDistance: 3
@@ -36,13 +40,11 @@ MonoBehaviour:
     DodgeAttackWindup: 0.08
     DodgeAttackActive: 0.18
     DodgeAttackRecovery: 0.4
+    BackAttackMultiplier: 1.5
+    BackAttackArcDegrees: 90
     bAllowDodgeCancelInRecovery: 0
-    bAllowParryCancelInRecovery: 0
     HitStunDuration: 0.45
     KnockbackDuration: 0.2
-    CounterImpact:
-      Knockback: 0.8
-      GroggyDamage: 15
     DodgeAttackImpact:
       Knockback: 0.3
       GroggyDamage: 5

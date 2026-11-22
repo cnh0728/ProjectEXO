@@ -28,6 +28,10 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private Image FillImage;
         [SerializeField] private Image FrameImage;
         [SerializeField] private Image InkImage;
+        [SerializeField] private RectTransform PostureGauge;
+        [SerializeField] private Image PostureBackImage;
+        [SerializeField] private Image PostureFillImage;
+        [SerializeField] private Image PostureBrokenImage;
         [SerializeField] private TMP_Text NameLabel;
         [Tooltip("보스 이름 폰트. 바꾸려면 여기만 교체한다.")]
         [SerializeField] private TMP_FontAsset NameFont;
@@ -45,12 +49,17 @@ namespace ProjectEXO.Networking.Hud
         private float BottomMargin;
         private Vector2 ShakeOffset;
         private bool bListening;
+        private float PostureMax;
+        private float PostureRatio = 1f;
 
         public object Owner { get; private set; }
         public bool bIsShowing => Phase != EPhase.Hidden;
         public bool bIsDying => Phase == EPhase.DeathPending || Phase == EPhase.Dying;
         public float FillRatio => Tracker.Fill;
         public float DelayRatio => Tracker.Delay;
+        public float PostureFillRatio => PostureRatio;
+        public bool bPostureBroken { get; private set; }
+        public bool bPostureVisible => PostureMax > 0f;
 
         private static float Now => Time.unscaledTime;
 
@@ -154,6 +163,21 @@ namespace ProjectEXO.Networking.Hud
             Wake();
         }
 
+        public void SetPosture(float Current, float Max, bool bBroken)
+        {
+            bool bJustBroke = bBroken && !bPostureBroken;
+            PostureMax = Mathf.Max(0f, Max);
+            PostureRatio = PostureMax > 0f ? Mathf.Clamp01(Current / PostureMax) : 0f;
+            bPostureBroken = bBroken;
+            ApplyPosture();
+
+            if (bJustBroke && Phase == EPhase.Visible)
+            {
+                HitTime = Now;
+                Wake();
+            }
+        }
+
         public void PlayDeath()
         {
             if (Phase == EPhase.Hidden || bIsDying)
@@ -170,6 +194,9 @@ namespace ProjectEXO.Networking.Hud
         {
             Tracker.Reset(1f);
             ApplyGauge();
+            PostureRatio = 1f;
+            bPostureBroken = false;
+            ApplyPosture();
         }
 
         public void HideImmediate()
@@ -365,6 +392,19 @@ namespace ProjectEXO.Networking.Hud
             if (DelayImage != null) DelayImage.fillAmount = Tracker.Delay;
         }
 
+        private void ApplyPosture()
+        {
+            bool bShow = PostureMax > 0f && Style != null;
+            if (PostureBackImage != null) PostureBackImage.enabled = bShow && Style.Back != null;
+            if (PostureFillImage != null)
+            {
+                PostureFillImage.enabled = bShow && !bPostureBroken && Style.PostureFill != null;
+                PostureFillImage.fillAmount = PostureRatio;
+            }
+
+            if (PostureBrokenImage != null) PostureBrokenImage.enabled = bShow && bPostureBroken && Style.PostureBroken != null;
+        }
+
         private void ApplyStyle()
         {
             SetImage(FrameImage, Style.Frame, Style.FrameColor);
@@ -372,18 +412,24 @@ namespace ProjectEXO.Networking.Hud
             SetImage(DelayImage, Style.Delay, Style.DelayColor);
             SetImage(FillImage, Style.Fill, Style.FillColor);
             SetImage(InkImage, Style.Ink, Style.InkColor);
+            SetImage(PostureBackImage, Style.Back, Style.PostureBackColor);
+            SetImage(PostureFillImage, Style.PostureFill, Style.PostureFillColor);
+            SetImage(PostureBrokenImage, Style.PostureBroken, Style.PostureBrokenColor);
             if (NameLabel != null) NameLabel.color = Style.NameColor;
 
-            if (Gauge != null)
-            {
-                Rect R = Style.GaugeRect;
-                Gauge.anchorMin = new Vector2(R.xMin, R.yMin);
-                Gauge.anchorMax = new Vector2(R.xMax, R.yMax);
-                Gauge.offsetMin = Vector2.zero;
-                Gauge.offsetMax = Vector2.zero;
-            }
-
+            FitToFrame(Gauge, Style.GaugeRect);
+            FitToFrame(PostureGauge, Style.PostureRect);
+            ApplyPosture();
             ResetVisuals();
+        }
+
+        private static void FitToFrame(RectTransform Target, Rect R)
+        {
+            if (Target == null) return;
+            Target.anchorMin = new Vector2(R.xMin, R.yMin);
+            Target.anchorMax = new Vector2(R.xMax, R.yMax);
+            Target.offsetMin = Vector2.zero;
+            Target.offsetMax = Vector2.zero;
         }
 
         private void ApplyLayout(FBossHealthBarLayout Layout)

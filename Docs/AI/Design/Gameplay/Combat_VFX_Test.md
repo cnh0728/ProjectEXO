@@ -389,3 +389,30 @@
 - `PlayerCombatController.CurrentActionAnim`·`ActionProgress`(읽기 전용) 추가.
 - 값: `DA_AnimSet_DualBlade` Attack3 = 0.15~0.5, 나머지·`DA_AnimSet_Bow`는 0~1. 3타 클립(`A_Hero_DualBlade_Combo_01_3`, 1.7초) 오른손 샘플링: 0~0.10 손목 회전(시작 돌리기), 0.20~0.33 준비, 0.33~0.40 본 휘두름, 0.72~0.95 손목 회전(마무리 돌리기). 판정 창(진행 0.16~0.37)을 포함.
 - 검증: `AnimationSetDataTests.AnimationSets_EachEntry_ClipMatchesControllerState`에 구간 범위 검사 추가, 콘솔 Error 0, EditMode 635/635 PASS. Play·화면 확인 NOT RUN.
+
+## 2026-11-22 변경 — 화살 트레일 (개발자 지시 "활 쏘면 화살에도 트레일, 검보다 강조 덜하고 연하게 약하게", 계획 승인 "계획대로 진행")
+- **플레이어 화살만**: 새 프리팹 변형 `Assets/Prefabs/Weapons/PF_Projectile_Arrow_Player.prefab`(원본 `PF_Projectile_Arrow`의 Variant)에 트레일 2줄을 붙이고, `PF_Weapon_Bow_Archer`의 `RangedWeaponDefinition.ProjectilePrefab`만 이 변형으로 바꿨다. 훈련 보스(`DA_Enemy_TrainingBoss`)는 원본 화살을 그대로 쓴다 — 적 화살에 붙이려면 플레이어와 구분되는 색을 권장.
+- 상대 화면의 화살(`SpawnCosmeticProjectile`)도 같은 프리팹이라 2인에서도 보인다.
+- 트레일 (화살 꼬리 z −0.78, 머티리얼은 검 칼끝 선 `M_FX_Trail_Edge_01`(가산) 공유 — 새 머티리얼 없음, 뷰 정렬):
+
+  | 줄 | 폭 (끝 0) | 시간 | 색·알파 |
+  |---|---|---|---|
+  | `Trail_Core` | 0.06 (처음 0.04) | 0.15초 | 연한 금색 (1, 0.92, 0.7), 0.7 → 0.28(40%) → 0 (처음 0.45 → 0.18) |
+  | `Trail_Halo` | 0.12 | 0.10초 | (1, 0.85, 0.55), 0.12 → 0.05 → 0 |
+  | 참고: 검기 본체 | 0.66 | 0.18초 | HDR 노랑 ×1.6, 테두리 ×10 |
+
+- 코드 `Assets/Scripts/Gameplay/Combat/Projectile.cs`: 직렬화 배열 `Trails`. `Launch`에서 위치를 옮긴 뒤 `Clear()`(생성 위치 → 발사 위치로 선이 그어지는 것 방지), 적에 맞아 화살이 지워질 때(`Finish`) 트레일을 떼어 `time`만큼 뒤에 지워 꼬리가 자연스럽게 사라지게, 벽에 꽂힐 때는 `emitting`만 끈다. 수치는 모두 프리팹.
+- 검증: 컴파일 Error 0, EditMode 690/690 PASS (`WeaponTrailTests.PlayerBowArrow_HasRegisteredTrailsWeakerThanSword` 추가 — 자식 트레일이 모두 `Trails`에 등록, 머티리얼 있음, 검기보다 가늘고 짧음). 편집 모드 렌더(점 주입, 검기와 나란히)에서 가는 연금색 선으로 검기보다 확연히 약함 확인. Play는 아래 1인 확인.
+- Play 체크리스트: ① 활 장착 → 당겨 쏘기 → 꼬리에 가는 금빛 선이 따라오는지 ② 적에 맞는 순간 꼬리가 툭 끊기지 않고 0.15초 안에 사라지는지 ③ 벽에 꽂힌 뒤 선이 남지 않는지 ④ 발사 순간 캐릭터 발밑 등 엉뚱한 곳에서 선이 그어지지 않는지 ⑤ 2인 상대 화면에서도 같은지.
+- **1인 Play (2026-11-22, 개발자 지시 "AI가 실행" 1회, `LV_DEV_Gyeongbokgung`)**: 호스트 플레이어를 훈련 보스 12m 앞에 두고 입력 주입(`CombatController.Tick`)으로 활 장착 → 0.8초 당김 → 발사 2회(보스 조준 1, 오른쪽 55° 빈 곳 1). 콘솔 Error 0, 종료 후 씬 3개 더티 없음.
+
+  | 항목 | 관찰 | 판정 |
+  |---|---|---|
+  | 프리팹 | 생성된 화살 `PF_Projectile_Arrow_Player(Clone)`, 트레일 2줄 `emitting` 켜짐 | PASS |
+  | 엉뚱한 선 없음 | 0.12초 뒤 트레일 첫 점이 발사 지점 근처(z −3.6, 플레이어 z −4) — 월드 원점에서 그어진 선 없음 | PASS |
+  | 적중 | 0.18초 뒤 적중(보스 HP 300 → 201), 화살 삭제와 동시에 트레일 2줄이 떨어져 남음 → 번짐 0.1초·심 0.14초 뒤 사라짐 | PASS |
+  | 빈 곳 발사 | 1초 뒤 캡처에 남은 선 없음, 화살은 약 3초 뒤 사라짐(꽂힘 유지 시간) | PASS (꽂힘·수명 만료 중 어느 쪽인지는 로그로 구분 못 함) |
+  | 화면 모습 | 1205px Game 창 캡처에서 가는 연금색 선이 희미하게 보임. 등 뒤 카메라에서 멀어지는 화살은 선이 짧게 겹쳐 거의 안 보이고, 옆으로 지나가는 화살은 보인다 | 요청대로 약함 — 세기는 개발자 판단 |
+
+- 2인 NOT RUN.
+- **조정 (같은 날, 개발자 "조금 더 진하게")**: `Trail_Core` 폭 0.04 → 0.06, 알파 0.45 → 0.7(40% 지점 0.18 → 0.28). `Trail_Halo`는 그대로. 프리팹 값만 바꿨고 코드 변경 없음. `WeaponTrailTests` 2개 PASS(검기보다 가늘고 짧음 유지), 편집 모드 비교 렌더에서 선이 이전보다 굵고 밝지만 검기보다는 확연히 약함. 조정 뒤 Play NOT RUN.
