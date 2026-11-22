@@ -54,6 +54,8 @@ namespace ProjectEXO.Combat.Data
         public float HitInterval = 0.4f;
         [Tooltip("판정 구간(Active × 타수 + 간격) 동안 정면으로 달려드는 최대 거리(m). 타겟 앞·벽에서 멈춘다. 0 = 제자리.")]
         public float LungeDistance = 0f;
+        [Tooltip("이 공격의 근접 판정 길이(m). 판정 기준점에서 정면으로 잰다. 0 = 프리팹 WeaponTrace의 BladeLength. 칼끝 마커가 있는 무기에는 쓰이지 않는다.")]
+        public float TraceLength = 0f;
 
         public bool bIsRanged => ProjectilePrefab != null;
         public int Hits => HitCount < 1 ? 1 : HitCount;

@@ -1,0 +1,1208 @@
+fileFormatVersion: 2
+guid: 39b9891c64b3c8c478b75df4af17cd7b
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: A_MiniBoss01_Dance
+      takeName: MiniBoss01_Dance
+      internalID: 8585955196122221011
+      firstFrame: 1
+      lastFrame: 901
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human:
+    - boneName: Hips
+      humanName: Hips
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftUpLeg
+      humanName: LeftUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightUpLeg
+      humanName: RightUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftLeg
+      humanName: LeftLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightLeg
+      humanName: RightLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftFoot
+      humanName: LeftFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightFoot
+      humanName: RightFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Spine
+      humanName: Spine
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Spine1
+      humanName: Chest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Neck
+      humanName: Neck
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Head
+      humanName: Head
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftShoulder
+      humanName: LeftShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightShoulder
+      humanName: RightShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftArm
+      humanName: LeftUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightArm
+      humanName: RightUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftForeArm
+      humanName: LeftLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightForeArm
+      humanName: RightLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftHand
+      humanName: LeftHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightHand
+      humanName: RightHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LeftToeBase
+      humanName: LeftToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: RightToeBase
+      humanName: RightToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Jaw
+      humanName: Jaw
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_C_01
+      humanName: Left Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_C_02
+      humanName: Left Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_C_03
+      humanName: Left Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_B_03
+      humanName: Left Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_B_04
+      humanName: Left Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_B_05
+      humanName: Left Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_A_03
+      humanName: Left Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_A_04
+      humanName: Left Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_L_A_05
+      humanName: Left Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_B_01
+      humanName: Right Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_B_02
+      humanName: Right Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_B_03
+      humanName: Right Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_C_02
+      humanName: Right Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_C_03
+      humanName: Right Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_C_04
+      humanName: Right Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_A_02
+      humanName: Right Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_A_03
+      humanName: Right Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hansam_R_A_04
+      humanName: Right Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Spine2
+      humanName: UpperChest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    skeleton:
+    - name: A_MiniBoss01_Dance(Clone)
+      parentName: 
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071069, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Root
+      parentName: A_MiniBoss01_Dance(Clone)
+      position: {x: 0.00000961612, y: -0.0000018838853, z: 1.1804072}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: Root
+      position: {x: -0.004513221, y: 0.021244004, z: 0.14310896}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: Hips
+      position: {x: -0, y: 0, z: 0.109871626}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine1
+      parentName: Spine
+      position: {x: -0, y: 0, z: 0.10987151}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine2
+      parentName: Spine1
+      position: {x: -0, y: 0.000000014901161, z: 0.12818348}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Neck
+      parentName: Spine2
+      position: {x: -0, y: 0.045779824, z: 0.28383493}
+      rotation: {x: 0.07088929, y: -0, z: -0, w: 0.9974842}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Head
+      parentName: Neck
+      position: {x: -0.0000000088475645, y: 0.000000022351742, z: 0.12948474}
+      rotation: {x: 0.00000046938658, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Jaw
+      parentName: Head
+      position: {x: 0.0045036143, y: -0.050319232, z: 0.025382727}
+      rotation: {x: 0.94745106, y: 0, z: 0, w: -0.3199008}
+      scale: {x: 1, y: 1, z: 1.0000008}
+    - name: Tongue_01
+      parentName: Jaw
+      position: {x: 1.528248e-14, y: 0.049251437, z: -0.0041981004}
+      rotation: {x: 0.00000057020446, y: 0.9432814, z: -0.33199424, w: -0.0000016708743}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Tongue_02
+      parentName: Tongue_01
+      position: {x: -7.338574e-14, y: 0.024462, z: 0.00000022305176}
+      rotation: {x: -0.027848972, y: -0.0000004766519, z: -0.00000008388144, w: 0.99961215}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Tongue_03
+      parentName: Tongue_02
+      position: {x: -1.4101054e-11, y: 0.024457239, z: -0.0000004004687}
+      rotation: {x: -0.08624347, y: 0.00017993055, z: 0.0027046972, w: 0.9962704}
+      scale: {x: 0.99999994, y: 1.0000001, z: 0.99999994}
+    - name: Tongue_04
+      parentName: Tongue_03
+      position: {x: 2.910383e-11, y: 0.024359688, z: -0.00000009410799}
+      rotation: {x: -0.2426341, y: -0.010361607, z: -0.04598519, w: 0.96897197}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Tongue_05
+      parentName: Tongue_04
+      position: {x: 0.000000015133992, y: 0.024136478, z: 0.00000006628284}
+      rotation: {x: -0.21579652, y: -0.023526892, z: -0.014544311, w: 0.97604656}
+      scale: {x: 0.99999994, y: 0.9999997, z: 0.99999976}
+    - name: Tongue_06
+      parentName: Tongue_05
+      position: {x: -0.00000003585592, y: 0.024388045, z: 0.000000012199962}
+      rotation: {x: -0.090824574, y: -0.0103796935, z: -0.003733577, w: 0.99580586}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Tongue_07
+      parentName: Tongue_06
+      position: {x: -0.00000004703179, y: 0.024451435, z: -0.000000031430773}
+      rotation: {x: -0.034084536, y: -0.003942164, z: 0.005877858, w: 0.99939394}
+      scale: {x: 0.9999998, y: 0.9999997, z: 0.9999998}
+    - name: Tongue_08
+      parentName: Tongue_07
+      position: {x: 0.000000019208528, y: 0.024461638, z: -0.000000048431275}
+      rotation: {x: 0.0007479801, y: 0.00033125194, z: 0.014726874, w: 0.9998913}
+      scale: {x: 1.0000001, y: 1.0000002, z: 1}
+    - name: Tongue_09
+      parentName: Tongue_08
+      position: {x: -0.000000019033905, y: 0.024459349, z: -0.0000000074651325}
+      rotation: {x: 0.06049299, y: 0.0033962135, z: 0.027040128, w: 0.99779654}
+      scale: {x: 1, y: 1.0000001, z: 0.9999998}
+    - name: Tongue_10
+      parentName: Tongue_09
+      position: {x: -8.731149e-10, y: 0.0243971, z: 0.000000008731831}
+      rotation: {x: 0.1295217, y: -0.0026247858, z: 0.048201747, w: 0.99040085}
+      scale: {x: 0.99999994, y: 0.99999976, z: 0.99999964}
+    - name: Hair_Braid_01
+      parentName: Head
+      position: {x: 0.0045036147, y: 0.09653118, z: 0.024553169}
+      rotation: {x: -0.5821486, y: 0, z: -0, w: 0.8130824}
+      scale: {x: 1, y: 0.9999998, z: 0.99999976}
+    - name: Hair_Braid_02
+      parentName: Hair_Braid_01
+      position: {x: -0, y: 0.101975754, z: -0.000000014901161}
+      rotation: {x: -0.01193054, y: 0, z: -0, w: 0.99992883}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hair_Braid_03
+      parentName: Hair_Braid_02
+      position: {x: -0, y: 0.1018988, z: -0.000000029802322}
+      rotation: {x: -0.14757712, y: 0, z: -0, w: 0.98905057}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Hair_Braid_04
+      parentName: Hair_Braid_03
+      position: {x: -0, y: 0.10166767, z: 0.000000029802322}
+      rotation: {x: -0.124640465, y: 0, z: -0, w: 0.992202}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hair_Braid_05
+      parentName: Hair_Braid_04
+      position: {x: -0, y: 0.1022317, z: 0.000000007450581}
+      rotation: {x: 0.001973555, y: -0, z: -0, w: 0.9999981}
+      scale: {x: 1, y: 0.9999999, z: 0.9999999}
+    - name: Hair_Braid_06
+      parentName: Hair_Braid_05
+      position: {x: -0, y: 0.10222329, z: 0}
+      rotation: {x: 0.022417005, y: -0, z: -0, w: 0.9997487}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hair_Daenggi_01
+      parentName: Hair_Braid_06
+      position: {x: 3.20593e-11, y: 0.054824024, z: 0.009487003}
+      rotation: {x: 0.105288744, y: -0.019577714, z: 0.018598529, w: 0.994075}
+      scale: {x: 0.99999994, y: 0.9999997, z: 0.9999998}
+    - name: Hair_Daenggi_02
+      parentName: Hair_Daenggi_01
+      position: {x: 0.00000001071021, y: 0.10962625, z: 0.000000041618478}
+      rotation: {x: -0.007082762, y: 0.04451308, z: -0.051964704, w: 0.99763125}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: Hair_Daenggi_03
+      parentName: Hair_Daenggi_02
+      position: {x: -0.000000018742867, y: 0.085587, z: -0.000000039231963}
+      rotation: {x: 0.039514713, y: -0.013365874, z: 0.01797619, w: 0.9989679}
+      scale: {x: 0.9999999, y: 1, z: 0.99999976}
+    - name: LeftShoulder
+      parentName: Spine2
+      position: {x: -0.018311914, y: 0.045779787, z: 0.25636697}
+      rotation: {x: 0.55535454, y: 0.5187914, z: -0.51879114, w: -0.39152598}
+      scale: {x: 0.9999999, y: 0.9999998, z: 0.9999998}
+    - name: LeftArm
+      parentName: LeftShoulder
+      position: {x: 0.000000007450581, y: 0.000000070780516, z: 0.17706789}
+      rotation: {x: 0.060893316, y: 0.045817908, z: -0.058798816, w: 0.9953569}
+      scale: {x: 0.9999999, y: 1, z: 0.99999994}
+    - name: LeftForeArm
+      parentName: LeftArm
+      position: {x: 4.656613e-10, y: 0.0000002605375, z: 0.41242528}
+      rotation: {x: -0.0061118156, y: -0.026689542, z: 0.004920751, w: 0.999613}
+      scale: {x: 0.9999997, y: 0.99999994, z: 0.9999999}
+    - name: LeftHand
+      parentName: LeftForeArm
+      position: {x: -0.000000018626451, y: 0.00000029348303, z: 0.3397591}
+      rotation: {x: -7.5669954e-10, y: -0.00000012078088, z: 0.00000005413312, w: 1}
+      scale: {x: 1.0000001, y: 1, z: 1.0000001}
+    - name: Hansam_L_A_01
+      parentName: LeftHand
+      position: {x: 0.007989353, y: -0.04143408, z: 0.051188476}
+      rotation: {x: 0.0115395645, y: 0.6668779, z: 0.74434775, w: -0.032973684}
+      scale: {x: 0.9999999, y: 1.0000001, z: 0.99999976}
+    - name: Hansam_L_A_02
+      parentName: Hansam_L_A_01
+      position: {x: 0.000000058673322, y: 0.22581528, z: -0.00000010756776}
+      rotation: {x: 0.062086936, y: -0.099942654, z: 0.040783294, w: 0.9922164}
+      scale: {x: 0.9999999, y: 0.99999994, z: 1}
+    - name: Hansam_L_A_03
+      parentName: Hansam_L_A_02
+      position: {x: -0, y: 0.22893512, z: 0.00000019418076}
+      rotation: {x: 0.032311257, y: 0.11740162, z: -0.006781734, w: 0.9925356}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hansam_L_A_04
+      parentName: Hansam_L_A_03
+      position: {x: -0.00000009685755, y: 0.22847252, z: 0.000000014901161}
+      rotation: {x: 0.009299524, y: 0.08047569, z: -0.03463087, w: 0.99611145}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.9999997}
+    - name: Hansam_L_A_05
+      parentName: Hansam_L_A_04
+      position: {x: 0.00000008940697, y: 0.25778526, z: -0.0000000027939677}
+      rotation: {x: -0.00830099, y: -0.07145701, z: 0.034402024, w: 0.9968157}
+      scale: {x: 1.0000001, y: 0.9999999, z: 1}
+    - name: Hansam_L_A_06
+      parentName: Hansam_L_A_05
+      position: {x: -0.000000067055225, y: 0.096203215, z: 0.0000003343448}
+      rotation: {x: 0.006396331, y: -0.05719219, z: -0.042354234, w: 0.99744385}
+      scale: {x: 0.99999994, y: 0.9999998, z: 0.9999997}
+    - name: Hansam_L_A_07
+      parentName: Hansam_L_A_06
+      position: {x: -0, y: 0.12703139, z: 0.0000000055879354}
+      rotation: {x: -0.0035653112, y: -0.068280414, z: -0.13463952, w: 0.9885329}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1}
+    - name: Hansam_L_A_08
+      parentName: Hansam_L_A_07
+      position: {x: 0.00000010803342, y: 0.09698464, z: 0.00000018253922}
+      rotation: {x: -0.00031792404, y: -0.026791437, z: -0.05950999, w: 0.99786806}
+      scale: {x: 0.99999994, y: 0.9999998, z: 1}
+    - name: Hansam_L_A_09
+      parentName: Hansam_L_A_08
+      position: {x: -0.000000007450581, y: 0.13344446, z: 0.00000032945536}
+      rotation: {x: 0.02558267, y: -0.08669874, z: 0.18967946, w: 0.9776761}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1}
+    - name: Hansam_L_A_10
+      parentName: Hansam_L_A_09
+      position: {x: -0.000000033527613, y: 0.09528989, z: -0.00000006938353}
+      rotation: {x: 0.035072695, y: 0.032691285, z: 0.11946093, w: 0.99168056}
+      scale: {x: 0.9999998, y: 0.9999999, z: 0.9999999}
+    - name: Hansam_L_A_11
+      parentName: Hansam_L_A_10
+      position: {x: 0.00000011175871, y: 0.13331467, z: 0.000000054948032}
+      rotation: {x: -0.0034159184, y: 0.06546718, z: -0.05548187, w: 0.9963053}
+      scale: {x: 1.0000001, y: 1.0000001, z: 0.9999999}
+    - name: Hansam_L_A_12
+      parentName: Hansam_L_A_11
+      position: {x: 0.00000011175871, y: 0.09706641, z: 0.00000016856939}
+      rotation: {x: -0.0031245889, y: 0.053113077, z: -0.1634922, w: 0.9851089}
+      scale: {x: 0.9999998, y: 0.9999997, z: 1.0000002}
+    - name: Hansam_L_B_01
+      parentName: LeftHand
+      position: {x: 0.006898714, y: -0.005913628, z: 0.0529698}
+      rotation: {x: 0.026919115, y: 0.6990468, z: 0.71269697, w: -0.0516912}
+      scale: {x: 1, y: 1.0000004, z: 0.9999998}
+    - name: Hansam_L_B_02
+      parentName: Hansam_L_B_01
+      position: {x: 0.000000026077032, y: 0.22208923, z: 0.00000005448237}
+      rotation: {x: 0.04288777, y: -0.09915789, z: -0.01355944, w: 0.9940546}
+      scale: {x: 0.9999998, y: 1.0000001, z: 1}
+    - name: Hansam_L_B_03
+      parentName: Hansam_L_B_02
+      position: {x: 0.0000000018626451, y: 0.2217918, z: 0.000000013969839}
+      rotation: {x: 0.010701787, y: 0.12022744, z: 0.01554533, w: 0.992567}
+      scale: {x: 1, y: 1.0000001, z: 0.9999998}
+    - name: Hansam_L_B_04
+      parentName: Hansam_L_B_03
+      position: {x: -0, y: 0.22257183, z: -0.00000026263297}
+      rotation: {x: 0.013694029, y: 0.08237349, z: -0.035452817, w: 0.9958766}
+      scale: {x: 1.0000001, y: 1.0000001, z: 0.99999994}
+    - name: Hansam_L_B_05
+      parentName: Hansam_L_B_04
+      position: {x: 0.000000052154064, y: 0.25573602, z: -0.000000063329935}
+      rotation: {x: -0.007843307, y: -0.07212676, z: 0.033312466, w: 0.99680823}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Hansam_L_B_06
+      parentName: Hansam_L_B_05
+      position: {x: 0.000000014901161, y: 0.09779256, z: 0.00000025518239}
+      rotation: {x: 0.0046421736, y: -0.05646249, z: -0.044441886, w: 0.99740434}
+      scale: {x: 0.99999994, y: 1.0000001, z: 0.99999994}
+    - name: Hansam_L_B_07
+      parentName: Hansam_L_B_06
+      position: {x: -0.000000013038516, y: 0.12812866, z: 0.000000026775524}
+      rotation: {x: -0.0034285586, y: -0.06935914, z: -0.15115188, w: 0.9860683}
+      scale: {x: 1.0000001, y: 1, z: 1}
+    - name: Hansam_L_B_08
+      parentName: Hansam_L_B_07
+      position: {x: 0.000000014901161, y: 0.096193, z: -0.00000019744039}
+      rotation: {x: -0.0044400967, y: -0.028433241, z: -0.036411658, w: 0.99892247}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hansam_L_B_09
+      parentName: Hansam_L_B_08
+      position: {x: 0.000000014901161, y: 0.13009898, z: 0.00000011874363}
+      rotation: {x: 0.0290061, y: -0.08336341, z: 0.1217191, w: 0.9886322}
+      scale: {x: 1, y: 0.9999999, z: 0.99999976}
+    - name: Hansam_L_B_10
+      parentName: Hansam_L_B_09
+      position: {x: -0.000000011175871, y: 0.09506351, z: -0.000000173226}
+      rotation: {x: 0.03032598, y: 0.034372807, z: 0.10410016, w: 0.99350995}
+      scale: {x: 0.99999976, y: 0.9999999, z: 0.99999994}
+    - name: Hansam_L_B_11
+      parentName: Hansam_L_B_10
+      position: {x: 0.00000009685755, y: 0.13044918, z: -0.00000021606684}
+      rotation: {x: -0.011079066, y: 0.06597639, z: -0.059946474, w: 0.99595726}
+      scale: {x: 0.99999994, y: 1.0000002, z: 1}
+    - name: Hansam_L_B_12
+      parentName: Hansam_L_B_11
+      position: {x: -0.00000011175871, y: 0.095701605, z: 0.00000032503158}
+      rotation: {x: -0.009445248, y: 0.05220261, z: -0.14787532, w: 0.9875822}
+      scale: {x: 1, y: 0.9999999, z: 0.99999994}
+    - name: Hansam_L_C_01
+      parentName: LeftHand
+      position: {x: 0.005808046, y: 0.029606596, z: 0.05475081}
+      rotation: {x: 0.040981676, y: 0.7299065, z: 0.6784693, w: -0.072363004}
+      scale: {x: 1, y: 0.99999976, z: 0.99999964}
+    - name: Hansam_L_C_02
+      parentName: Hansam_L_C_01
+      position: {x: 0.000000014901161, y: 0.22075848, z: -0.0000001466833}
+      rotation: {x: 0.01293568, y: -0.10697067, z: -0.037754104, w: 0.993461}
+      scale: {x: 1.0000001, y: 1.0000001, z: 0.9999998}
+    - name: Hansam_L_C_03
+      parentName: Hansam_L_C_02
+      position: {x: -0.000000048428774, y: 0.21646717, z: 0.0000002225861}
+      rotation: {x: 0.0053989766, y: 0.12512748, z: 0.03781595, w: 0.99140507}
+      scale: {x: 0.9999999, y: 1.0000002, z: 1.0000002}
+    - name: Hansam_L_C_04
+      parentName: Hansam_L_C_03
+      position: {x: -0.000000055879354, y: 0.21726812, z: 0.0000005559996}
+      rotation: {x: 0.040734436, y: 0.084099844, z: -0.058483917, w: 0.99390525}
+      scale: {x: 0.99999976, y: 1, z: 1}
+    - name: Hansam_L_C_05
+      parentName: Hansam_L_C_04
+      position: {x: -0.00000013038516, y: 0.2540686, z: 0.0000003585592}
+      rotation: {x: -0.046322025, y: -0.07111147, z: 0.20006208, w: 0.97610074}
+      scale: {x: 1, y: 0.99999994, z: 0.9999999}
+    - name: Hansam_L_C_06
+      parentName: Hansam_L_C_05
+      position: {x: 0.0000000037252903, y: 0.100036085, z: -0.00000006146729}
+      rotation: {x: 0.0029167796, y: -0.055418443, z: -0.04583227, w: 0.9974065}
+      scale: {x: 0.9999998, y: 0.99999976, z: 0.99999994}
+    - name: Hansam_L_C_07
+      parentName: Hansam_L_C_06
+      position: {x: -0.000000010244548, y: 0.13001056, z: 0.00000023189932}
+      rotation: {x: -0.0031478843, y: -0.070466965, z: -0.16640365, w: 0.9835316}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hansam_L_C_08
+      parentName: Hansam_L_C_07
+      position: {x: -0.000000022351742, y: 0.09561128, z: 0.0000002393499}
+      rotation: {x: -0.00842493, y: -0.029488891, z: -0.011623749, w: 0.999462}
+      scale: {x: 0.9999998, y: 0.99999976, z: 0.99999976}
+    - name: Hansam_L_C_09
+      parentName: Hansam_L_C_08
+      position: {x: -0.00000010430813, y: 0.1278688, z: 0.0000003213063}
+      rotation: {x: 0.03193101, y: -0.08183615, z: 0.05115156, w: 0.99482}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Hansam_L_C_10
+      parentName: Hansam_L_C_09
+      position: {x: 0.000000014901161, y: 0.09511045, z: 0.00000016577542}
+      rotation: {x: 0.025529584, y: 0.035384472, z: 0.08718529, w: 0.9952361}
+      scale: {x: 1, y: 0.9999999, z: 1}
+    - name: Hansam_L_C_11
+      parentName: Hansam_L_C_10
+      position: {x: 0.000000059604645, y: 0.12847728, z: 0.00000026263297}
+      rotation: {x: -0.018999167, y: 0.065959245, z: -0.063754976, w: 0.9956022}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: Hansam_L_C_12
+      parentName: Hansam_L_C_11
+      position: {x: 0.000000020023435, y: 0.095098436, z: 0.000000055879354}
+      rotation: {x: -0.01585392, y: 0.05123639, z: -0.13076185, w: 0.98996204}
+      scale: {x: 0.9999999, y: 0.9999998, z: 0.99999976}
+    - name: RightShoulder
+      parentName: Spine2
+      position: {x: 0.018311922, y: 0.045779787, z: 0.25636697}
+      rotation: {x: 0.5553547, y: -0.5187912, z: 0.5187911, w: -0.3915261}
+      scale: {x: 1, y: 1.0000002, z: 1.0000001}
+    - name: RightArm
+      parentName: RightShoulder
+      position: {x: 0.000000099651515, y: -0.00000007124618, z: 0.17706773}
+      rotation: {x: 0.06089333, y: -0.045817632, z: 0.058798853, w: 0.995357}
+      scale: {x: 0.99999994, y: 0.9999998, z: 1.0000001}
+    - name: RightForeArm
+      parentName: RightArm
+      position: {x: 0.000000007916242, y: -0.00000005820766, z: 0.41242498}
+      rotation: {x: -0.0061116796, y: 0.026689509, z: -0.004920724, w: 0.999613}
+      scale: {x: 0.99999994, y: 1.0000001, z: 0.99999994}
+    - name: RightHand
+      parentName: RightForeArm
+      position: {x: 0.000000014901161, y: 0.00000024214387, z: 0.3397592}
+      rotation: {x: -0.000000293192, y: -0.000000043597538, z: 0.000000008556526, w: 1}
+      scale: {x: 1.0000001, y: 1, z: 1}
+    - name: Hansam_R_A_01
+      parentName: RightHand
+      position: {x: -0.008806033, y: -0.039998326, z: 0.040161844}
+      rotation: {x: -0.039932083, y: 0.6629332, z: 0.7445151, w: 0.06798739}
+      scale: {x: 0.99999994, y: 1, z: 0.9999998}
+    - name: Hansam_R_A_02
+      parentName: Hansam_R_A_01
+      position: {x: 0.000000022351742, y: 0.18148626, z: 0.00000004377216}
+      rotation: {x: 0.02406368, y: 0.06613036, z: 0.06198127, w: 0.99559337}
+      scale: {x: 0.9999999, y: 0.9999999, z: 0.99999976}
+    - name: Hansam_R_A_03
+      parentName: Hansam_R_A_02
+      position: {x: 0.000000018626451, y: 0.18442075, z: 0.00000006670598}
+      rotation: {x: 0.02103009, y: 0.067049004, z: -0.030338438, w: 0.9970666}
+      scale: {x: 0.99999994, y: 0.99999976, z: 0.9999999}
+    - name: Hansam_R_A_04
+      parentName: Hansam_R_A_03
+      position: {x: 0.000000007450581, y: 0.18227951, z: -0.00000027753413}
+      rotation: {x: 0.029814763, y: -0.083166935, z: -0.028442977, w: 0.9956834}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Hansam_R_A_05
+      parentName: Hansam_R_A_04
+      position: {x: -0.000000014901161, y: 0.20563479, z: 0.000000010652002}
+      rotation: {x: 0.0033063442, y: -0.02523406, z: 0.19792856, w: 0.97988605}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: Hansam_R_A_06
+      parentName: Hansam_R_A_05
+      position: {x: -0, y: 0.07784629, z: -0.00000011874363}
+      rotation: {x: -0.0009414194, y: 0.020045955, z: 0.03735726, w: 0.99910045}
+      scale: {x: 0.9999998, y: 0.9999998, z: 0.99999976}
+    - name: Hansam_R_A_07
+      parentName: Hansam_R_A_06
+      position: {x: 0.000000063329935, y: 0.1059421, z: 0.00000016059494}
+      rotation: {x: 0.004295252, y: 0.046672553, z: -0.07825296, w: 0.99583113}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+    - name: Hansam_R_A_08
+      parentName: Hansam_R_A_07
+      position: {x: -0.000000027939677, y: 0.07663235, z: -0.00000014645047}
+      rotation: {x: 0.018013706, y: 0.04211117, z: -0.12337229, w: 0.9913029}
+      scale: {x: 0.9999999, y: 0.99999994, z: 1}
+    - name: Hansam_R_A_09
+      parentName: Hansam_R_A_08
+      position: {x: 0.000000026077032, y: 0.10159355, z: -0.000000020023435}
+      rotation: {x: 0.009868202, y: 0.048901718, z: -0.047947086, w: 0.9976033}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
+    - name: Hansam_R_A_10
+      parentName: Hansam_R_A_09
+      position: {x: -0.000000070780516, y: 0.07734143, z: -0.00000012107193}
+      rotation: {x: -0.024750525, y: 0.026789097, z: 0.06352136, w: 0.9973138}
+      scale: {x: 0.99999994, y: 0.99999976, z: 0.9999998}
+    - name: Hansam_R_A_11
+      parentName: Hansam_R_A_10
+      position: {x: 0.000000070780516, y: 0.1012797, z: 0.0000002514571}
+      rotation: {x: -0.037932444, y: 0.002580675, z: 0.09341242, w: 0.9949013}
+      scale: {x: 0.99999994, y: 1, z: 0.9999999}
+    - name: Hansam_R_A_12
+      parentName: Hansam_R_A_11
+      position: {x: -0, y: 0.07654384, z: 0.00000015832484}
+      rotation: {x: -0.0046924674, y: -0.021018418, z: 0.012794733, w: 0.99968624}
+      scale: {x: 1.0000001, y: 1, z: 0.99999976}
+    - name: Hansam_R_B_01
+      parentName: RightHand
+      position: {x: -0.0073957723, y: -0.0057853814, z: 0.041895896}
+      rotation: {x: -0.05152182, y: 0.6941835, z: 0.71286273, w: 0.08533232}
+      scale: {x: 0.99999994, y: 1.0000002, z: 0.99999994}
+    - name: Hansam_R_B_02
+      parentName: Hansam_R_B_01
+      position: {x: 0.000000014901161, y: 0.1786039, z: 0.000000044703484}
+      rotation: {x: 0.013875663, y: 0.07800905, z: 0.03473314, w: 0.99625087}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Hansam_R_B_03
+      parentName: Hansam_R_B_02
+      position: {x: 0.000000059604645, y: 0.1775313, z: 0.00000013853423}
+      rotation: {x: 0.025776545, y: 0.06319911, z: -0.030447327, w: 0.99720335}
+      scale: {x: 1, y: 0.9999997, z: 0.9999998}
+    - name: Hansam_R_B_04
+      parentName: Hansam_R_B_03
+      position: {x: -0.000000027008355, y: 0.17692657, z: -0.0000001238659}
+      rotation: {x: 0.021588061, y: -0.08604195, z: -0.056934718, w: 0.99442905}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hansam_R_B_05
+      parentName: Hansam_R_B_04
+      position: {x: -0.000000022351742, y: 0.20444643, z: -0.00000020631705}
+      rotation: {x: 0.0036375623, y: -0.025072167, z: 0.17085002, w: 0.9849713}
+      scale: {x: 0.9999999, y: 0.9999998, z: 0.9999998}
+    - name: Hansam_R_B_06
+      parentName: Hansam_R_B_05
+      position: {x: 0.000000007450581, y: 0.07722417, z: 0.000000027474016}
+      rotation: {x: 0.0006116402, y: 0.020396167, z: 0.024811037, w: 0.99948394}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1.0000004}
+    - name: Hansam_R_B_07
+      parentName: Hansam_R_B_06
+      position: {x: 0.000000037252903, y: 0.10410175, z: -0.00000016146805}
+      rotation: {x: 0.0037439181, y: 0.046559814, z: -0.08783691, w: 0.9950391}
+      scale: {x: 0.9999996, y: 0.9999996, z: 0.9999997}
+    - name: Hansam_R_B_08
+      parentName: Hansam_R_B_07
+      position: {x: 0.000000048428774, y: 0.07596257, z: -0.000000055646524}
+      rotation: {x: 0.015832745, y: 0.040411007, z: -0.12104693, w: 0.99169755}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Hansam_R_B_09
+      parentName: Hansam_R_B_08
+      position: {x: -0.000000029802322, y: 0.102695554, z: 0.00000010151416}
+      rotation: {x: 0.007940544, y: 0.04821718, z: -0.035669606, w: 0.99816823}
+      scale: {x: 1.0000001, y: 1, z: 0.9999999}
+    - name: Hansam_R_B_10
+      parentName: Hansam_R_B_09
+      position: {x: 0.000000007450581, y: 0.07826267, z: -0.00000014342368}
+      rotation: {x: -0.025369378, y: 0.028700348, z: 0.083145685, w: 0.9958009}
+      scale: {x: 0.99999994, y: 1.0000002, z: 1.0000002}
+    - name: Hansam_R_B_11
+      parentName: Hansam_R_B_10
+      position: {x: 0.00000009126961, y: 0.10136746, z: 0.000000055879354}
+      rotation: {x: -0.040349472, y: 0.0035333245, z: 0.11837306, w: 0.9921428}
+      scale: {x: 0.9999997, y: 0.9999995, z: 0.9999996}
+    - name: Hansam_R_B_12
+      parentName: Hansam_R_B_11
+      position: {x: 0.00000011175871, y: 0.07694732, z: 0.000000011175871}
+      rotation: {x: -0.011445891, y: -0.022186521, z: 0.03574236, w: 0.9990492}
+      scale: {x: 0.9999998, y: 0.99999976, z: 0.9999998}
+    - name: Hansam_R_C_01
+      parentName: RightHand
+      position: {x: -0.005985504, y: 0.028427554, z: 0.043630123}
+      rotation: {x: -0.06187123, y: 0.72422075, z: 0.6788284, w: 0.104250826}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hansam_R_C_02
+      parentName: Hansam_R_C_01
+      position: {x: -0.000000037252903, y: 0.17749196, z: 0.000000027008355}
+      rotation: {x: -0.034500543, y: 0.08241213, z: 0.064966455, w: 0.9938799}
+      scale: {x: 1.0000002, y: 0.9999998, z: 1.0000001}
+    - name: Hansam_R_C_03
+      parentName: Hansam_R_C_02
+      position: {x: -0.000000007450581, y: 0.17221624, z: -0.00000019208528}
+      rotation: {x: 0.018070003, y: 0.065449655, z: -0.00077577954, w: 0.997692}
+      scale: {x: 0.99999994, y: 0.9999998, z: 1}
+    - name: Hansam_R_C_04
+      parentName: Hansam_R_C_03
+      position: {x: -0.000000026077032, y: 0.17250657, z: -0.00000017881393}
+      rotation: {x: 0.003596806, y: -0.089780055, z: -0.03932434, w: 0.9951785}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Hansam_R_C_05
+      parentName: Hansam_R_C_04
+      position: {x: -0, y: 0.20332424, z: 0.00000009924406}
+      rotation: {x: 0.0039773188, y: -0.025012158, z: 0.14326684, w: 0.98936003}
+      scale: {x: 1, y: 1.0000004, z: 1.0000002}
+    - name: Hansam_R_C_06
+      parentName: Hansam_R_C_05
+      position: {x: -0.000000007450581, y: 0.076713234, z: 0.00000012665987}
+      rotation: {x: 0.002223973, y: 0.02059251, z: 0.0115432525, w: 0.99971884}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.9999997}
+    - name: Hansam_R_C_07
+      parentName: Hansam_R_C_06
+      position: {x: -0.000000007450581, y: 0.10268524, z: 0.0000000097061275}
+      rotation: {x: 0.0030635893, y: 0.046015024, z: -0.096870735, w: 0.994228}
+      scale: {x: 1.0000002, y: 1, z: 1.0000001}
+    - name: Hansam_R_C_08
+      parentName: Hansam_R_C_07
+      position: {x: 0.000000029802322, y: 0.07580768, z: -0.00000004377216}
+      rotation: {x: 0.013330628, y: 0.038590487, z: -0.1172892, w: 0.9922582}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.9999999}
+    - name: Hansam_R_C_09
+      parentName: Hansam_R_C_08
+      position: {x: -0.000000037252903, y: 0.10438221, z: 0.000000113621354}
+      rotation: {x: 0.006114145, y: 0.04775022, z: -0.02373588, w: 0.9985585}
+      scale: {x: 0.9999999, y: 0.9999999, z: 0.9999999}
+    - name: Hansam_R_C_10
+      parentName: Hansam_R_C_09
+      position: {x: -0.00000008195639, y: 0.07938663, z: 0.000000115484}
+      rotation: {x: -0.02568688, y: 0.031202583, z: 0.1021288, w: 0.9939499}
+      scale: {x: 0.9999997, y: 1.0000002, z: 1.0000001}
+    - name: Hansam_R_C_11
+      parentName: Hansam_R_C_10
+      position: {x: -0.000000092666596, y: 0.101492845, z: -0.000000011175871}
+      rotation: {x: -0.04273747, y: 0.0052082688, z: 0.1429571, w: 0.988792}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Hansam_R_C_12
+      parentName: Hansam_R_C_11
+      position: {x: -0.000000067055225, y: 0.077494584, z: -0.00000004284084}
+      rotation: {x: -0.017866407, y: -0.02288754, z: 0.057207096, w: 0.99794006}
+      scale: {x: 0.9999997, y: 0.9999998, z: 0.9999999}
+    - name: LeftUpLeg
+      parentName: Hips
+      position: {x: -0.12818347, y: 0, z: -0.027467847}
+      rotation: {x: 0.9991069, y: 0.026733646, z: -0.026731985, w: -0.018874455}
+      scale: {x: 1.000003, y: 1.0000002, z: 1.0000018}
+    - name: LeftLeg
+      parentName: LeftUpLeg
+      position: {x: -0.00000045238994, y: -0.00000006426126, z: 0.5046575}
+      rotation: {x: 0.028227493, y: -0.016059544, z: -0.016930444, w: 0.9993291}
+      scale: {x: 1.0000001, y: 1, z: 1.0000002}
+    - name: LeftFoot
+      parentName: LeftLeg
+      position: {x: 0.000020242296, y: -0.000000059604645, z: 0.6092653}
+      rotation: {x: -0.51643753, y: -0.17212038, z: -0.11388329, w: 0.8310821}
+      scale: {x: 0.9999999, y: 1.0000001, z: 0.9999998}
+    - name: LeftToeBase
+      parentName: LeftFoot
+      position: {x: 0.00000086613, y: 0.0000016232952, z: 0.31617898}
+      rotation: {x: -1.429782e-21, y: 0.0000006034968, z: 0.000000045634795, w: 1}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+    - name: RightUpLeg
+      parentName: Hips
+      position: {x: 0.12818348, y: 0, z: -0.027467847}
+      rotation: {x: 0.9991069, y: -0.026733635, z: 0.026732769, w: -0.018874431}
+      scale: {x: 1.0000029, y: 1.0000002, z: 1.0000015}
+    - name: RightLeg
+      parentName: RightUpLeg
+      position: {x: -0.00000023213215, y: -0.000000008381903, z: 0.5046572}
+      rotation: {x: 0.02822772, y: 0.016045514, z: 0.016930122, w: 0.9993293}
+      scale: {x: 1.0000001, y: 1, z: 1}
+    - name: RightFoot
+      parentName: RightLeg
+      position: {x: -0.0000040922314, y: -0.00000021234155, z: 0.60926527}
+      rotation: {x: -0.51643604, y: 0.1721314, z: 0.11389011, w: 0.8310798}
+      scale: {x: 0.9999998, y: 0.9999998, z: 1}
+    - name: RightToeBase
+      parentName: RightFoot
+      position: {x: -0.0000008586794, y: 0.00000166893, z: 0.3161788}
+      rotation: {x: -0.0000001322478, y: -0.0000010635704, z: -0.0000001033768, w: 1}
+      scale: {x: 1.0000001, y: 1, z: 1}
+    - name: Skirt_F_01
+      parentName: Hips
+      position: {x: 0.004141527, y: -0.10940637, z: 0.2564839}
+      rotation: {x: 0.01071993, y: -0.6325775, z: 0.7743734, w: 0.008757096}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: Skirt_F_02
+      parentName: Skirt_F_01
+      position: {x: 0.000000007850537, y: 0.16391066, z: -0.000000011039447}
+      rotation: {x: -0.14067844, y: -0.000000013369195, z: -0.000000007320819, w: 0.9900554}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: Skirt_F_03
+      parentName: Skirt_F_02
+      position: {x: -0.0000000011085239, y: 0.16114777, z: 0.0000000024847395}
+      rotation: {x: 0.055427503, y: -2.1221368e-10, z: -0.0000000046248707, w: 0.99846274}
+      scale: {x: 1, y: 0.9999998, z: 0.99999994}
+    - name: Skirt_F_04
+      parentName: Skirt_F_03
+      position: {x: -4.3414428e-10, y: 0.16068427, z: 0.0000000072886905}
+      rotation: {x: 0.06480586, y: 0.00000002706355, z: 0.000000025251527, w: 0.9978979}
+      scale: {x: 1, y: 1.0000002, z: 1.0000002}
+    - name: Skirt_FL_01
+      parentName: Hips
+      position: {x: -0.054834723, y: -0.10461055, z: 0.2564839}
+      rotation: {x: -0.20587681, y: -0.6032014, z: 0.698382, w: 0.32561547}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Skirt_FL_02
+      parentName: Skirt_FL_01
+      position: {x: -0, y: 0.26418594, z: -0.000000007450581}
+      rotation: {x: -0.024318676, y: 0.00000031115385, z: 0.00000006940409, w: 0.9997043}
+      scale: {x: 1, y: 0.99999976, z: 0.99999994}
+    - name: Skirt_FL_03
+      parentName: Skirt_FL_02
+      position: {x: -0, y: 0.26204947, z: -0.000000007450581}
+      rotation: {x: -0.0359881, y: -0.00000028680032, z: -0.00000017473617, w: 0.9993522}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Skirt_FL_04
+      parentName: Skirt_FL_03
+      position: {x: 0.000000007450581, y: 0.26006645, z: 0}
+      rotation: {x: 0.04965414, y: 0.00000013637415, z: 0.00000008718621, w: 0.9987665}
+      scale: {x: 0.99999994, y: 1, z: 0.9999999}
+    - name: Skirt_L_01
+      parentName: Hips
+      position: {x: -0.123677, y: -0.04563428, z: 0.2564839}
+      rotation: {x: -0.38785416, y: -0.45660165, z: 0.5399212, w: 0.59124374}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Skirt_L_02
+      parentName: Skirt_L_01
+      position: {x: -0.000000008825827, y: 0.30423084, z: 0.0000000071304385}
+      rotation: {x: -0.12368516, y: 0.00000003729625, z: -0.00000001867541, w: 0.99232155}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Skirt_L_03
+      parentName: Skirt_L_02
+      position: {x: 0.000000010229634, y: 0.2919165, z: 0.0000000054278644}
+      rotation: {x: 0.03878159, y: -0.00000019575802, z: 0.000000074823106, w: 0.9992477}
+      scale: {x: 1, y: 1, z: 0.99999976}
+    - name: Skirt_L_04
+      parentName: Skirt_L_03
+      position: {x: 0.000000007542738, y: 0.29371604, z: -0.000000013271347}
+      rotation: {x: 0.08362364, y: 0.00000019535867, z: -0.000000012876382, w: 0.9964974}
+      scale: {x: 1, y: 0.9999999, z: 0.99999994}
+    - name: Skirt_BL_01
+      parentName: Hips
+      position: {x: -0.1035264, y: 0.06203366, z: 0.2564839}
+      rotation: {x: -0.57057226, y: -0.2643594, z: 0.27810833, w: 0.7260972}
+      scale: {x: 0.99999994, y: 0.9999998, z: 0.9999998}
+    - name: Skirt_BL_02
+      parentName: Skirt_BL_01
+      position: {x: 0.000000014901161, y: 0.29865587, z: 0.000000037252903}
+      rotation: {x: -0.052939046, y: 0.00000003777154, z: -0.00000011937671, w: 0.99859774}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.9999998}
+    - name: Skirt_BL_03
+      parentName: Skirt_BL_02
+      position: {x: -0, y: 0.29364705, z: 0.000000014901161}
+      rotation: {x: 0.00000008428469, y: -0.00000017427374, z: 0.00000018812717, w: 1}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Skirt_BL_04
+      parentName: Skirt_BL_03
+      position: {x: -0.000000029802322, y: 0.29364678, z: 0.000000007450581}
+      rotation: {x: 0.024071718, y: 0.000000146493, z: -0.00000020634779, w: 0.99971026}
+      scale: {x: 1, y: 1, z: 0.9999998}
+    - name: Skirt_B_01
+      parentName: Hips
+      position: {x: 0.004141527, y: 0.10075753, z: 0.2564839}
+      rotation: {x: -0.6498701, y: 0.01051989, z: 0.00899644, w: 0.7599192}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Skirt_B_02
+      parentName: Skirt_B_01
+      position: {x: -0.0000000014803451, y: 0.28316617, z: -0.000000008538336}
+      rotation: {x: -0.013038402, y: 0.000000007162257, z: -0.000000005089728, w: 0.999915}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Skirt_B_03
+      parentName: Skirt_B_02
+      position: {x: -0.0000000016025227, y: 0.28210732, z: -0.000000027281203}
+      rotation: {x: -0.00019541457, y: -0.000000023553323, z: 0.000000027002699, w: 1}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: Skirt_B_04
+      parentName: Skirt_B_03
+      position: {x: -0.000000002140097, y: 0.28209242, z: 0.0000000047584763}
+      rotation: {x: -0.003990441, y: 0.00000004088337, z: -0.000000047957336, w: 0.9999921}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Skirt_BR_01
+      parentName: Hips
+      position: {x: 0.11267812, y: 0.06290231, z: 0.2564839}
+      rotation: {x: -0.5638266, y: 0.2779326, z: -0.2667663, w: 0.73054004}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Skirt_BR_02
+      parentName: Skirt_BR_01
+      position: {x: -0, y: 0.30774543, z: 0.000000007450581}
+      rotation: {x: -0.058289807, y: -0.000000047811575, z: -0.00000008687713, w: 0.9982997}
+      scale: {x: 1.0000001, y: 0.99999994, z: 0.99999994}
+    - name: Skirt_BR_03
+      parentName: Skirt_BR_02
+      position: {x: 0.000000007450581, y: 0.30221128, z: 0.000000007450581}
+      rotation: {x: -0.014802869, y: -0.0000000051228364, z: 0.00000012038663, w: 0.99989045}
+      scale: {x: 1.0000001, y: 1, z: 0.99999994}
+    - name: Skirt_BR_04
+      parentName: Skirt_BR_03
+      position: {x: 0.000000029802322, y: 0.30148578, z: -0.000000007450581}
+      rotation: {x: 0.047245175, y: -0.000000025756547, z: -0.00000003776073, w: 0.9988833}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Skirt_R_01
+      parentName: Hips
+      position: {x: 0.14146991, y: -0.045634285, z: 0.2564839}
+      rotation: {x: -0.3908101, y: 0.45929986, z: -0.537628, w: 0.58929384}
+      scale: {x: 0.9999999, y: 0.9999999, z: 0.99999994}
+    - name: Skirt_R_02
+      parentName: Skirt_R_01
+      position: {x: 0.00000001777045, y: 0.30712608, z: 0.000000016298145}
+      rotation: {x: -0.14553966, y: -0.000000016680566, z: 0.000000031501802, w: 0.9893524}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Skirt_R_03
+      parentName: Skirt_R_02
+      position: {x: 0.000000010566264, y: 0.2953448, z: -0.000000007610652}
+      rotation: {x: 0.078171395, y: 0.00000021711695, z: -0.0000000615217, w: 0.99693996}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: Skirt_R_04
+      parentName: Skirt_R_03
+      position: {x: 7.533032e-10, y: 0.29834458, z: 0.00000000547152}
+      rotation: {x: 0.046909828, y: -0.000000043654637, z: 0.0000001011209, w: 0.99889916}
+      scale: {x: 1, y: 0.99999994, z: 1.0000001}
+    - name: Skirt_FR_01
+      parentName: Hips
+      position: {x: 0.061658174, y: -0.10315092, z: 0.2564839}
+      rotation: {x: 0.22298789, y: -0.6048505, z: 0.6978007, w: -0.3122604}
+      scale: {x: 0.99999994, y: 0.99999964, z: 0.99999976}
+    - name: Skirt_FR_02
+      parentName: Skirt_FR_01
+      position: {x: 0.000000022351742, y: 0.25268316, z: 0}
+      rotation: {x: 0.0023279951, y: 0.00000014831353, z: 0.0000000046566258, w: 0.9999973}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Skirt_FR_03
+      parentName: Skirt_FR_02
+      position: {x: 0.000000014901161, y: 0.25288847, z: -0.000000022351742}
+      rotation: {x: -0.04369446, y: 0.000000015031931, z: 0.00000006036079, w: 0.99904495}
+      scale: {x: 1, y: 0.99999976, z: 0.99999994}
+    - name: Skirt_FR_04
+      parentName: Skirt_FR_03
+      position: {x: -0.000000007450581, y: 0.24999014, z: 0}
+      rotation: {x: 0.002957201, y: -0.00000005273636, z: -0.00000013923332, w: 0.99999565}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000002}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 3
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

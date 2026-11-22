@@ -30,6 +30,7 @@ namespace ProjectEXO.Gameplay
         private bool bCurrentGuardable;
         private float CurrentStaminaDamage;
         private float CurrentDamage;
+        private float CurrentLengthOverride;
 
         public bool bIsWindowOpen { get; private set; }
         public uint ActiveInstanceId => CurrentInstanceId;
@@ -59,8 +60,9 @@ namespace ProjectEXO.Gameplay
             OffHandBladeTip = InTip;
         }
 
-        public void BeginWindow(uint InInstanceId, bool bInParryable, float InKnockback = 0f, float InDamage = 0f, bool bInGuardable = false, float InStaminaDamage = 0f)
+        public void BeginWindow(uint InInstanceId, bool bInParryable, float InKnockback = 0f, float InDamage = 0f, bool bInGuardable = false, float InStaminaDamage = 0f, float InLengthOverride = 0f)
         {
+            CurrentLengthOverride = InLengthOverride;
             bCurrentGuardable = bInGuardable;
             CurrentStaminaDamage = InStaminaDamage;
             CurrentInstanceId = InInstanceId;
@@ -152,7 +154,8 @@ namespace ProjectEXO.Gameplay
             }
 
             Direction = Vector3.Slerp(Direction.normalized, Forward, ForwardBias);
-            End = Start + Direction.normalized * BladeLength;
+            float Length = bIsWindowOpen && CurrentLengthOverride > 0f ? CurrentLengthOverride : BladeLength;
+            End = Start + Direction.normalized * Length;
         }
 
         private void OnDrawGizmosSelected()
