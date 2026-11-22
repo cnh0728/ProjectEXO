@@ -20,3 +20,15 @@ MonoBehaviour:
   FadeFullDistance: 30
   FadeInSeconds: 1.5
   FadeOutSeconds: 1
+  WaveSeconds: 1.4
+  WaveMaxRadius: 60
+  WaveEaseOut: 0.3
+  RingWidth: 0.4
+  RingTrailLength: 1.5
+  RingStreaks: 0.6
+  RingFloorHeight: 1.5
+  RingBrightness: 0.3
+  RingColor: {r: 1.2, g: 1.1, b: 1.15, a: 1}
+  RingDistortion: 0.015
+  PassDistortion: 0.01
+  PassSeconds: 0.15

@@ -119,6 +119,8 @@
 - [DEC-076](Decisions/EnemyMiniBoss01/DEC-076.md) 2026-11-20 본 체인 흔들림 SpringChain
 - [DEC-078](Decisions/EnemyMiniBoss01/DEC-078.md) 2026-11-18 적 연출 큐 구조 + 미니보스 1 임시 연출
 - [DEC-084](Decisions/EnemyMiniBoss01/DEC-084.md) 2026-11-22 근거리 가드 브레이크·처치 체크포인트 그대로·타겟 전환 2회
+- [DEC-086](Decisions/EnemyMiniBoss01/DEC-086.md) 2026-11-22 정식 모델 SK_MiniBoss01 교체·키 3.6m·몸 크기 한 곳(BodyHeight)
+- [DEC-087](Decisions/EnemyMiniBoss01/DEC-087.md) 2026-11-22 전투 시작 순간 컬러 전환(쇼크웨이브 — 임시)·비명·꺾임 피 흑백 예외·얼굴 조명
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`

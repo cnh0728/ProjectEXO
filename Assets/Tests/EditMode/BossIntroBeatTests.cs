@@ -9,10 +9,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-18 추가] DEC-074: 진입 컷씬 묶음 3 (가면 벗기·관절 뒤틀림·구간별 조명) — 박자 규칙과 데이터 ↔ 컨트롤러·클립·프리팹·카메라 컷 연결 검증.
-    /// 실제 화면(자세·꺾임 모습·조명 변화)은 Play 체크리스트 (Enemy_MiniBoss01.md §5.17).
-    /// </summary>
     public sealed class BossIntroBeatTests
     {
         private const string IntroDataPath = "Assets/Data/Combat/DA_BossIntro_MiniBoss01.asset";
@@ -25,8 +21,6 @@ namespace ProjectEXO.Tests.EditMode
         private const string OriginalIdleFbxPath = "Assets/KillerDollAnimations/Art/Animations/KillerDoll_Idle01.FBX";
         private const string MoonlightPrefabPath = "Assets/VFX/Enemy/PF_FX_Temp_Moonlight.prefab";
         private const int TwistPose = 2;
-
-        // ---- 규칙 ----
 
         [Test]
         public void ResolveTime_StepStartPlusDelay_InvalidStepIsNegative()
@@ -108,8 +102,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(EnemyCueRules.ClearsEndedSustains(EEnemyState.Normal), "컷씬이 끝나 전투로 넘어갈 때 벗은 가면이 다시 씌워지면 안 된다");
         }
 
-        // ---- 데이터 ----
-
         private static BossIntroData LoadIntro()
         {
             BossIntroData Data = AssetDatabase.LoadAssetAtPath<BossIntroData>(IntroDataPath);
@@ -123,16 +115,12 @@ namespace ProjectEXO.Tests.EditMode
             BossIntroData Data = LoadIntro();
             Assert.IsTrue(Data.ValidateBeats(out string Error), Error);
 
-            // [2026-11-18 변경] 개발자 결정 "작은 꺾임은 필요 없다, 크게 꺾는 게 좋음": 목 → 어깨 → 척추 3개 (이전: DEC-072 지시 순서 목 → 어깨 → 팔꿈치 → 손목 → 척추)
-            // [2026-11-18 변경] 세 번째는 허리(Spine) — 기획 "고개 → 어깨 → 허리", 정면을 본 채 옆으로 꺾음 (개발자 레퍼런스)
-            // [2026-11-18 변경] 두 번째는 왼 팔꿈치 (개발자 "반대쪽 팔" → "어깨보다는 팔꿈치 쪽이 꺾였으면")
             HumanBodyBones[] Expected = { HumanBodyBones.Neck, HumanBodyBones.LeftLowerArm, HumanBodyBones.Spine };
             int Found = 0;
             for (int I = 0; I < Data.Beats.Length; I++)
             {
                 FBossIntroBeat Beat = Data.Beats[I];
                 if (!Beat.bSnap) continue;
-                // [2026-11-18 추가] 보정 꺾임(소리 없음 — 예: 허리가 돌아가도 얼굴은 이쪽에 남기는 머리 반대 회전)은 주 꺾임과 같은 순간이어야 한다
                 if (Beat.Cue != EEnemyCue.IntroJointSnap)
                 {
                     float T = Data.GetBeatTime(I);
@@ -148,7 +136,6 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.AreEqual(EEnemyCue.IntroJointSnap, Beat.Cue, $"박자 {I}: 꺾이는 순간 뼈 소리 자리가 있어야 한다");
                 Assert.IsTrue(Beat.bFlicker, $"박자 {I}: 꺾이는 순간 키라이트가 깜빡인다");
                 Assert.IsTrue(Beat.bLightKey, $"박자 {I}: 꺾일 때마다 한 단계씩 어두워진다");
-                // [2026-11-18 변경] 같은 순간의 보정 꺾임(예: 허리 = 척추 + 가슴)까지 합한 각도로 본다
                 float Total = 0f;
                 for (int J = 0; J < Data.Beats.Length; J++)
                     if (Data.Beats[J].bSnap && Mathf.Abs(Data.GetBeatTime(J) - Data.GetBeatTime(I)) < 0.001f) Total += Data.Beats[J].SnapEuler.magnitude;
@@ -171,12 +158,23 @@ namespace ProjectEXO.Tests.EditMode
             EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackDataPath);
             Assert.IsNotNull(Feedback, FeedbackDataPath);
             FEnemySustainCue MaskLine = null;
-            foreach (FEnemySustainCue Line in Feedback.Sustains) if (Line.EndOnCue == EEnemyCue.IntroUnmask) { Assert.IsNull(MaskLine, "가면 벗기로 끝나는 줄은 하나"); MaskLine = Line; }
+            foreach (FEnemySustainCue Line in Feedback.Sustains)
+            {
+                if (Line.EndOnCue != EEnemyCue.IntroUnmask) continue;
+                bool bDrops = Line.EndEntry != null && Line.EndEntry.VfxPrefab != null;
+                if (!bDrops)
+                {
+                    Assert.IsTrue(Line.EndEntry == null || !Line.EndEntry.bHasContent, Line.Prefab.name + ": 가면 벗기로 같이 끝나는 줄(흑백 효과 등)은 꺼질 때 연출을 내지 않는다");
+                    continue;
+                }
+
+                Assert.IsNull(MaskLine, "가면 벗기로 떨어지는 연출을 내는 줄은 하나");
+                MaskLine = Line;
+            }
             Assert.IsNotNull(MaskLine, "가면 유지 줄이 가면 벗기 큐로 끝나야 한다");
             Assert.AreEqual(EEnemySustain.PreFight, MaskLine.Sustain, "가면은 컷씬 시작까지 유지된다");
             Assert.IsNotNull(MaskLine.EndEntry.VfxPrefab, "벗겨질 때 떨어지는 가면이 있어야 한다");
 
-            // 떨어지는 가면은 유지 줄의 끝 연출에서만 — 전투 시작 줄에도 있으면 이미 벗은 뒤 한 번 더 떨어진다
             foreach (FEnemyOneShotCue OneShot in Feedback.OneShots)
             {
                 Assert.AreNotSame(MaskLine.EndEntry.VfxPrefab, OneShot.Entry.VfxPrefab, $"한 번 터지는 연출({OneShot.Cue})에 떨어지는 가면이 남아 있다");
@@ -203,7 +201,6 @@ namespace ProjectEXO.Tests.EditMode
                     if (Starts[S] >= SnapTime - 0.6f && Starts[S] <= SnapTime) bCovered = true;
                 }
 
-                // [2026-11-18 변경] DEC-074 숄더뷰: 그 순간 숄더 컷(보스 전신이 보임)이 걸려 있어도 보인다
                 int Active = BossIntroShotRules.FindActiveShot(Starts, Starts.Length, SnapTime);
                 if (Active >= 0 && Camera.Config.Shots[Active].bPlayerShoulder) bCovered = true;
 
@@ -233,8 +230,6 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsTrue(HasReturnToIdle(State), $"자세 {Pose} 상태({State.name})에서 자세 0일 때 대기로 돌아가는 전이가 없다");
 
                 if (Pose != TwistPose) continue;
-                // 뒤틀림 클립 길이 ÷ 재생 속도(0.4배속 6초)가 다음 자세 박자 전에 끝나야 한다 — 반복하지 않는 클립이라 끝나면 마지막 자세로 멈춰 있다
-                // [2026-11-18 변경] 스캔 컷(3초) 동안 마지막 자세로 멈춰 있게 꺾임 단계를 늘렸다 — "같다"에서 "넘지 않는다"로
                 float Next = -1f;
                 for (int J = I + 1; J < Intro.Beats.Length && Next < 0f; J++) if (Intro.Beats[J].AnimatorPose >= 0) Next = Intro.GetBeatTime(J);
                 Assert.Greater(Next, 0f, "뒤틀림 뒤에 자세를 되돌리는 박자가 없다");
@@ -275,7 +270,6 @@ namespace ProjectEXO.Tests.EditMode
             AnimatorState State = FindPoseState(Controller.layers[0].stateMachine, TwistPose);
             Assert.AreSame(Twist, State.motion, "뒤틀림 상태는 원본 FBX가 아니라 복제한 프로젝트 클립을 쓴다");
 
-            // 원본 에셋(외부 팩)은 수정하지 않는다 — 반복 켜짐·이벤트 없음 그대로
             AnimationClip Original = null;
             foreach (Object O in AssetDatabase.LoadAllAssetsAtPath(OriginalIdleFbxPath))
                 if (O is AnimationClip C && !C.name.StartsWith("__preview")) Original = C;
@@ -334,8 +328,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1, Flickering, "깜빡이는 것은 키라이트(달빛) 하나");
             Assert.GreaterOrEqual(Following, 2, "달빛 + 보조 스포트가 구간별 조명을 따른다");
         }
-
-        // ---- 기획 맞춤 (DEC-075) ----
 
         [Test]
         public void Retry_StartsFromRetryStep_SkipCountsFromActualStart()
@@ -404,8 +396,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Less(RetryOffset, Reveal);
         }
 
-        // ---- 스캔 컷·크기 (2026-11-18 추가) ----
-
         [Test]
         public void ScanAnchor_RisesFromStartToEnd_SlowInSlowOut()
         {
@@ -439,8 +429,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void MiniBoss01Scan_HoldsTheLastSnappedPose()
         {
-            // [2026-11-18 추가] 개발자 지적 "스캔할 때 마지막 꺾인 그 자세가 맞아?" — 클립이 계속 움직여 스캔 중 머리가 42cm 움직였다.
-            // 마지막 꺾임이 자리 잡은 뒤, 스캔이 시작되기 전에 자세를 멈추고, 그 다음 자세 박자는 얼굴 공개(가면 낙하)여야 한다
             BossIntroData Intro = LoadIntro();
             BossIntroCameraData Camera = AssetDatabase.LoadAssetAtPath<BossIntroCameraData>(CameraDataPath);
             float LastSnap = -1f, Freeze = -1f, Unmask = -1f, NextPoseAfterFreeze = -1f, ScanStart = -1f;
@@ -464,8 +452,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void MiniBoss01RevealIdle_StartsExactlyWhenHeadFinishesRising()
         {
-            // [2026-11-19 추가] 개발자 "체크인한 상태에서 고개 올려 카메라 응시하고 고개 올라올 때 딱 그때부터 새 애니(KillerDoll_Idle02)"
-            // — 고개를 다 든 순간(고개 들기 시작 + LookAtCameraSeconds)에만 IntroPose 3이 오고, 그 전 흐름(cs:58)은 그대로여야 한다
             BossIntroData Intro = LoadIntro();
             float LookStart = -1f, IdleTime = -1f, Unmask = -1f;
             int IdleCount = 0;
@@ -499,7 +485,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void LookAtCamera_FullWeight_EyesFaceTheCamera_FromBowedHead()
         {
-            // [2026-11-18 추가] 개발자 "가면을 튕기면서 숙여진 고개를 스르륵 들어 카메라를 딱 보게" — 꺾인 자세(숙여진 고개)에서 가중치 1이면 눈이 카메라를 향한다
             BossIntroData Intro = LoadIntro();
             GameObject Instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefabPath), new Vector3(0f, -500f, 0f), Quaternion.identity);
             Instance.hideFlags = HideFlags.HideAndDontSave;
@@ -508,7 +493,6 @@ namespace ProjectEXO.Tests.EditMode
                 foreach (MonoBehaviour M in Instance.GetComponentsInChildren<MonoBehaviour>(true)) M.enabled = false;
                 Animator Body = Instance.GetComponentInChildren<Animator>(true);
                 Transform Head = Body.GetBoneTransform(HumanBodyBones.Head), Neck = Body.GetBoneTransform(HumanBodyBones.Neck);
-                // 기본 자세에서 머리 뼈 기준 얼굴·위 축 (BossIntroBodyDirector.CaptureFaceAxes와 같은 방법)
                 Vector3 FaceLocal = Quaternion.Inverse(Head.rotation) * Instance.transform.forward;
                 Vector3 UpLocal = Quaternion.Inverse(Head.rotation) * Instance.transform.up;
 
@@ -521,7 +505,7 @@ namespace ProjectEXO.Tests.EditMode
                     Bone.rotation = Quaternion.Euler(B.SnapEuler) * Bone.rotation;
                 }
 
-                Vector3 Camera = Head.position + new Vector3(0.1f, 0.05f, 1.2f); // 얼굴 컷 카메라 자리 근처
+                Vector3 Camera = Head.position + new Vector3(0.1f, 0.05f, 1.2f);
                 float Before = Vector3.Angle(Head.rotation * FaceLocal, Camera - Head.position);
                 BossIntroBodyDirector.ApplyLookAt(Neck, Head, FaceLocal, UpLocal, Camera, 1f, Intro.Presentation.LookAtNeckShare);
                 float After = Vector3.Angle(Head.rotation * FaceLocal, Camera - Head.position);
@@ -550,7 +534,6 @@ namespace ProjectEXO.Tests.EditMode
 
             Assert.GreaterOrEqual(Look, Unmask, "고개는 가면이 튕겨 나간 뒤에 든다");
             float Done = Look + Intro.Presentation.LookAtCameraSeconds;
-            // [2026-11-19 변경] 응시는 꺾임과 따로 풀린다 (꺾임은 고개를 들 때, 응시는 포효 때)
             Assert.LessOrEqual(Done, Intro.GetLookReleaseTime() + 0.001f, "고개를 다 들기 전에 응시가 풀린다");
             float[] Starts = new float[Camera.Config.Shots.Length];
             for (int S = 0; S < Starts.Length; S++) Starts[S] = BossIntroShotRules.GetShotStartTime(Intro.Config, Camera.Config.Shots[S].Timing);
@@ -562,24 +545,21 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01Model_HeadAndFeetScaledPerPlan_MaskMatchesHead()
+        public void MiniBoss01Model_HeadAndFeetBones_AreNotRescaled()
         {
             GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefabPath);
             Animator Body = (Animator)new SerializedObject(Prefab.GetComponent<BossIntroBodyDirector>()).FindProperty("BodyAnimator").objectReferenceValue;
             Assert.IsNotNull(Body);
-            // 기획: 머리 크기 일반 비율의 1.2배(머리 본 스케일), 발 1.5배
-            Assert.AreEqual(1.2f, Body.GetBoneTransform(HumanBodyBones.Head).localScale.x, 0.001f);
-            Assert.AreEqual(1.5f, Body.GetBoneTransform(HumanBodyBones.LeftFoot).localScale.x, 0.001f);
-            Assert.AreEqual(1.5f, Body.GetBoneTransform(HumanBodyBones.RightFoot).localScale.x, 0.001f);
-            // 가면은 머리에 붙을 때 월드 크기를 유지하므로(SetParent worldPositionStays) 가면 프리팹 자체가 머리 배율만큼 커야 한다
-            GameObject Mask = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Enemy/PF_FX_Temp_Mask.prefab");
-            Assert.AreEqual(Body.GetBoneTransform(HumanBodyBones.Head).localScale.x, Mask.transform.localScale.x, 0.001f, "가면 크기 = 머리 배율");
+            foreach (HumanBodyBones Bone in new[] { HumanBodyBones.Head, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
+            {
+                Assert.That(Vector3.Distance(Vector3.one, Body.GetBoneTransform(Bone).localScale), Is.LessThan(0.001f),
+                    Bone + ": 머리·발 비율은 모델(SK_MiniBoss01)에 들어 있다. Killer Doll 임시 몸에서 쓰던 뼈 배율(1.2·1.5)은 쓰지 않고, 몸 크기는 모델 배율(BodyHeight) 하나로만 바꾼다.");
+            }
         }
 
         [Test]
         public void MiniBoss01Snaps_HeadDoesNotSinkIntoArms()
         {
-            // [2026-11-18 추가] 개발자 지적 "고개가 너무 젖혀져서 팔 아래로 뚫고 간다" — 꺾임마다(클립 자세 + 그때까지의 꺾임) 머리 메시와 팔 메시가 3cm 넘게 떨어져 있어야 한다
             BossIntroData Intro = LoadIntro();
             GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefabPath);
             AnimationClip Twist = AssetDatabase.LoadAssetAtPath<AnimationClip>(TwistClipPath);
@@ -588,16 +568,16 @@ namespace ProjectEXO.Tests.EditMode
             try
             {
                 foreach (MonoBehaviour M in Instance.GetComponentsInChildren<MonoBehaviour>(true)) M.enabled = false;
-                Animator Body = Instance.GetComponentInChildren<Animator>(true);
-                SkinnedMeshRenderer HeadMesh = null, BodyMesh = null;
-                foreach (SkinnedMeshRenderer R in Body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                Animator Body = Instance.GetComponent<EnemyAnimatorDriver>().Animator;
+                LODGroup Lods = Body.GetComponent<LODGroup>();
+                Assert.IsNotNull(Lods, "새 모델에는 LOD 묶음이 있다 — 가장 자세한 단계(LOD0)로 잰다.");
+                var Near = new System.Collections.Generic.List<SkinnedMeshRenderer>();
+                foreach (Renderer R in Lods.GetLODs()[0].renderers)
                 {
-                    if (R.name.Contains("Head")) HeadMesh = R;
-                    else if (R.name.Contains("Body")) BodyMesh = R;
+                    if (R is SkinnedMeshRenderer Skinned && (R.name.Contains("Body") || R.name.Contains("Jeogori"))) Near.Add(Skinned);
                 }
 
-                Assert.IsNotNull(HeadMesh, "머리 메시를 찾지 못했다 (모델이 바뀌면 이 검사를 맞춘다)");
-                Assert.IsNotNull(BodyMesh);
+                Assert.IsNotEmpty(Near, "몸·저고리 메시를 찾지 못했다 (모델이 바뀌면 이 검사를 맞춘다)");
                 float TwistStart = -1f;
                 for (int I = 0; I < Intro.Beats.Length; I++) if (Intro.Beats[I].AnimatorPose == TwistPose) TwistStart = Intro.GetBeatTime(I);
 
@@ -614,7 +594,7 @@ namespace ProjectEXO.Tests.EditMode
                         Bone.rotation = Quaternion.Euler(B.SnapEuler) * Bone.rotation;
                     }
 
-                    float Gap = HeadToArmGap(Body, HeadMesh, BodyMesh);
+                    float Gap = HeadToArmGap(Body, Near);
                     Assert.Greater(Gap, 0.03f, $"{T:0.00}초: 머리가 팔에 {Gap * 100f:0.0}cm까지 붙는다 — 꺾임 각도를 줄인다");
                 }
             }
@@ -624,58 +604,50 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        private static float HeadToArmGap(Animator Body, SkinnedMeshRenderer HeadMesh, SkinnedMeshRenderer BodyMesh)
+        private static float HeadToArmGap(Animator Body, System.Collections.Generic.List<SkinnedMeshRenderer> Meshes)
         {
-            Mesh HeadBaked = new Mesh(), BodyBaked = new Mesh();
-            HeadMesh.BakeMesh(HeadBaked, true);
-            BodyMesh.BakeMesh(BodyBaked, true);
-            Transform[] Chain =
+            Transform Head = Body.GetBoneTransform(HumanBodyBones.Head);
+            Transform[] UpperArms = { Body.GetBoneTransform(HumanBodyBones.RightUpperArm), Body.GetBoneTransform(HumanBodyBones.LeftUpperArm) };
+            Transform[] Hands = { Body.GetBoneTransform(HumanBodyBones.RightHand), Body.GetBoneTransform(HumanBodyBones.LeftHand) };
+            var HeadPoints = new System.Collections.Generic.List<Vector3>(2048);
+            var ArmPoints = new System.Collections.Generic.List<Vector3>(4096);
+            foreach (SkinnedMeshRenderer Skin in Meshes)
             {
-                Body.GetBoneTransform(HumanBodyBones.RightUpperArm), Body.GetBoneTransform(HumanBodyBones.RightLowerArm), Body.GetBoneTransform(HumanBodyBones.RightHand),
-                Body.GetBoneTransform(HumanBodyBones.LeftUpperArm), Body.GetBoneTransform(HumanBodyBones.LeftLowerArm), Body.GetBoneTransform(HumanBodyBones.LeftHand)
-            };
-            var Arms = new System.Collections.Generic.List<Vector3>(512);
-            Vector3[] BodyVerts = BodyBaked.vertices;
-            Matrix4x4 BodyToWorld = BodyMesh.transform.localToWorldMatrix;
-            for (int V = 0; V < BodyVerts.Length; V += 3)
-            {
-                Vector3 W = BodyToWorld.MultiplyPoint3x4(BodyVerts[V]);
-                bool bOnArm = false;
-                for (int S = 0; S < 6 && !bOnArm; S += 3)
+                Mesh Baked = new Mesh();
+                Skin.BakeMesh(Baked, true);
+                Vector3[] Vertices = Baked.vertices;
+                BoneWeight[] Weights = Skin.sharedMesh.boneWeights;
+                Transform[] Bones = Skin.bones;
+                Matrix4x4 ToWorld = Skin.transform.localToWorldMatrix;
+                for (int V = 0; V < Vertices.Length; V += 3)
                 {
-                    for (int K = 0; K < 2 && !bOnArm; K++)
-                    {
-                        Vector3 A = Chain[S + K].position, Ab = Chain[S + K + 1].position - A;
-                        float T = Mathf.Clamp01(Vector3.Dot(W - A, Ab) / Ab.sqrMagnitude);
-                        bOnArm = T > 0.15f && (A + Ab * T - W).magnitude < 0.07f;
-                    }
+                    Transform Dominant = Bones[Weights[V].boneIndex0];
+                    if (Dominant == null) continue;
+                    bool bArm = (Dominant.IsChildOf(UpperArms[0]) && !Dominant.IsChildOf(Hands[0])) || (Dominant.IsChildOf(UpperArms[1]) && !Dominant.IsChildOf(Hands[1]));
+                    if (Dominant.IsChildOf(Head)) HeadPoints.Add(ToWorld.MultiplyPoint3x4(Vertices[V]));
+                    else if (bArm) ArmPoints.Add(ToWorld.MultiplyPoint3x4(Vertices[V]));
                 }
 
-                if (bOnArm) Arms.Add(W);
+                Object.DestroyImmediate(Baked);
             }
 
+            Assert.IsNotEmpty(HeadPoints, "머리 뼈에 붙은 정점이 없다");
+            Assert.IsNotEmpty(ArmPoints, "팔 뼈에 붙은 정점이 없다");
             float Best = float.MaxValue;
-            Vector3[] HeadVerts = HeadBaked.vertices;
-            Matrix4x4 HeadToWorld = HeadMesh.transform.localToWorldMatrix;
-            for (int V = 0; V < HeadVerts.Length; V += 4)
+            for (int H = 0; H < HeadPoints.Count; H += 2)
             {
-                Vector3 W = HeadToWorld.MultiplyPoint3x4(HeadVerts[V]);
-                for (int A = 0; A < Arms.Count; A++) Best = Mathf.Min(Best, (Arms[A] - W).sqrMagnitude);
+                for (int A = 0; A < ArmPoints.Count; A++) Best = Mathf.Min(Best, (ArmPoints[A] - HeadPoints[H]).sqrMagnitude);
             }
 
-            Object.DestroyImmediate(HeadBaked);
-            Object.DestroyImmediate(BodyBaked);
             return Mathf.Sqrt(Best);
         }
-
-        // ---- 숄더뷰 (DEC-074) ----
 
         [Test]
         public void ShoulderPose_PutsPlayerOnLeft_BehindPlayer_LookingAtBoss()
         {
             FBossIntroShot Shot = new FBossIntroShot { bPlayerShoulder = true, ShoulderSide = 0.55f, ShoulderHeight = 1.5f, StartDistance = 2.4f, EndDistance = 1.6f, StartFieldOfView = 45f, EndFieldOfView = 40f };
             Vector3 Player = new Vector3(0f, 0f, 0f);
-            Vector3 Boss = new Vector3(0f, 1.8f, 7f); // 플레이어 정면(+z) 7m
+            Vector3 Boss = new Vector3(0f, 1.8f, 7f);
 
             FCameraPose Start = BossIntroCameraDirector.ComputeShoulderPose(Shot, Player, Boss, 0f);
             Assert.AreEqual(-2.4f, Start.Position.z, 0.001f, "보스 반대쪽(뒤)으로 시작 거리만큼");
@@ -734,13 +706,10 @@ namespace ProjectEXO.Tests.EditMode
             Assert.LessOrEqual(Intro.Presentation.PlayerStopSeconds, Intro.Config.Steps[0].Duration, "멈춤 단계 안에 멈춘다");
         }
 
-        // ---- 성능 ----
-
         [Test]
         [Category("Benchmark")]
         public void Benchmark_IntroBeatEvaluation_PerFrameCost()
         {
-            // 한 프레임분: 조명 키 7개 이어 붙이기 + 깜빡임 5개 + 꺾임 가중치 5개 + 풀림 1회
             FBossIntroLightKey[] Keys = new FBossIntroLightKey[7];
             for (int I = 0; I < Keys.Length; I++) Keys[I] = new FBossIntroLightKey { Time = 2f + I, MoonScale = 1f - I * 0.1f, CoolBlend = 1f, BlendSeconds = 0.5f };
             float[] Beats = { 5.25f, 6.5f, 8f, 9.25f, 10.25f };

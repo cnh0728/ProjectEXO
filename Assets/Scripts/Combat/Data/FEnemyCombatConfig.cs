@@ -93,6 +93,10 @@ namespace ProjectEXO.Combat.Data
         public float AggroRange = 15f;
         public float StopDistance = 1.8f;
 
+        [Header("몸 크기")]
+        [Tooltip("모델 키(m). 0 = 프리팹 값을 그대로 쓴다. 바꾼 뒤 메뉴 ProjectEXO/Enemy/몸 크기 맞추기로 모델 배율·충돌·피격 캡슐·락온·경고·연출 위치·걷기 재생 속도를 비율대로 다시 맞춘다. 실행 중에는 읽지 않는다.")]
+        public float BodyHeight = 0f;
+
         [Header("피격 넉백 [임시] — DEC-051")]
         [Tooltip("플레이어 공격에 맞아 밀려나는 데 걸리는 시간(초). 거리는 공격 쪽 데이터가 정한다. 그로기 중에도 밀린다.")]
         public float KnockbackDuration = 0.2f;

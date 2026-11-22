@@ -5,7 +5,6 @@ using UnityEditor;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>[2026-11-16 추가] 보스 공격 선택 규칙 (몬스터 기획안 5-3 미니보스 1 "행동 선택 규칙"). 미니보스 1 개발 1단계.</summary>
     public sealed class BossRulesTests
     {
         private sealed class Option : IBossAttackOption
@@ -17,7 +16,6 @@ namespace ProjectEXO.Tests.EditMode
             public int MinPhase { get; set; }
         }
 
-        // 미니보스 1 페이즈 1: 연격 P01·P02, 근거리 P05·P06 (2.5m 이내) / 돌진 P03·P04 (2.5~5m, 첫 공격 제외). 기본 가중치 모두 같음.
         private const int Melee0 = 0, Melee1 = 1, Melee2 = 2, Melee3 = 3, Dash0 = 4, Dash1 = 5;
         private static readonly Option[] Attacks =
         {
@@ -60,7 +58,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void SelectAttack_EqualWeights_SplitsRandomEvenly()
         {
-            // 근접 4종 가중치 1씩 → 난수 [0,0.25) [0.25,0.5) [0.5,0.75) [0.75,1)
             Assert.AreEqual(Melee0, BossRules.SelectAttack(Attacks, 1f, -1, false, 0, Cfg,0.10f));
             Assert.AreEqual(Melee1, BossRules.SelectAttack(Attacks, 1f, -1, false, 0, Cfg,0.30f));
             Assert.AreEqual(Melee2, BossRules.SelectAttack(Attacks, 1f, -1, false, 0, Cfg,0.60f));
@@ -70,17 +67,14 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void SelectAttack_LastAttack_WeightIsHalved()
         {
-            // 직전 = Melee0 → 가중치 0.5 / 1 / 1 / 1 (합 3.5). Melee0 구간은 [0, 1/7)
             Assert.AreEqual(Melee0, BossRules.SelectAttack(Attacks, 1f, Melee0, false, 0, Cfg,0.14f));
             Assert.AreEqual(Melee1, BossRules.SelectAttack(Attacks, 1f, Melee0, false, 0, Cfg,0.15f));
-            // 직전 행동이 없을 때는 같은 난수가 Melee0
             Assert.AreEqual(Melee0, BossRules.SelectAttack(Attacks, 1f, -1, false, 0, Cfg,0.15f));
         }
 
         [Test]
         public void SelectAttack_FirstAttackInDashBand_ReturnsNone()
         {
-            // 첫 공격은 돌진 제외 → 2.5m 밖이면 고르지 않고 다가간다
             Assert.AreEqual(-1, BossRules.SelectAttack(Attacks, 4f, -1, true, 0, Cfg,0.5f));
             Assert.That(BossRules.SelectAttack(Attacks, 2f, -1, true, 0, Cfg,0.5f), Is.InRange(Melee0, Melee3));
         }
@@ -130,7 +124,6 @@ namespace ProjectEXO.Tests.EditMode
             BossRules.TickAttack(S, Cfg, Attacks, 2f, false, 0.1f, 0f, 0f);
             BossRules.TickAttack(S, Cfg, Attacks, 2f, true, 0.1f, 0f, 1f);
 
-            // 공격이 10초에 끝남, 간격 난수 0.5 → 0.7 + 0.5 × 0.5 = 0.95초
             Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 2f, false, 0.9f, 0.5f, 10f));
             Assert.AreEqual(10.95f, S.NextAttackTime, 0.0001f);
             Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 2f, false, 0.9f, 0.5f, 10.94f));
@@ -156,7 +149,7 @@ namespace ProjectEXO.Tests.EditMode
             BossRuleState S = new BossRuleState();
             BossRules.TickAttack(S, Cfg, Attacks, 2f, false, 0f, 0f, 0f);
             BossRules.TickAttack(S, Cfg, Attacks, 2f, true, 0f, 0f, 1f);
-            BossRules.TickAttack(S, Cfg, Attacks, 4f, false, 0f, 0f, 2f); // 공격 종료, 간격 0.7초 시작
+            BossRules.TickAttack(S, Cfg, Attacks, 4f, false, 0f, 0f, 2f);
             Assert.AreEqual(Dash0, BossRules.TickAttack(S, Cfg, Attacks, 4f, false, 0f, 0f, 3f));
         }
 
@@ -169,10 +162,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(S.bFirstAttackDone);
             Assert.AreEqual(-1, S.LastAttackIndex);
             Assert.AreEqual(0f, S.NextAttackTime);
-            Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 4f, false, 0.5f, 0f, 6f)); // 다시 첫 공격 규칙
+            Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 4f, false, 0.5f, 0f, 6f));
         }
-
-        // ---- [2026-11-16 추가] 2단계: 타겟 규칙 (기획안 3-3 타겟 주기 전환, 5-3 타겟 규칙) ----
 
         private const ulong P1 = 1, P2 = 2;
 
@@ -187,7 +178,6 @@ namespace ProjectEXO.Tests.EditMode
             return Id;
         }
 
-        /// <summary>행동 하나를 시작해서 끝낸다 (시작 → 재생 중 → 종료). Slot마다 10초씩 떨어뜨려 공격 사이 간격을 넘긴다.</summary>
         private static void CompleteAction(BossRuleState S, int Slot)
         {
             float Now = Slot * 10f;
@@ -207,7 +197,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void SelectTarget_BaseTarget_DoesNotFollowNearestEveryTick()
         {
-            // 기본 타겟은 주기 전환 전까지 유지된다 (거리가 뒤바뀌어도)
             BossRuleState S = new BossRuleState();
             Assert.AreEqual(P1, Target(S, Players(3f, 6f)));
             Assert.AreEqual(P1, Target(S, Players(8f, 2f)));
@@ -296,12 +285,11 @@ namespace ProjectEXO.Tests.EditMode
             BossRuleState S = new BossRuleState();
             Assert.AreEqual(P1, Target(S, Players(3f, 6f)));
 
-            // 보스 정면 (0, 1), P2가 정확히 등 뒤
             Assert.IsTrue(BossRules.NotifyHit(S, Cfg, P2, 0f, 1f, 0f, -1f));
             Assert.AreEqual(P2, Target(S, Players(3f, 6f)));
             Assert.AreEqual(P1, S.BaseTargetId, "기본 타겟은 그대로");
 
-            CompleteAction(S, 1); // 다음 공격을 시작하면 예약이 풀린다
+            CompleteAction(S, 1);
             Assert.IsFalse(S.bBackHitPending);
             Assert.AreEqual(P1, Target(S, Players(3f, 6f)));
         }
@@ -310,7 +298,6 @@ namespace ProjectEXO.Tests.EditMode
         public void NotifyHit_BackArcBoundary_Uses120Degrees()
         {
             BossRuleState S = new BossRuleState();
-            // 등 뒤 중심에서 50도 (범위 안) / 70도 (범위 밖). 120도 = 좌우 60도씩
             Assert.IsTrue(BossRules.NotifyHit(S, Cfg, P2, 0f, 1f, 0.766f, -0.643f));
             S.Reset();
             Assert.IsFalse(BossRules.NotifyHit(S, Cfg, P2, 0f, 1f, 0.940f, -0.342f));
@@ -353,9 +340,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(P2, Target(S, Players(6f, 3f)), "다시 가장 가까운 플레이어부터");
         }
 
-        // ---- [2026-11-16 추가] 4단계: 페이즈 전환 (기획안 5-3 페이즈, N04·N07) ----
-
-        // 미니보스 1 전체: 페이즈 1 공격 6종 + 페이즈 2 추가 P07(돌진, 2.5~5m)·P08(근거리, 2.5m 이내)
         private const int P07 = 6, P08 = 7;
         private static readonly Option[] PhaseAttacks =
         {
@@ -369,7 +353,6 @@ namespace ProjectEXO.Tests.EditMode
             new Option { MinRange = 0f, MaxRange = 2.5f, MinPhase = 1 },
         };
 
-        // 미니보스 1: HP 60% 이하, 연출 2초, 공격력 ×1.3, 전환 후 첫 공격 P07
         private static FBossRuleConfig PhaseCfg()
         {
             return new FBossRuleConfig
@@ -378,7 +361,6 @@ namespace ProjectEXO.Tests.EditMode
             };
         }
 
-        /// <summary>HP 60%에서 전환을 시작하고 연출을 끝낸 페이즈 2 상태.</summary>
         private static BossRuleState InPhaseTwo(FBossRuleConfig C)
         {
             BossRuleState S = new BossRuleState();
@@ -463,7 +445,6 @@ namespace ProjectEXO.Tests.EditMode
             FBossRuleConfig C = PhaseCfg();
             BossRuleState S = InPhaseTwo(C);
             Assert.AreEqual(1.3f, BossRules.GetAttackPowerMultiplier(S, C));
-            // 기획 5-4: 공격력 30 × 1.3 = 39, 돌진 배율 1.7 → 66.3
             Assert.AreEqual(66.3f, 30f * BossRules.GetAttackPowerMultiplier(S, C) * 1.7f, 0.001f);
         }
 
@@ -483,7 +464,6 @@ namespace ProjectEXO.Tests.EditMode
             BossRuleState S = InPhaseTwo(C);
             Assert.IsTrue(S.bPhaseFirstAttackPending);
 
-            // 난수가 다른 돌진을 가리켜도 P07
             Assert.AreEqual(P07, BossRules.TickAttack(S, C, PhaseAttacks, 4f, false, 0f, 0f, 103f));
             Assert.IsFalse(S.bPhaseFirstAttackPending);
         }
@@ -491,7 +471,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void TickAttack_AfterTransition_OutOfFixedAttackRange_WaitsInsteadOfOtherAttack()
         {
-            // 2.5~5m 밖이면 다른 공격을 쓰지 않고 거리를 맞출 때까지 기다린다 (N07)
             FBossRuleConfig C = PhaseCfg();
             BossRuleState S = InPhaseTwo(C);
             Assert.AreEqual(-1, BossRules.TickAttack(S, C, PhaseAttacks, 1f, false, 0f, 0f, 103f));
@@ -500,12 +479,9 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(P07, BossRules.TickAttack(S, C, PhaseAttacks, 3f, false, 0f, 0f, 104.5f));
         }
 
-        // ---- [2026-11-16 추가] 5-B단계: 전환 후 첫 공격 대기 제한, 진입 돌진 (N12) ----
-
         [Test]
         public void TickAttack_FixedFirstAttack_WaitLimitExpires_FallsBackToNormalSelection()
         {
-            // 연출이 102초에 끝남 + 대기 제한 3초 → 105초부터는 고정을 풀고 평소대로 고른다 (붙어 있는 플레이어에게 공격을 못 하는 상황 방지)
             FBossRuleConfig C = PhaseCfg();
             BossRuleState S = InPhaseTwo(C);
             Assert.AreEqual(105f, S.PhaseFirstAttackDeadline, 0.0001f);
@@ -525,7 +501,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(S.bPhaseFirstAttackPending);
         }
 
-        /// <summary>첫 공격을 마치고 공격 사이 간격이 아직 남아 있는 상태 (공격 종료 20.2초, 다음 공격 20.9초부터).</summary>
         private static BossRuleState AfterFirstAttack()
         {
             BossRuleState S = new BossRuleState();
@@ -565,7 +540,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void TickEntryLunge_BeforeFirstAttack_DoesNotLunge()
         {
-            // 기획 5-3 N12: 전투 첫 공격 전에는 돌진하지 않는다
             BossRuleState S = new BossRuleState();
             BossRules.TickEntryLunge(S, Cfg, Attacks, 7f, false, 0f, 0f);
             Assert.AreEqual(-1, BossRules.TickEntryLunge(S, Cfg, Attacks, 4.9f, false, 0f, 0f));
@@ -599,13 +573,10 @@ namespace ProjectEXO.Tests.EditMode
         {
             FBossRuleConfig C = PhaseCfg();
             BossRuleState S = InPhaseTwo(C);
-            Assert.AreEqual(P07, BossRules.TickAttack(S, C, PhaseAttacks, 4f, false, 0f, 0f, 103f)); // 전환 후 첫 공격을 쓴 뒤
+            Assert.AreEqual(P07, BossRules.TickAttack(S, C, PhaseAttacks, 4f, false, 0f, 0f, 103f));
             BossRules.TickEntryLunge(S, C, PhaseAttacks, 7f, false, 0f, 0f);
-            // 돌진 3종, 직전 P07 가중치 0.5 → 1 / 1 / 0.5 (합 2.5). 난수 0.9 → 2.25 → P07 구간
             Assert.AreEqual(P07, BossRules.TickEntryLunge(S, C, PhaseAttacks, 4.9f, false, 0f, 0.9f));
         }
-
-        // ---- [2026-11-16 추가] 6-A단계: 전투 전 대기·전투 시작·전투 구역 (기획안 5-1, 5-3 N01, 3-2) ----
 
         [Test]
         public void IsWaitingForEngage_WaitEnabled_UntilEngaged()
@@ -622,7 +593,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void IsWaitingForEngage_WaitDisabled_NeverWaits()
         {
-            // 기본값(끔): 훈련 보스처럼 처음부터 전투 상태
             Assert.IsFalse(Cfg.bWaitsForEngage);
             Assert.IsFalse(BossRules.IsWaitingForEngage(new BossRuleState(), Cfg));
         }
@@ -630,7 +600,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void Reset_ReturnsToWaitingForEngage()
         {
-            // 재도전: 다시 전투 전 대기부터 (기획안 5-5)
             FBossRuleConfig Wait = new FBossRuleConfig { bWaitsForEngage = true };
             BossRuleState S = new BossRuleState();
             BossRules.Engage(S);
@@ -671,7 +640,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void BossArena_ClampMotion_StopsAtEdgeMargin_KeepsVertical()
         {
-            // 구역 x 6~14, 여유 0.5 → 보스는 x 6.5~13.5 안에만
             ProjectEXO.Gameplay.BossArena Arena = MakeArena(new UnityEngine.Vector3(10f, 2f, 20f), new UnityEngine.Vector3(8f, 4f, 6f), 0.5f);
             try
             {
@@ -697,7 +665,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void BossArena_Rotated_UsesLocalAxes()
         {
-            // 90도 돌리면 로컬 x(8m)가 월드 z 방향이 된다
             ProjectEXO.Gameplay.BossArena Arena = MakeArena(UnityEngine.Vector3.zero, new UnityEngine.Vector3(8f, 4f, 2f), 0f, 90f);
             try
             {
@@ -709,8 +676,6 @@ namespace ProjectEXO.Tests.EditMode
                 UnityEngine.Object.DestroyImmediate(Arena.gameObject);
             }
         }
-
-        // ---- [2026-11-16 추가] 6-B단계: 꽃자리(우선 영역)·플레이어 벽·처치 후 리셋 없음 ----
 
         private static void SetArenaStageAndPlayerMargin(ProjectEXO.Gameplay.BossArena Arena, UnityEngine.Vector2 StageCenter, UnityEngine.Vector2 StageSize, float PlayerMargin)
         {
@@ -730,7 +695,6 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsFalse(Arena.bHasStage);
                 Assert.IsFalse(Arena.ContainsStage(new UnityEngine.Vector3(10f, 2f, 20f)), "크기 0 = 우선 영역 없음");
 
-                // 우선 영역: 중심 (11, 20), 크기 2 × 2 → x 10~12, z 19~21
                 SetArenaStageAndPlayerMargin(Arena, new UnityEngine.Vector2(1f, 0f), new UnityEngine.Vector2(2f, 2f), 0.3f);
                 Assert.IsTrue(Arena.ContainsStage(new UnityEngine.Vector3(11f, 2f, 20f)));
                 Assert.IsTrue(Arena.ContainsStage(new UnityEngine.Vector3(12f, 2f, 21f)), "가장자리 포함");
@@ -747,7 +711,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void BossArena_ClampPlayerMotion_OnlyWhenLocked_AndOnlyForPlayersInside()
         {
-            // 구역 x 6~14, z 17~23, 플레이어 여유 0.3 → 잠기면 안쪽 플레이어는 x 6.3~13.7
             ProjectEXO.Gameplay.BossArena Arena = MakeArena(new UnityEngine.Vector3(10f, 2f, 20f), new UnityEngine.Vector3(8f, 4f, 6f), 0.5f);
             try
             {
@@ -758,17 +721,15 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.AreEqual(2f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out).x, 0.0001f, "잠기지 않았으면 그대로 (전투 전·처치 후)");
 
                 Arena.SetPlayersLocked(true);
-                Arena.SetPlayersLocked(true); // 두 번 불러도 한 번만 등록
+                Arena.SetPlayersLocked(true);
                 UnityEngine.Vector3 Clamped = ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out);
                 Assert.AreEqual(0.7f, Clamped.x, 0.0001f, "13 → 13.7까지만");
                 Assert.AreEqual(-0.1f, Clamped.y, 0.0001f, "높이 이동(중력·점프)은 그대로");
                 Assert.AreEqual(-3f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, new UnityEngine.Vector3(-3f, 0f, 0f)).x, 0.0001f, "구역 안 이동은 그대로");
 
-                // 밖에 있는 플레이어는 막지 않는다 — 들어오기만 가능
                 UnityEngine.Vector3 Entering = ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(new UnityEngine.Vector3(15f, 2f, 20f), new UnityEngine.Vector3(-2f, 0f, 0f));
                 Assert.AreEqual(-2f, Entering.x, 0.0001f);
 
-                // 막 들어와 가장자리 여유 띠(13.7~14)에 있는 플레이어: 안쪽으로 끌어오지 않고, 더 바깥으로만 못 간다
                 UnityEngine.Vector3 Band = new UnityEngine.Vector3(13.9f, 2f, 20f);
                 Assert.AreEqual(0f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Band, UnityEngine.Vector3.zero).x, 0.0001f);
                 Assert.AreEqual(0f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Band, new UnityEngine.Vector3(1f, 0f, 0f)).x, 0.0001f);
@@ -777,7 +738,6 @@ namespace ProjectEXO.Tests.EditMode
                 Arena.SetPlayersLocked(false);
                 Assert.AreEqual(2f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out).x, 0.0001f, "풀리면 다시 자유");
 
-                // 잠긴 채 파괴돼도 잠금이 남지 않는다 (런타임의 OnDisable 해제는 EditMode에서 불리지 않아 Play 체크리스트로 확인)
                 Arena.SetPlayersLocked(true);
                 UnityEngine.Object.DestroyImmediate(Arena.gameObject);
                 Assert.AreEqual(2f, ProjectEXO.Gameplay.BossArena.ClampPlayerMotion(Inside, Out).x, 0.0001f);
@@ -810,7 +770,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void EnemyState_PhaseChange_IsValueEight_AndExistingValuesUnchanged()
         {
-            // 동기화되는 값이라 번호가 바뀌면 안 된다 (DEC-064 ⑫, DEC-066 ⑥)
             Assert.AreEqual(0, (int)EEnemyState.Normal);
             Assert.AreEqual(1, (int)EEnemyState.Groggy);
             Assert.AreEqual(2, (int)EEnemyState.Dead);
@@ -841,7 +800,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void SelectAttack_PhaseTwo_IncludesPhaseTwoAttacksWithSameWeight()
         {
-            // 근접 5종(가중치 같음) → 마지막 1/5 구간이 P08 / 돌진 3종 → 마지막 1/3 구간이 P07
             Assert.AreEqual(P08, BossRules.SelectAttack(PhaseAttacks, 2f, -1, false, 1, Cfg, 0.9f));
             Assert.AreEqual(P07, BossRules.SelectAttack(PhaseAttacks, 4f, -1, false, 1, Cfg, 0.9f));
         }
@@ -858,8 +816,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1f, BossRules.GetAttackPowerMultiplier(S, C));
         }
 
-        // ---- [2026-11-16 추가] 5-A단계: 미니보스 1 데이터·프리팹 검증 (DEC-027: 데이터와 에셋의 어긋남을 테스트로 막는다) ----
-
         private static FEnemyCombatConfig MiniBoss01Config()
         {
             EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset");
@@ -870,7 +826,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void MiniBoss01Data_MatchesDesignNumbers()
         {
-            // 몬스터 기획안 5-4
             FEnemyCombatConfig C = MiniBoss01Config();
             Assert.IsTrue(C.bUsesBossRules);
             Assert.IsFalse(C.bUsesMobRules);
@@ -887,14 +842,12 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(4f, C.Rules.GroggyDuration);
             Assert.AreEqual(2f, C.Rules.StateMultiplierGroggy);
             Assert.AreEqual(0f, C.ParriedStaggerDuration, "반격에 막혀도 행동은 계속 (11/12 회의)");
-            // 예고 이미지: 기획 3-1은 "별도 예고 이펙트 없음"이지만 DEC-063(가드 불가 공격 = 임시 빌보드 예고, EnemyAttackDataTests)이 우선이라 훈련 보스와 같은 이미지를 쓴다. 개발자 결정 대기.
             Assert.IsNotNull(C.UnparryableWarningSprite);
         }
 
         [Test]
         public void MiniBoss01Data_PostureIsCoopOnly_WithTable()
         {
-            // DEC-067
             FCoopRuleConfig R = MiniBoss01Config().Rules;
             Assert.IsFalse(R.bSoloHitsBuildGroggy);
             Assert.IsTrue(R.bUsePostureTable);
@@ -919,7 +872,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1, First.MinPhase);
         }
 
-        // 행동 ID, 사용 거리 하한·상한, 피해(공격력 30 × 배율), 타수, 반격 가능, 가드 가능, 첫 공격 제외, 페이즈, 넉백
         [TestCase(0, "MB1_P01", 0f, 2.5f, 24f, 3, true, true, false, 0, 0f)]
         [TestCase(1, "MB1_P02", 0f, 2.5f, 25.5f, 3, true, true, false, 0, 0f)]
         [TestCase(2, "MB1_P03", 2.5f, 5f, 51f, 1, false, false, true, 0, 2f)]
@@ -950,7 +902,6 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void MiniBoss01Data_SelectAttack_UsesRealAttackList()
         {
-            // 실제 데이터로: 첫 공격은 돌진 제외, 페이즈 1에서는 P07·P08이 나오지 않는다
             FEnemyCombatConfig C = MiniBoss01Config();
             Assert.AreEqual(-1, BossRules.SelectAttack(C.Attacks, 4f, -1, true, 0, C.Boss, 0.5f));
             for (int I = 0; I < 20; I++)
@@ -975,8 +926,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(Data.Config.bUsesBossRules);
         }
 
-        // [2026-11-16 추가] 적중 문제 수정 (Play 2026-11-16: 돌진 16회 전부·연격 일부 타 미적중). 원인 = 칼 궤적이 오른손에서 정면 1.1m라
-        // 닿는 거리(약 1.7~2.0m)가 멈추는 거리 1.8m의 경계였다. 미니보스 1 프리팹에서만 길이를 늘린다 (공용 PF_Enemy는 그대로).
         [Test]
         public void MiniBoss01Prefab_BladeReachCoversMeleeBand()
         {
@@ -991,30 +940,91 @@ namespace ProjectEXO.Tests.EditMode
                 if (A.LungeDistance <= 0f) MeleeMax = UnityEngine.Mathf.Max(MeleeMax, A.Range);
             }
 
-            // 손이 몸 옆에 있어도(앞으로 0m) 닿게: 칼 길이 + 반지름 + 플레이어 피격 영역 여유 0.3m ≥ 근접 사거리 상한
             Assert.GreaterOrEqual(Reach + 0.3f, MeleeMax, "칼 궤적이 근접 사거리 상한(" + MeleeMax + "m)에 닿지 않습니다.");
-            // 돌진·접근은 StopDistance 앞에서 멈춘다 — 그 거리에서는 여유 없이도 닿아야 한다
             Assert.Greater(Reach, C.StopDistance, "멈추는 거리에서 칼 궤적이 닿지 않습니다.");
 
             UnityEngine.GameObject Base = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy.prefab");
             SerializedObject BaseTrace = new SerializedObject(Base.GetComponentInChildren<ProjectEXO.Gameplay.WeaponTrace>(true));
             Assert.AreEqual(1.1f, BaseTrace.FindProperty("BladeLength").floatValue, "공용 PF_Enemy의 칼 길이는 바꾸지 않는다 (금군·훈련 보스 공용)");
 
-            // [2026-11-17 추가] 판정 기준점을 오른손 → 골반으로 옮김 (개발자 승인). Killer Doll 공격은 대부분 발차기라 손 높이가
-            // 2.0m를 넘는 클립(AttackForward06)은 손 기준 판정이 플레이어 머리 위로 지나갔다 (Play 2026-11-17: P03 7회 전부 미적중).
-            // 골반은 어떤 클립에서도 플레이어 피격 영역 높이 안에 있다. 뼈는 이름이 아니라 Humanoid 매핑으로 확인한다.
-            UnityEngine.Animator Animator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
-            UnityEngine.Transform Hips = Animator.GetBoneTransform(UnityEngine.HumanBodyBones.Hips);
-            Assert.IsNotNull(Hips, "미니보스 1 모델의 Humanoid 골반 뼈");
-            Assert.AreSame(Hips, Trace.FindProperty("BladeBase").objectReferenceValue, "판정 기준점(BladeBase)은 Humanoid 골반 뼈여야 한다.");
+            UnityEngine.Transform Origin = Trace.FindProperty("BladeBase").objectReferenceValue as UnityEngine.Transform;
+            Assert.IsNotNull(Origin, "판정 기준점(BladeBase)");
+            Assert.AreSame(Prefab.transform, Origin.parent, "판정 기준점은 루트 바로 아래 고정 마커여야 한다 — 모델 배율·동작에 따라 높이가 바뀌지 않게.");
+            Assert.AreEqual(0f, Origin.localPosition.x, 0.001f, "판정 기준점은 몸 중심선 위에 있어야 한다.");
+            Assert.AreEqual(0f, Origin.localPosition.z, 0.001f, "판정 기준점은 몸 중심선 위에 있어야 한다.");
+            UnityEngine.CharacterController PlayerBody = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Player.prefab").GetComponent<UnityEngine.CharacterController>();
+            Assert.That(Origin.localPosition.y, Is.InRange(PlayerBody.height * 0.3f, PlayerBody.height * 0.8f), "판정 높이는 플레이어 몸통 높이여야 한다 — 보스가 커져도 플레이어 머리 위로 지나가지 않게.");
             Assert.IsNull(Trace.FindProperty("BladeTip").objectReferenceValue, "칼끝 마커가 없어야 '기준점에서 정면으로 BladeLength' 판정이 된다.");
-            Assert.AreEqual(1f, Trace.FindProperty("ForwardBias").floatValue, "판정 방향은 항상 보스 정면이어야 한다 (골반 뼈의 방향에 좌우되지 않게).");
+            Assert.AreEqual(1f, Trace.FindProperty("ForwardBias").floatValue, "판정 방향은 항상 보스 정면이어야 한다.");
+        }
+
+        private static float AuthoredModelHeight(UnityEngine.Animator Model)
+        {
+            UnityEngine.GameObject Source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(Model.gameObject);
+            Assert.IsNotNull(Source, Model.name + ": 모델 원본(FBX)을 찾지 못했습니다.");
+            float Top = 0f;
+            foreach (UnityEngine.SkinnedMeshRenderer Renderer in Source.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))
+            {
+                Top = UnityEngine.Mathf.Max(Top, Renderer.bounds.max.y);
+            }
+
+            return Top;
+        }
+
+        private static bool IsActiveInPrefab(UnityEngine.Transform Node, UnityEngine.Transform Root)
+        {
+            for (UnityEngine.Transform T = Node; T != null && T != Root; T = T.parent)
+            {
+                if (!T.gameObject.activeSelf) return false;
+            }
+
+            return true;
+        }
+
+        [Test]
+        public void MiniBoss01Prefab_BodySize_MatchesBodyHeight()
+        {
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            FEnemyCombatConfig C = MiniBoss01Config();
+            float Height = C.BodyHeight;
+            Assert.Greater(Height, 0f, "DA_Enemy_MiniBoss01.BodyHeight가 비었습니다.");
+            Assert.AreEqual(UnityEngine.Vector3.one, Prefab.transform.localScale, "루트 배율은 1이어야 한다 — 크기는 모델 자식 배율로만 바꾼다.");
+
+            UnityEngine.Animator Model = Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+            Assert.IsNotNull(Model, "EnemyAnimatorDriver.TargetAnimator");
+            Assert.IsTrue(IsActiveInPrefab(Model.transform, Prefab.transform), Model.name + ": 쓰는 모델이 꺼져 있습니다.");
+            foreach (UnityEngine.Animator Other in Prefab.GetComponentsInChildren<UnityEngine.Animator>(true))
+            {
+                if (Other != Model) Assert.IsFalse(IsActiveInPrefab(Other.transform, Prefab.transform), Other.name + ": 쓰지 않는 모델은 꺼 둔다.");
+            }
+
+            UnityEngine.Vector3 Scale = Model.transform.localScale;
+            Assert.AreEqual(Scale.x, Scale.y, 0.0001f, "모델 배율은 균등해야 한다.");
+            Assert.AreEqual(Scale.x, Scale.z, 0.0001f, "모델 배율은 균등해야 한다.");
+            Assert.AreEqual(Height, Model.transform.lossyScale.y * AuthoredModelHeight(Model), 0.01f, "모델 키가 BodyHeight와 다릅니다 — 메뉴 ProjectEXO/Enemy/몸 크기 맞추기를 실행하세요.");
+
+            UnityEngine.CharacterController Body = Prefab.GetComponent<UnityEngine.CharacterController>();
+            Assert.AreEqual(Height, Body.height, 0.01f, "이동 캡슐 높이 = BodyHeight");
+            Assert.AreEqual(Height * 0.5f, Body.center.y, 0.01f, "이동 캡슐은 발바닥부터 머리까지");
+            UnityEngine.CharacterController PlayerBody = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Player.prefab").GetComponent<UnityEngine.CharacterController>();
+            Assert.Greater(Body.radius, PlayerBody.radius, "보스 이동 캡슐이 플레이어보다 가늘다.");
+
+            UnityEngine.CapsuleCollider Hurt = Prefab.GetComponentInChildren<ProjectEXO.Gameplay.Hurtbox>(true).GetComponent<UnityEngine.CapsuleCollider>();
+            Assert.AreEqual(Height, Hurt.height, 0.01f, "피격 캡슐 높이 = BodyHeight (머리까지 맞아야 한다)");
+            Assert.AreEqual(Height * 0.5f, Hurt.center.y, 0.01f);
+            Assert.GreaterOrEqual(Hurt.radius, Body.radius, "피격 캡슐이 이동 캡슐보다 작으면 몸 가장자리가 맞지 않는다.");
+
+            float Aim = new SerializedObject(Prefab.GetComponent<ProjectEXO.Gameplay.LockOnTarget>()).FindProperty("AimHeight").floatValue;
+            Assert.That(Aim, Is.InRange(Height * 0.4f, Height * 0.9f), "락온 높이는 몸통이어야 한다.");
+            Assert.Greater(C.UnparryableWarningHeight, Height, "반격 불가 경고는 머리 위에 떠야 한다.");
+
+            UnityEngine.CharacterController SharedBody = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy.prefab").GetComponent<UnityEngine.CharacterController>();
+            Assert.AreEqual(1.8f, SharedBody.height, 0.001f, "공용 PF_Enemy(금군·훈련 보스)의 이동 캡슐은 바꾸지 않는다.");
         }
 
         [Test]
         public void MiniBoss01Data_AttackClips_AreInEnemyController()
         {
-            // 클립 참조가 있어야 애니메이션이 공격 시간(준비 + 판정 + 빈틈)에 맞춰 재생된다 (EnemyAnimatorDriver.PlayAttack)
             UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
             UnityEngine.Animator Animator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
             Assert.IsNotNull(Animator);
@@ -1027,8 +1037,6 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-17 추가] 미니보스 1 전용 컨트롤러(AC_Enemy_MiniBoss01)에 돌진 클립 3종을 넣으면서, 데이터의 트리거 이름과 클립이
-        // 컨트롤러의 같은 상태를 가리키는지 막는다 — 트리거만 맞고 클립이 다르면 재생 속도 보정(ActionSpeed)이 엉뚱한 길이로 계산된다.
         [Test]
         public void MiniBoss01Data_AttackTriggers_PointAtStatePlayingTheSameClip()
         {
@@ -1065,9 +1073,6 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-17 추가] 걷기 클립(개발자 지정 KillerDoll_WalkForwardRight01)을 이동 블렌드에 넣으면서, 블렌드 위치가 데이터의 걷기 속도와
-        // 어긋나지 않게 막는다 — Speed 파라미터는 "현재 속도 ÷ MoveSpeed"(EnemyBrain)이므로 걷기 위치는 WalkSpeed ÷ MoveSpeed여야 한다.
-        // [2026-11-17 변경] 걷기 클립은 같은 날 KillerDoll_WalkForward01로 바뀌었다 (아래 MiniBoss01Controller_WalkClipFootSpeed_MatchesWalkSpeed).
         [Test]
         public void MiniBoss01Controller_WalkBlendThreshold_MatchesWalkSpeedRatio()
         {
@@ -1092,9 +1097,6 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-17 추가] 걷기 미끄러짐: 걷기 클립을 KillerDoll_WalkForward01로 바꾸고 블렌드 칸의 재생 속도(개발자 승인 2.48배)로 발 속도를
-        // 걷기 속도에 맞췄다. 클립·재생 속도·모델(Humanoid 배율)·WalkSpeed 중 하나만 바뀌어도 다시 미끄러지므로, 보스 모델에 클립을 샘플링해
-        // "한 사이클 전진 거리 ÷ 길이 × 재생 속도 = WalkSpeed"이고 옆으로 새지 않는지(정면 걸음) 확인한다.
         [Test]
         public void MiniBoss01Controller_WalkClipFootSpeed_MatchesWalkSpeed()
         {
@@ -1107,7 +1109,6 @@ namespace ProjectEXO.Tests.EditMode
             UnityEngine.AnimationClip Clip = Walk.motion as UnityEngine.AnimationClip;
             Assert.IsNotNull(Clip, "걷기 칸이 비어 있습니다.");
 
-            // 프리팹이 쓰는 아바타의 모델 파일에 샘플링한다 — Humanoid 클립의 이동량은 모델 크기에 따라 달라진다 (곡선 값 × Humanoid 배율)
             UnityEngine.GameObject Model = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(AssetDatabase.GetAssetPath(PrefabAnimator.avatar));
             Assert.IsNotNull(Model, "보스 아바타의 모델 파일을 찾지 못했습니다.");
             UnityEngine.GameObject Instance = UnityEngine.Object.Instantiate(Model);
@@ -1120,7 +1121,6 @@ namespace ProjectEXO.Tests.EditMode
                 UnityEngine.Vector3 Delta = Instance.transform.position - Start;
 
                 FEnemyCombatConfig C = MiniBoss01Config();
-                // [2026-11-17 변경] 모델을 기본 휴머노이드로 되돌리고 프리팹에서 2.3m로 키웠다 — 프리팹 안의 모델 배율만큼 걸음도 커진다
                 float ModelScale = PrefabAnimator.transform.lossyScale.z;
                 float FootSpeed = Delta.z * ModelScale / Clip.length * Walk.timeScale;
                 Assert.AreEqual(C.Boss.WalkSpeed, FootSpeed, C.Boss.WalkSpeed * 0.05f,
@@ -1133,64 +1133,34 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-17 추가] 모습용 임시 한삼 (개발자 지시 "기획에 맞게 길이 검사하고 모습용으로", "팔 포함 2.5m 정확히", Unity Cloth, 지름 0.40 → 같은 날 0.16m).
-        // 양손 뼈 아래에 통 모양 천이 하나씩 있고, 어깨 → 손목 + 통 길이가 기획 "팔 포함 약 2.5m"와 같은지, 손을 덮는 부분은 고정돼 있는지,
-        // 판정·충돌에 끼어들지 않는지(충돌체 없음, WeaponTrace가 한삼을 가리키지 않음) 확인한다. 모델·메시가 바뀌어 길이가 어긋나면 실패한다.
         [Test]
-        public void MiniBoss01Prefab_TempHansam_ReachesDesignLengthAndIsVisualOnly()
+        public void MiniBoss01Prefab_ModelAndHansam_AreVisualOnly()
         {
-            const float DesignReachWithArm = 2.5f;   // 기획 5-2: 한삼 약 1.5m, 팔 포함 약 2.5m
-
             UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
-            UnityEngine.Animator Anim = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
-            ProjectEXO.Gameplay.WeaponTrace Trace = Prefab.GetComponent<ProjectEXO.Gameplay.WeaponTrace>();
-            UnityEditor.SerializedObject TraceObject = new UnityEditor.SerializedObject(Trace);
+            UnityEngine.Animator Model = Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+            UnityEditor.SerializedObject TraceObject = new UnityEditor.SerializedObject(Prefab.GetComponent<ProjectEXO.Gameplay.WeaponTrace>());
 
-            UnityEngine.HumanBodyBones[][] Arms =
+            int Hansam = 0;
+            foreach (UnityEngine.SkinnedMeshRenderer Renderer in Model.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))
             {
-                new[] { UnityEngine.HumanBodyBones.RightUpperArm, UnityEngine.HumanBodyBones.RightLowerArm, UnityEngine.HumanBodyBones.RightHand },
-                new[] { UnityEngine.HumanBodyBones.LeftUpperArm, UnityEngine.HumanBodyBones.LeftLowerArm, UnityEngine.HumanBodyBones.LeftHand },
-            };
-            foreach (UnityEngine.HumanBodyBones[] Arm in Arms)
+                if (!Renderer.name.StartsWith("SM_Hanbok_Hansam")) continue;
+                Hansam++;
+                Assert.IsNotNull(Renderer.sharedMesh, Renderer.name + ": 메시가 비어 있습니다.");
+                Assert.IsNotNull(Renderer.sharedMaterial, Renderer.name + ": 머티리얼이 비어 있습니다.");
+            }
+
+            Assert.Greater(Hansam, 0, "새 모델에 한삼 메시(SM_Hanbok_Hansam_*)가 없습니다.");
+            Assert.IsEmpty(Model.GetComponentsInChildren<UnityEngine.Collider>(true), Model.name + ": 모델은 모습용이라 충돌체를 두지 않는다 (충돌·피격은 루트 캡슐).");
+
+            UnityEditor.SerializedProperty Property = TraceObject.GetIterator();
+            while (Property.NextVisible(true))
             {
-                UnityEngine.Transform Shoulder = Anim.GetBoneTransform(Arm[0]);
-                UnityEngine.Transform Elbow = Anim.GetBoneTransform(Arm[1]);
-                UnityEngine.Transform Hand = Anim.GetBoneTransform(Arm[2]);
-                UnityEngine.Cloth[] Cloths = Hand.GetComponentsInChildren<UnityEngine.Cloth>(true);
-                Assert.AreEqual(1, Cloths.Length, Hand.name + ": 손 뼈 아래에 한삼(Cloth)이 하나 있어야 한다.");
-                UnityEngine.Cloth Hansam = Cloths[0];
-                UnityEngine.SkinnedMeshRenderer Renderer = Hansam.GetComponent<UnityEngine.SkinnedMeshRenderer>();
-                Assert.IsNotNull(Renderer.sharedMesh, Hansam.name + ": 메시가 비어 있습니다.");
-                Assert.IsNotNull(Renderer.sharedMaterial, Hansam.name + ": 머티리얼이 비어 있습니다.");
-
-                float ArmLength = UnityEngine.Vector3.Distance(Shoulder.position, Elbow.position) + UnityEngine.Vector3.Distance(Elbow.position, Hand.position);
-                float TubeLength = Renderer.sharedMesh.bounds.size.y * Hansam.transform.lossyScale.y;
-                Assert.AreEqual(DesignReachWithArm, ArmLength + TubeLength, 0.02f, Hansam.name + ": 어깨 → 한삼 끝 길이가 기획(팔 포함 2.5m)과 다릅니다.");
-
-                // 통은 팔이 뻗는 방향(팔꿈치 → 손목)으로 달려 있어야 한다
-                UnityEngine.Vector3 ArmDirection = (Hand.position - Elbow.position).normalized;
-                Assert.Greater(UnityEngine.Vector3.Dot(Hansam.transform.up, ArmDirection), 0.99f, Hansam.name + ": 한삼이 팔 방향으로 달려 있지 않습니다.");
-
-                int Pinned = 0;
-                foreach (UnityEngine.ClothSkinningCoefficient Coefficient in Hansam.coefficients)
-                {
-                    if (Coefficient.maxDistance == 0f) Pinned++;
-                }
-                Assert.Greater(Pinned, 0, Hansam.name + ": 고정된 정점이 없으면 한삼이 손에서 떨어진다.");
-                Assert.Less(Pinned, Hansam.coefficients.Length, Hansam.name + ": 전부 고정이면 휘날리지 않는다.");
-
-                Assert.IsEmpty(Hansam.GetComponentsInChildren<UnityEngine.Collider>(true), Hansam.name + ": 모습용이라 충돌체를 두지 않는다.");
-                UnityEditor.SerializedProperty Property = TraceObject.GetIterator();
-                while (Property.NextVisible(true))
-                {
-                    if (Property.propertyType != UnityEditor.SerializedPropertyType.ObjectReference) continue;
-                    UnityEngine.Transform Referenced = Property.objectReferenceValue as UnityEngine.Transform;
-                    Assert.IsFalse(Referenced != null && Referenced.IsChildOf(Hansam.transform), "WeaponTrace." + Property.name + "가 모습용 한삼을 가리킵니다 — 판정은 골반 기준 그대로여야 한다.");
-                }
+                if (Property.propertyType != UnityEditor.SerializedPropertyType.ObjectReference) continue;
+                UnityEngine.Transform Referenced = Property.objectReferenceValue as UnityEngine.Transform;
+                Assert.IsFalse(Referenced != null && Referenced.IsChildOf(Model.transform), "WeaponTrace." + Property.name + "가 모델 안을 가리킵니다 — 판정은 루트의 고정 마커 기준이어야 한다.");
             }
         }
 
-        // [2026-11-16 추가] 정식 레벨 배치 (개발자 지시 "미니보스 1은 경회루", 게임플레이 오브젝트는 LV_Game에만 — DEC-065). 씬을 열지 않고 파일로 확인한다
         [Test]
         public void GameLevelScene_HasOneMiniBoss01()
         {
@@ -1203,7 +1173,6 @@ namespace ProjectEXO.Tests.EditMode
             string DevScene = System.IO.File.ReadAllText("Assets/Scenes/LV_DEV_Gyeongbokgung.unity");
             StringAssert.DoesNotContain(Guid, DevScene, "LV_DEV에는 게임플레이 오브젝트를 두지 않는다 (DEC-065)");
 
-            // [2026-11-16 추가] 6-A단계: 전투 전 대기를 쓰는 보스는 전투 구역이 씬에 있고 연결돼 있어야 한다 — 없으면 시작하자마자 전투가 된다
             string ArenaGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Gameplay/Enemy/BossArena.cs");
             Assert.IsNotEmpty(ArenaGuid);
             Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
@@ -1216,13 +1185,10 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(Scene, "guid: " + Guid + ", type: 3\\}\\s+propertyPath: m_IsActive\\s+value: 0"),
                 "미니보스 1이 씬에서 꺼져 있습니다 (전투 전 대기가 들어간 뒤에는 켜 둔다).");
 
-            // [2026-11-16 추가] 6-B단계: 꽃자리(우선 영역)가 전투 구역에 설정돼 있어야 타겟 순위 1이 동작한다
             System.Text.RegularExpressions.Match Stage = System.Text.RegularExpressions.Regex.Match(Scene, "StageSize: \\{x: ([\\d.]+), y: ([\\d.]+)\\}");
             Assert.IsTrue(Stage.Success, "전투 구역에 StageSize가 없습니다.");
             Assert.Greater(float.Parse(Stage.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 x");
             Assert.Greater(float.Parse(Stage.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 z");
-            // [2026-11-16 추가] 개발자 지시: 꽃자리 위치를 볼 수 있게 임시 오브젝트를 둔다 (정식 에셋이 오면 교체). 판정은 StageSize가 하고 이 오브젝트는 표시용이다
-            // [2026-11-18 변경] DEC-070 연출 2: 손으로 크기를 맞춘 회색 판(MiniBoss01_Stage_Temp) 대신, 판정 영역에서 모양을 만드는 BossStageVisual을 전투 구역에 붙인다
             string StageVisualGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Gameplay/Enemy/BossStageVisual.cs");
             Assert.IsNotEmpty(StageVisualGuid);
             Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + StageVisualGuid).Count, "꽃자리 표시(BossStageVisual) 수");
@@ -1233,14 +1199,13 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void ExistingEnemyData_DoesNotUseBossRules()
         {
-            // 기존 적(훈련 보스·금군)은 보스 규칙·넉백 무시가 꺼져 있어 동작이 바뀌지 않는다
             foreach (string Path in new[] { "Assets/Data/Combat/DA_Enemy_TrainingBoss.asset", "Assets/Data/Combat/DA_Enemy_Mob01.asset" })
             {
                 EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>(Path);
                 Assert.IsNotNull(Data, Path);
                 Assert.IsFalse(Data.Config.bUsesBossRules, Path);
                 Assert.IsFalse(Data.Config.bKnockbackImmune, Path);
-                Assert.IsFalse(Data.Config.Boss.bLocksPlayersInArena, Path); // [2026-11-16 추가] 6-B단계
+                Assert.IsFalse(Data.Config.Boss.bLocksPlayersInArena, Path);
                 Assert.IsFalse(Data.Config.Boss.bNoRespawnAfterKill, Path);
                 Assert.IsTrue(Data.Config.Rules.bSoloHitsBuildGroggy, Path);
                 Assert.IsFalse(Data.Config.Rules.bUsePostureTable, Path);

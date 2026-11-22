@@ -93,39 +93,18 @@ MonoBehaviour:
     RotationSpeedDegrees: 360
     AggroRange: 15
     StopDistance: 1.8
+    BodyHeight: 3.6
     KnockbackDuration: 0.2
     bKnockbackImmune: 1
     AttackCooldown: 2
     ParriedStaggerDuration: 0
     UnparryableWarningSprite: {fileID: 21300000, guid: 6301b2524f8adad42b6a96c93848e015, type: 3}
-    UnparryableWarningHeight: 2.4
+    UnparryableWarningHeight: 3.8999996
     UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
     WeakPoint:
-      Bones:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-      - 8
-      - 9
-      - 10
-      - 11
-      - 12
-      - 13
-      - 14
-      - 15
-      - 16
-      - 17
-      - 18
-      - 19
-      - 20
-      - 54
+      Bones: 000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f000000100000001100000012000000130000001400000036000000
       HitRadius: 0.3
       HostTolerance: 0.25
       GlowRadius: 0.3

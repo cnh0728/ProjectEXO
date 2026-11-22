@@ -6,15 +6,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>
-    /// [2026-11-18 추가] DEC-070: 적 연출(사운드 + 이펙트 + 유지 오브젝트) 재생기. 네트워크를 모른다.
-    /// 연출 시점은 이미 모든 피어에 전달되는 신호만 쓴다 — 새 RPC·동기화 변수 없음:
-    ///  1) 공격 준비·판정·빈틈 — <see cref="EnemyAttackPlayback.PhaseChanged"/> (각 피어가 공격 타임라인을 스스로 재생한다)
-    ///  2) 상태 변화·피격·리셋 — Networking(NetworkEnemy)이 <see cref="NotifyStateChanged"/>·<see cref="NotifyHit"/>·<see cref="NotifyReset"/>로 알린다
-    /// 무엇을 낼지는 전부 <see cref="EnemyFeedbackData"/>(DA_EnemyFeedback_*)에 있다. 정식 에셋이 오면 그 에셋의 참조만 바꾼다.
-    /// 이 컴포넌트가 없는 적은 연출이 없을 뿐 동작은 같다 (금군·훈련 보스).
-    /// 사운드는 AudioSource 몇 개를 돌려 쓰고, 이펙트는 프리팹별 풀에서 꺼내 수명 뒤 돌려보낸다 (PlayerFeedbackPlayer와 같은 방식).
-    /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyFeedbackPlayer : MonoBehaviour
     {
@@ -39,8 +30,9 @@ namespace ProjectEXO.Gameplay
         private float[] LastCueTime = Array.Empty<float>();
         private GameObject[] SustainInstances = Array.Empty<GameObject>();
         private bool[] SustainOn = Array.Empty<bool>();
-        // [2026-11-18 추가] DEC-074: 큐(EndOnCue)로 일찍 끈 줄 — 조건이 남아 있어도 다시 켜지 않는다 (전투 전 대기로 돌아가면 풀림)
         private bool[] SustainEnded = Array.Empty<bool>();
+        private readonly Quaternion[] RestBoneInRoot = new Quaternion[(int)HumanBodyBones.LastBone];
+        private readonly bool[] bHasRestBone = new bool[(int)HumanBodyBones.LastBone];
 
         private EEnemyState CurrentState;
         private bool bStateKnown;
@@ -60,6 +52,7 @@ namespace ProjectEXO.Gameplay
             if (Playback == null) Playback = GetComponent<EnemyAttackPlayback>();
             if (Brain == null) Brain = GetComponent<EnemyBrain>();
             if (AnimatorDriver == null) AnimatorDriver = GetComponent<EnemyAnimatorDriver>();
+            CaptureRestPose();
             if (Data == null)
             {
                 Debug.LogError("[EnemyFeedbackPlayer] EnemyFeedbackData(DA_EnemyFeedback_*)가 비어 있습니다. 연출이 재생되지 않습니다.", this);
@@ -68,7 +61,7 @@ namespace ProjectEXO.Gameplay
 
             SustainInstances = new GameObject[Data.Sustains.Length];
             SustainOn = new bool[Data.Sustains.Length];
-            SustainEnded = new bool[Data.Sustains.Length]; // [2026-11-18 추가] DEC-074
+            SustainEnded = new bool[Data.Sustains.Length];
         }
 
         private void OnEnable()
@@ -114,15 +107,12 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        // ---- 신호 (Networking이 모든 피어에서 부른다) ----
-
-        /// <summary>스폰 시점의 상태로 유지 연출만 맞춘다 (터지는 연출 없음).</summary>
         public void SyncState(EEnemyState State)
         {
             CurrentState = State;
             bStateKnown = true;
             bEnraged = false;
-            ClearEndedSustains(); // [2026-11-18 추가] DEC-074
+            ClearEndedSustains();
             ApplySustains();
         }
 
@@ -131,30 +121,31 @@ namespace ProjectEXO.Gameplay
             bEnraged = EnemyCueRules.UpdateEnraged(bEnraged, Previous, Current);
             CurrentState = Current;
             bStateKnown = true;
-            // [2026-11-18 추가] DEC-074: 재도전·컷씬 중 리셋으로 전투 전 대기에 돌아가면 벗은 가면을 다시 씌운다
             if (EnemyCueRules.ClearsEndedSustains(Current)) ClearEndedSustains();
             Play(EnemyCueRules.GetTransitionCue(Previous, Current), -1);
             ApplySustains();
         }
 
-        /// <summary>HP가 줄었다.</summary>
         public void NotifyHit()
         {
             Play(EEnemyCue.Hit, -1);
         }
 
-        /// <summary>리셋·재도전: 페이즈 연출을 처음으로 되돌린다.</summary>
         public void NotifyReset()
         {
             bEnraged = false;
-            ClearEndedSustains(); // [2026-11-18 추가] DEC-074
+            ClearEndedSustains();
             ApplySustains();
         }
 
-        /// <summary>[2026-11-18 추가] DEC-071: 상태 변화가 아닌 시점(컷씬 단계 등)에서 연출을 직접 낸다. 무엇을 낼지는 같은 데이터(OneShots)에 있다.</summary>
         public void PlayCue(EEnemyCue Cue)
         {
             Play(Cue, -1);
+        }
+
+        public void PlayCueAtBone(EEnemyCue Cue, HumanBodyBones AtBone)
+        {
+            Play(Cue, -1, AtBone);
         }
 
         private void OnAttackPhaseChanged(EEnemyAttackPhase Phase)
@@ -185,16 +176,14 @@ namespace ProjectEXO.Gameplay
             return -1;
         }
 
-        // ---- 한 번 터지는 연출 ----
-
-        private void Play(EEnemyCue Cue, int AttackIndex)
+        private void Play(EEnemyCue Cue, int AttackIndex, HumanBodyBones AtBone = HumanBodyBones.LastBone)
         {
             if (Data == null || Cue == EEnemyCue.None || !isActiveAndEnabled)
             {
                 return;
             }
 
-            EndSustainsOnCue(Cue); // [2026-11-18 추가] DEC-074: 이 큐로 끝나는 유지 줄 (가면 벗기)
+            EndSustainsOnCue(Cue);
 
             int Index = (int)Cue;
             if (LastCueTime.Length <= Index)
@@ -208,11 +197,10 @@ namespace ProjectEXO.Gameplay
             float SinceLast = Now - LastCueTime[Index];
             bool bPlayed = false;
 
-            // 공격별 칸에 내용이 있으면 공통 연출 대신 그것을 쓴다
             FEnemyCueEntry Override = AttackIndex >= 0 ? Data.GetAttackOverride(AttackIndex, Cue) : null;
             if (Override != null)
             {
-                bPlayed = PlayEntry(Override, SinceLast);
+                bPlayed = PlayEntry(Override, SinceLast, AtBone);
             }
             else
             {
@@ -221,7 +209,7 @@ namespace ProjectEXO.Gameplay
                     FEnemyOneShotCue OneShot = Data.OneShots[I];
                     if (OneShot != null && OneShot.Cue == Cue && OneShot.Entry != null)
                     {
-                        bPlayed |= PlayEntry(OneShot.Entry, SinceLast);
+                        bPlayed |= PlayEntry(OneShot.Entry, SinceLast, AtBone);
                     }
                 }
             }
@@ -232,32 +220,57 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        private bool PlayEntry(FEnemyCueEntry Entry, float SinceLast)
+        private bool PlayEntry(FEnemyCueEntry Entry, float SinceLast, HumanBodyBones AtBone = HumanBodyBones.LastBone)
         {
             if (!Entry.bHasContent || SinceLast < Entry.MinInterval)
             {
                 return false;
             }
 
-            ResolveAnchor(Entry.Anchor, out Transform Parent, out Vector3 Position, out Quaternion Rotation);
+            FEnemyCueAnchor Anchor = Entry.Anchor;
+            if (Anchor.bUseBone && AtBone != HumanBodyBones.LastBone) Anchor.Bone = AtBone;
+            ResolveAnchor(Anchor, out Transform Parent, out Vector3 Position, out Quaternion Rotation);
             PlaySound(Entry, Position);
             SpawnEffect(Entry, Parent, Position, Rotation);
             return true;
         }
 
-        /// <summary>기준 위치는 뼈 또는 루트, 오프셋·방향은 항상 루트 기준이다 (뼈마다 축이 달라 뼈 기준 오프셋은 모델을 바꾸면 틀어진다).</summary>
+        private void CaptureRestPose()
+        {
+            Animator Model = AnimatorDriver != null ? AnimatorDriver.Animator : null;
+            if (Model == null || !Model.isHuman)
+            {
+                return;
+            }
+
+            Quaternion ToRoot = Quaternion.Inverse(transform.rotation);
+            for (int I = 0; I < RestBoneInRoot.Length; I++)
+            {
+                Transform Bone = Model.GetBoneTransform((HumanBodyBones)I);
+                bHasRestBone[I] = Bone != null;
+                if (Bone != null) RestBoneInRoot[I] = ToRoot * Bone.rotation;
+            }
+        }
+
         private void ResolveAnchor(in FEnemyCueAnchor Anchor, out Transform Parent, out Vector3 Position, out Quaternion Rotation)
         {
-            Transform Base = transform;
+            Transform Bone = null;
             if (Anchor.bUseBone)
             {
                 Animator Model = AnimatorDriver != null ? AnimatorDriver.Animator : null;
-                Transform Bone = Model != null && Model.isHuman ? Model.GetBoneTransform(Anchor.Bone) : null;
-                if (Bone != null) Base = Bone;
+                Bone = Model != null && Model.isHuman ? Model.GetBoneTransform(Anchor.Bone) : null;
             }
 
-            Parent = Anchor.bFollow ? Base : null;
-            Position = Base.position + transform.TransformVector(Anchor.Offset);
+            Parent = Anchor.bFollow ? (Bone != null ? Bone : transform) : null;
+            Vector3 WorldOffset = transform.TransformVector(Anchor.Offset);
+            int BoneIndex = (int)Anchor.Bone;
+            if (Bone != null && BoneIndex >= 0 && BoneIndex < bHasRestBone.Length && bHasRestBone[BoneIndex])
+            {
+                EnemyCueAnchorMath.ResolveOnBone(Bone.position, Bone.rotation, transform.rotation, RestBoneInRoot[BoneIndex], WorldOffset, out Position, out Rotation);
+                return;
+            }
+
+            Position = (Bone != null ? Bone.position : transform.position) + WorldOffset;
             Rotation = transform.rotation;
         }
 
@@ -274,7 +287,7 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            if (Voices == null) CreateVoices(); // 소리가 있는 큐가 처음 날 때 만든다 (소리 없는 적은 AudioSource를 만들지 않는다)
+            if (Voices == null) CreateVoices();
             AudioSource Voice = Voices[NextVoice];
             NextVoice = (NextVoice + 1) % Voices.Length;
             Voice.transform.position = WorldPosition;
@@ -304,8 +317,6 @@ namespace ProjectEXO.Gameplay
             ActiveEffects.Add(new FActiveEffect { Instance = Instance, Prefab = Entry.VfxPrefab, ReturnTime = Time.time + Mathf.Max(0.05f, Entry.VfxLifetime) });
         }
 
-        // ---- 유지되는 연출 ----
-
         private void ApplySustains()
         {
             if (Data == null || !isActiveAndEnabled)
@@ -313,13 +324,11 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            // [2026-11-18 추가] DEC-074: 실행 중 스크립트 재로드 등으로 배열 길이가 어긋나도 오류 없이 맞춘다
             if (SustainEnded.Length != SustainOn.Length) Array.Resize(ref SustainEnded, SustainOn.Length);
 
             for (int I = 0; I < Data.Sustains.Length && I < SustainOn.Length; I++)
             {
                 FEnemySustainCue Sustain = Data.Sustains[I];
-                // [2026-11-18 변경] DEC-074: 큐로 일찍 끈 줄은 조건이 남아 있어도 켜지 않는다
                 bool bWant = Sustain != null && Sustain.Prefab != null && !SustainEnded[I] && EnemyCueRules.IsSustainActive(Sustain.Sustain, CurrentState, bEnraged);
                 if (bWant == SustainOn[I])
                 {
@@ -334,12 +343,11 @@ namespace ProjectEXO.Gameplay
                 else
                 {
                     EndSustain(I);
-                    PlayEndEntry(Sustain); // [2026-11-18 추가] DEC-074: 조건이 끝나 꺼질 때의 연출 (가면을 쓴 채 전투가 시작되면 가면이 떨어진다)
+                    PlayEndEntry(Sustain);
                 }
             }
         }
 
-        /// <summary>[2026-11-18 추가] DEC-074: 이 큐로 끝나는 유지 줄을 끈다 — 켜져 있었으면 꺼지는 순간 연출을 낸다.</summary>
         private void EndSustainsOnCue(EEnemyCue Cue)
         {
             for (int I = 0; I < Data.Sustains.Length && I < SustainEnded.Length && I < SustainOn.Length; I++)
@@ -406,11 +414,8 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            // 스스로 사라지는 연출 (ISustainedCueVisual): 끝났다고만 알린다
             for (int I = 0; I < SustainScratch.Count; I++) SustainScratch[I].EndSustain();
         }
-
-        // ---- 풀 ----
 
         private GameObject Rent(GameObject Prefab)
         {
@@ -430,7 +435,7 @@ namespace ProjectEXO.Gameplay
         {
             if (Effect.Instance == null)
             {
-                return; // 붙어 있던 뼈·적과 함께 파괴된 경우
+                return;
             }
 
             if (Effect.Instance.TryGetComponent(out ParticleSystem Particles))

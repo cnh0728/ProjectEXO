@@ -22,7 +22,7 @@ MonoBehaviour:
         BlendSeconds: 1.2
       bReturnToPlayer: 0
       Bone: 54
-      LookOffset: {x: 0, y: 0.15, z: 0}
+      LookOffset: {x: 0, y: 0.2347826, z: 0}
       TrackSharpness: 2
       YawDegrees: 0
       PitchDegrees: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
         BlendSeconds: 0.8
       bReturnToPlayer: 0
       Bone: 54
-      LookOffset: {x: 0, y: 0.15, z: 0}
+      LookOffset: {x: 0, y: 0.2347826, z: 0}
       TrackSharpness: 2
       YawDegrees: 0
       PitchDegrees: 0
@@ -67,12 +67,12 @@ MonoBehaviour:
         BlendSeconds: 0
       bReturnToPlayer: 0
       Bone: 10
-      LookOffset: {x: 0, y: 0.1, z: 0.08}
+      LookOffset: {x: 0, y: 0.15652172, z: 0.1252174}
       TrackSharpness: 0
       YawDegrees: 0
       PitchDegrees: 0
-      StartDistance: 1
-      EndDistance: 1
+      StartDistance: 1.5699999
+      EndDistance: 1.5699999
       StartFieldOfView: 40
       EndFieldOfView: 40
       bPlayerShoulder: 0
@@ -80,7 +80,7 @@ MonoBehaviour:
       ShoulderHeight: 1.5
       bScan: 1
       ScanFromBone: 5
-      ScanFromOffset: {x: 0.12, y: 0.05, z: 0.1}
+      ScanFromOffset: {x: 0.18782607, y: 0.07826086, z: 0.15652172}
     - Note: "3 \uC5BC\uAD74 \u2014 \uAC00\uBA74\uC774 \uB5A8\uC5B4\uC9C4 \uC5BC\uAD74\uC744
         \uC7A1\uACE0 \uCC9C\uCC9C\uD788 \uBB3C\uB7EC\uB0A8 (\uBD89\uC740 \uB2EC\uBE5B)"
       Timing:
@@ -89,12 +89,12 @@ MonoBehaviour:
         BlendSeconds: 0
       bReturnToPlayer: 0
       Bone: 10
-      LookOffset: {x: 0, y: 0.1, z: 0.08}
+      LookOffset: {x: 0, y: 0.15652172, z: 0.1252174}
       TrackSharpness: 3
       YawDegrees: 0
       PitchDegrees: 0
-      StartDistance: 1
-      EndDistance: 1.4
+      StartDistance: 1.5699999
+      EndDistance: 2.1899998
       StartFieldOfView: 40
       EndFieldOfView: 40
       bPlayerShoulder: 0
@@ -110,12 +110,12 @@ MonoBehaviour:
         BlendSeconds: 0
       bReturnToPlayer: 0
       Bone: 54
-      LookOffset: {x: 0, y: 0.1, z: 0}
+      LookOffset: {x: 0, y: 0.15652172, z: 0}
       TrackSharpness: 0
       YawDegrees: 0
       PitchDegrees: -20
-      StartDistance: 3
-      EndDistance: 3.4
+      StartDistance: 4.6999993
+      EndDistance: 5.3199997
       StartFieldOfView: 45
       EndFieldOfView: 45
       bPlayerShoulder: 0
@@ -135,8 +135,8 @@ MonoBehaviour:
       TrackSharpness: 0
       YawDegrees: 0
       PitchDegrees: 0
-      StartDistance: 2
-      EndDistance: 2
+      StartDistance: 3.1299999
+      EndDistance: 3.1299999
       StartFieldOfView: 40
       EndFieldOfView: 40
       bPlayerShoulder: 0

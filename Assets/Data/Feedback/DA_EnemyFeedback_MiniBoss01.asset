@@ -26,6 +26,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 2
     Entry:
@@ -40,6 +41,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 3
     Entry:
@@ -54,6 +56,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 4
     Entry:
@@ -68,6 +71,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 5
     Entry:
@@ -80,8 +84,9 @@ MonoBehaviour:
       Anchor:
         bUseBone: 0
         Bone: 0
-        Offset: {x: 0, y: 1.2, z: 0}
+        Offset: {x: 0, y: 1.8999999, z: 0}
         bFollow: 0
+        bScaleWithBody: 1
       MinInterval: 0.05
   - Cue: 6
     Entry:
@@ -96,6 +101,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 7
     Entry:
@@ -110,6 +116,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 8
     Entry:
@@ -124,6 +131,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 9
     Entry:
@@ -136,8 +144,9 @@ MonoBehaviour:
       Anchor:
         bUseBone: 0
         Bone: 0
-        Offset: {x: 0, y: 1.2, z: 0}
+        Offset: {x: 0, y: 1.8999999, z: 0}
         bFollow: 0
+        bScaleWithBody: 1
       MinInterval: 0.05
   - Cue: 10
     Entry:
@@ -150,8 +159,9 @@ MonoBehaviour:
       Anchor:
         bUseBone: 0
         Bone: 0
-        Offset: {x: 0, y: 1.2, z: 0}
+        Offset: {x: 0, y: 1.8999999, z: 0}
         bFollow: 0
+        bScaleWithBody: 1
       MinInterval: 0.05
   - Cue: 5
     Entry:
@@ -164,8 +174,9 @@ MonoBehaviour:
       Anchor:
         bUseBone: 0
         Bone: 0
-        Offset: {x: 0, y: 1.2, z: 0}
+        Offset: {x: 0, y: 1.8999999, z: 0}
         bFollow: 0
+        bScaleWithBody: 1
       MinInterval: 0.05
   - Cue: 11
     Entry:
@@ -180,6 +191,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Cue: 13
     Entry:
@@ -187,13 +199,30 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
+      VfxPrefab: {fileID: 3155444030576713990, guid: e37131fed0325414abcc6c66f9289a72, type: 3}
+      VfxLifetime: 3
       Anchor:
         bUseBone: 1
         Bone: 8
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Cue: 5
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: 88ed3e9f3ea5f9d438e3269635763d60, type: 3}
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 3
+      Anchor:
+        bUseBone: 1
+        Bone: 10
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   Sustains:
   - Sustain: 1
@@ -201,8 +230,9 @@ MonoBehaviour:
     Anchor:
       bUseBone: 1
       Bone: 10
-      Offset: {x: 0, y: 0.096, z: 0.167}
+      Offset: {x: 0, y: 0.15, z: 0.27}
       bFollow: 1
+      bScaleWithBody: 1
     EndOnCue: 12
     EndEntry:
       Clips: []
@@ -214,8 +244,9 @@ MonoBehaviour:
       Anchor:
         bUseBone: 1
         Bone: 10
-        Offset: {x: 0, y: 0.096, z: 0.167}
+        Offset: {x: 0, y: 0.15, z: 0.27}
         bFollow: 0
+        bScaleWithBody: 1
       MinInterval: 0.05
   - Sustain: 1
     Prefab: {fileID: 524232873246194120, guid: b3234b5d919c7a04d95e6147692affaa, type: 3}
@@ -224,6 +255,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -237,14 +269,39 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Sustain: 1
+    Prefab: {fileID: 3300840217568137930, guid: 9afadfb7251f80645850dd608865328d, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+      bScaleWithBody: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 2
     Prefab: {fileID: 8380815405143649496, guid: c74fdffde8abdb348a4b9fa7f535d5c4, type: 3}
     Anchor:
       bUseBone: 0
       Bone: 0
-      Offset: {x: 0, y: 3, z: 0}
+      Offset: {x: 0, y: 4.6956515, z: 0}
       bFollow: 0
+      bScaleWithBody: 1
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -258,14 +315,16 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 3
     Prefab: {fileID: 8979369243671102935, guid: 8e20f275c8d62984f8c70166dd94214c, type: 3}
     Anchor:
       bUseBone: 0
       Bone: 10
-      Offset: {x: 0, y: 2.65, z: 0}
+      Offset: {x: 0, y: 4.1478257, z: 0}
       bFollow: 1
+      bScaleWithBody: 1
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -279,14 +338,16 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 4
     Prefab: {fileID: 6974270454998332084, guid: 262e07385bd95f648ab19ef58d9e7627, type: 3}
     Anchor:
       bUseBone: 0
       Bone: 0
-      Offset: {x: 0, y: 1.2, z: 0}
+      Offset: {x: 0, y: 1.8999999, z: 0}
       bFollow: 1
+      bScaleWithBody: 1
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -300,6 +361,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 5
     Prefab: {fileID: 6188694524662456960, guid: 073674e3b3fe93449a89ed63ebf7dd8f, type: 3}
@@ -308,6 +370,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0.05, z: 0}
       bFollow: 1
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -321,6 +384,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 7
     Prefab: {fileID: 1782647646899960537, guid: a180de2fb8af0094a9275b682e008dda, type: 3}
@@ -329,6 +393,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 3.6, z: 0}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -342,6 +407,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 1
     Prefab: {fileID: 3320250480787164415, guid: 8f723c186a6d568498a984ffebf63031, type: 3}
@@ -350,6 +416,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -363,6 +430,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 1
     Prefab: {fileID: 4510624657009246618, guid: 290739fce60d7124e855b894c7f42bf9, type: 3}
@@ -371,6 +439,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0.7, z: 0}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -384,6 +453,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 1
     Prefab: {fileID: 306952306113323344, guid: 017f2af59c4bf4d49b2e24e70ae47acd, type: 3}
@@ -392,6 +462,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -405,6 +476,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 1
     Prefab: {fileID: 4116204090737941673, guid: 8da7d507a46ac724da646238b7447d75, type: 3}
@@ -413,6 +485,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -426,6 +499,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Sustain: 1
     Prefab: {fileID: 4510624657009246618, guid: 2bd2bb42c93fa784cbe2422224ec37a7, type: 3}
@@ -434,6 +508,7 @@ MonoBehaviour:
       Bone: 0
       Offset: {x: 0, y: -0.3, z: -32}
       bFollow: 0
+      bScaleWithBody: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -447,6 +522,30 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Sustain: 6
+    Prefab: {fileID: 9085995358953132727, guid: 2645cba1bd0755542990822ae1026c94, type: 3}
+    Anchor:
+      bUseBone: 1
+      Bone: 10
+      Offset: {x: 0, y: 0.1, z: 1}
+      bFollow: 1
+      bScaleWithBody: 1
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   AttackCues:
   - Note: 0 MB1_P01
@@ -462,6 +561,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -475,6 +575,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -488,6 +589,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 1 MB1_P02
     Windup:
@@ -502,6 +604,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -515,6 +618,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -528,6 +632,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 2 MB1_P03
     Windup:
@@ -542,6 +647,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -555,6 +661,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -568,6 +675,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 3 MB1_P04
     Windup:
@@ -582,6 +690,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -595,6 +704,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -608,6 +718,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 4 MB1_P05
     Windup:
@@ -622,6 +733,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -635,6 +747,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -648,6 +761,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 5 MB1_P06
     Windup:
@@ -662,6 +776,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -675,6 +790,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -688,6 +804,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 6 MB1_P07
     Windup:
@@ -702,6 +819,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -715,6 +833,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -728,6 +847,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   - Note: 7 MB1_P08
     Windup:
@@ -742,6 +862,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -755,6 +876,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -768,6 +890,7 @@ MonoBehaviour:
         Bone: 0
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
+        bScaleWithBody: 0
       MinInterval: 0.05
   AudioVoices: 3
   SpatialBlend: 1
