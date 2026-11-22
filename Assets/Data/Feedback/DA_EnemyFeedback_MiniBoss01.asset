@@ -224,6 +224,36 @@ MonoBehaviour:
         bFollow: 0
         bScaleWithBody: 0
       MinInterval: 0.05
+  - Cue: 15
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 927986548265183455, guid: fa2ea7a401f184b429bd0ba775156839, type: 3}
+      VfxLifetime: 1.3
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.08
+  - Cue: 16
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7350564825596990736, guid: e6ba9a1945bd35e4e82797c2aa364894, type: 3}
+      VfxLifetime: 2.2
+      Anchor:
+        bUseBone: 1
+        Bone: 7
+        Offset: {x: 0, y: 0, z: 0.5}
+        bFollow: 0
+        bScaleWithBody: 1
+      MinInterval: 0.2
   Sustains:
   - Sustain: 1
     Prefab: {fileID: 517380462684692074, guid: 8b8cd0e4e3e9fb347b0cdb255d18c0dd, type: 3}
@@ -892,6 +922,8 @@ MonoBehaviour:
         bFollow: 0
         bScaleWithBody: 0
       MinInterval: 0.05
+  PlayerHitMaxDistance: 2.5
+  bRangedHitsPlayHitPoint: 0
   AudioVoices: 3
   SpatialBlend: 1
   MinDistance: 3

@@ -37,6 +37,8 @@ namespace ProjectEXO.Gameplay
         private EEnemyState CurrentState;
         private bool bStateKnown;
         private bool bEnraged;
+        private bool bHasPlayerHitCue;
+        private bool bHasCoopHitCue;
 
         public EnemyFeedbackData FeedbackData => Data;
 
@@ -62,6 +64,17 @@ namespace ProjectEXO.Gameplay
             SustainInstances = new GameObject[Data.Sustains.Length];
             SustainOn = new bool[Data.Sustains.Length];
             SustainEnded = new bool[Data.Sustains.Length];
+            for (int I = 0; I < Data.OneShots.Length; I++)
+            {
+                FEnemyOneShotCue OneShot = Data.OneShots[I];
+                if (OneShot == null || OneShot.Entry == null || !OneShot.Entry.bHasContent)
+                {
+                    continue;
+                }
+
+                bHasPlayerHitCue |= OneShot.Cue == EEnemyCue.PlayerHit;
+                bHasCoopHitCue |= OneShot.Cue == EEnemyCue.CoopHit;
+            }
         }
 
         private void OnEnable()
@@ -131,6 +144,22 @@ namespace ProjectEXO.Gameplay
             Play(EEnemyCue.Hit, -1);
         }
 
+        public bool WantsHitPoint(bool bRanged, Vector3 WorldPosition)
+        {
+            if (Data == null || (!bHasPlayerHitCue && !bHasCoopHitCue) || (bRanged && !Data.bRangedHitsPlayHitPoint))
+            {
+                return false;
+            }
+
+            return EnemyHitPointRules.IsWithin(WorldPosition, transform.position, Data.PlayerHitMaxDistance, out _);
+        }
+
+        public void NotifyConfirmedHit(Vector3 WorldPosition, bool bCoopCompleted)
+        {
+            EEnemyCue Cue = bCoopCompleted && bHasCoopHitCue ? EEnemyCue.CoopHit : EEnemyCue.PlayerHit;
+            Play(Cue, -1, HumanBodyBones.LastBone, true, WorldPosition);
+        }
+
         public void NotifyReset()
         {
             bEnraged = false;
@@ -176,7 +205,7 @@ namespace ProjectEXO.Gameplay
             return -1;
         }
 
-        private void Play(EEnemyCue Cue, int AttackIndex, HumanBodyBones AtBone = HumanBodyBones.LastBone)
+        private void Play(EEnemyCue Cue, int AttackIndex, HumanBodyBones AtBone = HumanBodyBones.LastBone, bool bAtPoint = false, Vector3 Point = default)
         {
             if (Data == null || Cue == EEnemyCue.None || !isActiveAndEnabled)
             {
@@ -200,7 +229,7 @@ namespace ProjectEXO.Gameplay
             FEnemyCueEntry Override = AttackIndex >= 0 ? Data.GetAttackOverride(AttackIndex, Cue) : null;
             if (Override != null)
             {
-                bPlayed = PlayEntry(Override, SinceLast, AtBone);
+                bPlayed = PlayEntry(Override, SinceLast, AtBone, bAtPoint, Point);
             }
             else
             {
@@ -209,7 +238,7 @@ namespace ProjectEXO.Gameplay
                     FEnemyOneShotCue OneShot = Data.OneShots[I];
                     if (OneShot != null && OneShot.Cue == Cue && OneShot.Entry != null)
                     {
-                        bPlayed |= PlayEntry(OneShot.Entry, SinceLast, AtBone);
+                        bPlayed |= PlayEntry(OneShot.Entry, SinceLast, AtBone, bAtPoint, Point);
                     }
                 }
             }
@@ -220,7 +249,7 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        private bool PlayEntry(FEnemyCueEntry Entry, float SinceLast, HumanBodyBones AtBone = HumanBodyBones.LastBone)
+        private bool PlayEntry(FEnemyCueEntry Entry, float SinceLast, HumanBodyBones AtBone = HumanBodyBones.LastBone, bool bAtPoint = false, Vector3 Point = default)
         {
             if (!Entry.bHasContent || SinceLast < Entry.MinInterval)
             {
@@ -230,6 +259,13 @@ namespace ProjectEXO.Gameplay
             FEnemyCueAnchor Anchor = Entry.Anchor;
             if (Anchor.bUseBone && AtBone != HumanBodyBones.LastBone) Anchor.Bone = AtBone;
             ResolveAnchor(Anchor, out Transform Parent, out Vector3 Position, out Quaternion Rotation);
+            if (bAtPoint)
+            {
+                Parent = null;
+                Position = Point;
+                Rotation = EnemyHitPointRules.ResolveOutward(Point, transform.position, transform.rotation);
+            }
+
             PlaySound(Entry, Position);
             SpawnEffect(Entry, Parent, Position, Rotation);
             return true;

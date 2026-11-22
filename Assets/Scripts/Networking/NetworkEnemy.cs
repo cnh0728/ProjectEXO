@@ -583,6 +583,7 @@ namespace ProjectEXO.Networking
             ServerApplyHpDamage(Damage);
             if (State == EEnemyState.Dead)
             {
+                ServerSendHitPoint(in Msg, false);
                 if (LastBackAttack)
                 {
                     BackAttackKillRpc(Attacker.NetworkObject);
@@ -615,6 +616,7 @@ namespace ProjectEXO.Networking
 
             if (Config.bUsesMobRules)
             {
+                ServerSendHitPoint(in Msg, false);
                 return;
             }
 
@@ -624,6 +626,7 @@ namespace ProjectEXO.Networking
                 MarkOwner.Value = NoMarkOwner;
                 ServerEnterGroggy();
                 LastMarkOutcome = EMarkOutcome.IgnoredGroggy;
+                ServerSendHitPoint(in Msg, false);
                 return;
             }
 
@@ -649,6 +652,8 @@ namespace ProjectEXO.Networking
                     }
                     break;
             }
+
+            ServerSendHitPoint(in Msg, Result.Outcome == EMarkOutcome.CoopCompleted);
         }
 
         private void ServerTickWeakPoint()
@@ -1095,6 +1100,25 @@ namespace ProjectEXO.Networking
             if (Feedback != null && Current < Previous)
             {
                 Feedback.NotifyHit();
+            }
+        }
+
+        private void ServerSendHitPoint(in FMeleeHitReportMessage Msg, bool bCoopCompleted)
+        {
+            if (Feedback == null || !Feedback.WantsHitPoint((EPlayerSkill)Msg.Skill == EPlayerSkill.Ranged, Msg.Point))
+            {
+                return;
+            }
+
+            HitPointRpc(new FEnemyHitPointMessage { Point = Msg.Point, bCoopCompleted = bCoopCompleted });
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void HitPointRpc(FEnemyHitPointMessage Msg)
+        {
+            if (Feedback != null)
+            {
+                Feedback.NotifyConfirmedHit(Msg.Point, Msg.bCoopCompleted);
             }
         }
 

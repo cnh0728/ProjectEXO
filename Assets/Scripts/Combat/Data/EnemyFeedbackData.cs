@@ -95,6 +95,12 @@ namespace ProjectEXO.Combat.Data
         [Header("공격별 연출 — 순서 = 전투 데이터(DA_Enemy_*)의 공격 순서. 비우면 전부 공통 연출")]
         public FEnemyAttackCueSet[] AttackCues = Array.Empty<FEnemyAttackCueSet>();
 
+        [Header("확정 타격 지점 연출 (PlayerHit·CoopHit 큐)")]
+        [Tooltip("호스트가 인정한 타격의 지점이 적 루트에서 수평으로 이 거리(m) 안일 때만 그 지점에 연출을 낸다.")]
+        public float PlayerHitMaxDistance = 2.5f;
+        [Tooltip("켜면 원거리(화살) 적중에도 타격 지점 연출을 낸다. 끄면 근접 타격에만 낸다.")]
+        public bool bRangedHitsPlayHitPoint;
+
         [Header("사운드 재생 설정")]
         [Range(1, 8)] public int AudioVoices = 3;
         [Range(0f, 1f)] public float SpatialBlend = 1f;
