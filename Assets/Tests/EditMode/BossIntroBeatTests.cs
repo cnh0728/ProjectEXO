@@ -570,11 +570,11 @@ namespace ProjectEXO.Tests.EditMode
                 foreach (MonoBehaviour M in Instance.GetComponentsInChildren<MonoBehaviour>(true)) M.enabled = false;
                 Animator Body = Instance.GetComponent<EnemyAnimatorDriver>().Animator;
                 LODGroup Lods = Body.GetComponent<LODGroup>();
-                Assert.IsNotNull(Lods, "새 모델에는 LOD 묶음이 있다 — 가장 자세한 단계(LOD0)로 잰다.");
+                Renderer[] Candidates = Lods != null ? Lods.GetLODs()[0].renderers : Body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
                 var Near = new System.Collections.Generic.List<SkinnedMeshRenderer>();
-                foreach (Renderer R in Lods.GetLODs()[0].renderers)
+                foreach (Renderer R in Candidates)
                 {
-                    if (R is SkinnedMeshRenderer Skinned && (R.name.Contains("Body") || R.name.Contains("Jeogori"))) Near.Add(Skinned);
+                    if (R is SkinnedMeshRenderer Skinned && (R.name.Contains("Body") || R.name.Contains("Head") || R.name.Contains("Jeogori"))) Near.Add(Skinned);
                 }
 
                 Assert.IsNotEmpty(Near, "몸·저고리 메시를 찾지 못했다 (모델이 바뀌면 이 검사를 맞춘다)");

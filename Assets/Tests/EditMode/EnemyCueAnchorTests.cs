@@ -106,27 +106,31 @@ namespace ProjectEXO.Tests.EditMode
                 foreach (MonoBehaviour M in Instance.GetComponentsInChildren<MonoBehaviour>(true)) M.enabled = false;
                 Animator Body = Instance.GetComponent<EnemyAnimatorDriver>().Animator;
                 Transform Head = Body.GetBoneTransform(HumanBodyBones.Head);
-                SkinnedMeshRenderer Skin = null;
+                var Skins = new System.Collections.Generic.List<SkinnedMeshRenderer>();
                 foreach (SkinnedMeshRenderer R in Body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
-                    if (R.name.Contains("Body") && R.name.Contains("LOD0")) Skin = R;
+                    if (R.name.Contains("LOD1") || R.name.Contains("LOD2")) continue;
+                    if (R.name.Contains("Body") || R.name.Contains("Head")) Skins.Add(R);
                 }
 
-                Assert.IsNotNull(Skin, "몸 메시(LOD0)를 찾지 못했다 (모델이 바뀌면 이 검사를 맞춘다)");
-                Skin.BakeMesh(Baked, true);
-                Vector3[] Vertices = Baked.vertices;
-                BoneWeight[] Weights = Skin.sharedMesh.boneWeights;
-                Transform[] Bones = Skin.bones;
-                Matrix4x4 ToWorld = Skin.transform.localToWorldMatrix;
+                Assert.IsNotEmpty(Skins, "몸·머리 메시를 찾지 못했다 (모델이 바뀌면 이 검사를 맞춘다)");
                 var Face = new System.Collections.Generic.List<Vector3>(4096);
                 float FrontZ = float.MinValue;
-                for (int V = 0; V < Vertices.Length; V++)
+                foreach (SkinnedMeshRenderer Skin in Skins)
                 {
-                    Transform Dominant = Bones[Weights[V].boneIndex0];
-                    if (Dominant == null || !Dominant.IsChildOf(Head)) continue;
-                    Vector3 P = Instance.transform.InverseTransformPoint(ToWorld.MultiplyPoint3x4(Vertices[V]));
-                    Face.Add(P);
-                    FrontZ = Mathf.Max(FrontZ, P.z);
+                    Skin.BakeMesh(Baked, true);
+                    Vector3[] Vertices = Baked.vertices;
+                    BoneWeight[] Weights = Skin.sharedMesh.boneWeights;
+                    Transform[] Bones = Skin.bones;
+                    Matrix4x4 ToWorld = Skin.transform.localToWorldMatrix;
+                    for (int V = 0; V < Vertices.Length; V++)
+                    {
+                        Transform Dominant = Bones[Weights[V].boneIndex0];
+                        if (Dominant == null || !Dominant.IsChildOf(Head)) continue;
+                        Vector3 P = Instance.transform.InverseTransformPoint(ToWorld.MultiplyPoint3x4(Vertices[V]));
+                        Face.Add(P);
+                        FrontZ = Mathf.Max(FrontZ, P.z);
+                    }
                 }
 
                 Assert.IsNotEmpty(Face, "머리 뼈에 붙은 정점이 없다");

@@ -128,6 +128,8 @@
 - [DEC-093](Decisions/EnemyMiniBoss01/DEC-093.md) 2026-11-23 타격 피 — 평소는 적게, 합동 성공 때 1배
 - [DEC-095](Decisions/EnemyMiniBoss01/DEC-095.md) 2026-11-23 발표용 협동공격 모드 치트 (F3, 보스 공격·추적 정지)
 - [DEC-096](Decisions/EnemyMiniBoss01/DEC-096.md) 2026-11-23 협동공격 모드 = 화면 일시정지 (애니메이션 굳힘, 피격 때만 잠깐 재생)
+- [DEC-097](Decisions/EnemyMiniBoss01/DEC-097.md) 2026-11-24 모델을 KillerDollUnity_BaseBody로 되돌림·SK_MiniBoss01·흔들림·천 코드 제거
+- [DEC-098](Decisions/EnemyMiniBoss01/DEC-098.md) 2026-11-24 전투 중 경련 BossTwitch 제거
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`

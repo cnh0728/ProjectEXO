@@ -17,13 +17,11 @@ namespace ProjectEXO.Networking
         [SerializeField] private EnemyAttackPlayback Playback;
         [SerializeField] private NetworkEnemy Enemy;
         [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
-        [SerializeField] private BossTwitch Twitch;
 
         private readonly NetworkVariable<bool> Paused = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private bool bCounted;
         private bool bFrozen;
         private float SavedAnimatorSpeed = 1f;
-        private bool bSavedTwitchEnabled;
         private float HitPlayUntil = -1f;
 
         public bool bIsFrozen => bFrozen;
@@ -47,7 +45,6 @@ namespace ProjectEXO.Networking
             Playback = GetComponent<EnemyAttackPlayback>();
             Enemy = GetComponent<NetworkEnemy>();
             AnimatorDriver = GetComponent<EnemyAnimatorDriver>();
-            Twitch = GetComponentInChildren<BossTwitch>(true);
         }
 
         public override void OnNetworkSpawn()
@@ -94,20 +91,10 @@ namespace ProjectEXO.Networking
             {
                 SavedAnimatorSpeed = Body.speed;
                 Body.speed = 0f;
-                if (Twitch != null)
-                {
-                    bSavedTwitchEnabled = Twitch.enabled;
-                    Twitch.enabled = false;
-                }
-
                 return;
             }
 
             Body.speed = SavedAnimatorSpeed;
-            if (Twitch != null)
-            {
-                Twitch.enabled = bSavedTwitchEnabled;
-            }
         }
 
         private void OnPausedChanged(bool Previous, bool Current)

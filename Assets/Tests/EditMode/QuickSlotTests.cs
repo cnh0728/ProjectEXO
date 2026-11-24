@@ -139,7 +139,6 @@ namespace ProjectEXO.Tests.EditMode
             EnemyAnimatorDriver Driver = Boss.GetComponent<EnemyAnimatorDriver>();
             Assert.That(So.FindProperty("AnimatorDriver").objectReferenceValue, Is.SameAs(Driver));
             Assert.That(Driver.Animator, Is.Not.Null, "정지에 쓸 Animator가 없다");
-            Assert.That(So.FindProperty("Twitch").objectReferenceValue, Is.SameAs(Boss.GetComponentInChildren<BossTwitch>(true)));
             Assert.That(So.FindProperty("HitPlaySeconds").floatValue, Is.GreaterThan(0f));
             SerializedProperty KeyProperty = So.FindProperty("ToggleKey");
             Assert.That(KeyProperty.enumNames[KeyProperty.enumValueIndex], Is.EqualTo("F3"));

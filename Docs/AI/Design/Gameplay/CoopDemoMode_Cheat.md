@@ -19,7 +19,7 @@
 - `NetworkEnemy.cs` (보스 전용 분기 2곳, 이 컴포넌트가 붙은 적에만):
   - `:341` 켜져 있으면 `Brain.Tick`에 타겟 null → 보스 규칙이 공격 후보를 못 고르고 이동도 0 (추적·공격 정지). 타겟 선택(`ServerSelectBossTarget`)도 건너뛴다.
   - `:778` 켜져 있으면 들어온 피격 보고(`ServerResolveIncomingAttack`)를 무시 → 이미 날아가던 공격도 피해 0.
-- **화면 정지 (DEC-096)**: 각 피어가 같은 `Paused` 값을 보고 보스 Animator `speed`를 0으로 굳힌다(직전 값 저장 후 복원). 굳은 동안 경련(`BossTwitch`)을 끈다. 머리카락·천(`SpringChain`·Cloth)은 물리라 계속 흔들린다.
+- **화면 정지 (DEC-096)**: 각 피어가 같은 `Paused` 값을 보고 보스 Animator `speed`를 0으로 굳힌다(직전 값 저장 후 복원). [2026-11-24] 경련(`BossTwitch`, DEC-098)과 머리카락·천 흔들림(DEC-097)은 제거되어 끄고 켤 것이 없다.
   - 굳히는 조건 `ShouldFreeze` (`BossAttackPauseCheat.cs:79`): 켜짐 && 상태 `Normal` && 컷씬 잠금(`GameplayInputLock`) 아님 && 피격 재생 창이 끝남. 그래서 그로기·페이즈 전환·사망(막타 컷씬)·등장 컷씬은 정상 재생된다.
   - 피격: 보스 HP가 줄면(모든 피어의 `Health` 변경) `HitPlaySeconds`(0.7초, 인스펙터) 동안 다시 재생해 피격 동작(클립 0.40초)을 보여 준 뒤 다시 굳는다.
   - 피 이펙트·타격 지점 피·피격 사운드는 Animator와 별개(`EnemyFeedbackPlayer`가 월드 위치에 생성)라 정지 중에도 나온다.
@@ -71,5 +71,6 @@
 - 미니보스 1 외의 보스에도 컴포넌트만 붙이면 같은 동작을 한다. 여러 보스에 붙어 있으면 F3 한 번에 모두 토글된다.
 
 ## 변경 이력
+- 2026-11-24 (DEC-098): 경련 끄기·복원 제거 — 정지는 Animator 속도만 다룬다.
 - 2026-11-23 (DEC-096): 화면 정지(Animator 속도 0·경련 끔·피격 때 0.7초 재생) 추가. EditMode 717/717 PASS.
 - 2026-11-23 (DEC-095): 최초 구현.

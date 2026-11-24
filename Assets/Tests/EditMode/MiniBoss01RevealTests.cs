@@ -75,30 +75,15 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01AtmosphereLights_StayAboveHead_AndHansamHasNoSpecular()
+        public void MiniBoss01AtmosphereLights_StayAboveHead()
         {
             FEnemyCombatConfig Config = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config;
             GameObject Atmosphere = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Enemy/PF_FX_Temp_MoonAtmosphere.prefab");
             foreach (Light Light in Atmosphere.GetComponentsInChildren<Light>(true))
             {
                 if (Light.type == LightType.Directional) continue;
-                Assert.GreaterOrEqual(Light.transform.localPosition.y, Config.BodyHeight, Light.name + ": 보스 옆 조명이 머리보다 낮으면 팔·한삼이 조명에 닿을 만큼 가까워져 하얗게 빛난다 — BodyHeight를 바꿨으면 조명 위치도 키 비율로 옮긴다.");
+                Assert.GreaterOrEqual(Light.transform.localPosition.y, Config.BodyHeight, Light.name + ": 보스 옆 조명이 머리보다 낮으면 팔이 조명에 닿을 만큼 가까워져 하얗게 빛난다 — BodyHeight를 바꿨으면 조명 위치도 키 비율로 옮긴다.");
             }
-
-            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
-            int Hansam = 0;
-            foreach (SkinnedMeshRenderer Renderer in Prefab.GetComponent<EnemyAnimatorDriver>().Animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                if (!Renderer.name.StartsWith("SM_Hanbok_Hansam")) continue;
-                foreach (Material Material in Renderer.sharedMaterials)
-                {
-                    Hansam++;
-                    Assert.IsTrue(Material.IsKeywordEnabled("_SPECULARHIGHLIGHTS_OFF"), Material.name + ": 한삼은 반사광을 끈 보스용 머티리얼을 쓴다 (가까운 조명을 하얗게 반사함).");
-                }
-            }
-
-            Assert.Greater(Hansam, 0);
-            Assert.IsFalse(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Characters/MiniBoss_01/Materials/M_Hanbok_Hansam.mat").IsKeywordEnabled("_SPECULARHIGHLIGHTS_OFF"), "아트 원본 한삼 머티리얼은 그대로여야 한다.");
         }
 
         [Test]
@@ -149,12 +134,15 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.AreNotEqual(0u, LightLayers, "얼굴 조명 레이어가 비었다.");
 
                 SkinnedMeshRenderer[] Renderers = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab").GetComponent<EnemyAnimatorDriver>().Animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                int Faces = 0;
                 foreach (SkinnedMeshRenderer Renderer in Renderers)
                 {
-                    bool bLit = (Renderer.renderingLayerMask & LightLayers) != 0u;
-                    if (Renderer.name.Contains("Hanbok")) Assert.IsFalse(bLit, Renderer.name + ": 한삼·저고리·치마는 얼굴 조명을 받지 않는다 (흰 천이 빛나 보임).");
-                    if (Renderer.name.Contains("ZombieGhost_Body")) Assert.IsTrue(bLit, Renderer.name + ": 얼굴이 있는 몸 메시는 얼굴 조명을 받아야 한다.");
+                    if (!Renderer.name.Contains("Head")) continue;
+                    Faces++;
+                    Assert.AreNotEqual(0u, Renderer.renderingLayerMask & LightLayers, Renderer.name + ": 얼굴이 있는 머리 메시는 얼굴 조명을 받아야 한다.");
                 }
+
+                Assert.Greater(Faces, 0, "보스 모델에 머리 메시가 없다.");
             }
 
             FEnemyCueEntry Scream = null;
