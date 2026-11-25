@@ -15,6 +15,7 @@
 - [DEC-039](Decisions/Project/DEC-039.md) 2026-11-04 최적화 전·후 비교 보고
 - [DEC-070](Decisions/Project/DEC-070.md) 2026-11-17 구현 전 계획 상의
 - [DEC-077](Decisions/Project/DEC-077.md) 2026-11-20 토큰 절약: 코드 주석 금지·문서 잘게 나누기
+- [DEC-099](Decisions/Project/DEC-099.md) 2026-11-25 파일이 커지면 기능별로 나눈다 (문서 50KB·코드 600줄) + 미니보스 1 문서 분할
 - 관련: [DEC-017](Decisions/WeaponControls/DEC-017.md) 전투 수치 ScriptableObject 분리 (Phase C)
 
 ### 네트워크·세션·씬 흐름 — `Decisions/Network/`
