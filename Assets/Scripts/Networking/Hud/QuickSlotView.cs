@@ -1,4 +1,5 @@
 using ProjectEXO.Combat.Data;
+using ProjectEXO.Gameplay;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -68,6 +69,7 @@ namespace ProjectEXO.Networking.Hud
             Access.Changed += Refresh;
             NetworkPlayer.LocalStateChanged += OnLocalStateChanged;
             BossAttackPauseCheat.AnyStateChanged += RefreshCheatIndicator;
+            CinematicScreen.ActiveChanged += OnCinematicChanged;
             Access.Refresh();
             Refresh();
             RefreshCheatIndicator();
@@ -78,6 +80,7 @@ namespace ProjectEXO.Networking.Hud
             Access.Changed -= Refresh;
             NetworkPlayer.LocalStateChanged -= OnLocalStateChanged;
             BossAttackPauseCheat.AnyStateChanged -= RefreshCheatIndicator;
+            CinematicScreen.ActiveChanged -= OnCinematicChanged;
             Access.Dispose();
         }
 
@@ -104,6 +107,11 @@ namespace ProjectEXO.Networking.Hud
             Refresh();
         }
 
+        private void OnCinematicChanged(bool bActive)
+        {
+            Refresh();
+        }
+
         private void OnSlotClicked()
         {
             if (Item != null && ShownUsable == 1)
@@ -114,7 +122,7 @@ namespace ProjectEXO.Networking.Hud
 
         public void Refresh()
         {
-            bool bVisible = Access.bIsReady;
+            bool bVisible = ShouldShow(Access.bIsReady, CinematicScreen.bActive);
             SetVisible(bVisible);
             if (!bVisible || Item == null)
             {
@@ -123,6 +131,11 @@ namespace ProjectEXO.Networking.Hud
 
             FInventorySlotInfo Info = Access.GetSlotInfo(Item);
             Apply(Info.Count, Info.bCanUse);
+        }
+
+        public static bool ShouldShow(bool bInventoryReady, bool bCinematicActive)
+        {
+            return bInventoryReady && !bCinematicActive;
         }
 
         public void Apply(int Count, bool bCanUse)

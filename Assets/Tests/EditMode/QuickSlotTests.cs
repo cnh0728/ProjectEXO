@@ -127,6 +127,25 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void QuickSlotView_ShouldShow_HiddenDuringCinematicAndShownAfter()
+        {
+            Assert.That(CinematicScreen.bActive, Is.False);
+            Assert.That(QuickSlotView.ShouldShow(true, CinematicScreen.bActive), Is.True);
+            CinematicScreen.Begin(null);
+            try
+            {
+                Assert.That(QuickSlotView.ShouldShow(true, CinematicScreen.bActive), Is.False, "시네마틱 중에는 숨긴다");
+            }
+            finally
+            {
+                CinematicScreen.End();
+            }
+
+            Assert.That(QuickSlotView.ShouldShow(true, CinematicScreen.bActive), Is.True, "시네마틱이 끝나면 다시 보인다");
+            Assert.That(QuickSlotView.ShouldShow(false, false), Is.False, "인벤토리 준비 전에는 숨긴다");
+        }
+
+        [Test]
         public void MiniBoss01Prefab_HasAttackPauseCheat_WithPlaybackAndF3()
         {
             GameObject Boss = AssetDatabase.LoadAssetAtPath<GameObject>(BossPath);
