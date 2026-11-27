@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2276c7aad76df404a9ed42ea67e1870e, type: 3}
+  m_Name: DA_ItemProgression
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemProgressionData
+  Zones:
+  - ZoneId: Z02
+    EquipSlotCount: 1
+    EnterWhen: 0
+    EnterBoss: {fileID: 0}
+    GuaranteedKillCount: 10
+    ItemsPerGuaranteedKill: 2
+    PostGuaranteeChance: 0.15
+    PostGuaranteeItems: 1
+    BossRewardId: 
+  - ZoneId: Z03
+    EquipSlotCount: 2
+    EnterWhen: 1
+    EnterBoss: {fileID: 0}
+    GuaranteedKillCount: 0
+    ItemsPerGuaranteedKill: 2
+    PostGuaranteeChance: 0.15
+    PostGuaranteeItems: 1
+    BossRewardId: BR01
+  - ZoneId: Z04
+    EquipSlotCount: 3
+    EnterWhen: 2
+    EnterBoss: {fileID: 11400000, guid: 6fab8e50057615e40a750df250bcf5fb, type: 2}
+    GuaranteedKillCount: 10
+    ItemsPerGuaranteedKill: 2
+    PostGuaranteeChance: 0.15
+    PostGuaranteeItems: 1
+    BossRewardId: 
+  - ZoneId: Z05
+    EquipSlotCount: 4
+    EnterWhen: 1
+    EnterBoss: {fileID: 0}
+    GuaranteedKillCount: 0
+    ItemsPerGuaranteedKill: 2
+    PostGuaranteeChance: 0.15
+    PostGuaranteeItems: 1
+    BossRewardId: BR02
+  - ZoneId: Z06
+    EquipSlotCount: 5
+    EnterWhen: 2
+    EnterBoss: {fileID: 0}
+    GuaranteedKillCount: 0
+    ItemsPerGuaranteedKill: 0
+    PostGuaranteeChance: 0
+    PostGuaranteeItems: 0
+    BossRewardId: 
+  StackRates:
+  - 1
+  - 0.5
+  - 0.25
+  - 0
+  MaxEquipSlots: 5
+  Bounds:
+  - Field: 1
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 2
+    bHasMin: 1
+    Min: 0.1
+    bHasMax: 0
+    Max: 0
+  - Field: 3
+    bHasMin: 0
+    Min: 0
+    bHasMax: 1
+    Max: 180
+  - Field: 4
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 5
+    bHasMin: 1
+    Min: 0.05
+    bHasMax: 0
+    Max: 0
+  - Field: 7
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 9
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 10
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 11
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 12
+    bHasMin: 1
+    Min: 0.1
+    bHasMax: 0
+    Max: 0
+  - Field: 13
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 14
+    bHasMin: 1
+    Min: 3
+    bHasMax: 0
+    Max: 0
+  - Field: 15
+    bHasMin: 1
+    Min: 0
+    bHasMax: 1
+    Max: 6
+  - Field: 16
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 18
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 19
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 20
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 21
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 22
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  - Field: 23
+    bHasMin: 1
+    Min: 1
+    bHasMax: 0
+    Max: 0
+  - Field: 24
+    bHasMin: 1
+    Min: 0
+    bHasMax: 0
+    Max: 0
+  BossRewards:
+  - RewardId: BR01
+    BossEnemy: {fileID: 11400000, guid: 6fab8e50057615e40a750df250bcf5fb, type: 2}
+    PerPlayerCount: 1
+    ColorRule: 0
+    TypePool: 010203
+    Tier: 1
+  - RewardId: BR02
+    BossEnemy: {fileID: 0}
+    PerPlayerCount: 1
+    ColorRule: 1
+    TypePool: 010203
+    Tier: 1
+  StackHintEnemy: {fileID: 11400000, guid: 6fab8e50057615e40a750df250bcf5fb, type: 2}

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Posture_Metal
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 124
+    DisplayName: "\uBC31 \uD0DC\uC138\uD328"
+    Description: "\uC8FC\uC2A4\uD0AC 0\uBA85 \uC5F0\uACC4\uC5D0 \uBC18\uACA9\uC73C\uB85C
+      \uCC38\uC5EC\uD558\uBA74 \uD0DC\uC138 \uAC10\uC18C +25%.\n\uB300\uAC00: \uAC00\uB4DC\xB7\uD328\uB9C1
+      1\uD68C \uAE30\uB825 +3."
+    ShortDescription: "\uD0DC\uC138 \uAC10\uC18C +25% (\uC8FC\uC2A4\uD0AC 0\uBA85
+      \uC5F0\uACC4, \uBC18\uACA9)"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 52c009cc1bfaeae4cb3f22b0a8f0719f, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 2085792479817553049, guid: cb2954958c045314e8f8fdd8f0bd5fc4, type: 3}
+    Category: 1
+    Type: 3
+    Element: 4
+    Tier: 0
+    Effects:
+    - Field: 17
+      Op: 0
+      Value: 0.25
+      Condition: 5
+      ConditionSkill: 3
+    Costs:
+    - Field: 18
+      Op: 0
+      Value: 3
+      Condition: 0
+      ConditionSkill: 0
+    DropWeight: 1
+    TintColor: {r: 0.89411765, g: 0.8784314, b: 0.8392157, a: 1}

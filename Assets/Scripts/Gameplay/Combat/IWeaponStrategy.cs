@@ -50,6 +50,7 @@ namespace ProjectEXO.Gameplay
     public interface IWeaponHost
     {
         FPlayerCombatConfig Config { get; }
+        ItemStatSheet ItemStats { get; }
         Transform Root { get; }
         float Stamina { get; }
         Transform MuzzleOrigin { get; }

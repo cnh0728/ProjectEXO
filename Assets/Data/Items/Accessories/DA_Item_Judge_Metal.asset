@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Judge_Metal
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 114
+    DisplayName: "\uBC31 \uD310\uC815\uD328"
+    Description: "\uBC18\uACA9(\uD328\uB9C1) \uD310\uC815 \uCC3D +0.05\uCD08.\n\uB300\uAC00:
+      \uBC18\uACA9 \uBC30\uC728 -0.1."
+    ShortDescription: "\uBC18\uACA9 \uCC3D +0.05\uCD08"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 5dc81c8ab284d3b41b08cbf5dddef462, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 6474152216468014295, guid: 05d1407d0c94d3842b94d001069e4363, type: 3}
+    Category: 1
+    Type: 2
+    Element: 4
+    Tier: 0
+    Effects:
+    - Field: 9
+      Op: 0
+      Value: 0.05
+      Condition: 0
+      ConditionSkill: 0
+    Costs:
+    - Field: 10
+      Op: 0
+      Value: -0.1
+      Condition: 0
+      ConditionSkill: 0
+    DropWeight: 1
+    TintColor: {r: 0.89411765, g: 0.8784314, b: 0.8392157, a: 1}

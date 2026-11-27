@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Judge_Water
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 115
+    DisplayName: "\uD751 \uD310\uC815\uD328"
+    Description: "\uC815\uBC00 \uD68C\uD53C \uD310\uC815 \uCC3D +0.05\uCD08.\n\uB300\uAC00:
+      \uD68C\uD53C\uACF5\uACA9 \uBC30\uC728 -0.1."
+    ShortDescription: "\uC815\uBC00 \uD68C\uD53C \uCC3D +0.05\uCD08"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 7d16a93af1eaf094381e3431bd6b839e, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 1377405575878195303, guid: 11af5f88dda09c8489bcdb1eb816c90a, type: 3}
+    Category: 1
+    Type: 2
+    Element: 5
+    Tier: 0
+    Effects:
+    - Field: 11
+      Op: 0
+      Value: 0.05
+      Condition: 0
+      ConditionSkill: 0
+    Costs:
+    - Field: 12
+      Op: 0
+      Value: -0.1
+      Condition: 0
+      ConditionSkill: 0
+    DropWeight: 1
+    TintColor: {r: 0.47843137, g: 0.57254905, b: 0.76862746, a: 1}

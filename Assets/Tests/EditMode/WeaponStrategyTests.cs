@@ -12,6 +12,7 @@ namespace ProjectEXO.Tests.EditMode
         private sealed class FakeHost : IWeaponHost
         {
             public FPlayerCombatConfig Config { get; } = new FPlayerCombatConfig();
+            public ItemStatSheet ItemStats { get; } = new ItemStatSheet();
             public Transform Root { get; }
             public float Stamina { get; set; } = 100f;
             public Transform MuzzleOrigin => null;

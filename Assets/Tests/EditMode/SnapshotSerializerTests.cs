@@ -4,13 +4,11 @@ using ProjectEXO.Save;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-01 추가] 체크포인트 스냅샷 JSON 직렬화 (Phase F, DEC-019). Handoff §6 F 완료 조건: 라운드트립 PASS.
-    /// [2026-11-04 변경] Version 2(공유 인벤토리 Party)와 V1 → V2 마이그레이션 케이스 추가 (DESIGN-GAMEPLAY-INV-001 §7).
-    /// </summary>
+
+
     public sealed class SnapshotSerializerTests
     {
-        // 실제 V1 저장 파일 예시 (Checkpoint_Snapshot.md §6 Play 저장 기록: 호스트 토·마스크3·재화77·회복량25·슬롯1 / 게스트 금·마스크1·재화15)
+
         private const string V1TwoPlayerJson =
             "{\n" +
             "    \"Version\": 1,\n" +
@@ -26,7 +24,7 @@ namespace ProjectEXO.Tests.EditMode
         {
             return new FCheckpointSnapshot
             {
-                Version = 0, // ToJson이 CurrentVersion으로 덮어써야 한다
+                Version = 0,
                 CheckpointIndex = 1,
                 SavedAtUtcTicks = 638_000_000_000_000_000L,
                 Party = new FPartySnapshot
@@ -53,7 +51,7 @@ namespace ProjectEXO.Tests.EditMode
 
             Assert.That(SnapshotSerializer.TryFromJson(Json, out FCheckpointSnapshot Loaded, out ESnapshotLoadError Error), Is.True, Error.ToString());
             Assert.That(Loaded.Version, Is.EqualTo(SnapshotSerializer.CurrentVersion));
-            Assert.That(SnapshotSerializer.CurrentVersion, Is.EqualTo(2));
+            Assert.That(SnapshotSerializer.CurrentVersion, Is.EqualTo(4));
             Assert.That(Loaded.CheckpointIndex, Is.EqualTo(1));
             Assert.That(Loaded.SavedAtUtcTicks, Is.EqualTo(638_000_000_000_000_000L));
             Assert.That(Loaded.PlayerCount, Is.EqualTo(2));
@@ -129,7 +127,7 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void TryFromJson_MissingFields_AreFilledWithDefaults()
         {
-            // 구버전·수작업 파일: Players 없음, 음수 인덱스
+
             string Json = "{\"Version\": 1, \"CheckpointIndex\": -3}";
 
             Assert.That(SnapshotSerializer.TryFromJson(Json, out FCheckpointSnapshot Loaded, out ESnapshotLoadError Error), Is.True, Error.ToString());
@@ -165,14 +163,13 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Loaded.Players[0].EquippedSlot, Is.EqualTo(1));
         }
 
-        // ---- V1 → V2 마이그레이션 (DESIGN-GAMEPLAY-INV-001 §7) ----
 
         [Test]
         public void MigrateV1_RealExampleFile_MergesCurrency_BowIfAnyoneHadIt_KeepsEquippedSlots()
         {
             Assert.That(SnapshotSerializer.TryFromJson(V1TwoPlayerJson, out FCheckpointSnapshot Loaded, out ESnapshotLoadError Error), Is.True, Error.ToString());
 
-            Assert.That(Loaded.Version, Is.EqualTo(2));
+            Assert.That(Loaded.Version, Is.EqualTo(SnapshotSerializer.CurrentVersion));
             Assert.That(Loaded.CheckpointIndex, Is.EqualTo(1));
             Assert.That(Loaded.Party.GetCount(ItemIds.Currency), Is.EqualTo(92), "플레이어별 엽전 77+15를 합산");
             Assert.That(Loaded.Party.GetCount(ItemIds.Sword), Is.EqualTo(1), "검 기본 보유");
@@ -222,14 +219,13 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(SnapshotSerializer.TryFromJson(SnapshotSerializer.ToJson(Second), out FCheckpointSnapshot Third, out _), Is.True);
             Assert.That(Second.Party.GetCount(ItemIds.Currency), Is.EqualTo(92));
             Assert.That(Third.Party.GetCount(ItemIds.Currency), Is.EqualTo(92), "여러 번 저장·불러와도 재화가 늘지 않는다");
-            Assert.That(Third.Version, Is.EqualTo(2));
+            Assert.That(Third.Version, Is.EqualTo(SnapshotSerializer.CurrentVersion));
         }
 
-        // [2026-11-11 추가] 명식 8글자 저장 (DEC-059). 필드 추가뿐이라 Version은 2 그대로다.
         [Test]
         public void RoundTrip_SajuChart_IsPreserved_AndOldFilesReadAsNoChart()
         {
-            FSajuChart Chart = SajuChartRules.Build(17, EEarthlyBranch.Sin, 41, EEarthlyBranch.Myo); // 기획안 4-7 예시: 辛巳 / 丙申 / 乙巳 / 己卯
+            FSajuChart Chart = SajuChartRules.Build(17, EEarthlyBranch.Sin, 41, EEarthlyBranch.Myo);
             long Packed = unchecked((long)SajuChartRules.Pack(Chart, true));
             FCheckpointSnapshot Snapshot = MakeTwoPlayers();
             Snapshot.Players[0].SajuChart = Packed;
@@ -241,7 +237,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(bBirth, Is.True);
             Assert.That(Loaded.Players[1].SajuChart, Is.EqualTo(0L), "명식을 넣지 않은 플레이어");
 
-            // 명식 필드가 없던 파일(V1·V2)은 0 = 명식 없음으로 읽힌다 → 호스트가 저장값을 건너뛰고 새로 확정한 명식을 쓴다
             Assert.That(SnapshotSerializer.TryFromJson(V1TwoPlayerJson, out FCheckpointSnapshot Old, out _), Is.True);
             Assert.That(Old.Players[0].SajuChart, Is.EqualTo(0L));
             Assert.That(SajuChartRules.TryUnpack(unchecked((ulong)Old.Players[0].SajuChart), out _, out _), Is.False);
@@ -250,11 +245,45 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void LoadV2_WithStrayLegacyPlayerCurrency_IsNotMerged()
         {
-            // 손으로 고친 V2 파일에 레거시 필드가 남아 있어도 다시 합산하지 않는다 (마이그레이션은 Version < 2에서만)
+
             string Json = "{\"Version\": 2, \"CheckpointIndex\": 0, \"Party\": {\"Items\": [{\"ItemId\": 1, \"Count\": 10}]}, \"Players\": [{\"Currency\": 999, \"UnlockedWeaponMask\": 3}]}";
             Assert.That(SnapshotSerializer.TryFromJson(Json, out FCheckpointSnapshot Loaded, out _), Is.True);
             Assert.That(Loaded.Party.GetCount(ItemIds.Currency), Is.EqualTo(10));
             Assert.That(Loaded.Party.GetCount(ItemIds.Bow), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void RoundTrip_PersonalInventoryAccessoriesAndZone_ArePreserved()
+        {
+            FCheckpointSnapshot Snapshot = new FCheckpointSnapshot
+            {
+                CheckpointIndex = 1,
+                Party = new FPartySnapshot
+                {
+                    Items = new[] { new FItemStackSnapshot { ItemId = 101, Count = 3, OwnerSlot = 2 } },
+                    ZoneIndex = 2,
+                    ZoneKillCount = 7,
+                    GrantedBossRewards = new[] { "BR01" }
+                },
+                Players = new[] { new FPlayerSnapshot { EquippedSlot = 1, Accessories = new[] { 101, 205 } } }
+            };
+
+            Assert.That(SnapshotSerializer.TryFromJson(SnapshotSerializer.ToJson(Snapshot), out FCheckpointSnapshot Loaded, out _), Is.True);
+            Assert.That(Loaded.Party.Items[0].OwnerSlot, Is.EqualTo(2));
+            Assert.That(Loaded.Party.ZoneIndex, Is.EqualTo(2));
+            Assert.That(Loaded.Party.ZoneKillCount, Is.EqualTo(7));
+            Assert.That(Loaded.Party.GrantedBossRewards, Is.EqualTo(new[] { "BR01" }));
+            Assert.That(Loaded.Players[0].Accessories, Is.EqualTo(new[] { 101, 205 }));
+        }
+
+        [Test]
+        public void LoadV3_WithoutBossRewards_ReadsAsEmptyList()
+        {
+            string Json = "{\"Version\": 3, \"CheckpointIndex\": 1, \"Party\": {\"Items\": [], \"ZoneIndex\": 2}, \"Players\": []}";
+            Assert.That(SnapshotSerializer.TryFromJson(Json, out FCheckpointSnapshot Loaded, out _), Is.True);
+            Assert.That(Loaded.Version, Is.EqualTo(4));
+            Assert.That(Loaded.Party.GrantedBossRewards, Is.Not.Null.And.Empty);
+            Assert.That(Loaded.Party.ZoneIndex, Is.EqualTo(2));
         }
     }
 }

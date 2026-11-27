@@ -17,7 +17,6 @@ Player.GetComponent<Unity.Netcode.Components.NetworkTransform>().Teleport(Player
 Player.enabled = false;
 var Hurt = Player.GetComponentInChildren<ProjectEXO.Gameplay.Hurtbox>();
 var Notify = typeof(ProjectEXO.Gameplay.Hurtbox).GetMethod("NotifyStruck", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-// [2026-11-04 변경] 공유 인벤토리 도입(DESIGN-GAMEPLAY-INV-001): 물약 사용 RPC는 UseItemRpc(ushort ItemId), 개수는 PartyInventory가 가진다
 var UseItem = typeof(ProjectEXO.Networking.NetworkPlayer).GetMethod("UseItemRpc", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
 var Inv = ProjectEXO.Networking.PartyInventory.Instance;
 var Log = new System.Text.StringBuilder();
@@ -30,7 +29,7 @@ System.Action<string> Snap = (Tag) => {
     var Root = UnityEngine.GameObject.Find(Player.name + "_FX"); int FxActive = 0; var FxNames = new System.Text.StringBuilder();
     if (Root != null) foreach (UnityEngine.Transform T in Root.transform) if (T.gameObject.activeSelf) { FxActive++; FxNames.Append(T.name).Append(","); }
     foreach (UnityEngine.Transform T in Player.transform) if (T.name.StartsWith("PF_FX_") && T.gameObject.activeSelf) { FxActive++; FxNames.Append(T.name).Append("(attached),"); }
-    L("<" + Tag + " voices=" + Playing + "[" + Voices + "] fx=" + FxActive + "[" + FxNames + "] state=" + Combat.CurrentState + " eHP=" + Enemy.Health.Value + " pHP=" + Player.Health.Value + " potions=" + Inv.GetCount(ProjectEXO.Combat.Core.ItemIds.Potion) + ">");
+    L("<" + Tag + " voices=" + Playing + "[" + Voices + "] fx=" + FxActive + "[" + FxNames + "] state=" + Combat.CurrentState + " eHP=" + Enemy.Health.Value + " pHP=" + Player.Health.Value + " potions=" + Player.GetOwnedCount(ProjectEXO.Combat.Core.ItemIds.Potion) + ">");
 };
 bool bJump = false, bPress = false, bRelease = false, bParry = false, bDodge = false; uint FakeId = 9000;
 System.Action<bool> Strike = (bParryable) => {

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Qi_Earth
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 103
+    DisplayName: "\uD669 \uAE30\uC6B4\uD328"
+    Description: "\uC0AC\uC8FC\uC5D0 \uD1A0(\u571F) \uAE00\uC790 \uD558\uB098\uB97C
+      \uBE4C\uB824 \uC628\uB2E4. \uC6D0\uAC70\uB9AC \uBC30\uC728\uC774 \uC624\uB978\uB2E4.\n\uB300\uAC00:
+      \uC218(\uD68C\uD53C\uACF5\uACA9) \uBC30\uC728 \uAC10\uC18C (\uC0C1\uADF9)."
+    ShortDescription: "\uD1A0 \uAE30\uC6B4 +1.0 \u2192 \uC6D0\uAC70\uB9AC \uBC30\uC728
+      \uC99D\uAC00"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 46bb4fafe14f8004b8532b903029069b, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 6161030066794631693, guid: ec2760f7311a2cf4fb8e118b76e46d0f, type: 3}
+    Category: 1
+    Type: 1
+    Element: 3
+    Tier: 0
+    Effects:
+    - Field: 0
+      Op: 0
+      Value: 1
+      Condition: 0
+      ConditionSkill: 0
+    Costs: []
+    DropWeight: 1
+    TintColor: {r: 0.8117647, g: 0.63529414, b: 0.2901961, a: 1}

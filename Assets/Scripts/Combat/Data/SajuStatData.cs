@@ -4,17 +4,11 @@ using UnityEngine;
 
 namespace ProjectEXO.Combat.Data
 {
-    /// <summary>
-    /// [2026-11-07 추가] 명식이 정하는 스탯 종류 (DEC-050). 새 스탯이 명식 영향을 받게 되면 값을 추가하고 DA_SajuStat에 채널을 넣는다.
-    /// 값은 에셋에 저장되므로 기존 값의 순서·숫자를 바꾸지 않는다.
-    /// </summary>
     public enum ESajuStatKind : byte
     {
-        /// <summary>스킬 5종의 피해 배율 = HP 피해 공식의 "스킬 피해 보정" (기획안 5장).</summary>
         SkillDamageMultiplier = 0
     }
 
-    /// <summary>[2026-11-07 추가] 오행 → 스킬 대응 (기획안 5-1). 일간 오행 → 주스킬 규칙(<see cref="SajuRules.GetPrimarySkill"/>)과 같아야 한다 (EditMode 테스트가 검사).</summary>
     [Serializable]
     public struct FFiveElementSkills
     {
@@ -43,7 +37,6 @@ namespace ProjectEXO.Combat.Data
             }
         }
 
-        /// <summary>이 스킬에 대응하는 오행 (없으면 None).</summary>
         public EFiveElement FindElement(EPlayerSkill Skill)
         {
             for (int E = (int)EFiveElement.Wood; E <= (int)EFiveElement.Water; E++)
@@ -55,7 +48,6 @@ namespace ProjectEXO.Combat.Data
         }
     }
 
-    /// <summary>[2026-11-07 추가] 산출 채널 하나 = 대상 스탯 종류 + 계수 + 오행 → 대상 대응 (기획안 11-1 확장 대비).</summary>
     [Serializable]
     public sealed class FSajuStatChannel
     {
@@ -69,11 +61,6 @@ namespace ProjectEXO.Combat.Data
         public FFiveElementSkills ElementToSkill = FFiveElementSkills.Default;
     }
 
-    /// <summary>
-    /// [2026-11-07 추가] 사주 스탯 기여 수치 ScriptableObject (DA_SajuStat, DEC-050, 기획안 "사주 스탯 기여 기획안" 2026-11-05 초안).
-    /// 기획자가 위치 가중치(7-2)와 채널별 계수(7-1)를 인스펙터에서 기입한다. 계산은 <see cref="SajuStatCalculator"/>.
-    /// [2026-11-11 변경] 전투에 연결됨: PF_Player의 NetworkPlayer가 이 에셋을 참조하고, 호스트가 HP 피해 공식의 "스킬 피해 보정"으로 읽는다 (DEC-059 ⑦).
-    /// </summary>
     [CreateAssetMenu(fileName = "DA_SajuStat", menuName = "ProjectEXO/Combat/Saju Stat Data")]
     public sealed class SajuStatData : ScriptableObject
     {
@@ -83,7 +70,11 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("명식이 정하는 스탯 목록. 지금은 스킬 피해 배율 하나.")]
         [SerializeField] private FSajuStatChannel[] Channels = { new FSajuStatChannel() };
 
+        [Tooltip("주스킬 판정: 일간 스킬 배율이 최고 배율보다 이만큼 이내로 낮으면 동점으로 보고 일간 스킬을 주스킬로 둔다 (부동소수 오차 흡수).")]
+        [SerializeField, Min(0f)] private float PrimarySkillTieTolerance = 0.0001f;
+
         public FSajuPositionWeights Weights => PositionWeights;
+        public float PrimaryTieTolerance => PrimarySkillTieTolerance;
         public int ChannelCount => Channels != null ? Channels.Length : 0;
         public FSajuStatChannel GetChannelAt(int Index) => Channels[Index];
 
@@ -105,7 +96,6 @@ namespace ProjectEXO.Combat.Data
             return false;
         }
 
-        /// <summary>명식 → 채널의 오행별 값.</summary>
         public FFiveElementValues Compute(ESajuStatKind Kind, in FSajuChart Chart)
         {
             if (!TryGetChannel(Kind, out FSajuStatChannel Channel))
@@ -117,8 +107,31 @@ namespace ProjectEXO.Combat.Data
             return SajuStatCalculator.Compute(Chart, PositionWeights, Channel.Coefficients);
         }
 
-        /// <summary>명식 → 스킬 피해 배율 (기획안 5장). 대응 오행이 없는 스킬은 1.</summary>
+        public bool TryComputeSkillMultipliers(in FSajuChart Chart, in FFiveElementValues QiLetters, out FFiveElementValues Multipliers)
+        {
+            if (!TryGetChannel(ESajuStatKind.SkillDamageMultiplier, out FSajuStatChannel Channel))
+            {
+                Multipliers = default;
+                return false;
+            }
+
+            Multipliers = SajuStatCalculator.Compute(Chart, PositionWeights, Channel.Coefficients, QiLetters);
+            return true;
+        }
+
+        public EPlayerSkill ResolvePrimarySkill(in FSajuChart Chart, in FFiveElementValues QiLetters)
+        {
+            return TryComputeSkillMultipliers(Chart, QiLetters, out FFiveElementValues Multipliers)
+                ? SajuRules.ResolvePrimarySkill(Multipliers, Chart.DayMasterElement, PrimarySkillTieTolerance)
+                : SajuRules.GetPrimarySkill(Chart.DayMasterElement);
+        }
+
         public float GetSkillDamageMultiplier(in FSajuChart Chart, EPlayerSkill Skill)
+        {
+            return GetSkillDamageMultiplier(Chart, Skill, default);
+        }
+
+        public float GetSkillDamageMultiplier(in FSajuChart Chart, EPlayerSkill Skill, in FFiveElementValues QiLetters)
         {
             if (!TryGetChannel(ESajuStatKind.SkillDamageMultiplier, out FSajuStatChannel Channel))
             {
@@ -128,7 +141,7 @@ namespace ProjectEXO.Combat.Data
 
             EFiveElement Element = Channel.ElementToSkill.FindElement(Skill);
             if (Element == EFiveElement.None) return 1f;
-            return SajuStatCalculator.Compute(Chart, PositionWeights, Channel.Coefficients).Get(Element);
+            return SajuStatCalculator.Compute(Chart, PositionWeights, Channel.Coefficients, QiLetters).Get(Element);
         }
     }
 }

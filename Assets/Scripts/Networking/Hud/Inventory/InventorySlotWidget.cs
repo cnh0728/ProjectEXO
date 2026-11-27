@@ -6,16 +6,11 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking
 {
-    /// <summary>
-    /// [2026-11-04 추가] 인벤토리 슬롯 1칸 (PF_InventorySlot에 붙는다). 표시와 클릭만 담당한다 — 인벤토리 데이터·네트워크를 모른다
-    /// (<see cref="FInventorySlotInfo"/> 값만 받는다). 아트팀이 프리팹의 모양을 바꿔도 이 필드 연결만 유지하면 로직은 그대로다.
-    /// 상태: 보유 / 미보유(반투명) / 선택(금빛 테두리) / 마우스 오버(밝은 테두리) / 로컬 장착 중(마커) / 빈 칸.
-    /// [2026-11-04 변경] 슬롯 배경은 스프라이트(T_UI_Slot)가 질감을 가지므로 코드가 배경색을 덮어쓰지 않는다. 오버 효과 추가.
-    /// </summary>
     public sealed class InventorySlotWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private Button ClickButton;
         [SerializeField] private Image Background;
+        public Sprite FrameSprite => Background != null ? Background.sprite : null;
         [Tooltip("선택 강조용 테두리 Image (T_UI_SlotSelected). 선택 시에만 켜진다.")]
         [SerializeField] private Image SelectionFrame;
         [Tooltip("마우스 오버용 테두리 Image (T_UI_SlotHover). 선택되지 않은 아이템 칸에 오버할 때 켜진다.")]
@@ -32,12 +27,10 @@ namespace ProjectEXO.Networking
         private bool bSelected;
         private bool bHovering;
         private Action<int> Clicked;
-        // [2026-11-09 추가] 드래그 중 원래 슬롯을 반투명하게 보이는 상태. 다시 그려도(Bind) 유지된다.
         private float BaseAlpha = 1f;
         private bool bDragDim;
         private const float DragDimFactor = 0.4f;
 
-        /// <summary>[2026-11-09 추가] 드래그 중 원래 슬롯 반투명 on/off.</summary>
         public void SetDragDim(bool bDim)
         {
             bDragDim = bDim;
@@ -52,7 +45,6 @@ namespace ProjectEXO.Networking
             }
         }
 
-        /// <summary>이 칸이 가리키는 아이템 ID (빈 칸이면 0).</summary>
         public int ItemId => BoundItemId;
 
         private void Awake()
@@ -70,7 +62,6 @@ namespace ProjectEXO.Networking
             Clicked = Handler;
         }
 
-        /// <summary>빈 칸으로 만든다 (최소 칸 수를 채우는 용도). 빈 칸은 배경의 전통 문양만 보인다.</summary>
         public void BindEmpty(InventoryUiTheme Theme)
         {
             BoundItemId = 0;
@@ -102,11 +93,9 @@ namespace ProjectEXO.Networking
             SetIcon(Info.Item.Icon, Initial);
             if (PlaceholderText != null) PlaceholderText.color = Theme.Text;
             if (CountText != null) CountText.color = Theme.Text;
-            // 수량: 소모품만 의미가 있다 (무기는 보유 여부뿐이라 숫자를 숨긴다)
             SetText(CountText, Info.bOwned && Info.Item.MaxStack > 1 ? Info.Count.ToString() : string.Empty);
             if (EquippedMarker != null) EquippedMarker.SetActive(Info.bEquippedByLocal);
             if (SelectionFrame != null) SelectionFrame.enabled = bSelected;
-            // 미보유 칸도 선택해서 설명을 볼 수 있게 클릭은 허용한다
             if (ClickButton != null) ClickButton.interactable = true;
             RefreshHover();
         }

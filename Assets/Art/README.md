@@ -28,6 +28,7 @@ Assets/Art/
 │  ├─ UI/           UI 연출
 │  └─ Shared/       공용 노이즈 텍스처, 플립북, 이펙트 셰이더
 ├─ Weapons/         무기
+├─ Items/           줍는 아이템 드랍 모델 (<이름>/ Models · Materials · Textures) — 2026-11-27 장신구 패·주머니
 ├─ UI/              UI 아트
 └─ Shared/          모든 분야 공용 (셰이더, 공용 재질, 노이즈) (*)
 ```

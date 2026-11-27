@@ -1,13 +1,7 @@
 namespace ProjectEXO.Combat.Core
 {
-    /// <summary>
-    /// [2026-10-31 추가] 적 하나의 규칙 상태 (호스트 소유, Combat_Player.md §2·§4·§11-3·§11-4).
-    /// 표식은 적당 슬롯 1개: 소유자와 새긴 시각만 가진다. 쿨타임은 플레이어별이라 <see cref="MarkCooldownTracker"/>가 따로 가진다.
-    /// 전이는 <see cref="CoopMarkRules"/>만 수행한다.
-    /// </summary>
     public sealed class EnemyRuleState
     {
-        /// <summary>미니·최종 보스 true, 일반 잡몹 false (§2: 잡몹은 태세 게이지 없음).</summary>
         public bool bUsesPosture { get; private set; }
         public float MaxPosture { get; private set; }
         public float Posture { get; internal set; }
@@ -18,6 +12,10 @@ namespace ProjectEXO.Combat.Core
         public ulong MarkOwnerId { get; private set; }
         public bool bMarkByPrimarySkill { get; private set; }
         public float MarkPlacedTime { get; private set; }
+        public float MarkDuration { get; private set; }
+        public EPlayerSkill MarkSkill { get; private set; }
+        public bool bHasGroggyCompleter { get; private set; }
+        public ulong GroggyCompleterId { get; private set; }
 
         public EnemyRuleState(float InMaxPosture, bool bInUsesPosture)
         {
@@ -34,8 +32,10 @@ namespace ProjectEXO.Combat.Core
             ClearMark();
         }
 
-        internal void PlaceMark(ulong OwnerId, bool bByPrimarySkill, float Time)
+        internal void PlaceMark(ulong OwnerId, bool bByPrimarySkill, EPlayerSkill Skill, float Duration, float Time)
         {
+            MarkSkill = Skill;
+            MarkDuration = Duration;
             bHasMark = true;
             MarkOwnerId = OwnerId;
             bMarkByPrimarySkill = bByPrimarySkill;
@@ -48,6 +48,14 @@ namespace ProjectEXO.Combat.Core
             MarkOwnerId = 0;
             bMarkByPrimarySkill = false;
             MarkPlacedTime = 0f;
+            MarkDuration = 0f;
+            MarkSkill = EPlayerSkill.None;
+        }
+
+        internal void SetGroggyCompleter(ulong? CompleterId)
+        {
+            bHasGroggyCompleter = CompleterId.HasValue;
+            GroggyCompleterId = CompleterId ?? 0;
         }
     }
 }

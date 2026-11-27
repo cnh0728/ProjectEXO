@@ -812,6 +812,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3524849422349508310, guid: 5b67e10c347320b40b42c2718f97ffac, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7487405341974020745, guid: 5b67e10c347320b40b42c2718f97ffac, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 8665958263385504363, guid: 5b67e10c347320b40b42c2718f97ffac, type: 3}
       propertyPath: m_Name
       value: QuickSlot
@@ -2408,7 +2416,7 @@ MonoBehaviour:
   Catalog: {fileID: 11400000, guid: 442ccd8f0a4f7e048b1ab54e1a88f9f0, type: 2}
   StartingItems:
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
-  StartingItemCount: 2
+  StartingItemCount: 1
   LootSlots: 10
 --- !u!114 &1812629858
 MonoBehaviour:
@@ -2680,15 +2688,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3467192760164691752, guid: 4f9aaf0a33f15994f82b7a3623b6a560, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4
+      value: -120.4
       objectReference: {fileID: 0}
     - target: {fileID: 3467192760164691752, guid: 4f9aaf0a33f15994f82b7a3623b6a560, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.85
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 3467192760164691752, guid: 4f9aaf0a33f15994f82b7a3623b6a560, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 129.61
       objectReference: {fileID: 0}
     - target: {fileID: 3467192760164691752, guid: 4f9aaf0a33f15994f82b7a3623b6a560, type: 3}
       propertyPath: m_LocalRotation.w

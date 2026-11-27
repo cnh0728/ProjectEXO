@@ -3,13 +3,6 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Flow
 {
-    /// <summary>
-    /// [2026-11-11 추가] 축 5개짜리 레이더 차트 (사주 화면의 오행 분포, 개발자 지시). 격자(동심 오각형)·축선·값 다각형(면 + 테두리)·꼭짓점 점을
-    /// 메시 하나로 그린다. 축 0이 위쪽이고 시계 방향으로 돈다.
-    /// 배칭(DEC-058): 색은 전부 정점 색으로 넣고, 텍스처는 <see cref="AtlasSprite"/>가 들어 있는 아틀라스의 한 점만 쓴다 —
-    /// 기본 흰 텍스처를 쓰면 주변 이미지(아틀라스)와 텍스처가 달라 배치가 끊긴다. 그 점의 색은 불투명한 밝은 색이어야 한다.
-    /// 값·색은 <see cref="SetData"/>로, 펼쳐지는 연출은 <see cref="Progress"/>(0 = 중심에 모임, 1 = 다 펼침)로 넣는다. 로직은 없다.
-    /// </summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class RadarChartGraphic : MaskableGraphic
     {
@@ -31,9 +24,18 @@ namespace ProjectEXO.Networking.Flow
         private Color OutlineColor = Color.white;
         private float ProgressValue = 1f;
 
+        public Color Grid
+        {
+            get => GridColor;
+            set
+            {
+                GridColor = value;
+                SetVerticesDirty();
+            }
+        }
+
         public override Texture mainTexture => AtlasSprite != null ? AtlasSprite.texture : s_WhiteTexture;
 
-        /// <summary>0 = 값 다각형이 중심에 모여 있음, 1 = 다 펼쳐짐. 격자는 항상 그린다.</summary>
         public float Progress
         {
             get => ProgressValue;
@@ -48,17 +50,12 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        /// <summary>축 꼭짓점 방향 (단위 벡터). 축 0이 위, 시계 방향. 라벨 배치도 같은 식을 쓴다.</summary>
         public static Vector2 AxisDirection(int Axis)
         {
             float Radians = (90f - Axis * (360f / AxisCount)) * Mathf.Deg2Rad;
             return new Vector2(Mathf.Cos(Radians), Mathf.Sin(Radians));
         }
 
-        /// <summary>
-        /// 값(0~1로 이미 맞춘 것, 길이 5)과 색을 넣는다. <paramref name="InDotColors"/>는 꼭짓점 점의 색, 면·테두리는 한 가지 색.
-        /// 값이 0인 축은 점을 그리지 않는다.
-        /// </summary>
         public void SetData(float[] NormalizedValues, Color[] InDotColors, Color InFillColor, Color InOutlineColor)
         {
             for (int I = 0; I < AxisCount; I++)
@@ -83,7 +80,6 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            // 아틀라스 안의 한 점. 모든 정점이 같은 UV를 쓰므로 그 점의 색이 곧 "흰 텍스처" 구실을 한다.
             Vector2 Uv = new Vector2(0.5f, 0.5f);
             if (AtlasSprite != null)
             {
@@ -91,9 +87,9 @@ namespace ProjectEXO.Networking.Flow
                 Uv = new Vector2((Outer.x + Outer.z) * 0.5f, (Outer.y + Outer.w) * 0.5f);
             }
 
-            Color Tint = color; // Graphic.color (CanvasGroup 페이드와는 별개의 기본 색)
+            Color Tint = color;
 
-            // 격자: 동심 오각형 + 축선
+
             for (int Ring = 1; Ring <= RingCount; Ring++)
             {
                 float RingRadius = Radius * Ring / RingCount;
@@ -113,7 +109,7 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            // 값 다각형: 면(중심에서 부채꼴) → 테두리 → 점
+
             int FanStart = Vh.currentVertCount;
             Vh.AddVert(Center, FillColor * Tint, Uv);
             for (int Axis = 0; Axis < AxisCount; Axis++)
@@ -163,7 +159,6 @@ namespace ProjectEXO.Networking.Flow
             Vh.AddTriangle(Start, Start + 2, Start + 3);
         }
 
-        /// <summary>팔각형 점 (원에 가깝게 보이는 최소한의 정점).</summary>
         private static void AddDot(VertexHelper Vh, Vector2 Position, float Radius, Color32 DotColor, Vector2 Uv)
         {
             const int Segments = 8;

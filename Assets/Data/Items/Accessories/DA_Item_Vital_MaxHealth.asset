@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Vital_MaxHealth
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 201
+    DisplayName: "\uC0DD\uBA85 \uC8FC\uBA38\uB2C8"
+    Description: "\uCD5C\uB300 HP +20."
+    ShortDescription: "\uCD5C\uB300 HP +20"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 94a08957f95b99a46aa98dd9ada754df, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 2036749458482258761, guid: 9fa30c5bcbec9d6489ef4121b146bd65, type: 3}
+    Category: 2
+    Type: 4
+    Element: 0
+    Tier: 0
+    Effects:
+    - Field: 20
+      Op: 0
+      Value: 20
+      Condition: 0
+      ConditionSkill: 0
+    Costs: []
+    DropWeight: 1
+    TintColor: {r: 0.9098039, g: 0.56078434, b: 0.68235296, a: 1}

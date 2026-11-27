@@ -2,7 +2,7 @@
 id: DESIGN-GAMEPLAY-INV-001
 area: gameplay / networking / ui
 type: feature
-status: implemented (2026-11-04) — 컴파일 Error 0, EditMode 150/150 PASS, Play 1인 호스트 PASS. 2인(MPPM)·이어하기 복원·해상도 검수 NOT RUN (§14). **§21 섹션 재구성(2026-11-08, DEC-052)·§21.7 장비 점유(DEC-053): 컴파일 Error 0, EditMode 249/249 PASS, 편집 모드 렌더 PASS, Play 1인 PASS, 2인 PASS(개발자 직접)**
+status: superseded (2026-11-27, DEC-102 개인 소유 → Item_Accessory.md) — 이전: implemented (2026-11-04) — 컴파일 Error 0, EditMode 150/150 PASS, Play 1인 호스트 PASS. 2인(MPPM)·이어하기 복원·해상도 검수 NOT RUN (§14). **§21 섹션 재구성(2026-11-08, DEC-052)·§21.7 장비 점유(DEC-053): 컴파일 Error 0, EditMode 249/249 PASS, 편집 모드 렌더 PASS, Play 1인 PASS, 2인 PASS(개발자 직접)**
 owner: unassigned
 related_code:
   - Assets/Scripts/Networking/NetworkPlayer.cs

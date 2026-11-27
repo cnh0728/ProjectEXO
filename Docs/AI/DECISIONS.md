@@ -79,6 +79,7 @@
 
 - [DEC-050](Decisions/Saju/DEC-050.md) 2026-11-07 사주 스탯 기여 규칙·DA_SajuStat
 - [DEC-059](Decisions/Saju/DEC-059.md) 2026-11-11 명식 출처: 본명 일주 + 무작위 운
+- [DEC-104](Decisions/Saju/DEC-104.md) 2026-11-27 주스킬 전환: 장착 기운 포함 최고 배율 스킬 (일간 동점이면 일간)
 - 관련: [DEC-003](Decisions/CombatRules/DEC-003.md) 방어력 제외·일간 = 생년월일·임시 수치, [DEC-013](Decisions/CombatRules/DEC-013.md) 일간 임시식·패링 실패 규칙
 
 ### 캐릭터·애니메이션·이동 — `Decisions/Animation/`
@@ -143,6 +144,9 @@
 - [DEC-053](Decisions/Inventory/DEC-053.md) 2026-11-08 장비 점유 배타 플래그 (DEC-054로 대체)
 - [DEC-054](Decisions/Inventory/DEC-054.md) 2026-11-08 장비 점유 = 수량 기준
 - [DEC-055](Decisions/Inventory/DEC-055.md) 2026-11-09 아이템 드롭 (드래그 1개)
+- [DEC-102](Decisions/Inventory/DEC-102.md) 2026-11-27 인벤토리 개인 소유 전환 (DEC-023·054 대체)
+- [DEC-103](Decisions/Inventory/DEC-103.md) 2026-11-27 장신구 구조·체감 중첩·착용자 보정·구간 대체 규칙
+- [DEC-105](Decisions/Inventory/DEC-105.md) 2026-11-27 미니보스 보상: 보스 자리 드랍·상급 15종·지급 기록 저장 (Version 4)
 - 관련: [DEC-010](Decisions/WeaponControls/DEC-010.md) 조작 키·장비·락온·작업 절차, [DEC-094](Decisions/UI/DEC-094.md) 퀵슬롯 1칸 (회복약·R)
 
 ### 사망·부활·저장 — `Decisions/Progression/`
@@ -159,6 +163,10 @@
 - [DEC-091](Decisions/UI/DEC-091.md) 2026-11-22 보스 체력바 (미니보스 1 디자인, 보스 공용 구조)
 - [DEC-094](Decisions/UI/DEC-094.md) 2026-11-23 퀵슬롯 1칸: 회복약·R 키 표시·SA_UI_Inventory 재사용
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
+
+### 아트 방향·3D 에셋 제작 — `Decisions/Art/`
+- [DEC-100](Decisions/Art/DEC-100.md) 2026-11-27 실사·톤앤매너·3D 에셋 제작 규칙·프롬프트 템플릿
+- [DEC-101](Decisions/Art/DEC-101.md) 2026-11-27 아트 담당 부재 — 기능 작업 계획·구현에 아트를 함께 넣는다
 
 ## 기록 절차
 1. **기능 폴더 고르기**: 위 목록에서 주 기능 하나를 정한다. 맞는 폴더가 없으면 기능 단위가 분명할 때만 새 폴더와 섹션을 만들고, 애매하면 개발자에게 묻는다.

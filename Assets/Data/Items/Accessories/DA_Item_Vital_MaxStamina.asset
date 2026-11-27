@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Vital_MaxStamina
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 202
+    DisplayName: "\uC228 \uC8FC\uBA38\uB2C8"
+    Description: "\uCD5C\uB300 \uAE30\uB825 +20.\n\uB300\uAC00: \uAE30\uB825 \uD68C\uBCF5
+      \uB300\uAE30 +0.3\uCD08."
+    ShortDescription: "\uCD5C\uB300 \uAE30\uB825 +20"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 5f8ab8636202aa94a946f7d75e98dfdd, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 716149472759904103, guid: e89f185876aaad14caa78ff4599f795f, type: 3}
+    Category: 2
+    Type: 4
+    Element: 0
+    Tier: 0
+    Effects:
+    - Field: 21
+      Op: 0
+      Value: 20
+      Condition: 0
+      ConditionSkill: 0
+    Costs:
+    - Field: 22
+      Op: 0
+      Value: 0.3
+      Condition: 0
+      ConditionSkill: 0
+    DropWeight: 1
+    TintColor: {r: 0.6117647, g: 0.7882353, b: 0.36862746, a: 1}

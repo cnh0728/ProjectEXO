@@ -165,7 +165,7 @@ namespace ProjectEXO.Gameplay
         {
             if (Finished.Skill == EPlayerSkill.LightAttack)
             {
-                ComboGraceUntil = ComboProgress < Config.LightComboCount ? Time + Config.LightComboGrace : float.NegativeInfinity;
+                ComboGraceUntil = ComboProgress < Config.LightComboCount ? Time + Mathf.Max(0f, Config.LightComboGrace + (Host != null ? Host.ItemStats.Get(EItemStatField.LightComboGrace) : 0f)) : float.NegativeInfinity;
             }
         }
 

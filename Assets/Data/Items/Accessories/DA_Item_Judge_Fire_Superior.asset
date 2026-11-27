@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0c84fc68423eb4a85f26bc0d7bcb76, type: 3}
+  m_Name: DA_Item_Judge_Fire_Superior
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ItemData
+  Values:
+    Id: 312
+    DisplayName: "\uC0C1\uAE09 \uC801 \uD310\uC815\uD328"
+    Description: "\uAC15\uACF5\uACA9 \uBC31\uC5B4\uD0DD \uD310\uC815 \uBC94\uC704
+      +30\xB0 (\uC30D\uAC80)."
+    ShortDescription: "\uBC31\uC5B4\uD0DD \uBC94\uC704 +30\xB0"
+    Kind: 3
+    Icon: {fileID: 21300000, guid: 3dd6b6d42c80e2d42a8746362c2f4864, type: 3}
+    MaxStack: 999
+    bUsable: 0
+    HealAmount: 0
+    DropPrefab: {fileID: 3780258695872912410, guid: f146ec861dc4f4e428bff93d8ac43164, type: 3}
+    Category: 1
+    Type: 2
+    Element: 2
+    Tier: 1
+    Effects:
+    - Field: 3
+      Op: 0
+      Value: 30
+      Condition: 1
+      ConditionSkill: 0
+    Costs: []
+    DropWeight: 0
+    TintColor: {r: 0.8156863, g: 0.3764706, b: 0.24705882, a: 1}
