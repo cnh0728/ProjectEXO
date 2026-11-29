@@ -139,7 +139,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
-      bReleasesGuard: 0
+      GuardBreakStun: 0
       HitStunOverride: 0.2
       HitCount: 3
       HitInterval: 0.21
@@ -172,7 +172,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
-      bReleasesGuard: 0
+      GuardBreakStun: 0
       HitStunOverride: 0.2
       HitCount: 3
       HitInterval: 0.19
@@ -205,7 +205,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
-      bReleasesGuard: 0
+      GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
@@ -235,7 +235,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
-      bReleasesGuard: 0
+      GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
@@ -265,7 +265,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
-      bReleasesGuard: 1
+      GuardBreakStun: 0.8
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
@@ -295,7 +295,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
-      bReleasesGuard: 1
+      GuardBreakStun: 0.8
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
@@ -325,7 +325,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
-      bReleasesGuard: 0
+      GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
@@ -355,7 +355,7 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
-      bReleasesGuard: 1
+      GuardBreakStun: 0.8
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4

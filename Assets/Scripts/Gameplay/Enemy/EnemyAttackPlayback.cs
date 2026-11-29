@@ -94,7 +94,7 @@ namespace ProjectEXO.Gameplay
                     }
                     else
                     {
-                        Weapon?.BeginWindow(HitInstanceId, Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.TraceLength, Current.bReleasesGuard, Current.HitStunOverride);
+                        Weapon?.BeginWindow(HitInstanceId, Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.TraceLength, Current.GuardBreakStun, Current.HitStunOverride);
                     }
 
                     SetPhase(EEnemyAttackPhase.Active);

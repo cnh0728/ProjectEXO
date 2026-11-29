@@ -70,18 +70,18 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01_CloseRangeAttacks_ReleaseGuardWithoutDamage()
+        public void MiniBoss01_CloseRangeAttacks_BreakGuardWithFixedStunNoDamage()
         {
             FEnemyCombatConfig Boss = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config;
             FPlayerCombatConfig Player = AssetDatabase.LoadAssetAtPath<PlayerCombatData>("Assets/Data/Combat/DA_PlayerCombat.asset").Config;
             foreach (FEnemyAttackDefinition Attack in Boss.Attacks)
             {
                 bool bClose = Attack.Name == "MB1_P05" || Attack.Name == "MB1_P06" || Attack.Name == "MB1_P08";
-                Assert.AreEqual(bClose, Attack.bReleasesGuard, $"{Attack.Name}: 근거리 공격만 가드를 푼다");
+                Assert.AreEqual(bClose ? 0.8f : 0f, Attack.GuardBreakStun, 0.0001f, $"{Attack.Name}: 근거리 공격만 가드를 뚫고 경직 0.8초");
                 if (!bClose) continue;
                 Assert.That(Attack.bParryable && Attack.bGuardable, Is.True, $"{Attack.Name}: 패링·가드 가능해야 한다");
                 Assert.AreEqual(0f, Attack.StaminaDamage, $"{Attack.Name}: 기력 피해 없음");
-                float Hp = ProjectEXO.Combat.Core.GuardReleaseRules.ResolveGuardedDamage(Attack.bReleasesGuard, Attack.Damage, Attack.StaminaDamage, Player.MaxStamina, Player.GuardStaminaPerDamage, out float Cost);
+                float Hp = ProjectEXO.Combat.Core.GuardReleaseRules.ResolveGuardedDamage(Attack.GuardBreakStun, Attack.Damage, Attack.StaminaDamage, Player.MaxStamina, Player.GuardStaminaPerDamage, out float Cost);
                 Assert.AreEqual(0f, Hp, $"{Attack.Name}: 가드로 받으면 피해 0");
                 Assert.AreEqual(0f, Cost, $"{Attack.Name}: 가드로 받으면 기력 소모 0");
             }

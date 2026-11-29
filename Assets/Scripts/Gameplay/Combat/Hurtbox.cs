@@ -16,12 +16,12 @@ namespace ProjectEXO.Gameplay
         public readonly float Damage;
         public readonly bool bGuardable;
         public readonly float StaminaDamage;
-        public readonly bool bReleasesGuard;
+        public readonly float GuardBreakStun;
         public readonly float HitStunOverride;
 
-        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback, float InDamage, bool bInGuardable, float InStaminaDamage, bool bInReleasesGuard = false, float InHitStunOverride = 0f)
+        public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback, float InDamage, bool bInGuardable, float InStaminaDamage, float InGuardBreakStun = 0f, float InHitStunOverride = 0f)
         {
-            bReleasesGuard = bInReleasesGuard;
+            GuardBreakStun = InGuardBreakStun;
             HitStunOverride = InHitStunOverride;
             AttackInstanceId = InAttackInstanceId;
             AttackerTeam = InAttackerTeam;

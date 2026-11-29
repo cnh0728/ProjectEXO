@@ -48,8 +48,8 @@ namespace ProjectEXO.Combat.Data
         public bool bGuardable = true;
         [Tooltip("가드로 막았을 때 깎이는 기력. 0이면 기존 식(막은 피해 × 플레이어 GuardStaminaPerDamage).")]
         public float StaminaDamage = 0f;
-        [Tooltip("켜면 가드로 받았을 때 피해·기력 소모 없이 가드만 풀린다. 우클릭을 뗄 때까지 누르고 있어도 다시 가드되지 않는다. 패링은 그대로 (미니보스 1 근거리 공격).")]
-        public bool bReleasesGuard = false;
+        [Tooltip("0보다 크면 가드로 받았을 때 HP 피해·기력 소모 없이 가드가 뚫리고 이 시간(초)만큼 고정 경직. 0 = 기존 가드 규칙. 패링은 그대로 (미니보스 1 근거리 공격 0.8).")]
+        public float GuardBreakStun = 0f;
         [Tooltip("이 공격에 맞은 플레이어의 피격 경직(초). 0 = 플레이어 기본값(DA_PlayerCombat.HitStunDuration). 연타 공격이 첫 타 뒤 나머지를 확정으로 맞히지 않게 짧게 둔다 (미니보스 1 연격).")]
         public float HitStunOverride = 0f;
         [Tooltip("타수. 타마다 판정 창(Active)을 따로 열고 따로 패링·가드한다. 피해·기력 피해는 타당 값, 넉백은 마지막 타만.")]

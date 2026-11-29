@@ -35,7 +35,6 @@ namespace ProjectEXO.Gameplay
         private float EmpowerUntil = float.NegativeInfinity;
         private uint EmpoweredInstanceId;
         private bool bGuardCanParry;
-        private bool bGuardLockedUntilRelease;
         private Vector3 KnockbackDirection;
         private float KnockbackDistance;
         private float KnockbackStartTime = float.NegativeInfinity;
@@ -246,7 +245,6 @@ namespace ProjectEXO.Gameplay
 
         private void TickIdle(float Time, in FCombatInput Input)
         {
-            bGuardLockedUntilRelease = GuardReleaseRules.NextReleaseLock(Input.bGuardHeld, bGuardLockedUntilRelease);
             if (!Motor.bIsGrounded)
             {
                 Strategy?.CancelPending();
@@ -267,7 +265,7 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            if (GuardReleaseRules.CanEnterHeldGuard(Input.bGuardHeld, bGuardLockedUntilRelease) && !Input.bAttack && !Input.bAttackHeld && (Strategy == null || !Strategy.bHasPendingInput))
+            if (Input.bGuardHeld && !Input.bAttack && !Input.bAttackHeld && (Strategy == null || !Strategy.bHasPendingInput))
             {
                 EnterGuard(Time, false);
                 return;
@@ -438,7 +436,6 @@ namespace ProjectEXO.Gameplay
 
         private void EnterGuard(float Time, bool bCanParry = true)
         {
-            bGuardLockedUntilRelease = false;
             bGuardCanParry = bCanParry;
             ChangeState(EPlayerActionState.Guard, Time);
             PlayAnim(EPlayerAnimAction.Guard, 0f);

@@ -348,7 +348,7 @@ namespace ProjectEXO.Networking
                     FPlayerCombatConfig VictimConfig = Victim.CombatController != null ? Victim.CombatController.CombatConfig : null;
                     if (VictimConfig != null)
                     {
-                        Victim.ServerApplyDamage(GuardReleaseRules.ResolveGuardedDamage(Attack.bReleasesGuard, AttackDamage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
+                        Victim.ServerApplyDamage(GuardReleaseRules.ResolveGuardedDamage(Attack.GuardBreakStun, AttackDamage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
                     }
                     break;
                 case EIncomingAttackResult.Parried:

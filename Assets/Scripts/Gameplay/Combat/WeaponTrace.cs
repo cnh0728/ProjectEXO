@@ -31,7 +31,7 @@ namespace ProjectEXO.Gameplay
         private float CurrentStaminaDamage;
         private float CurrentDamage;
         private float CurrentLengthOverride;
-        private bool bCurrentReleasesGuard;
+        private float CurrentGuardBreakStun;
         private float CurrentHitStunOverride;
 
         public bool bIsWindowOpen { get; private set; }
@@ -62,9 +62,9 @@ namespace ProjectEXO.Gameplay
             OffHandBladeTip = InTip;
         }
 
-        public void BeginWindow(uint InInstanceId, bool bInParryable, float InKnockback = 0f, float InDamage = 0f, bool bInGuardable = false, float InStaminaDamage = 0f, float InLengthOverride = 0f, bool bInReleasesGuard = false, float InHitStunOverride = 0f)
+        public void BeginWindow(uint InInstanceId, bool bInParryable, float InKnockback = 0f, float InDamage = 0f, bool bInGuardable = false, float InStaminaDamage = 0f, float InLengthOverride = 0f, float InGuardBreakStun = 0f, float InHitStunOverride = 0f)
         {
-            bCurrentReleasesGuard = bInReleasesGuard;
+            CurrentGuardBreakStun = InGuardBreakStun;
             CurrentHitStunOverride = InHitStunOverride;
             CurrentLengthOverride = InLengthOverride;
             bCurrentGuardable = bInGuardable;
@@ -125,7 +125,7 @@ namespace ProjectEXO.Gameplay
 
                 HitThisWindow.Add(Target);
                 Vector3 Point = Candidate.ClosestPoint(End);
-                FTraceHit Result = new FTraceHit(CurrentInstanceId, OwnerTeam, Owner, Target, Point, bCurrentParryable, CurrentKnockback, CurrentDamage, bCurrentGuardable, CurrentStaminaDamage, bCurrentReleasesGuard, CurrentHitStunOverride);
+                FTraceHit Result = new FTraceHit(CurrentInstanceId, OwnerTeam, Owner, Target, Point, bCurrentParryable, CurrentKnockback, CurrentDamage, bCurrentGuardable, CurrentStaminaDamage, CurrentGuardBreakStun, CurrentHitStunOverride);
                 Hit?.Invoke(Result);
                 Target.NotifyStruck(Result);
             }

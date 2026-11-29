@@ -68,7 +68,7 @@
 | 5.26 | [26_ModelRevert_BaseBody.md](MiniBoss01/26_ModelRevert_BaseBody.md) | 모델 되돌림 — KillerDollUnity_BaseBody, 키 3.6m 유지 |
 | 5.27 | [27_SpecSync1127_Data_Clips.md](MiniBoss01/27_SpecSync1127_Data_Clips.md) | 기획 11/27판 반영 — 수치·클립 (1·2단계) |
 | 5.28 | [28_BossDetour_BlockedByPlayer.md](MiniBoss01/28_BossDetour_BlockedByPlayer.md) | 다른 플레이어 몸에 막히면 옆으로 돌아가기 |
-| 5.29 | [29_CloseRangeGuardRelease.md](MiniBoss01/29_CloseRangeGuardRelease.md) | 3단계 — 근거리 공격 가드: 피해 0 + 가드만 풀림 |
+| 5.29 | [29_CloseRangeGuardRelease.md](MiniBoss01/29_CloseRangeGuardRelease.md) | 3단계 — 근거리 공격 가드: 가드 뚫림 + 경직 0.8초, 피해 0 (DEC-110, 임시) |
 | 5.30 | [30_ComboHitStun.md](MiniBoss01/30_ComboHitStun.md) | 연타 공격만 플레이어 피격 경직 0.2초 |
 | 6 | [90_Verification.md](MiniBoss01/90_Verification.md) | 검증 |
 | 6.9 (전투·배치·모델 (1~21번)) | [91_TempValues_Combat.md](MiniBoss01/91_TempValues_Combat.md) | 임시값 — 전투·배치·모델 (1~21번) |
