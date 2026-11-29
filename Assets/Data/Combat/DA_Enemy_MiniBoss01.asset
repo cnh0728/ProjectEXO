@@ -70,15 +70,19 @@ MonoBehaviour:
     PathRefreshSeconds: 0.3
     bUsesBossRules: 1
     Boss:
-      AttackIntervalMin: 0.7
-      AttackIntervalMax: 1.2
+      AttackIntervalMin: 0.4
+      AttackIntervalMax: 1
       RepeatWeightScale: 0.5
       TargetSwitchActionCount: 2
       BackHitArcDegrees: 120
-      WalkWithinRange: 5
+      WalkWithinRange: 4
       WalkSpeed: 2
-      EntryLungeRange: 5
+      EntryLungeRange: 4
       EntryLungeChance: 0.7
+      DetourBlockedSpeedRatio: 0.3
+      DetourBlockedSeconds: 0.3
+      DetourDuration: 0.6
+      DetourForwardWeight: 0.35
       bWaitsForEngage: 1
       EngageRadius: 7
       bLocksPlayersInArena: 1
@@ -89,22 +93,22 @@ MonoBehaviour:
         AttackPowerMultiplier: 1.3
         FirstAttackIndex: 6
         FirstAttackMaxWait: 3
-    MoveSpeed: 4.5
+    MoveSpeed: 6
     RotationSpeedDegrees: 360
     AggroRange: 15
-    StopDistance: 1.8
+    StopDistance: 1.2
     BodyHeight: 3.6
     KnockbackDuration: 0.2
     bKnockbackImmune: 1
     AttackCooldown: 2
     ParriedStaggerDuration: 0
-    UnparryableWarningSprite: {fileID: 21300000, guid: 6301b2524f8adad42b6a96c93848e015, type: 3}
+    UnparryableWarningSprite: {fileID: 0}
     UnparryableWarningHeight: 3.8999996
     UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
     WeakPoint:
-      Bones: 000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f000000100000001100000012000000130000001400000036000000
+      Bones: 0500000006000000
       HitRadius: 0.3
       HostTolerance: 0.25
       GlowRadius: 0.3
@@ -118,14 +122,14 @@ MonoBehaviour:
       Weight: 1
       Name: MB1_P01
       AnimatorTrigger: Attack5
-      Clip: {fileID: -623603649343465320, guid: 73505f66500511241b9b4952223e2298, type: 3}
+      Clip: {fileID: 8993902097722301239, guid: e6a86311aefe939468da3ed0e4c32b1c, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.456
-      Active: 0.2
-      Recovery: 1.526
+      Windup: 0.105
+      Active: 0.15
+      Recovery: 0.692
       Damage: 24
-      Range: 2.5
+      Range: 1.5
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -136,7 +140,8 @@ MonoBehaviour:
       bGuardable: 1
       StaminaDamage: 0
       HitCount: 3
-      HitInterval: 0.2
+      HitInterval: 0.21
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
     - bExcludedFromFirstAttack: 0
@@ -145,14 +150,14 @@ MonoBehaviour:
       Weight: 1
       Name: MB1_P02
       AnimatorTrigger: Attack6
-      Clip: {fileID: 8993902097722301239, guid: 98e37a92ed4c0e748a68a62c654a1172, type: 3}
+      Clip: {fileID: 7400000, guid: e5b7ba40884be3e48a76957702749b35, type: 2}
       ClipName: 
       bParryable: 1
-      Windup: 0.5
-      Active: 0.2
-      Recovery: 0.95
+      Windup: 0.855
+      Active: 0.15
+      Recovery: 0.005
       Damage: 25.5
-      Range: 2.5
+      Range: 1.5
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -163,23 +168,55 @@ MonoBehaviour:
       bGuardable: 1
       StaminaDamage: 0
       HitCount: 3
-      HitInterval: 0.1
+      HitInterval: 0.19
+      HitStartTimes:
+      - 0.855
+      - 1.195
+      - 3.345
       LungeDistance: 0
       TraceLength: 0
     - bExcludedFromFirstAttack: 1
       MinPhase: 0
-      MinRange: 2.5
+      MinRange: 1.5
       Weight: 1
       Name: MB1_P03
+      AnimatorTrigger: Attack4
+      Clip: {fileID: 8993902097722301239, guid: 5f97f17ac2f7a0f40b86c4185918f537, type: 3}
+      ClipName: 
+      bParryable: 0
+      Windup: 0.33
+      Active: 2.27
+      Recovery: 0.733
+      Damage: 51
+      Range: 4
+      Knockback: 2
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+      bGuardable: 0
+      StaminaDamage: 0
+      HitCount: 1
+      HitInterval: 0.4
+      HitStartTimes: []
+      LungeDistance: 5
+      TraceLength: 1.3
+    - bExcludedFromFirstAttack: 1
+      MinPhase: 0
+      MinRange: 1.5
+      Weight: 1
+      Name: MB1_P04
       AnimatorTrigger: Attack2
       Clip: {fileID: 8993902097722301239, guid: f06e7c0e926538d4a8a8438dbb5bd79b, type: 3}
       ClipName: 
       bParryable: 0
       Windup: 0.25
       Active: 0.9
-      Recovery: 0.18
+      Recovery: 0.183
       Damage: 51
-      Range: 5
+      Range: 4
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -191,49 +228,23 @@ MonoBehaviour:
       StaminaDamage: 0
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 5
       TraceLength: 1.3
-    - bExcludedFromFirstAttack: 1
-      MinPhase: 0
-      MinRange: 2.5
-      Weight: 1
-      Name: MB1_P04
-      AnimatorTrigger: Attack3
-      Clip: {fileID: 8993902097722301239, guid: a0a85de99d8b73d4f93fbd50656f335d, type: 3}
-      ClipName: 
-      bParryable: 0
-      Windup: 0.75
-      Active: 1.1
-      Recovery: 0.32
-      Damage: 51
-      Range: 5
-      Knockback: 2
-      ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
-      ProjectileSpeed: 20
-      ProjectileGravity: 0
-      ProjectileRadius: 0.1
-      ProjectileLifetime: 3
-      bGuardable: 0
-      StaminaDamage: 0
-      HitCount: 1
-      HitInterval: 0.4
-      LungeDistance: 5
-      TraceLength: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 1
       Name: MB1_P05
       AnimatorTrigger: Attack0
-      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      Clip: {fileID: 8993902097722301239, guid: ff194e4a29a3fbd4aaa56434de8d3a2c, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.6
-      Active: 0.25
-      Recovery: 0.9
+      Windup: 0.7
+      Active: 0.2
+      Recovery: 1.1
       Damage: 28.5
-      Range: 2.5
+      Range: 1.5
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -245,6 +256,7 @@ MonoBehaviour:
       StaminaDamage: 101
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
     - bExcludedFromFirstAttack: 0
@@ -252,15 +264,15 @@ MonoBehaviour:
       MinRange: 0
       Weight: 1
       Name: MB1_P06
-      AnimatorTrigger: Attack0
-      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      AnimatorTrigger: Attack1
+      Clip: {fileID: 8993902097722301239, guid: 3c6bdef950114184e9b5d485022e029a, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.6
-      Active: 0.25
-      Recovery: 0.9
+      Windup: 1
+      Active: 0.2
+      Recovery: 0.467
       Damage: 28.5
-      Range: 2.5
+      Range: 1.5
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -272,22 +284,23 @@ MonoBehaviour:
       StaminaDamage: 101
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
     - bExcludedFromFirstAttack: 1
       MinPhase: 1
-      MinRange: 2.5
+      MinRange: 1.5
       Weight: 1
       Name: MB1_P07
-      AnimatorTrigger: Attack4
-      Clip: {fileID: 8993902097722301239, guid: 5f97f17ac2f7a0f40b86c4185918f537, type: 3}
+      AnimatorTrigger: Attack3
+      Clip: {fileID: 8993902097722301239, guid: 818fe7458f97787499537e7390bd0107, type: 3}
       ClipName: 
       bParryable: 0
-      Windup: 0.8
-      Active: 1.2
-      Recovery: 1.33
+      Windup: 0.4
+      Active: 0.7
+      Recovery: 0.733
       Damage: 51
-      Range: 5
+      Range: 4
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -299,6 +312,7 @@ MonoBehaviour:
       StaminaDamage: 0
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 5
       TraceLength: 0
     - bExcludedFromFirstAttack: 0
@@ -306,15 +320,15 @@ MonoBehaviour:
       MinRange: 0
       Weight: 1
       Name: MB1_P08
-      AnimatorTrigger: Attack0
-      Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
+      AnimatorTrigger: Attack7
+      Clip: {fileID: 8993902097722301239, guid: 714da30514f853d44b31f7ec3843acea, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.6
-      Active: 0.25
-      Recovery: 0.9
+      Windup: 0.5
+      Active: 0.15
+      Recovery: 0.683
       Damage: 30.9
-      Range: 2.5
+      Range: 1.5
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
@@ -326,5 +340,6 @@ MonoBehaviour:
       StaminaDamage: 101
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0

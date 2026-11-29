@@ -19,7 +19,7 @@ MonoBehaviour:
   LockCoastSeconds: 0.15
   MeleeStandDistance: 1.8
   FallbackImpactSeconds: 0.4
-  PostImpactSeconds: 2
+  PostImpactSeconds: 1.867
   SlowMotionScale: 0.4
   SlowMotionSeconds: 0.8
   Shots:

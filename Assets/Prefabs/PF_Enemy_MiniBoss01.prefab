@@ -289,7 +289,7 @@ PrefabInstance:
       objectReference: {fileID: 5953740147515076391}
     - target: {fileID: 8320706081702686475, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: BladeLength
-      value: 2.2
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 8320706081702686475, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: BladeDirectionReference
@@ -304,11 +304,11 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9206581155304036377, guid: d45b5082854612d429b7865d93f933a6, type: 3}
-      propertyPath: GlowTargets.Array.data[0]
+      propertyPath: 'GlowTargets.Array.data[0]'
       value: 
       objectReference: {fileID: 4810527973837306029}
     - target: {fileID: 9206581155304036377, guid: d45b5082854612d429b7865d93f933a6, type: 3}
-      propertyPath: GlowTargets.Array.data[1]
+      propertyPath: 'GlowTargets.Array.data[1]'
       value: 
       objectReference: {fileID: 999882987162442606}
     m_RemovedComponents: []

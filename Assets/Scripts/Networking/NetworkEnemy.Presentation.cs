@@ -22,7 +22,11 @@ namespace ProjectEXO.Networking
 
         private void ApplyStatePresentation(EEnemyState NewState)
         {
-            if (AnimatorDriver != null) AnimatorDriver.SetPreFight(NewState == EEnemyState.PreFight);
+            if (AnimatorDriver != null)
+            {
+                AnimatorDriver.SetPreFight(NewState == EEnemyState.PreFight);
+                AnimatorDriver.SetPhaseChange(NewState == EEnemyState.PhaseChange);
+            }
             if (Intro != null) Intro.SetRunning(NewState == EEnemyState.Intro);
         }
 

@@ -14,7 +14,7 @@ namespace ProjectEXO.Tests.EditMode
         private const string FinisherPath = "Assets/Data/Combat/DA_BossFinisher_MiniBoss01.asset";
         private const string BossPrefabPath = "Assets/Prefabs/PF_Enemy_MiniBoss01.prefab";
         private const string BossControllerPath = "Assets/Animation/Enemy/AC_Enemy_MiniBoss01.controller";
-        private const string DeathClipPath = "Assets/Art/Animation/MiniBoss_01/A_MiniBoss01_Death.anim";
+        private const string DeathClipPath = "Assets/Art/Animation/MiniBoss_01/A_MiniBoss01_Death01.anim";
         private const string FeedbackPath = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss01.asset";
 
         private static BossFinisherData Finisher => AssetDatabase.LoadAssetAtPath<BossFinisherData>(FinisherPath);
@@ -96,7 +96,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01_DeathState_UsesDeath02Copy_NotLooping()
+        public void MiniBoss01_DeathState_UsesDeath01Copy_NotLooping()
         {
             AnimationClip Clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(DeathClipPath);
             Assert.IsNotNull(Clip, DeathClipPath);

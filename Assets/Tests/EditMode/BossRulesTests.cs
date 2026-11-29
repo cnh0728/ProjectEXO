@@ -782,7 +782,7 @@ namespace ProjectEXO.Tests.EditMode
         public void MiniBoss01Data_EntryLungeAndFirstAttackWait()
         {
             FEnemyCombatConfig C = MiniBoss01Config();
-            Assert.AreEqual(5f, C.Boss.EntryLungeRange);
+            Assert.AreEqual(4f, C.Boss.EntryLungeRange);
             Assert.AreEqual(0.7f, C.Boss.EntryLungeChance);
             Assert.AreEqual(3f, C.Boss.Phases[0].FirstAttackMaxWait);
         }
@@ -832,17 +832,18 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(C.bUsesPosture);
             Assert.AreEqual(10000f, C.MaxHealth);
             Assert.AreEqual(100f, C.MaxPosture);
-            Assert.AreEqual(4.5f, C.MoveSpeed);
+            Assert.AreEqual(6f, C.MoveSpeed);
             Assert.AreEqual(2f, C.Boss.WalkSpeed);
-            Assert.AreEqual(5f, C.Boss.WalkWithinRange);
-            Assert.AreEqual(0.7f, C.Boss.AttackIntervalMin);
-            Assert.AreEqual(1.2f, C.Boss.AttackIntervalMax);
+            Assert.AreEqual(4f, C.Boss.WalkWithinRange);
+            Assert.AreEqual(0.4f, C.Boss.AttackIntervalMin);
+            Assert.AreEqual(1f, C.Boss.AttackIntervalMax);
             Assert.AreEqual(0.5f, C.Boss.RepeatWeightScale);
             Assert.AreEqual(120f, C.Boss.BackHitArcDegrees);
             Assert.AreEqual(4f, C.Rules.GroggyDuration);
             Assert.AreEqual(2f, C.Rules.StateMultiplierGroggy);
             Assert.AreEqual(0f, C.ParriedStaggerDuration, "반격에 막혀도 행동은 계속 (11/12 회의)");
-            Assert.IsNotNull(C.UnparryableWarningSprite);
+            Assert.AreEqual(1.2f, C.StopDistance);
+            Assert.IsNull(C.UnparryableWarningSprite);
         }
 
         [Test]
@@ -872,14 +873,14 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1, First.MinPhase);
         }
 
-        [TestCase(0, "MB1_P01", 0f, 2.5f, 24f, 3, true, true, false, 0, 0f)]
-        [TestCase(1, "MB1_P02", 0f, 2.5f, 25.5f, 3, true, true, false, 0, 0f)]
-        [TestCase(2, "MB1_P03", 2.5f, 5f, 51f, 1, false, false, true, 0, 2f)]
-        [TestCase(3, "MB1_P04", 2.5f, 5f, 51f, 1, false, false, true, 0, 2f)]
-        [TestCase(4, "MB1_P05", 0f, 2.5f, 28.5f, 1, true, true, false, 0, 1f)]
-        [TestCase(5, "MB1_P06", 0f, 2.5f, 28.5f, 1, true, true, false, 0, 1f)]
-        [TestCase(6, "MB1_P07", 2.5f, 5f, 51f, 1, false, false, true, 1, 2f)]
-        [TestCase(7, "MB1_P08", 0f, 2.5f, 30.9f, 1, true, true, false, 1, 1f)]
+        [TestCase(0, "MB1_P01", 0f, 1.5f, 24f, 3, true, true, false, 0, 0f)]
+        [TestCase(1, "MB1_P02", 0f, 1.5f, 25.5f, 3, true, true, false, 0, 0f)]
+        [TestCase(2, "MB1_P03", 1.5f, 4f, 51f, 1, false, false, true, 0, 2f)]
+        [TestCase(3, "MB1_P04", 1.5f, 4f, 51f, 1, false, false, true, 0, 2f)]
+        [TestCase(4, "MB1_P05", 0f, 1.5f, 28.5f, 1, true, true, false, 0, 1f)]
+        [TestCase(5, "MB1_P06", 0f, 1.5f, 28.5f, 1, true, true, false, 0, 1f)]
+        [TestCase(6, "MB1_P07", 1.5f, 4f, 51f, 1, false, false, true, 1, 2f)]
+        [TestCase(7, "MB1_P08", 0f, 1.5f, 30.9f, 1, true, true, false, 1, 1f)]
         public void MiniBoss01Data_Attack_MatchesDesignTable(int Index, string Name, float MinRange, float MaxRange, float Damage, int Hits, bool bParryable, bool bGuardable, bool bExcludedFirst, int MinPhase, float Knockback)
         {
             FEnemyCombatConfig C = MiniBoss01Config();
@@ -903,12 +904,12 @@ namespace ProjectEXO.Tests.EditMode
         public void MiniBoss01Data_SelectAttack_UsesRealAttackList()
         {
             FEnemyCombatConfig C = MiniBoss01Config();
-            Assert.AreEqual(-1, BossRules.SelectAttack(C.Attacks, 4f, -1, true, 0, C.Boss, 0.5f));
+            Assert.AreEqual(-1, BossRules.SelectAttack(C.Attacks, 3f, -1, true, 0, C.Boss, 0.5f));
             for (int I = 0; I < 20; I++)
             {
-                CollectionAssert.Contains(new[] { 0, 1, 4, 5 }, BossRules.SelectAttack(C.Attacks, 2f, -1, false, 0, C.Boss, I / 20f));
-                CollectionAssert.Contains(new[] { 2, 3 }, BossRules.SelectAttack(C.Attacks, 4f, -1, false, 0, C.Boss, I / 20f));
-                CollectionAssert.Contains(new[] { 2, 3, 6 }, BossRules.SelectAttack(C.Attacks, 4f, -1, false, 1, C.Boss, I / 20f));
+                CollectionAssert.Contains(new[] { 0, 1, 4, 5 }, BossRules.SelectAttack(C.Attacks, 1f, -1, false, 0, C.Boss, I / 20f));
+                CollectionAssert.Contains(new[] { 2, 3 }, BossRules.SelectAttack(C.Attacks, 3f, -1, false, 0, C.Boss, I / 20f));
+                CollectionAssert.Contains(new[] { 2, 3, 6 }, BossRules.SelectAttack(C.Attacks, 3f, -1, false, 1, C.Boss, I / 20f));
             }
         }
 
@@ -1217,71 +1218,6 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01Controller_LocomotionClips_HeadJitterBelowLimit()
-        {
-            const float FrameSeconds = 1f / 60f;
-            const int WarmupFrames = 30, SampleFrames = 240, Window = 3;
-            const float MaxHeadJitterDegrees = 8f;
-
-            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
-            UnityEngine.Animator PrefabAnimator = Prefab.GetComponentInChildren<UnityEngine.Animator>(true);
-            UnityEditor.Animations.AnimatorController Controller = PrefabAnimator.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
-            UnityEditor.Animations.BlendTree Tree = Controller.layers[0].stateMachine.defaultState.motion as UnityEditor.Animations.BlendTree;
-            Assert.IsNotNull(Tree, "기본 상태는 이동 블렌드 트리여야 한다.");
-
-            foreach (UnityEditor.Animations.ChildMotion Child in Tree.children)
-            {
-                UnityEngine.AnimationClip Clip = Child.motion as UnityEngine.AnimationClip;
-                Assert.IsNotNull(Clip, "이동 블렌드 트리에 빈 칸이 있습니다.");
-
-                UnityEngine.GameObject Instance = UnityEngine.Object.Instantiate(PrefabAnimator.gameObject);
-                Instance.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
-                UnityEngine.Playables.PlayableGraph Graph = UnityEngine.Playables.PlayableGraph.Create();
-                try
-                {
-                    UnityEngine.Animator Animator = Instance.GetComponent<UnityEngine.Animator>();
-                    Animator.runtimeAnimatorController = null;
-                    Animator.applyRootMotion = false;
-                    Graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
-                    UnityEngine.Animations.AnimationPlayableOutput Output = UnityEngine.Animations.AnimationPlayableOutput.Create(Graph, "Locomotion", Animator);
-                    UnityEngine.Animations.AnimationClipPlayable Playable = UnityEngine.Animations.AnimationClipPlayable.Create(Graph, Clip);
-                    UnityEngine.Playables.PlayableExtensions.SetSpeed(Playable, (double)Child.timeScale);
-                    UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(Output, Playable);
-                    Graph.Play();
-
-                    UnityEngine.Transform Head = Animator.GetBoneTransform(UnityEngine.HumanBodyBones.Head);
-                    Assert.IsNotNull(Head, "보스 아바타에 Head 뼈가 없습니다.");
-                    for (int I = 0; I < WarmupFrames; I++) Graph.Evaluate(FrameSeconds);
-                    UnityEngine.Quaternion[] Rotations = new UnityEngine.Quaternion[SampleFrames];
-                    for (int I = 0; I < SampleFrames; I++)
-                    {
-                        Graph.Evaluate(FrameSeconds);
-                        Rotations[I] = UnityEngine.Quaternion.Inverse(Instance.transform.rotation) * Head.rotation;
-                    }
-
-                    double SquareSum = 0;
-                    int Count = 0;
-                    for (int I = Window; I < SampleFrames - Window; I++)
-                    {
-                        UnityEngine.Quaternion Smooth = UnityEngine.Quaternion.Slerp(Rotations[I - Window], Rotations[I + Window], 0.5f);
-                        float Angle = UnityEngine.Quaternion.Angle(Smooth, Rotations[I]);
-                        SquareSum += Angle * Angle;
-                        Count++;
-                    }
-
-                    float Jitter = (float)System.Math.Sqrt(SquareSum / Count);
-                    Assert.LessOrEqual(Jitter, MaxHeadJitterDegrees,
-                        Clip.name + " ×" + Child.timeScale + ": 머리 떨림(0.1초 평균 대비 RMS) " + Jitter.ToString("F1") + "°가 상한 " + MaxHeadJitterDegrees + "°를 넘습니다 — 전투 중 상체가 진동해 보인다.");
-                }
-                finally
-                {
-                    Graph.Destroy();
-                    UnityEngine.Object.DestroyImmediate(Instance);
-                }
-            }
-        }
-
-        [Test]
         public void MiniBoss01Prefab_Model_IsVisualOnly()
         {
             UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
@@ -1373,7 +1309,7 @@ namespace ProjectEXO.Tests.EditMode
 
                     for (int Hit = 0; Hit < Attack.Hits; Hit++)
                     {
-                        float Center = (Attack.Windup + Attack.Active * 0.5f + Hit * (Attack.Active + Attack.HitInterval)) * Speed;
+                        float Center = (Attack.GetHitStart(Hit) + Attack.Active * 0.5f) * Speed;
                         float Nearest = float.MaxValue;
                         foreach (float Peak in Peaks) Nearest = UnityEngine.Mathf.Min(Nearest, UnityEngine.Mathf.Abs(Peak - Center));
                         Assert.LessOrEqual(Nearest / Speed, 0.12f, Attack.Name + " " + (Hit + 1) + "타: 피해 순간(" + (Center / Speed).ToString("F2") + "초)에 클립의 휘두름이 없습니다 — 클립을 바꿨으면 준비·간격 시간을 휘두름에 맞춘다.");

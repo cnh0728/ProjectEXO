@@ -52,6 +52,8 @@ namespace ProjectEXO.Combat.Data
         public int HitCount = 1;
         [Tooltip("다단 공격에서 한 타의 판정이 끝나고 다음 타 판정이 시작될 때까지(초).")]
         public float HitInterval = 0.4f;
+        [Tooltip("타마다 판정이 시작되는 시각(초, 공격 시작 기준). 비우면 Windup + 같은 간격(Active + HitInterval)으로 계산한다. 채우면 길이 = 타수, 오름차순, 판정 창이 겹치지 않아야 하고 첫 값이 예고 끝이 된다 (Windup은 쓰지 않음).")]
+        public float[] HitStartTimes = Array.Empty<float>();
         [Tooltip("판정 구간(Active × 타수 + 간격) 동안 정면으로 달려드는 최대 거리(m). 타겟 앞·벽에서 멈춘다. 0 = 제자리.")]
         public float LungeDistance = 0f;
         [Tooltip("이 공격의 근접 판정 길이(m). 판정 기준점에서 정면으로 잰다. 0 = 프리팹 WeaponTrace의 BladeLength. 칼끝 마커가 있는 무기에는 쓰이지 않는다.")]
@@ -59,8 +61,34 @@ namespace ProjectEXO.Combat.Data
 
         public bool bIsRanged => ProjectilePrefab != null;
         public int Hits => HitCount < 1 ? 1 : HitCount;
-        public float StrikeDuration => Hits * Active + (Hits - 1) * HitInterval;
-        public float TotalDuration => Windup + StrikeDuration + Recovery;
+        public bool bUsesHitStartTimes => HitStartTimes != null && HitStartTimes.Length == Hits;
+        public float StrikeStart => bUsesHitStartTimes ? HitStartTimes[0] : Windup;
+        public float StrikeDuration => GetHitStart(Hits - 1) + Active - StrikeStart;
+        public float TotalDuration => StrikeStart + StrikeDuration + Recovery;
+
+        public float GetHitStart(int Hit)
+        {
+            if (bUsesHitStartTimes)
+            {
+                return HitStartTimes[Mathf.Clamp(Hit, 0, Hits - 1)];
+            }
+
+            return Windup + Mathf.Clamp(Hit, 0, Hits - 1) * (Active + HitInterval);
+        }
+
+        public int GetHitAt(float Elapsed)
+        {
+            int Hit = 0;
+            for (int I = 1; I < Hits; I++)
+            {
+                if (Elapsed >= GetHitStart(I))
+                {
+                    Hit = I;
+                }
+            }
+
+            return Hit;
+        }
     }
 
     [Serializable]

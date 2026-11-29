@@ -73,7 +73,7 @@ namespace ProjectEXO.Gameplay
             }
 
             float Elapsed = Time - StartTime;
-            float StrikeTime = Elapsed - Current.Windup;
+            float StrikeTime = Elapsed - Current.StrikeStart;
             if (StrikeTime < 0f)
             {
                 return;
@@ -81,9 +81,8 @@ namespace ProjectEXO.Gameplay
 
             if (StrikeTime < Current.StrikeDuration)
             {
-                float Cycle = Current.Active + Current.HitInterval;
-                int Hit = Cycle > 0f ? Mathf.Min((int)(StrikeTime / Cycle), Current.Hits - 1) : 0;
-                bool bInWindow = StrikeTime - Hit * Cycle < Current.Active;
+                int Hit = Current.GetHitAt(Elapsed);
+                bool bInWindow = Elapsed - Current.GetHitStart(Hit) < Current.Active;
                 if (bInWindow && OpenHit != Hit)
                 {
                     OpenHit = Hit;
