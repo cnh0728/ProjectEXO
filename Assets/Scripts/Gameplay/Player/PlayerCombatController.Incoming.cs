@@ -74,10 +74,17 @@ namespace ProjectEXO.Gameplay
                     PlayAnim(EPlayerAnimAction.Parry, 0f);
                     break;
                 case EIncomingAttackResult.Guarded:
-                    bGuardBroken = ApplyGuardedHit(Time, AttackerPosition, in Hit);
+                    if (Hit.bReleasesGuard)
+                    {
+                        ReleaseGuard(Time, AttackerPosition);
+                    }
+                    else
+                    {
+                        bGuardBroken = ApplyGuardedHit(Time, AttackerPosition, in Hit);
+                    }
                     break;
                 case EIncomingAttackResult.Hit:
-                    EnterHitStun(Time, AttackerPosition, Hit.Knockback, Config.HitStunDuration, EPlayerAnimAction.Hit);
+                    EnterHitStun(Time, AttackerPosition, Hit.Knockback, HitStunRules.Resolve(Hit.HitStunOverride, Config.HitStunDuration), EPlayerAnimAction.Hit);
                     break;
                 case EIncomingAttackResult.Dodged:
                     if (bPrecise) bPreciseDodgeHappened = true;
@@ -104,6 +111,14 @@ namespace ProjectEXO.Gameplay
             SetKnockback(Time, AttackerPosition, Cfg.GuardBlockPushback);
             AnimatorDriver?.PlayGuardHit();
             return false;
+        }
+
+        private void ReleaseGuard(float Time, Vector3 AttackerPosition)
+        {
+            SetKnockback(Time, AttackerPosition, Config.GuardBlockPushback);
+            AnimatorDriver?.PlayGuardHit();
+            ChangeState(EPlayerActionState.Idle, Time);
+            bGuardLockedUntilRelease = true;
         }
 
         private EIncomingAttackResult JudgeIncoming(bool bParryable, bool bGuardable, bool bFromParryArc, float Time, out bool bPreciseDodge)

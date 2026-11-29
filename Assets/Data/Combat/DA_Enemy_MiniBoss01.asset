@@ -125,9 +125,9 @@ MonoBehaviour:
       Clip: {fileID: 8993902097722301239, guid: e6a86311aefe939468da3ed0e4c32b1c, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.105
+      Windup: 0.4
       Active: 0.15
-      Recovery: 0.692
+      Recovery: 0.537
       Damage: 24
       Range: 1.5
       Knockback: 0
@@ -139,9 +139,14 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
+      bReleasesGuard: 0
+      HitStunOverride: 0.2
       HitCount: 3
       HitInterval: 0.21
-      HitStartTimes: []
+      HitStartTimes:
+      - 0.4
+      - 0.83
+      - 0.98
       LungeDistance: 0
       TraceLength: 0
     - bExcludedFromFirstAttack: 0
@@ -167,6 +172,8 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
+      bReleasesGuard: 0
+      HitStunOverride: 0.2
       HitCount: 3
       HitInterval: 0.19
       HitStartTimes:
@@ -198,6 +205,8 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
+      bReleasesGuard: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
       HitStartTimes: []
@@ -226,6 +235,8 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
+      bReleasesGuard: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
       HitStartTimes: []
@@ -253,7 +264,9 @@ MonoBehaviour:
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
       bGuardable: 1
-      StaminaDamage: 101
+      StaminaDamage: 0
+      bReleasesGuard: 1
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
       HitStartTimes: []
@@ -281,7 +294,9 @@ MonoBehaviour:
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
       bGuardable: 1
-      StaminaDamage: 101
+      StaminaDamage: 0
+      bReleasesGuard: 1
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
       HitStartTimes: []
@@ -310,6 +325,8 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
+      bReleasesGuard: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
       HitStartTimes: []
@@ -337,7 +354,9 @@ MonoBehaviour:
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
       bGuardable: 1
-      StaminaDamage: 101
+      StaminaDamage: 0
+      bReleasesGuard: 1
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
       HitStartTimes: []

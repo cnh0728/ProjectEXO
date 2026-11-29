@@ -70,16 +70,20 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01_CloseRangeAttacks_BreakFullStaminaGuard()
+        public void MiniBoss01_CloseRangeAttacks_ReleaseGuardWithoutDamage()
         {
             FEnemyCombatConfig Boss = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config;
             FPlayerCombatConfig Player = AssetDatabase.LoadAssetAtPath<PlayerCombatData>("Assets/Data/Combat/DA_PlayerCombat.asset").Config;
-            foreach (string Name in new[] { "MB1_P05", "MB1_P06", "MB1_P08" })
+            foreach (FEnemyAttackDefinition Attack in Boss.Attacks)
             {
-                FEnemyAttackDefinition Attack = System.Array.Find(Boss.Attacks, A => A.Name == Name);
-                Assert.That(Attack, Is.Not.Null, Name);
-                Assert.That(Attack.bParryable && Attack.bGuardable, Is.True, $"{Name}: 패링·가드 가능해야 한다");
-                Assert.That(Attack.StaminaDamage, Is.GreaterThan(Player.MaxStamina), $"{Name}: 기력이 가득이어도 가드 브레이크가 나야 한다");
+                bool bClose = Attack.Name == "MB1_P05" || Attack.Name == "MB1_P06" || Attack.Name == "MB1_P08";
+                Assert.AreEqual(bClose, Attack.bReleasesGuard, $"{Attack.Name}: 근거리 공격만 가드를 푼다");
+                if (!bClose) continue;
+                Assert.That(Attack.bParryable && Attack.bGuardable, Is.True, $"{Attack.Name}: 패링·가드 가능해야 한다");
+                Assert.AreEqual(0f, Attack.StaminaDamage, $"{Attack.Name}: 기력 피해 없음");
+                float Hp = ProjectEXO.Combat.Core.GuardReleaseRules.ResolveGuardedDamage(Attack.bReleasesGuard, Attack.Damage, Attack.StaminaDamage, Player.MaxStamina, Player.GuardStaminaPerDamage, out float Cost);
+                Assert.AreEqual(0f, Hp, $"{Attack.Name}: 가드로 받으면 피해 0");
+                Assert.AreEqual(0f, Cost, $"{Attack.Name}: 가드로 받으면 기력 소모 0");
             }
         }
     }

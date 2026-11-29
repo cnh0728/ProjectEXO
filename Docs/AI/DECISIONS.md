@@ -134,6 +134,8 @@
 - [DEC-098](Decisions/EnemyMiniBoss01/DEC-098.md) 2026-11-24 전투 중 경련 BossTwitch 제거
 - [DEC-106](Decisions/EnemyMiniBoss01/DEC-106.md) 2026-11-29 기획 11/27판 반영 — 수치·클립 (1·2단계)
 - [DEC-107](Decisions/EnemyMiniBoss01/DEC-107.md) 2026-11-29 보스가 다른 플레이어 몸에 막히면 옆으로 돌아감
+- [DEC-108](Decisions/EnemyMiniBoss01/DEC-108.md) 2026-11-29 근거리 공격을 가드로 받으면 피해 0 + 가드만 풀림 (DEC-084 ① 대체)
+- [DEC-109](Decisions/EnemyMiniBoss01/DEC-109.md) 2026-11-29 연타 공격만 플레이어 피격 경직 0.2초
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
