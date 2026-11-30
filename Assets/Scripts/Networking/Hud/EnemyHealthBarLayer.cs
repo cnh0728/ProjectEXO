@@ -5,12 +5,6 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Hud
 {
-    /// <summary>
-    /// [2026-11-02 추가] 일반 적 머리 위 HP 바 (DEC-021 ④: 스크린 캔버스 1개 + 월드→스크린 투영 + 풀링).
-    /// 적 프리팹은 바꾸지 않는다. <see cref="NetworkEnemy.Registry"/>를 매 프레임 순회해 바를 붙이고,
-    /// 디스폰·사망·카메라 뒤·거리 밖이면 숨긴다. 스크린 공간이라 카메라 방향과 무관하게 항상 정면으로 읽힌다.
-    /// HP 값은 <see cref="NetworkEnemy.Health"/>(호스트 쓰기 NetworkVariable)를 읽기만 한다.
-    /// </summary>
     internal sealed class EnemyHealthBarLayer
     {
         private sealed class FBar
@@ -20,6 +14,7 @@ namespace ProjectEXO.Networking.Hud
             public RectTransform Fill;
             public float LastRatio = -1f;
             public bool bVisible = true;
+            public bool bHasScreenBossBar;
         }
 
         private readonly RectTransform CanvasRect;
@@ -45,7 +40,6 @@ namespace ProjectEXO.Networking.Hud
             }
         }
 
-        /// <summary>매 프레임: 사라진 적의 바 반납 → 새 적에 바 배정 → 위치·채움 갱신.</summary>
         public void Tick(Camera ViewCamera, float HeadOffset, float MaxDistance)
         {
             for (int I = Active.Count - 1; I >= 0; I--)
@@ -81,14 +75,10 @@ namespace ProjectEXO.Networking.Hud
                 FBar Bar = Active[I];
                 NetworkEnemy Enemy = Bar.Enemy;
 
-                // 사망·제거된 적은 바를 숨긴다 (리셋되면 Normal로 돌아와 다시 보인다)
-                // [2026-11-14 변경] DEC-064 3단계: 일반몹은 전투 중에만 표시 — 정찰·절 중에는 숨긴다 (기획안 3-5). 보스(Normal·Groggy)는 이전과 같다
-                // [2026-11-18 변경] 개발자 지시 "멀리서도 보스 체력 바가 보이는 게 별로다, 가면이 벗겨진 다음에 표시": 보스 전투 전 대기(PreFight) 중에도 숨긴다.
-                // 전투가 시작되면(가면·달빛이 꺼지는 순간, DEC-070) 상태가 Normal로 바뀌어 보인다. 재도전으로 대기에 돌아가면 다시 숨는다
                 EEnemyState EnemyState = Enemy.State;
-                bool bShow = Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing
+                bool bShow = !Bar.bHasScreenBossBar && Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing
                     && EnemyState != EEnemyState.PreFight
-                    && EnemyState != EEnemyState.Intro; // [2026-11-18 추가] DEC-071: 진입 컷씬 중에도 숨긴다 — 컷씬이 끝나 전투가 시작될 때 나타난다
+                    && EnemyState != EEnemyState.Intro;
                 Vector3 World = Enemy.transform.position + Vector3.up * HeadOffset;
                 if (bShow)
                 {
@@ -99,7 +89,7 @@ namespace ProjectEXO.Networking.Hud
                 if (bShow)
                 {
                     ScreenPoint = ViewCamera.WorldToScreenPoint(World);
-                    bShow = ScreenPoint.z > 0f; // 카메라 뒤면 숨김
+                    bShow = ScreenPoint.z > 0f;
                 }
 
                 SetVisible(Bar, bShow);
@@ -108,7 +98,6 @@ namespace ProjectEXO.Networking.Hud
                     continue;
                 }
 
-                // Screen Space Overlay: 카메라 인자는 null
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(CanvasRect, ScreenPoint, null, out Vector2 LocalPoint))
                 {
                     Bar.Root.anchoredPosition = LocalPoint;
@@ -133,7 +122,6 @@ namespace ProjectEXO.Networking.Hud
 
         private FBar CreateBar()
         {
-            // 캔버스 중앙 앵커 + 아래 중앙 피벗: anchoredPosition이 곧 스크린 투영점이고, 바는 그 점 위에 놓인다
             RectTransform Root = HudWidgets.CreateRect(Layer, "EnemyBar", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), Vector2.zero, BarSize);
             HudWidgets.AddImage(Root, BackgroundColor);
 
@@ -152,6 +140,7 @@ namespace ProjectEXO.Networking.Hud
             FBar Bar = Pool.Count > 0 ? Pool.Pop() : CreateBar();
             Bar.Enemy = Enemy;
             Bar.LastRatio = -1f;
+            Bar.bHasScreenBossBar = Enemy.TryGetComponent(out BossHealthBarSource _);
             Active.Add(Bar);
             Bound.Add(Enemy, Bar);
         }
@@ -165,11 +154,11 @@ namespace ProjectEXO.Networking.Hud
             }
             else
             {
-                // 파괴된 적(유니티 null)은 Dictionary 키로 남아 있으므로 참조 동일성으로 찾아 지운다
                 RemoveDestroyedKey(Bar);
             }
 
             Bar.Enemy = null;
+            Bar.bHasScreenBossBar = false;
             SetVisible(Bar, false);
             Active.RemoveAt(ActiveIndex);
             Pool.Push(Bar);
