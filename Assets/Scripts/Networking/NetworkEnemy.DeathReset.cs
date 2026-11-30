@@ -192,6 +192,7 @@ namespace ProjectEXO.Networking
             WeakPointCycleElapsed = 0f;
             Brain.SetState(EEnemyState.Normal);
             Brain.ResetBoss();
+            BossHitReactions.Reset();
             BossIntroRules.Cancel(IntroState);
             bIntroSkipRequested = false;
             BossTarget = null;

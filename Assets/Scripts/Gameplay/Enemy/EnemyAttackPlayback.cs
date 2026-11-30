@@ -27,6 +27,7 @@ namespace ProjectEXO.Gameplay
         public bool bIsPlaying => Phase != EEnemyAttackPhase.None;
         public FEnemyAttackDefinition CurrentAttack => Current;
         public uint ActiveInstanceId => CurrentInstanceId;
+        public float GetElapsed(float Time) => bIsPlaying ? Time - StartTime : 0f;
 
         public event Action<EEnemyAttackPhase> PhaseChanged;
 
@@ -81,6 +82,11 @@ namespace ProjectEXO.Gameplay
 
             if (StrikeTime < Current.StrikeDuration)
             {
+                if (Current.bIsMove)
+                {
+                    return;
+                }
+
                 int Hit = Current.GetHitAt(Elapsed);
                 bool bInWindow = Elapsed - Current.GetHitStart(Hit) < Current.Active;
                 if (bInWindow && OpenHit != Hit)

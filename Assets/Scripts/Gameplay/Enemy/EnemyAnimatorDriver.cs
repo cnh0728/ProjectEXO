@@ -9,6 +9,7 @@ namespace ProjectEXO.Gameplay
         public const string ActionSpeedParameter = "ActionSpeed";
         public const string GroggyParameter = "bGroggy";
         public const string HitTrigger = "Hit";
+        public const string HitLightTrigger = "HitLight";
         public const string DeathTrigger = "Death";
         public const string PreFightParameter = "bPreFight";
         public const string PhaseChangeParameter = "bPhaseChange";
@@ -19,6 +20,7 @@ namespace ProjectEXO.Gameplay
         private static readonly int ActionSpeedHash = Animator.StringToHash(ActionSpeedParameter);
         private static readonly int GroggyHash = Animator.StringToHash(GroggyParameter);
         private static readonly int HitHash = Animator.StringToHash(HitTrigger);
+        private static readonly int HitLightHash = Animator.StringToHash(HitLightTrigger);
         private static readonly int DeathHash = Animator.StringToHash(DeathTrigger);
 
         [SerializeField] private Animator TargetAnimator;
@@ -129,6 +131,14 @@ namespace ProjectEXO.Gameplay
             {
                 TargetAnimator.SetFloat(ActionSpeedHash, 1f);
                 TriggerSink.SetTrigger(HitHash);
+            }
+        }
+
+        public void PlayHitLight()
+        {
+            if (TargetAnimator != null)
+            {
+                TriggerSink.SetTrigger(HitLightHash);
             }
         }
 

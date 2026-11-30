@@ -14,6 +14,8 @@ namespace ProjectEXO.Tests.EditMode
             public float Weight { get; set; } = 1f;
             public bool bExcludedFromFirstAttack { get; set; }
             public int MinPhase { get; set; }
+            public float Cooldown { get; set; }
+            public float Chance { get; set; } = 1f;
         }
 
         private const int Melee0 = 0, Melee1 = 1, Melee2 = 2, Melee3 = 3, Dash0 = 4, Dash1 = 5;
@@ -884,7 +886,7 @@ namespace ProjectEXO.Tests.EditMode
         public void MiniBoss01Data_Attack_MatchesDesignTable(int Index, string Name, float MinRange, float MaxRange, float Damage, int Hits, bool bParryable, bool bGuardable, bool bExcludedFirst, int MinPhase, float Knockback)
         {
             FEnemyCombatConfig C = MiniBoss01Config();
-            Assert.AreEqual(8, C.Attacks.Length);
+            Assert.AreEqual(10, C.Attacks.Length);
             FEnemyAttackDefinition A = C.Attacks[Index];
             Assert.AreEqual(Name, A.Name);
             Assert.AreEqual(MinRange, A.MinRange);
@@ -907,7 +909,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(-1, BossRules.SelectAttack(C.Attacks, 3f, -1, true, 0, C.Boss, 0.5f));
             for (int I = 0; I < 20; I++)
             {
-                CollectionAssert.Contains(new[] { 0, 1, 4, 5 }, BossRules.SelectAttack(C.Attacks, 1f, -1, false, 0, C.Boss, I / 20f));
+                CollectionAssert.Contains(new[] { 0, 1, 4, 5, 8 }, BossRules.SelectAttack(C.Attacks, 1f, -1, false, 0, C.Boss, I / 20f));
                 CollectionAssert.Contains(new[] { 2, 3 }, BossRules.SelectAttack(C.Attacks, 3f, -1, false, 0, C.Boss, I / 20f));
                 CollectionAssert.Contains(new[] { 2, 3, 6 }, BossRules.SelectAttack(C.Attacks, 3f, -1, false, 1, C.Boss, I / 20f));
             }
@@ -938,7 +940,7 @@ namespace ProjectEXO.Tests.EditMode
             float MeleeMax = 0f;
             foreach (FEnemyAttackDefinition A in C.Attacks)
             {
-                if (A.LungeDistance <= 0f) MeleeMax = UnityEngine.Mathf.Max(MeleeMax, A.Range);
+                if (A.LungeDistance <= 0f && !A.bIsMove) MeleeMax = UnityEngine.Mathf.Max(MeleeMax, A.Range);
             }
 
             Assert.GreaterOrEqual(Reach + 0.3f, MeleeMax, "칼 궤적이 근접 사거리 상한(" + MeleeMax + "m)에 닿지 않습니다.");

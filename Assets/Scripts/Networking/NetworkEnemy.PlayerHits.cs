@@ -170,6 +170,7 @@ namespace ProjectEXO.Networking
                     break;
             }
 
+            ServerApplyBossHitReaction(Skill, Now);
             ServerSendHitPoint(in Msg, Result.Outcome == EMarkOutcome.CoopCompleted);
         }
 

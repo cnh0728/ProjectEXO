@@ -63,6 +63,42 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("이 공격의 근접 판정 길이(m). 판정 기준점에서 정면으로 잰다. 0 = 프리팹 WeaponTrace의 BladeLength. 칼끝 마커가 있는 무기에는 쓰이지 않는다.")]
         public float TraceLength = 0f;
 
+        [Header("이동 행동 (물러나기·도약)")]
+        [Tooltip("판정 없는 이동 행동. 판정 창을 열지 않고 피해를 주지 않는다. 이동은 호스트가 MoveCurve·MoveDistance로 한다.")]
+        public bool bIsMove = false;
+        [Tooltip("이 행동을 시작한 뒤 다시 후보가 되기까지(초). 0 = 없음.")]
+        public float Cooldown = 0f;
+        [Tooltip("후보로 뽑혔을 때 실제로 실행할 확률(0~1). 실패하면 Cooldown 동안 후보에서 빠지고 평소대로 다가간다. 1 = 항상.")]
+        public float Chance = 1f;
+        [Tooltip("행동 시작부터 경과 시간(초) → 이동 진행도(0~1). 키가 없으면 이동하지 않는다.")]
+        public AnimationCurve MoveCurve = new AnimationCurve();
+        [Tooltip("이동 거리(m). bMoveToTarget이면 상한(0 = 상한 없음).")]
+        public float MoveDistance = 0f;
+        [Tooltip("켜면 행동을 시작한 순간 타겟까지 거리 − MoveTargetGap만큼 타겟 쪽으로 이동한다 (도약).")]
+        public bool bMoveToTarget = false;
+        [Tooltip("bMoveToTarget일 때 타겟 앞에 남길 거리(m, 중심 사이).")]
+        public float MoveTargetGap = 1f;
+        [Tooltip("켜면 타겟 반대쪽으로 이동한다 (물러나기). 몸은 타겟을 본다.")]
+        public bool bMoveAway = false;
+        float IBossAttackOption.Cooldown => Cooldown;
+        float IBossAttackOption.Chance => Chance;
+
+        public float GetMoveProgress(float Elapsed)
+        {
+            return MoveCurve != null && MoveCurve.length > 0 ? Mathf.Clamp01(MoveCurve.Evaluate(Elapsed)) : 0f;
+        }
+
+        public float ResolveMoveDistance(float TargetDistance)
+        {
+            if (!bMoveToTarget)
+            {
+                return Mathf.Max(0f, MoveDistance);
+            }
+
+            float ToTarget = Mathf.Max(0f, TargetDistance - MoveTargetGap);
+            return MoveDistance > 0f ? Mathf.Min(ToTarget, MoveDistance) : ToTarget;
+        }
+
         public bool bIsRanged => ProjectilePrefab != null;
         public int Hits => HitCount < 1 ? 1 : HitCount;
         public bool bUsesHitStartTimes => HitStartTimes != null && HitStartTimes.Length == Hits;
@@ -119,6 +155,7 @@ namespace ProjectEXO.Combat.Data
         [Header("보스 행동 — Combat.Core BossRules")]
         public bool bUsesBossRules = false;
         public FBossRuleConfig Boss = new FBossRuleConfig();
+        public FBossHitReactionConfig BossHitReaction = new FBossHitReactionConfig();
 
         [Header("이동 [임시]")]
         [Tooltip("기본 이동 속도(m/s). 보스 규칙을 쓰는 적은 추적 속도 — 타겟이 Boss.WalkWithinRange 안이면 Boss.WalkSpeed로 걷는다.")]

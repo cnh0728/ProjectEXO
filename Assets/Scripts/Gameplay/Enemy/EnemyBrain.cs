@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ProjectEXO.Gameplay
 {
     [RequireComponent(typeof(CharacterController))]
-    public sealed class EnemyBrain : MonoBehaviour
+    public sealed partial class EnemyBrain : MonoBehaviour
     {
         [SerializeField] private EnemyCombatData Data;
         private static readonly FEnemyCombatConfig FallbackConfig = new FEnemyCombatConfig();
@@ -255,9 +255,9 @@ namespace ProjectEXO.Gameplay
             bool bCanAct = State == EEnemyState.Normal && Time >= StunnedUntil && (Playback == null || !Playback.bIsPlaying);
             if (Config.bUsesBossRules)
             {
-                if (State == EEnemyState.Normal && Time >= StunnedUntil)
+                if (State == EEnemyState.Normal)
                 {
-                    Motion = TickBoss(Time, DeltaTime, Target);
+                    Motion = Time >= StunnedUntil ? TickBoss(Time, DeltaTime, Target) : BossStaggerMotion(Time);
                     if (Arena != null)
                     {
                         Motion = Arena.ClampMotion(transform.position, Motion);
@@ -394,6 +394,7 @@ namespace ProjectEXO.Gameplay
         {
             Boss.Reset();
             BossDetour.Reset();
+            bBossStaggerPushing = false;
         }
 
         private void ReportBossMotion(Vector3 BeforeMove, float Time, float DeltaTime)
@@ -443,8 +444,8 @@ namespace ProjectEXO.Gameplay
                 BossPhaseChanged?.Invoke(PhaseEvent);
             }
 
-            int AttackIndex = BossRules.TickAttack(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, Time);
-            int EntryIndex = BossRules.TickEntryLunge(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying || AttackIndex >= 0, UnityEngine.Random.value, UnityEngine.Random.value);
+            int AttackIndex = BossRules.TickAttack(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, Time, UnityEngine.Random.value);
+            int EntryIndex = BossRules.TickEntryLunge(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying || AttackIndex >= 0, UnityEngine.Random.value, UnityEngine.Random.value, Time);
             if (AttackIndex < 0)
             {
                 AttackIndex = EntryIndex;
@@ -452,7 +453,7 @@ namespace ProjectEXO.Gameplay
 
             if (bAttackPlaying)
             {
-                return LungeMotion(Distance, DeltaTime);
+                return bIsBossMoving ? BossMoveMotion(Time, DeltaTime) : LungeMotion(Distance, DeltaTime);
             }
 
             if (Boss.bPhaseTransitioning || Target == null || Distance < 0.01f)
@@ -462,6 +463,7 @@ namespace ProjectEXO.Gameplay
 
             if (AttackIndex >= 0)
             {
+                BeginBossMove(Cfg.GetAttack(AttackIndex), ToTarget, Distance);
                 AttackRequested?.Invoke(AttackIndex);
                 return Vector3.zero;
             }
