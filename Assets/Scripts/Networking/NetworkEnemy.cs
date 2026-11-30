@@ -129,6 +129,7 @@ namespace ProjectEXO.Networking
                 Brain.AttackRequested += OnAttackRequested;
                 Brain.FullHealRequested += OnFullHealRequested;
                 Brain.BossPhaseChanged += OnBossPhaseChanged;
+                Brain.BossSummonRequested += OnBossSummonRequested;
                 BossSpawnRotation = transform.rotation;
                 LastBowCycle = Cfg.Mob.BowPeriod > 0f ? (int)(Time.time / Cfg.Mob.BowPeriod) : 0;
             }
@@ -161,7 +162,10 @@ namespace ProjectEXO.Networking
                 Brain.AttackRequested -= OnAttackRequested;
                 Brain.FullHealRequested -= OnFullHealRequested;
                 Brain.BossPhaseChanged -= OnBossPhaseChanged;
+                Brain.BossSummonRequested -= OnBossSummonRequested;
             }
+
+            DismissLocalSpirit();
         }
 
         public override void OnDestroy()
@@ -198,6 +202,7 @@ namespace ProjectEXO.Networking
             if (IsServer && State != EEnemyState.Dead)
             {
                 ServerTickRules(Now);
+                ServerTickSummon(Now);
 
                 if (Config.bUsesMobRules && Config.Mob.BowPeriod > 0f)
                 {
@@ -261,13 +266,7 @@ namespace ProjectEXO.Networking
 
         private void OnAttackRequested(int AttackIndex)
         {
-            uint InstanceId = NextInstanceId;
-            int Hits = Config.GetAttack(AttackIndex)?.Hits ?? 1;
-            for (int I = 0; I < Hits; I++)
-            {
-                RememberAttack(NextInstanceId++, AttackIndex);
-            }
-            PlayAttackRpc(AttackIndex, InstanceId);
+            PlayAttackRpc(AttackIndex, ReserveAttackInstance(AttackIndex));
         }
 
         [Rpc(SendTo.ClientsAndHost)]
@@ -337,7 +336,7 @@ namespace ProjectEXO.Networking
                 Result = EIncomingAttackResult.Hit;
             }
 
-            float AttackDamage = Attack.Damage * (Config.bUsesBossRules ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f);
+            float AttackDamage = Attack.Damage * (Config.bUsesBossRules && !Attack.bIgnoresPhasePower ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f);
 
             switch (Result)
             {
@@ -352,7 +351,7 @@ namespace ProjectEXO.Networking
                     }
                     break;
                 case EIncomingAttackResult.Parried:
-                    if (State == EEnemyState.Normal && !Attack.bIsRanged && Config.ParriedStaggerDuration > 0f)
+                    if (State == EEnemyState.Normal && !Attack.bIsRanged && Config.ParriedStaggerDuration > 0f && !Config.IsSpiritAttack(AttackIndex))
                     {
                         Brain.Stagger(Time.time, Config.ParriedStaggerDuration);
                         StaggerRpc();

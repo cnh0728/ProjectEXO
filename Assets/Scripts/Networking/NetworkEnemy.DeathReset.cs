@@ -87,6 +87,7 @@ namespace ProjectEXO.Networking
             MarkOwner.Value = NoMarkOwner;
             StateValue.Value = (byte)EEnemyState.Dead;
             Brain.SetState(EEnemyState.Dead);
+            ServerDismissSpirits();
             DeathTime = Time.time;
             bool bHasKiller = ServerLastAttacker != null && ServerLastAttacker.IsSpawned;
             DeathRpc(bHasKiller, bHasKiller ? new NetworkObjectReference(ServerLastAttacker.NetworkObject) : default);
@@ -192,6 +193,7 @@ namespace ProjectEXO.Networking
             WeakPointCycleElapsed = 0f;
             Brain.SetState(EEnemyState.Normal);
             Brain.ResetBoss();
+            ServerDismissSpirits();
             BossHitReactions.Reset();
             BossIntroRules.Cancel(IntroState);
             bIntroSkipRequested = false;

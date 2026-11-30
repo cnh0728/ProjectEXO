@@ -2,6 +2,7 @@ using System;
 
 namespace ProjectEXO.Combat.Core
 {
+    // Core는 UnityEngine을 모르므로 [Serializable] 평범한 클래스로 두고 Data 에셋이 담는다. 시간은 초, 거리는 m.
     [Serializable]
     public sealed class FBossRuleConfig
     {
@@ -9,12 +10,15 @@ namespace ProjectEXO.Combat.Core
         public float AttackIntervalMax = 1.2f;
         public float RepeatWeightScale = 0.5f;
 
+        // 0 이하면 기본 타겟을 바꾸지 않는다.
         public int TargetSwitchActionCount = 3;
+        // 0 이하면 등 뒤 피격으로 타겟을 바꾸지 않는다 (R03).
         public float BackHitArcDegrees = 120f;
 
         public float WalkWithinRange = 5f;
         public float WalkSpeed = 2f;
 
+        // 확률 0 이하면 진입 돌진을 끈다.
         public float EntryLungeRange = 5f;
         public float EntryLungeChance = 0.7f;
 
@@ -24,14 +28,22 @@ namespace ProjectEXO.Combat.Core
         public float DetourForwardWeight = 0.35f;
 
         public bool bWaitsForEngage = false;
+        // 0 이하면 보스와의 거리 대신 전투 구역 진입으로 판정한다 (DEC-072).
 
         public float EngageRadius = 0f;
+        // 켜면 살아 있고 접속한 플레이어 전원이 시작 조건을 채워야 전투가 시작된다 (최종보스 N01).
+        public bool bEngageRequiresAllPlayers = false;
 
         public bool bLocksPlayersInArena = false;
 
         public bool bNoRespawnAfterKill = false;
+        // 이 보스가 레벨 종료 조건일 때, 처치 후 엔딩까지 기다리는 시간(사망 동작·흩어짐·왕 고개 듦 연출).
+        public float EndingDelaySeconds = 0f;
 
+        // 첫 페이즈는 항목 없이 시작하고, 그 뒤 페이즈만 순서대로 적는다. 비어 있으면 전환 없음.
         public FBossPhaseConfig[] Phases = new FBossPhaseConfig[0];
+
+        public FBossSummonConfig Summon = new FBossSummonConfig();
     }
 
     [Serializable]
@@ -39,8 +51,52 @@ namespace ProjectEXO.Combat.Core
     {
         public float HealthRatioThreshold = 0.6f;
         public float TransitionDuration = 2f;
+        // 0 이하면 1로 본다.
         public float AttackPowerMultiplier = 1.3f;
+        // 음수면 고정하지 않는다.
         public int FirstAttackIndex = -1;
+        // 고정 첫 공격의 사거리를 못 맞춰 영영 공격하지 않는 것을 막는 안전장치. 0 이하면 제한 없음.
         public float FirstAttackMaxWait = 3f;
+        // Max가 0 이하면 FBossRuleConfig의 공격 사이 간격을 그대로 쓴다.
+        public float AttackIntervalMin = 0f;
+        public float AttackIntervalMax = 0f;
+    }
+
+    // 넋 소환처럼 보스 공격과 따로 노는 보조 행동. Chance 0이고 bForceOnPhaseEntry가 꺼져 있으면 쓰지 않는다.
+    [Serializable]
+    public sealed class FBossSummonConfig
+    {
+        public int MinPhase = 1;
+        public float Chance = 0f;
+        public float Cooldown = 15f;
+        // MinPhase에 들어선 뒤 처음 고르는 공격(전환 후 고정 첫 공격 다음)에서 확률·쿨타임 없이 한 번 소환한다.
+        public bool bForceOnPhaseEntry = false;
+        // 혼자 남아 소환할 때 보스가 쉬는 최소 시간. 소환체가 나타나 공격을 마칠 때까지(나타남 + 공격 길이) 겹치지 않게 한다.
+        public float AloneRestSeconds = 0f;
+    }
+
+    public enum EBossActionKind : byte
+    {
+        Attack = 0,
+        // 피해 판정 없이 정해진 방향으로 LungeDistance만큼 이동한다. 직전 행동이 물러나기면 다시 고르지 않는다.
+        Retreat = 1,
+        // 재생 없이 타겟이 ApproachRange 안에 들어올 때까지 이동한 뒤, 간격 없이 다시 고른다.
+        Approach = 2
+    }
+
+    // 같은 행동이 거리 구간마다 가중치가 다를 때 쓴다. 첫 번째로 맞는 구간의 가중치를 쓴다.
+    [Serializable]
+    public struct FBossBandWeight
+    {
+        public float MinRange;
+        public float MaxRange;
+        public float Weight;
+
+        public FBossBandWeight(float InMinRange, float InMaxRange, float InWeight)
+        {
+            MinRange = InMinRange;
+            MaxRange = InMaxRange;
+            Weight = InWeight;
+        }
     }
 }

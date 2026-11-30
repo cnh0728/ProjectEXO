@@ -3,11 +3,7 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>
-    /// [2026-11-14 추가] 개발자 지시 "잡기 예고 — 임시로 빌보드 이미지 띄우기": 패링·가드 불가 공격(<see cref="FEnemyAttackDefinition.bParryable"/> = false)의
-    /// 준비 구간(Windup) 동안 적 머리 위에 카메라를 향하는 이미지를 띄운다. 공격 재생은 모든 피어가 하므로(<see cref="EnemyAttackPlayback"/>) 각 피어가 스스로 표시하고 동기화하지 않는다.
-    /// 이미지·높이·크기는 <see cref="FEnemyCombatConfig"/>(DA_Enemy_*) 데이터. 이미지가 비어 있으면 아무것도 하지 않는다.
-    /// </summary>
+    // 공격 재생은 모든 피어가 하므로 각 피어가 스스로 표시하고 동기화하지 않는다.
     public sealed class EnemyUnparryableWarning : MonoBehaviour
     {
         [SerializeField] private EnemyAttackPlayback Playback;
@@ -36,7 +32,7 @@ namespace ProjectEXO.Gameplay
         private void OnPhaseChanged(EEnemyAttackPhase Phase)
         {
             FEnemyAttackDefinition Attack = Playback.CurrentAttack;
-            SetVisible(Phase == EEnemyAttackPhase.Windup && Attack != null && !Attack.bParryable);
+            SetVisible(Phase == EEnemyAttackPhase.Windup && Attack != null && Attack.bDealsDamage && !Attack.bParryable);
         }
 
         private void SetVisible(bool bVisible)

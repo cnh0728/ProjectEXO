@@ -1,0 +1,900 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7226538a4ed95644d8cd6d33d552cd2c, type: 3}
+  m_Name: DA_EnemyFeedback_FinalBoss
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyFeedbackData
+  OneShots:
+  - Cue: 10
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 805218162211433131, guid: e4d5548b372fb464e9d0dcdaaff18d73, type: 3}
+      VfxLifetime: 1.6
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 1.2, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Cue: 8
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: d52a401d3de970543b2285be71dd3582, type: 3}
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  Sustains:
+  - Sustain: 2
+    Prefab: {fileID: 2917882710412153481, guid: b93793e8386480c40bd6c14f7da2ef06, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 1.2, z: 0}
+      bFollow: 1
+      bScaleWithBody: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Sustain: 1
+    Prefab: {fileID: 306952306113323344, guid: 9e7a711bb7b9f9240aee0c728dd383be, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+      bScaleWithBody: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Sustain: 2
+    Prefab: {fileID: 8380815405143649496, guid: 78ffb9ce8314e814d9d99f02370d5946, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 6, z: 3}
+      bFollow: 0
+      bScaleWithBody: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  AttackCues:
+  - Note: "FB_P01a \uC5F0\uACA91 1~3\uD0C0"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 4631554672159204, guid: 85b385928d4716a4d8b6b38ca404ec70, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 1
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P01b \uC5F0\uACA91 4\xB75\uD0C0 \uD68C\uC804"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 4631554672159204, guid: 85b385928d4716a4d8b6b38ca404ec70, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 1
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P02a \uC5F0\uACA92 1~3\uD0C0"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 4631554672159204, guid: 85b385928d4716a4d8b6b38ca404ec70, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 1
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P02b \uC5F0\uACA92 4\xB75\uD0C0 \uCD94\uACA9"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 4631554672159204, guid: 85b385928d4716a4d8b6b38ca404ec70, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 1
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P03 \uADFC\uAC70\uB9AC1 \uB0B4\uB824\uCC0D\uAE30"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 2510550447375310760, guid: da40a91b2794482479552659f12895da, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 1
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P04 \uADFC\uAC70\uB9AC2 \uD718\uB450\uB974\uAE30"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 2510550447375310760, guid: da40a91b2794482479552659f12895da, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 1
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P07 \uAD11\uC5ED"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7596308262171838523, guid: 689dafaa7a031be4c9eee0427e411ba7, type: 3}
+      VfxLifetime: 0.6
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 1.2, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips:
+      - {fileID: 8300000, guid: cc849a18ef85a4240942dbdd91c72f7f, type: 3}
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7596308262171838523, guid: 689dafaa7a031be4c9eee0427e411ba7, type: 3}
+      VfxLifetime: 0.8
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_M01 \uBB3C\uB7EC\uB098\uAE30"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 805218162211433131, guid: e4d5548b372fb464e9d0dcdaaff18d73, type: 3}
+      VfxLifetime: 1.6
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 1.2, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_\uB2E4\uAC00\uAC00\uAE30"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P08a \uB3CC\uC9C4"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 971264385921340918, guid: 986393af2785e2c4d8fa8e290be4f853, type: 3}
+      VfxLifetime: 1.2
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 971264385921340918, guid: 986393af2785e2c4d8fa8e290be4f853, type: 3}
+      VfxLifetime: 1.2
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P08b \uB3CC\uC9C4 \uB4A4 \uD718\uB450\uB974\uAE30"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P05 \uC6D0\uAC70\uB9AC1 \uAD00\uD1B5"
+    Windup:
+      Clips:
+      - {fileID: 8300000, guid: d52a401d3de970543b2285be71dd3582, type: 3}
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 8280921770857809075, guid: e285084a9270e4e499608d0f65db7f52, type: 3}
+      VfxLifetime: 0.8
+      Anchor:
+        bUseBone: 1
+        Bone: 17
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 8280921770857809075, guid: e285084a9270e4e499608d0f65db7f52, type: 3}
+      VfxLifetime: 0.8
+      Anchor:
+        bUseBone: 1
+        Bone: 17
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P06 \uC6D0\uAC70\uB9AC2 \uC138 \uAC08\uB798"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips:
+      - {fileID: 8300000, guid: 7bab03d7dc3a7c14c9c081a829c84c6f, type: 3}
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 8280921770857809075, guid: e285084a9270e4e499608d0f65db7f52, type: 3}
+      VfxLifetime: 1.2
+      Anchor:
+        bUseBone: 1
+        Bone: 17
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 1
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_\uCD94\uC801"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_P09 \uAF43\uBE44"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 999271887525865418, guid: bf0c426837a605f4cb3ce1eeccd69aae, type: 3}
+      VfxLifetime: 3.5
+      Anchor:
+        bUseBone: 0
+        Bone: 18
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_S01 \uC5EC\uB839 \uB10B MB1_P05"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_S01 \uC5EC\uB839 \uB10B MB1_P06"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "FB_S01 \uC5EC\uB839 \uB10B MB1_P08"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  PlayerHitMaxDistance: 2.5
+  bRangedHitsPlayHitPoint: 0
+  AudioVoices: 3
+  SpatialBlend: 1
+  MinDistance: 3
+  MaxDistance: 40

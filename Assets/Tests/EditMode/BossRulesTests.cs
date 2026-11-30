@@ -14,7 +14,12 @@ namespace ProjectEXO.Tests.EditMode
             public float Weight { get; set; } = 1f;
             public bool bExcludedFromFirstAttack { get; set; }
             public int MinPhase { get; set; }
+            public EBossActionKind Kind { get; set; }
             public float Cooldown { get; set; }
+            public bool bChainsToNext { get; set; }
+            public float ApproachRange { get; set; }
+            public float ApproachTimeout { get; set; }
+            public System.Collections.Generic.IReadOnlyList<FBossBandWeight> BandWeights { get; set; }
             public float Chance { get; set; } = 1f;
         }
 
@@ -1342,7 +1347,9 @@ namespace ProjectEXO.Tests.EditMode
 
             string ArenaGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Gameplay/Enemy/BossArena.cs");
             Assert.IsNotEmpty(ArenaGuid);
-            Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
+            // 보스마다 전투 구역 하나: 미니보스 1 + 최종보스 (DEC-107)
+            Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
+            StringAssert.Contains("m_Name: FinalBoss_Arena", Scene);
             StringAssert.Contains("m_Name: MiniBoss01_Arena", Scene);
             StringAssert.DoesNotContain(ArenaGuid, DevScene, "전투 구역도 LV_Game에만 둔다");
 
@@ -1352,7 +1359,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(Scene, "guid: " + Guid + ", type: 3\\}\\s+propertyPath: m_IsActive\\s+value: 0"),
                 "미니보스 1이 씬에서 꺼져 있습니다 (전투 전 대기가 들어간 뒤에는 켜 둔다).");
 
-            System.Text.RegularExpressions.Match Stage = System.Text.RegularExpressions.Regex.Match(Scene, "StageSize: \\{x: ([\\d.]+), y: ([\\d.]+)\\}");
+            // 꽃자리는 미니보스 1 구역에만 있다 (최종보스 구역은 0이라 0이 아닌 값을 찾는다)
+            System.Text.RegularExpressions.Match Stage = System.Text.RegularExpressions.Regex.Match(Scene, "StageSize: \\{x: ([1-9][\\d.]*), y: ([1-9][\\d.]*)\\}");
             Assert.IsTrue(Stage.Success, "전투 구역에 StageSize가 없습니다.");
             Assert.Greater(float.Parse(Stage.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 x");
             Assert.Greater(float.Parse(Stage.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), 0f, "꽃자리 크기 z");

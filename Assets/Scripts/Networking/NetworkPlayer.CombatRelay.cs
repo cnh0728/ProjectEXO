@@ -34,7 +34,14 @@ namespace ProjectEXO.Networking
 
         private void OnIncomingAttackJudged(FIncomingAttackJudgement Judgement)
         {
-            if (Judgement.AttackerRoot == null || !Judgement.AttackerRoot.TryGetComponent(out NetworkObject AttackerObject))
+            Transform Attacker = Judgement.AttackerRoot;
+            // 넋 소환체는 네트워크 오브젝트가 아니라 소환한 보스가 판정을 받는다
+            if (Attacker != null && Attacker.TryGetComponent(out BossSpirit Spirit))
+            {
+                Attacker = Spirit.ReportOwner;
+            }
+
+            if (Attacker == null || !Attacker.TryGetComponent(out NetworkObject AttackerObject))
             {
                 return;
             }

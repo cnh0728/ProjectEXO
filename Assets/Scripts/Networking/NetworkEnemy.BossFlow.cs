@@ -67,14 +67,20 @@ namespace ProjectEXO.Networking
             if (Arena != null || bUsesRadius)
             {
                 CollectAlivePlayers();
-                for (int I = 0; I < PlayerCache.Count && !bEntered; I++)
+                int MetCount = 0;
+                for (int I = 0; I < PlayerCache.Count; I++)
                 {
                     Vector3 PlayerPosition = PlayerCache[I].transform.position;
                     Vector3 ToPlayer = PlayerPosition - transform.position;
                     ToPlayer.y = 0f;
-                    bEntered = BossRules.IsEngageConditionMet(Config.Boss, Arena != null && Arena.Contains(PlayerPosition), ToPlayer.magnitude);
-                    if (bEntered) TriggerDirection = ToPlayer;
+                    if (BossRules.IsEngageConditionMet(Config.Boss, Arena != null && Arena.Contains(PlayerPosition), ToPlayer.magnitude))
+                    {
+                        if (MetCount == 0) TriggerDirection = ToPlayer;
+                        MetCount++;
+                    }
                 }
+
+                bEntered = BossRules.IsEngageReady(Config.Boss, MetCount, PlayerCache.Count);
             }
 
             if (!bEntered)

@@ -44,6 +44,8 @@ namespace ProjectEXO.Gameplay
         private float StrikeDamage;
         private bool bStrikeGuardable;
         private float StrikeStaminaDamage;
+        private bool bPierce;
+        private readonly System.Collections.Generic.List<Hurtbox> PiercedThisFlight = new System.Collections.Generic.List<Hurtbox>(2);
 
         public event Action<Projectile, FProjectileHit> Hit;
         public event Action<Vector3> Stuck;
@@ -76,8 +78,10 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        public void ConfigureStrike(bool bParryable, float Knockback, float Damage, bool bGuardable, float StaminaDamage)
+        public void ConfigureStrike(bool bParryable, float Knockback, float Damage, bool bGuardable, float StaminaDamage, bool bInPierce = false)
         {
+            bPierce = bInPierce;
+            PiercedThisFlight.Clear();
             bStrikesHurtbox = true;
             bStrikeParryable = bParryable;
             StrikeKnockback = Knockback;
@@ -100,7 +104,14 @@ namespace ProjectEXO.Gameplay
             Vector3 Step = Next - Previous;
             float Distance = Step.magnitude;
 
-            if (Distance > 0.0001f)
+            if (bPierce && Distance > 0.0001f)
+            {
+                if (PierceStep(Previous, Step / Distance, Distance))
+                {
+                    return;
+                }
+            }
+            else if (Distance > 0.0001f)
             {
                 Vector3 Direction = Step / Distance;
                 int Count = Physics.SphereCastNonAlloc(Previous, Radius, Direction, HitBuffer, Distance, ~0, QueryTriggerInteraction.Collide);
@@ -174,6 +185,54 @@ namespace ProjectEXO.Gameplay
             {
                 Finish();
             }
+        }
+
+        // 관통: 이번 이동 구간에서 벽보다 앞에 있는 맞는 쪽을 모두 친다. 벽·기둥에 닿으면 멈춘다. 멈췄으면 true.
+        private bool PierceStep(Vector3 Previous, Vector3 Direction, float Distance)
+        {
+            int Count = Physics.SphereCastNonAlloc(Previous, Radius, Direction, HitBuffer, Distance, ~0, QueryTriggerInteraction.Collide);
+            float BlockDistance = float.MaxValue;
+            int BlockIndex = -1;
+            for (int I = 0; I < Count; I++)
+            {
+                Collider Candidate = HitBuffer[I].collider;
+                // 캐릭터 이동 충돌체는 막는 벽이 아니다 — 맞는 판정은 Hurtbox가 한다
+                if (Candidate == null || Candidate.isTrigger || Candidate is CharacterController || (OwnerRoot != null && Candidate.transform.IsChildOf(OwnerRoot))
+                    || Candidate.TryGetComponent(out Hurtbox _))
+                {
+                    continue;
+                }
+
+                if (HitBuffer[I].distance < BlockDistance)
+                {
+                    BlockDistance = HitBuffer[I].distance;
+                    BlockIndex = I;
+                }
+            }
+
+            for (int I = 0; I < Count && bJudgeHits && bStrikesHurtbox; I++)
+            {
+                Collider Candidate = HitBuffer[I].collider;
+                if (Candidate == null || HitBuffer[I].distance > BlockDistance || !Candidate.TryGetComponent(out Hurtbox Target)
+                    || Target.CombatTeam == Team || Target.bIsProjectileOnly || PiercedThisFlight.Contains(Target))
+                {
+                    continue;
+                }
+
+                PiercedThisFlight.Add(Target);
+                Vector3 Point = HitBuffer[I].distance > 0f ? HitBuffer[I].point : Candidate.ClosestPoint(Previous);
+                Target.NotifyStruck(new FTraceHit(InstanceId, Team, OwnerRoot, Target, Point, bStrikeParryable, StrikeKnockback, StrikeDamage, bStrikeGuardable, StrikeStaminaDamage));
+            }
+
+            if (BlockIndex < 0)
+            {
+                transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
+                return false;
+            }
+
+            transform.position = Previous + Direction * Mathf.Max(0f, BlockDistance);
+            Finish();
+            return true;
         }
 
         private void Finish()

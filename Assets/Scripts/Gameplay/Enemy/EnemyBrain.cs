@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
+    // 호스트에서만 Tick한다. 네트워크를 모르고, 실제 재생과 전파는 호출자가 한다.
+    // 공격 애니메이션은 제자리이고 이동은 CharacterController로만 한다 (Networking/README §3).
     [RequireComponent(typeof(CharacterController))]
     public sealed partial class EnemyBrain : MonoBehaviour
     {
@@ -62,6 +64,7 @@ namespace ProjectEXO.Gameplay
             if (Playback == null) Playback = GetComponent<EnemyAttackPlayback>();
             if (AnimatorDriver == null) AnimatorDriver = GetComponent<EnemyAnimatorDriver>();
 
+            // B가 자식이어도 따라 움직이지 않게 월드 좌표로 잡아 둔다
             PatrolA = transform.position;
             PatrolB = PatrolPointB != null ? PatrolPointB.position : PatrolA;
         }
@@ -102,6 +105,7 @@ namespace ProjectEXO.Gameplay
             return PatrolA + (PatrolB - PatrolA) * Mathf.Clamp01(Vector3.Dot(FromA, Segment) / LengthSqr);
         }
 
+        // NavMesh가 없거나 경로를 못 구하면 직선 (개발자 선택 "NavMesh 경로 + 기존 이동").
         private Vector3 SteerDirection(Vector3 Destination, float Time)
         {
             if (Time >= NextPathTime)
@@ -110,10 +114,9 @@ namespace ProjectEXO.Gameplay
                 Waypoint = Destination;
                 Path ??= new UnityEngine.AI.NavMeshPath();
                 if (UnityEngine.AI.NavMesh.CalculatePath(transform.position, Destination, UnityEngine.AI.NavMesh.AllAreas, Path)
-                    && Path.status != UnityEngine.AI.NavMeshPathStatus.PathInvalid
-                    && Path.GetCornersNonAlloc(PathCorners) > 1)
+                    && Path.status != UnityEngine.AI.NavMeshPathStatus.PathInvalid)
                 {
-                    Waypoint = PathCorners[1];
+                    Waypoint = PickWaypoint(PathCorners, Path.GetCornersNonAlloc(PathCorners), transform.position, Destination, PatrolArriveDistance);
                 }
             }
 
@@ -127,6 +130,22 @@ namespace ProjectEXO.Gameplay
             }
 
             return To.sqrMagnitude > 0.0001f ? To.normalized : Vector3.zero;
+        }
+
+        // 이미 도착 거리 안인 모서리를 고르면 아래 도착 처리가 목적지로 직진시켜, 모서리 옆 장애물에 계속 부딪친다
+        public static Vector3 PickWaypoint(Vector3[] Corners, int Count, Vector3 Position, Vector3 Destination, float ArriveDistance)
+        {
+            for (int I = 1; I < Count; I++)
+            {
+                Vector3 To = Corners[I] - Position;
+                To.y = 0f;
+                if (To.sqrMagnitude >= ArriveDistance * ArriveDistance)
+                {
+                    return Corners[I];
+                }
+            }
+
+            return Destination;
         }
 
         private Vector3 MoveAlong(Vector3 Direction, float Speed, float DeltaTime)
@@ -216,16 +235,19 @@ namespace ProjectEXO.Gameplay
             if (NewState != EEnemyState.Normal)
             {
                 Playback?.Cancel();
+                BossRules.InterruptAction(Boss);
             }
         }
 
         public void Stagger(float Time, float Duration)
         {
             Playback?.Cancel();
+            BossRules.InterruptAction(Boss);
             StunnedUntil = Time + Duration;
             NextAttackAllowedTime = Mathf.Max(NextAttackAllowedTime, StunnedUntil + Config.AttackCooldown * 0.5f);
         }
 
+        // 진행 중인 공격·행동은 끊지 않고 이동만 더한다. 새 넉백이 오면 이전 것을 덮어쓴다 (DEC-051).
         public void ApplyKnockback(Vector3 Direction, float Distance, float Time)
         {
             Direction.y = 0f;
@@ -257,6 +279,7 @@ namespace ProjectEXO.Gameplay
             {
                 if (State == EEnemyState.Normal)
                 {
+                    // 보스는 전투 이탈이 없다 (기획안 3-2)
                     Motion = Time >= StunnedUntil ? TickBoss(Time, DeltaTime, Target) : BossStaggerMotion(Time);
                     if (Arena != null)
                     {
@@ -300,6 +323,7 @@ namespace ProjectEXO.Gameplay
                 }
             }
 
+            // 넉백은 상태(그로기·경직 포함)와 무관하게 이동에 더한다
             float KnockbackSpeed = KnockbackMotion.ComputeSpeed(KnockbackDistance, Config.KnockbackDuration, Time - KnockbackStartTime);
             if (KnockbackSpeed > 0f)
             {
@@ -345,6 +369,7 @@ namespace ProjectEXO.Gameplay
 
             if (Mob.State == EEnemyState.Bowing)
             {
+                // 씬에 기준점이 없으면 보던 방향 그대로 절한다
                 BowFocusPoint Focus = BowFocusPoint.Current;
                 Vector3 ToFocus = Focus != null ? Focus.transform.position - transform.position : Vector3.zero;
                 ToFocus.y = 0f;
@@ -377,6 +402,7 @@ namespace ProjectEXO.Gameplay
                 }
             }
 
+            // 전투 중에는 타겟을 향해 돈다 — 등 뒤 피격 후 돌아섬(R04)을 겸한다
             Vector3 Direction = ToGoal / GoalDistance;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Direction, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
 
@@ -386,15 +412,6 @@ namespace ProjectEXO.Gameplay
             }
 
             return Vector3.zero;
-        }
-
-        public BossRuleState Boss { get; } = new BossRuleState();
-
-        public void ResetBoss()
-        {
-            Boss.Reset();
-            BossDetour.Reset();
-            bBossStaggerPushing = false;
         }
 
         private void ReportBossMotion(Vector3 BeforeMove, float Time, float DeltaTime)
@@ -418,81 +435,6 @@ namespace ProjectEXO.Gameplay
                 bHitCharacterThisMove = true;
                 CharacterHitPoint = Hit.point;
             }
-        }
-
-        [Tooltip("보스 전투 구역 (씬의 BossArena). 전투 전 대기를 쓰는 보스는 반드시 연결한다.")]
-        [SerializeField] private BossArena Arena;
-        public BossArena BossArena => Arena;
-
-        public float BossHealthRatio { get; set; } = 1f;
-        public event Action<EBossPhaseEvent> BossPhaseChanged;
-
-        private Vector3 TickBoss(float Time, float DeltaTime, Transform Target)
-        {
-            FEnemyCombatConfig Cfg = Config;
-            if (BossRules.IsWaitingForEngage(Boss, Cfg.Boss))
-            {
-                return Vector3.zero;
-            }
-
-            bool bAttackPlaying = Playback != null && Playback.bIsPlaying;
-            float Distance = PlanarDistance(Target, out Vector3 ToTarget);
-
-            EBossPhaseEvent PhaseEvent = BossRules.TickPhase(Boss, Cfg.Boss, BossHealthRatio, bAttackPlaying, false, Time);
-            if (PhaseEvent != EBossPhaseEvent.None)
-            {
-                BossPhaseChanged?.Invoke(PhaseEvent);
-            }
-
-            int AttackIndex = BossRules.TickAttack(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, Time, UnityEngine.Random.value);
-            int EntryIndex = BossRules.TickEntryLunge(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying || AttackIndex >= 0, UnityEngine.Random.value, UnityEngine.Random.value, Time);
-            if (AttackIndex < 0)
-            {
-                AttackIndex = EntryIndex;
-            }
-
-            if (bAttackPlaying)
-            {
-                return bIsBossMoving ? BossMoveMotion(Time, DeltaTime) : LungeMotion(Distance, DeltaTime);
-            }
-
-            if (Boss.bPhaseTransitioning || Target == null || Distance < 0.01f)
-            {
-                return Vector3.zero;
-            }
-
-            if (AttackIndex >= 0)
-            {
-                BeginBossMove(Cfg.GetAttack(AttackIndex), ToTarget, Distance);
-                AttackRequested?.Invoke(AttackIndex);
-                return Vector3.zero;
-            }
-
-            if (Boss.bPhaseFirstAttackPending)
-            {
-                int FixedIndex = BossRules.GetPhaseFirstAttackIndex(Boss, Cfg.Boss, Cfg.Attacks);
-                if (FixedIndex >= 0 && Distance < Cfg.Attacks[FixedIndex].MinRange)
-                {
-                    Vector3 Away = -ToTarget / Distance;
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(-Away, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
-                    PlanarSpeed = Cfg.Boss.WalkSpeed;
-                    return Away * Cfg.Boss.WalkSpeed * DeltaTime;
-                }
-            }
-
-            if (Distance > Cfg.StopDistance)
-            {
-                float Speed = Distance > Cfg.Boss.WalkWithinRange ? Cfg.MoveSpeed : Cfg.Boss.WalkSpeed;
-                Vector3 Steer = SteerDirection(Target.position, Time);
-                BossDetourRules.Steer(BossDetour, Cfg.Boss, Time, Steer.x, Steer.z, out float DetourX, out float DetourZ);
-                bBossApproaching = true;
-                BossApproachSpeed = Speed;
-                BossApproachDirection = Steer;
-                return MoveAlong(new Vector3(DetourX, 0f, DetourZ), Speed, DeltaTime);
-            }
-
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ToTarget / Distance, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
-            return Vector3.zero;
         }
 
         private Vector3 LungeMotion(float TargetDistance, float DeltaTime)

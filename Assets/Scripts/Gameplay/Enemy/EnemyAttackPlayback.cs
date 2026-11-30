@@ -22,6 +22,7 @@ namespace ProjectEXO.Gameplay
         private uint CurrentInstanceId;
         private float StartTime;
         private int OpenHit = -1;
+        private EnemyAreaStrike Area;
 
         public EEnemyAttackPhase Phase { get; private set; }
         public bool bIsPlaying => Phase != EEnemyAttackPhase.None;
@@ -60,10 +61,16 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            Weapon?.EndWindow();
-            OpenHit = -1;
+            CloseWindow();
             Current = null;
             SetPhase(EEnemyAttackPhase.None);
+        }
+
+        private void CloseWindow()
+        {
+            Weapon?.EndWindow();
+            Area?.End();
+            OpenHit = -1;
         }
 
         public void Tick(float Time)
@@ -94,9 +101,18 @@ namespace ProjectEXO.Gameplay
                     OpenHit = Hit;
                     uint HitInstanceId = CurrentInstanceId + (uint)Hit;
                     float Knockback = Hit == Current.Hits - 1 ? Current.Knockback : 0f;
-                    if (Current.bIsRanged)
+                    if (!Current.bDealsDamage)
+                    {
+                        // 물러나기처럼 판정 없는 행동은 타임라인(Active 구간)만 쓴다
+                    }
+                    else if (Current.bIsRanged)
                     {
                         LaunchProjectile(HitInstanceId, Knockback);
+                    }
+                    else if (Current.bUsesAreaShape)
+                    {
+                        Area ??= new EnemyAreaStrike(transform);
+                        Area.Begin(Current, HitInstanceId, Knockback);
                     }
                     else
                     {
@@ -107,13 +123,13 @@ namespace ProjectEXO.Gameplay
                 }
                 else if (!bInWindow && OpenHit >= 0)
                 {
-                    Weapon?.EndWindow();
-                    OpenHit = -1;
+                    CloseWindow();
                 }
 
-                if (OpenHit >= 0)
+                if (OpenHit >= 0 && Current.bDealsDamage)
                 {
-                    Weapon?.Tick();
+                    if (Current.bUsesAreaShape) Area?.Tick();
+                    else Weapon?.Tick();
                 }
 
                 return;
@@ -121,8 +137,7 @@ namespace ProjectEXO.Gameplay
 
             if (Phase == EEnemyAttackPhase.Active || Phase == EEnemyAttackPhase.Windup)
             {
-                Weapon?.EndWindow();
-                OpenHit = -1;
+                CloseWindow();
                 SetPhase(EEnemyAttackPhase.Recovery);
             }
 
@@ -144,7 +159,7 @@ namespace ProjectEXO.Gameplay
             Projectile Spawned = Instantiate(Prefab);
             Spawned.Launch(transform.TransformPoint(Current.ProjectileSpawnOffset), transform.forward * Current.ProjectileSpeed,
                 Current.ProjectileGravity, Current.ProjectileRadius, Current.ProjectileLifetime, ECombatTeam.Enemy, transform, HitInstanceId, 0, true);
-            Spawned.ConfigureStrike(Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage);
+            Spawned.ConfigureStrike(Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.bPierce);
         }
 
         private void SetPhase(EEnemyAttackPhase NewPhase)

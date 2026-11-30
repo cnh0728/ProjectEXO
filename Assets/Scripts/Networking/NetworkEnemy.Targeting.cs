@@ -21,12 +21,13 @@ namespace ProjectEXO.Networking
                 return null;
             }
 
-            if (Playback.bIsPlaying && BossTarget != null)
+            if ((Playback.bIsPlaying || BossRules.IsActionInProgress(Brain.Boss)) && BossTarget != null)
             {
                 return BossTarget.transform;
             }
 
             CollectAlivePlayers();
+            Brain.BossAlivePlayerCount = PlayerCache.Count;
             BossCandidates.Clear();
             for (int I = 0; I < PlayerCache.Count; I++)
             {

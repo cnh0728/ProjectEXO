@@ -16,6 +16,7 @@
 - [DEC-070](Decisions/Project/DEC-070.md) 2026-11-17 구현 전 계획 상의
 - [DEC-077](Decisions/Project/DEC-077.md) 2026-11-20 토큰 절약: 코드 주석 금지·문서 잘게 나누기
 - [DEC-099](Decisions/Project/DEC-099.md) 2026-11-25 파일이 커지면 기능별로 나눈다 (문서 50KB·코드 600줄) + 미니보스 1 문서 분할
+- [DEC-106](Decisions/Project/DEC-106.md) 2026-11-27 코드 주석 = 포니테일 규칙: 이유만 한 줄·`shortcut:` (DEC-077 1항 대체)
 - 관련: [DEC-017](Decisions/WeaponControls/DEC-017.md) 전투 수치 ScriptableObject 분리 (Phase C)
 
 ### 네트워크·세션·씬 흐름 — `Decisions/Network/`
@@ -140,6 +141,10 @@
 - [DEC-111](Decisions/EnemyMiniBoss01/DEC-111.md) 2026-11-30 물러나기 M01 · 도약 M02를 공격 목록의 이동 행동으로 (쿨다운·확률 추가)
 - [DEC-112](Decisions/EnemyMiniBoss01/DEC-112.md) 2026-11-30 피격 들썩임 R04는 상체 가산 레이어, 강공격 경직 R05는 앞 0.3초 + 코드 밀기 0.9m
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
+
+### 최종보스 — `Decisions/EnemyFinalBoss/`
+
+- [DEC-107](Decisions/EnemyFinalBoss/DEC-107.md) 2026-11-27 최종보스 국무: 개발 범위·단계 진행·보스 규칙 코어 확장
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
 

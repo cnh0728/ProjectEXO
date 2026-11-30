@@ -28,6 +28,45 @@ namespace ProjectEXO.Networking
                 AnimatorDriver.SetPhaseChange(NewState == EEnemyState.PhaseChange);
             }
             if (Intro != null) Intro.SetRunning(NewState == EEnemyState.Intro);
+            ApplyHiddenBeforeFight(NewState);
+        }
+
+        private readonly List<Renderer> HiddenRenderers = new List<Renderer>(8);
+
+        private bool IsHiddenBeforeFight(EEnemyState CurrentState) => Config != null && Config.bHiddenBeforeFight && CurrentState == EEnemyState.PreFight;
+
+        private void ApplyHiddenBeforeFight(EEnemyState CurrentState)
+        {
+            if (Config == null || !Config.bHiddenBeforeFight)
+            {
+                return;
+            }
+
+            bool bHidden = IsHiddenBeforeFight(CurrentState);
+            // 다른 컴포넌트가 끄고 켜는 렌더러(약점 빛남 등)를 건드리지 않게, 숨길 때 켜져 있던 것만 기억했다가 그것만 되켠다
+            if (bHidden && HiddenRenderers.Count == 0)
+            {
+                foreach (Renderer Each in GetComponentsInChildren<Renderer>(true))
+                {
+                    if (Each.enabled)
+                    {
+                        Each.enabled = false;
+                        HiddenRenderers.Add(Each);
+                    }
+                }
+            }
+            else if (!bHidden)
+            {
+                for (int I = 0; I < HiddenRenderers.Count; I++)
+                {
+                    if (HiddenRenderers[I] != null) HiddenRenderers[I].enabled = true;
+                }
+
+                HiddenRenderers.Clear();
+            }
+
+            if (LockTarget != null) LockTarget.bIsTargetable = !bHidden && CurrentState != EEnemyState.Dead;
+            if (HurtCollider != null) HurtCollider.enabled = !bHidden && CurrentState != EEnemyState.Dead;
         }
 
         private void OnHealthChangedForFeedback(float Previous, float Current)
@@ -75,6 +114,8 @@ namespace ProjectEXO.Networking
             }
 
             AnimatorDriver?.SetGroggy(NewState == EEnemyState.Groggy);
+            // 리셋 RPC와 상태 값 도착 순서가 바뀌어도 숨김이 이기도록 실제 현재 상태로 다시 맞춘다
+            ApplyHiddenBeforeFight(State);
         }
 
         private void ApplyArenaLock(EEnemyState NewState)

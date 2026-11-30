@@ -22,6 +22,41 @@ namespace ProjectEXO.Combat.Data
         float IMobAttackOption.MaxRange => Range;
         float IMobAttackOption.Weight => Weight;
 
+        [Tooltip("보스 행동 종류. 물러나기 = 판정 없이 정해진 방향으로 LungeDistance만큼 이동, 다가가기 = 재생 없이 ApproachRange 안까지 이동 후 다시 고름.")]
+        public EBossActionKind Kind = EBossActionKind.Attack;
+        [Tooltip("이 행동이 끝나면 배열의 다음 항목을 간격 없이 같은 타겟에게 이어서 쓴다 (연격 4·5타 변형, 돌진 뒤 휘두르기). 다음 항목은 가중치 0으로 둔다.")]
+        public bool bChainsToNext = false;
+        [Tooltip("다가가기: 타겟이 이 거리(m) 안에 들어오면 다시 고른다.")]
+        public float ApproachRange = 0f;
+        [Tooltip("다가가기: 이 시간(초) 안에 ApproachRange에 못 들어오면 포기하고 지금 거리에서 다시 고른다. 0 = 제한 없음.")]
+        public float ApproachTimeout = 0f;
+        [Tooltip("보스: 거리 구간별 가중치. 비어 있으면 MinRange~Range·Weight를 쓴다. 첫 번째로 맞는 구간의 가중치를 쓴다.")]
+        public FBossBandWeight[] BandWeights = Array.Empty<FBossBandWeight>();
+        EBossActionKind IBossAttackOption.Kind => Kind;
+        bool IBossAttackOption.bChainsToNext => bChainsToNext;
+        float IBossAttackOption.ApproachRange => ApproachRange;
+        float IBossAttackOption.ApproachTimeout => ApproachTimeout;
+        System.Collections.Generic.IReadOnlyList<FBossBandWeight> IBossAttackOption.BandWeights => BandWeights;
+        public bool bDealsDamage => Kind == EBossActionKind.Attack;
+
+        [Tooltip("근접 판정 모양. Weapon = 무기 궤적(기존). Circle = 적 중심 원(반지름을 크게 하면 경기장 전체), Cone = 정면 부채꼴, Box = 정면 직사각형. 판정 구간(Active) 동안 매 프레임 검사하고 타마다 한 번만 맞는다.")]
+        public EEnemyHitShape HitShape = EEnemyHitShape.Weapon;
+        [Tooltip("Circle·Cone 반지름(m).")]
+        public float ShapeRadius = 0f;
+        [Tooltip("Cone 전체 각도(도).")]
+        public float ShapeAngle = 90f;
+        [Tooltip("Box 정면 길이(m).")]
+        public float ShapeLength = 0f;
+        [Tooltip("Box 폭(m).")]
+        public float ShapeWidth = 0f;
+        [Tooltip("투사체가 플레이어를 꿰뚫고 계속 날아간다 (경로 위 모두 맞음). 벽·기둥에는 막힌다.")]
+        public bool bPierce = false;
+        [Tooltip("공격 중에도 타겟 쪽으로 돈다. 정면으로 쏘는 다단 투사체가 발마다 그 순간 타겟을 노리게 할 때 (원거리 2 세 갈래).")]
+        public bool bTurnsToTarget = false;
+        [Tooltip("페이즈 공격력 배율을 받지 않는다 (꽃비: 공격력 ×1.3은 꽃비가 끝난 뒤부터).")]
+        public bool bIgnoresPhasePower = false;
+        public bool bUsesAreaShape => HitShape != EEnemyHitShape.Weapon;
+
         public string Name = "Slash";
         public string AnimatorTrigger = "Attack0";
         public AnimationClip Clip;
@@ -132,6 +167,29 @@ namespace ProjectEXO.Combat.Data
     }
 
     [Serializable]
+    public sealed class FEnemySpiritConfig
+    {
+        [Tooltip("넋이 반투명하게 나타나는 시간(초). 이 동안 대상이 쓰러지거나 끊기면 판정 없이 흩어진다.")]
+        public float AppearSeconds = 0.8f;
+        [Tooltip("대상 플레이어 정면으로 이 거리(m)에 나타난다.")]
+        public float SpawnDistance = 2f;
+        [Tooltip("넋 종류. 종류를 고른 뒤(균등) 그 종류의 공격 중 하나를 고른다(균등). 재인 등은 여기에 항목을 더한다.")]
+        public FEnemySpiritDefinition[] Kinds = Array.Empty<FEnemySpiritDefinition>();
+
+        public bool bEnabled => Kinds != null && Kinds.Length > 0;
+    }
+
+    [Serializable]
+    public sealed class FEnemySpiritDefinition
+    {
+        public string Name = "Spirit";
+        [Tooltip("로컬로 띄우는 소환체 프리팹 (BossSpirit 컴포넌트 필수, NetworkObject 없음).")]
+        public GameObject Prefab;
+        [Tooltip("이 넋이 쓰는 공격 = 이 적 Attacks 배열의 번호. 그 항목은 Weight 0으로 두어 보스가 직접 고르지 않게 한다.")]
+        public int[] AttackIndices = Array.Empty<int>();
+    }
+
+    [Serializable]
     public sealed class FEnemyCombatConfig
     {
         [Header("게이지 [임시]")]
@@ -155,6 +213,12 @@ namespace ProjectEXO.Combat.Data
         [Header("보스 행동 — Combat.Core BossRules")]
         public bool bUsesBossRules = false;
         public FBossRuleConfig Boss = new FBossRuleConfig();
+        [Tooltip("전투 전 대기 동안 모습·락온·피격 판정을 끈다 (최종보스: 어좌 앞에 아무도 없다가 전투 시작과 함께 나타남).")]
+        public bool bHiddenBeforeFight = false;
+        [Tooltip("물러나기 방향이 막혔는지 볼 때 부딪히는 레이어(벽·기둥). 자기 몸은 무시한다.")]
+        public LayerMask RetreatBlockerMask = ~0;
+        [Tooltip("넋 소환(Boss.Summon 규칙)이 부르는 소환체. 비어 있으면 소환하지 않는다.")]
+        public FEnemySpiritConfig Spirit = new FEnemySpiritConfig();
         public FBossHitReactionConfig BossHitReaction = new FBossHitReactionConfig();
 
         [Header("이동 [임시]")]
@@ -196,6 +260,20 @@ namespace ProjectEXO.Combat.Data
             new FEnemyAttackDefinition { Name = "Slash", AnimatorTrigger = "Attack0", bParryable = true, Windup = 0.8f, Active = 0.25f, Recovery = 0.8f, Damage = 20f, Range = 2.2f },
             new FEnemyAttackDefinition { Name = "Grab", AnimatorTrigger = "Attack1", bParryable = false, bGuardable = false, Windup = 1.1f, Active = 0.3f, Recovery = 1.0f, Damage = 35f, Range = 2.0f },
         };
+
+        public bool IsSpiritAttack(int Index)
+        {
+            FEnemySpiritDefinition[] Kinds = Spirit != null ? Spirit.Kinds : null;
+            for (int I = 0; Kinds != null && I < Kinds.Length; I++)
+            {
+                if (Kinds[I] != null && Kinds[I].AttackIndices != null && Array.IndexOf(Kinds[I].AttackIndices, Index) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         public FEnemyAttackDefinition GetAttack(int Index)
         {

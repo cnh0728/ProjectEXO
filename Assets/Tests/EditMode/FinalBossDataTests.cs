@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using ProjectEXO.Combat.Core;
+using ProjectEXO.Combat.Data;
+using ProjectEXO.Gameplay;
+using UnityEditor;
+using UnityEngine;
+
+namespace ProjectEXO.Tests.EditMode
+{
+    // 최종보스 4단계: DA_Enemy_FinalBoss ↔ 프리팹·애니메이터·연출 데이터가 어긋나지 않는지, 기획 가중치 표가 데이터와 같은지.
+    public sealed class FinalBossDataTests
+    {
+        private const string DataPath = "Assets/Data/Combat/DA_Enemy_FinalBoss.asset";
+        private const string PrefabPath = "Assets/Prefabs/PF_Enemy_FinalBoss.prefab";
+        private const string FeedbackPath = "Assets/Data/Feedback/DA_EnemyFeedback_FinalBoss.asset";
+
+        private static FEnemyCombatConfig Config => AssetDatabase.LoadAssetAtPath<EnemyCombatData>(DataPath).Config;
+
+        private static HashSet<string> Triggers(GameObject Prefab)
+        {
+            Animator Model = Prefab.GetComponentInChildren<Animator>(true);
+            Assert.IsNotNull(Model, Prefab.name);
+            var Controller = Model.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            Assert.IsNotNull(Controller, Prefab.name);
+            var Names = new HashSet<string>();
+            foreach (AnimatorControllerParameter P in Controller.parameters)
+            {
+                if (P.type == AnimatorControllerParameterType.Trigger) Names.Add(P.name);
+            }
+
+            return Names;
+        }
+
+        [Test]
+        public void ApproachActions_HaveTimeout()
+        {
+            int Count = 0;
+            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            {
+                if (Attack.Kind != EBossActionKind.Approach) continue;
+                Count++;
+                Assert.Greater(Attack.ApproachTimeout, 0f, Attack.Name);
+            }
+
+            Assert.AreEqual(2, Count);
+        }
+
+        [Test]
+        public void PickWaypoint_SkipsCornerAlreadyReached()
+        {
+            Vector3[] Corners = { new Vector3(0f, 0f, 0f), new Vector3(0.28f, 0f, 0f), new Vector3(0.6f, 0f, -0.4f), new Vector3(0.6f, 0f, -3f) };
+            Vector3 Destination = new Vector3(0.6f, 0f, -3f);
+
+            Assert.AreEqual(Corners[2], EnemyBrain.PickWaypoint(Corners, 4, Vector3.zero, Destination, 0.3f));
+            Assert.AreEqual(Corners[1], EnemyBrain.PickWaypoint(Corners, 4, new Vector3(-1f, 0f, 0f), Destination, 0.3f));
+            Assert.AreEqual(Destination, EnemyBrain.PickWaypoint(Corners, 2, Vector3.zero, Destination, 0.3f));
+            Assert.AreEqual(Destination, EnemyBrain.PickWaypoint(Corners, 0, Vector3.zero, Destination, 0.3f));
+        }
+
+        [Test]
+        public void Prefab_UsesFinalBossData()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            Assert.IsNotNull(Prefab);
+            Object Data = new SerializedObject(Prefab.GetComponent<EnemyBrain>()).FindProperty("Data").objectReferenceValue;
+            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<EnemyCombatData>(DataPath), Data);
+        }
+
+        [Test]
+        public void PlayedActions_HaveClipAndTriggerInTheirAnimator()
+        {
+            FEnemyCombatConfig Cfg = Config;
+            HashSet<string> BossTriggers = Triggers(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+            HashSet<string> SpiritTriggers = Triggers(Cfg.Spirit.Kinds[0].Prefab);
+            for (int I = 0; I < Cfg.Attacks.Length; I++)
+            {
+                FEnemyAttackDefinition Attack = Cfg.Attacks[I];
+                if (Attack.Kind == EBossActionKind.Approach)
+                {
+                    continue; // 다가가기·추적은 재생하지 않는다
+                }
+
+                Assert.IsNotNull(Attack.Clip, Attack.Name);
+                HashSet<string> Expected = Cfg.IsSpiritAttack(I) ? SpiritTriggers : BossTriggers;
+                Assert.IsTrue(Expected.Contains(Attack.AnimatorTrigger), $"{Attack.Name}: 트리거 '{Attack.AnimatorTrigger}'가 애니메이터에 없다");
+            }
+        }
+
+        // 기획 7-3 행동 선택 규칙 표 (구간별 합 100). 변형 둘은 50:50으로 나눠 넣었다.
+        [TestCase(1f, 35f + 25f + 15f + 25f)]
+        [TestCase(3f, 50f + 20f + 30f)]
+        [TestCase(6f, 50f + 50f)]
+        [TestCase(15f, 60f + 40f)]
+        public void BandWeights_MatchDesignTable(float Distance, float Expected)
+        {
+            float Sum = 0f;
+            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            {
+                Sum += BossRules.GetDistanceWeight(Attack, Distance);
+            }
+
+            Assert.AreEqual(Expected, Sum, 0.001f);
+        }
+
+        [Test]
+        public void PhaseTwo_StartsWithFlowerRainThatIgnoresPhasePower()
+        {
+            FEnemyCombatConfig Cfg = Config;
+            Assert.AreEqual(1, Cfg.Boss.Phases.Length);
+            FEnemyAttackDefinition First = Cfg.Attacks[Cfg.Boss.Phases[0].FirstAttackIndex];
+            StringAssert.StartsWith("FB_P09", First.Name);
+            Assert.IsTrue(First.bIgnoresPhasePower);
+            Assert.AreEqual(0f, First.Weight);
+            Assert.IsTrue(Cfg.Boss.Summon.bForceOnPhaseEntry);
+        }
+
+        [Test]
+        public void ChainHeads_PointAtZeroWeightFollowUps()
+        {
+            FEnemyAttackDefinition[] Attacks = Config.Attacks;
+            for (int I = 0; I < Attacks.Length; I++)
+            {
+                if (!Attacks[I].bChainsToNext) continue;
+                Assert.Less(I + 1, Attacks.Length, Attacks[I].Name);
+                Assert.AreEqual(0f, BossRules.GetDistanceWeight(Attacks[I + 1], 1f) + BossRules.GetDistanceWeight(Attacks[I + 1], 6f), $"{Attacks[I + 1].Name}: 연결 뒷부분은 따로 고르지 않는다");
+            }
+        }
+
+        [TestCase(EEnemyState.PreFight, EBossStage.BeforeFight)]
+        [TestCase(EEnemyState.Intro, EBossStage.BeforeFight)]
+        [TestCase(EEnemyState.Normal, EBossStage.Fighting)]
+        [TestCase(EEnemyState.Groggy, EBossStage.Fighting)]
+        [TestCase(EEnemyState.PhaseChange, EBossStage.Fighting)]
+        [TestCase(EEnemyState.Dead, EBossStage.Defeated)]
+        public void BossStage_FollowsEnemyState(EEnemyState State, EBossStage Expected)
+        {
+            Assert.AreEqual(Expected, BossStageRules.GetStage(State));
+        }
+
+        [Test]
+        public void EndingDelay_WaitsThenEnds()
+        {
+            Assert.IsFalse(BossStageRules.IsEndingDue(10f, 14f, 5f));
+            Assert.IsTrue(BossStageRules.IsEndingDue(10f, 15f, 5f));
+            Assert.IsTrue(BossStageRules.IsEndingDue(10f, 10f, 0f));
+        }
+
+        [Test]
+        public void FinalBoss_HiddenBeforeFight_AllPlayersStart_EndingDelay()
+        {
+            FEnemyCombatConfig Cfg = Config;
+            Assert.IsTrue(Cfg.bHiddenBeforeFight);
+            Assert.IsTrue(Cfg.Boss.bWaitsForEngage && Cfg.Boss.bEngageRequiresAllPlayers && Cfg.Boss.bLocksPlayersInArena);
+            Assert.Greater(Cfg.Boss.EndingDelaySeconds, 0f);
+        }
+
+        [Test]
+        public void AloneRest_CoversSpiritAppearAndAttack()
+        {
+            FEnemyCombatConfig Cfg = Config;
+            float Longest = 0f;
+            foreach (FEnemySpiritDefinition Kind in Cfg.Spirit.Kinds)
+            {
+                foreach (int Index in Kind.AttackIndices) Longest = Mathf.Max(Longest, Cfg.Attacks[Index].TotalDuration);
+            }
+
+            Assert.GreaterOrEqual(Cfg.Boss.Summon.AloneRestSeconds, Cfg.Spirit.AppearSeconds + Longest, "혼자 남았을 때 넋 공격과 국무 공격이 겹친다");
+        }
+
+        [Test]
+        public void OtherEnemies_NotHiddenBeforeFight()
+        {
+            foreach (string Guid in AssetDatabase.FindAssets("t:EnemyCombatData", new[] { "Assets/Data" }))
+            {
+                string Path = AssetDatabase.GUIDToAssetPath(Guid);
+                if (Path == DataPath) continue;
+                Assert.IsFalse(AssetDatabase.LoadAssetAtPath<EnemyCombatData>(Path).Config.bHiddenBeforeFight, Path);
+            }
+        }
+
+        [Test]
+        public void FeedbackData_HasOneCueSetPerAttack()
+        {
+            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            Assert.IsNotNull(Feedback);
+            Assert.AreEqual(Config.Attacks.Length, Feedback.AttackCues.Length);
+        }
+    }
+}
