@@ -32,6 +32,51 @@ namespace ProjectEXO.Tests.EditMode
             return Names;
         }
 
+        // 판정은 캐릭터 위치 기준이라 몸이 뜨는 클립은 보이는 몸과 맞는 몸이 어긋난다 (P07·P09 Archer_Skill 클립, 2026-11-30)
+        [Test]
+        public void ActionClips_StayNearGround()
+        {
+            EditorCurveBinding BodyY = EditorCurveBinding.FloatCurve("", typeof(Animator), "RootT.y");
+            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            {
+                if (Attack.Clip == null) continue;
+                AnimationCurve Curve = AnimationUtility.GetEditorCurve(Attack.Clip, BodyY);
+                if (Curve == null) continue;
+                float Min = float.MaxValue, Max = float.MinValue;
+                for (float T = 0f; T <= Attack.Clip.length; T += 0.05f)
+                {
+                    float Y = Curve.Evaluate(T);
+                    Min = Mathf.Min(Min, Y);
+                    Max = Mathf.Max(Max, Y);
+                }
+
+                Assert.LessOrEqual(Max - Min, 0.5f, Attack.Name + " " + Attack.Clip.name);
+            }
+        }
+
+        [Test]
+        public void SpiritAttacks_MatchMiniBossGuardRules()
+        {
+            FEnemyCombatConfig MiniBoss = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config;
+            int Checked = 0;
+            foreach (FEnemySpiritDefinition Kind in Config.Spirit.Kinds)
+            {
+                foreach (int Index in Kind.AttackIndices)
+                {
+                    FEnemyAttackDefinition Copy = Config.Attacks[Index];
+                    FEnemyAttackDefinition Source = System.Array.Find(MiniBoss.Attacks, A => Copy.Name.EndsWith(A.Name));
+                    Assert.IsNotNull(Source, Copy.Name);
+                    Assert.AreEqual(Source.GuardBreakStun, Copy.GuardBreakStun, Copy.Name);
+                    Assert.AreEqual(Source.StaminaDamage, Copy.StaminaDamage, Copy.Name);
+                    Assert.AreEqual(Source.bGuardable, Copy.bGuardable, Copy.Name);
+                    Assert.AreEqual(Source.bParryable, Copy.bParryable, Copy.Name);
+                    Checked++;
+                }
+            }
+
+            Assert.AreEqual(3, Checked);
+        }
+
         [Test]
         public void ApproachActions_HaveTimeout()
         {

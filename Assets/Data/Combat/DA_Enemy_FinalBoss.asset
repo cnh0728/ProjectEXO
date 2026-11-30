@@ -79,6 +79,10 @@ MonoBehaviour:
       WalkSpeed: 2
       EntryLungeRange: 5
       EntryLungeChance: 0
+      DetourBlockedSpeedRatio: 0
+      DetourBlockedSeconds: 0
+      DetourDuration: 0
+      DetourForwardWeight: 0.35
       bWaitsForEngage: 1
       EngageRadius: 0
       bEngageRequiresAllPlayers: 1
@@ -111,6 +115,21 @@ MonoBehaviour:
       - Name: "\uC5EC\uB839"
         Prefab: {fileID: 8308827633154511001, guid: 476ca0864666b7744a0c34bdd1eb4d89, type: 3}
         AttackIndices: 0f0000001000000011000000
+    BossHitReaction:
+      bEnabled: 0
+      HeavySkills: 02
+      NoReactionSkills: 05
+      HeavyStaggerSeconds: 0.6
+      StaggerResistSeconds: 5
+      HeavyClip: {fileID: 0}
+      PushCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      PushDistance: 0
+      LightClip: {fileID: 0}
     MoveSpeed: 4.5
     RotationSpeedDegrees: 360
     AggroRange: 15
@@ -139,7 +158,6 @@ MonoBehaviour:
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 1
       ApproachRange: 0
       ApproachTimeout: 0
@@ -174,16 +192,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 101
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.35
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -215,16 +248,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 101
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 2
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 1
       ApproachRange: 0
       ApproachTimeout: 0
@@ -259,16 +307,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 101
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.35
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -300,16 +363,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 101
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 2
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 1.5
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -347,16 +425,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -394,16 +487,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 101
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 10
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -424,7 +532,7 @@ MonoBehaviour:
       bIgnoresPhasePower: 0
       Name: "FB_P07 \uAD11\uC5ED"
       AnimatorTrigger: FB_Burst
-      Clip: {fileID: -623603649343465320, guid: e598ad81a36e4844c96a4152bf8ff64d, type: 3}
+      Clip: {fileID: -623603649343465320, guid: dc0d3714b6e026f428f92b2864ca9099, type: 3}
       ClipName: 
       bParryable: 0
       Windup: 1
@@ -441,16 +549,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 10
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 1
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -485,16 +608,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 3
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 2
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 2.5
       ApproachTimeout: 3
@@ -529,16 +667,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 1
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 1
       ApproachRange: 0
       ApproachTimeout: 0
@@ -573,16 +726,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 0
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 8
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -614,16 +782,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 101
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -661,16 +844,31 @@ MonoBehaviour:
       ProjectileLifetime: 1
       bGuardable: 0
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -708,16 +906,31 @@ MonoBehaviour:
       ProjectileLifetime: 1
       bGuardable: 0
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 2
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 10
       ApproachTimeout: 6
@@ -752,16 +965,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -776,7 +1004,7 @@ MonoBehaviour:
       bIgnoresPhasePower: 1
       Name: "FB_P09 \uAF43\uBE44"
       AnimatorTrigger: FB_FlowerRain
-      Clip: {fileID: -623603649343465320, guid: bc063e625f212624e9689a19b87a66ae, type: 3}
+      Clip: {fileID: 7400000, guid: 543c5f21c002a8948965c337f670a647, type: 2}
       ClipName: 
       bParryable: 1
       Windup: 0.3
@@ -793,16 +1021,31 @@ MonoBehaviour:
       ProjectileLifetime: 3
       bGuardable: 1
       StaminaDamage: 0
+      GuardBreakStun: 0
+      HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.3
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -833,17 +1076,32 @@ MonoBehaviour:
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
       bGuardable: 1
-      StaminaDamage: 101
+      StaminaDamage: 0
+      GuardBreakStun: 0.8
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -874,17 +1132,32 @@ MonoBehaviour:
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
       bGuardable: 1
-      StaminaDamage: 101
+      StaminaDamage: 0
+      GuardBreakStun: 0.8
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
     - bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
       Kind: 0
-      Cooldown: 0
       bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
@@ -915,8 +1188,24 @@ MonoBehaviour:
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
       bGuardable: 1
-      StaminaDamage: 101
+      StaminaDamage: 0
+      GuardBreakStun: 0.8
+      HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4
+      HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0

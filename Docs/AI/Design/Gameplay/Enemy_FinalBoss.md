@@ -27,3 +27,4 @@
 | 3 | [03_Stage3_SpiritSummon.md](FinalBoss/03_Stage3_SpiritSummon.md) | 3단계 — 넋 소환 (로컬 소환체·보고 넘김·예외) |
 | 4 | [04_Stage4_Data_Prefab_TempArt.md](FinalBoss/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 행동 표·임시값·임시 아트 목록 |
 | 5 | [05_Stage5_Placement_Intro_Ending.md](FinalBoss/05_Stage5_Placement_Intro_Ending.md) | 5단계 — 배치·등장·재도전·왕·엔딩, Play 체크리스트 |
+| 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |
