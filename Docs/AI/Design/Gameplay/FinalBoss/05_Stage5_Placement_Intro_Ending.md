@@ -1,6 +1,6 @@
 # 최종보스 5단계 — 근정전 배치·등장·재도전·임시 왕·엔딩
 
-상태: implemented (2026-11-28), 컴파일 Error 0, EditMode 749/749 PASS, **Play·2인 NOT RUN**. 결정: DEC-107.
+상태: implemented (2026-11-28), 컴파일 Error 0, EditMode 749/749 PASS, **1인 Play PASS (11-28, 11-30 재확인 — 임시 왕이 단에 묻힘 발견)**, 2인 NOT RUN. 결정: DEC-107.
 
 ## 흐름 (기획 7-1·7-5 "시네마틱을 만들지 못하면" 대체 연출)
 1. 전투 전(`PreFight`): 근정전 조명이 어둡고(`PF_FX_FB_StageMood_Dark`, 주변 조명 8%·앰비언트 35%), 국무는 **보이지 않는다**(렌더러·락온·피격 끔). 어좌에 임시 왕이 고개를 숙이고 앉아 있다.
@@ -25,7 +25,7 @@
 | `FinalBoss_Z06` (`PF_Enemy_FinalBoss`) | (-2.2, 3.56, 243.2), 입구(−X)를 봄 | 아트 씬 표시 `BossSpawn_Final`·전돌 바닥 높이 |
 | `FinalBoss_Arena` (`BossArena`) | 중심 (-5.2, 6.06, 243.2), 19 × 5 × 28m | 전돌 바닥(21 × 30)보다 조금 작게, 꽃자리 없음 |
 | `FinalBoss_Door_Closed` | (-15.4, 6.06, 241.2), 0.4 × 5 × 6m, 충돌체 있음 | 블록아웃 문틀 `G05` 자리. 전투 중에만 켜짐 |
-| `FinalBoss_King_Temp` | (1.0, 3.56, 243.2) | 금색 의자 + 붉은 몸 + 머리(숙임/듦 두 개). 충돌체·Hurtbox 없음 → 어떤 공격도 맞지 않음 |
+| `FinalBoss_King_Temp` | (0.62, 5.07, 241.2), 입구(−X)를 봄 (11-30 이동, 아래 "해결") | 아트 어좌에 앉은 붉은 몸 + 머리(숙임/듦 두 개). 임시 금색 의자(`Throne_Seat`·`Throne_Back`)는 꺼 둠. 충돌체·Hurtbox 없음 → 어떤 공격도 맞지 않음 |
 | `FinalBoss_StageObjects` (`BossStageObjects`) | – | 문: 전투 중 / 숙인 머리: 전투 전·중 / 든 머리: 처치 |
 | `LevelEndTrigger.FinalBoss` | – | 훈련 보스 `PF_Enemy` → `FinalBoss_Z06`으로 바꿈 |
 
@@ -104,3 +104,41 @@
 | 넋은 공격 뒤 사라짐 (끝난 뒤 남은 넋 0개) | PASS | 조회 |
 | 콘솔 Error | 0 (이번 실행에서는 URP 내부 에러도 없음) | |
 | 종료 후 씬 변경 없음, 에디터 씬 구성 원래대로 | PASS | |
+
+## 5단계 재확인 (2026-11-30, 개발자 승인 1회 "AI가 1인 실행")
+11/28 이후 `NetworkEnemy.Presentation`(11/29)·`NetworkEnemy.DeathReset`(11/30)·DEC-113 보스 구조가 바뀌어 흐름을 다시 돌렸다. `LV_DEV_Gyeongbokgung` 1인, 1배속, 상태 조회 + 장면 촬영(`Temp/FB5Shots/`).
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 전투 전: 국무 렌더러 0/6·락온 불가·피격 꺼짐, 문 없음, 왕 고개 숙임, 어두운 무대 | PASS | 상태 조회 |
+| 구역 진입 → `Normal`, 문 켜짐(출입구 자리), 붉은 조명 (-5.2, 9.6, 243.2), 락온 가능, 구역 잠금, 어두운 무대는 잠시 뒤 해제 | PASS | 상태 조회·화면 |
+| 전멸 (국무 HP 11200) → 3.3초 뒤 `PreFight`, HP 14000·페이즈 0·숨김·문 꺼짐·어두운 무대·잠금 해제, 플레이어는 근정전 앞 (-18.9, 240.8) 리스폰 | PASS | 상태 조회. 체크포인트는 개발자 임시 ([99](99_OpenIssues.md)) |
+| 처치 → `Dead`, 문 꺼짐, 붉은 조명 꺼짐, 왕 고개 듦, **5.04초 뒤** `LevelEndTrigger.Ended` | PASS | 120.61 → 125.65 |
+| 콘솔 Error / 종료 후 씬 | 0 / 변경 없음 | |
+| 2인 | NOT RUN | |
+
+### 발견 — 임시 왕이 어좌 단에 묻힘
+`FinalBoss_King_Temp`가 근정전 바닥 높이(y 3.56)에 있는데, 그 자리는 어좌 단 안이다(단 윗면 y 5.05 = 바닥 위 1.5m). 왕 전체 높이 3.56~5.56 중 위쪽 0.5m만 단 위로 나와 고개 숙임·고개 듦이 거의 보이지 않는다(화면 `fb5_prefight_king`·`fb5_defeated_king`). 왕을 단 위(어좌 앞, y ≈ 5.05)로 올리는 씬 수정이 필요하다 — 씬 변경이라 승인 필요. 2단계에서 본 "근정전 안 1.0m 높이 장애물"((-2.2, 242.1))도 이 단의 가장자리다.
+
+### 해결 (2026-11-30, 개발자 승인 "A안")
+측정(위→아래 레이캐스트): 어좌 단 x −1.25~3.25, z 238.5~244, 윗면 5.05. 아트 어좌(`GJJ_Geunjeongjeon` 메시 안)는 근정전 중심축 z ≈ 241.2(입구 문과 같은 축)에 있고, 앉는 면 x 0.25~1.05·z 240.2~242.25·높이 5.567, 등받이 앞면 x 1.00. 옛 왕 자리(z 243.2)는 축에서 2m 비켜 있었다.
+
+| 바꾼 것 | 전 | 후 |
+|---|---|---|
+| `FinalBoss_King_Temp` 위치 (회전 y 270 그대로, −X 입구를 봄) | (1.0, 3.56, 243.2) | **(0.62, 5.07, 241.2)** — 아트 어좌에 앉음 |
+| 자식 `Throne_Seat`·`Throne_Back` (임시 금색 의자) | 켜짐 | **꺼짐** — 아트 어좌와 겹쳐 깜빡임·가림이 생겨서 |
+
+왕의 몸·머리는 그대로다(머리 켜고 끄기는 `FinalBoss_StageObjects`가 계속 맡음). 결과 높이: 다리 아랫면 5.57(어좌 면 5.567에 닿음), 몸 뒷면 x 0.80(등받이 1.00과 0.2m 띄움), 숙인 머리 6.39~6.65, 든 머리 6.66~6.92.
+
+| 검증 | 결과 | 근거 |
+|---|---|---|
+| 편집 모드 화면: 어좌에 앉음·숙인 머리·든 머리(잠시 켜서 찍고 되돌림) | PASS | `Temp/FBKingShots/after_*.png` |
+| 저장 후 `LV_DEV`·`LV_ART` dirty 아님 | PASS | 씬 상태 조회 |
+| 콘솔 Error | 0 | |
+| EditMode 전체 | 786/788 PASS. FAIL 2개는 이번 변경과 무관: `FinalBossDataTests.ActionClips_StayNearGround`(알려진 클립 문제, [99](99_OpenIssues.md)), `EnemyFeedbackTests.MiniBoss01Feedback_AttackCueCount_MatchesCombatData`(공격 10 / 연출 칸 8 — `DA_Enemy_MiniBoss01.asset`이 11-30 17:41에 바뀜, 이 작업은 데이터를 건드리지 않음) | 테스트 러너 |
+| 1인 Play (개발자 승인 1회 "AI가 1인 실행"): 전투 전 `PreFight` — 왕 (0.62, 5.07, 241.2), 숙인 머리 켜짐·든 머리 꺼짐, 근정전 바닥 눈높이에서 어좌 위 왕이 보임 | PASS | 상태 조회·`Temp/FBKingShots/play_prefight_king_eye.png` |
+| 1인 Play: 처치(`ServerDebugKill`) → `Dead`, 숙인 머리 꺼짐·든 머리 켜짐, 어좌 위에서 보임 | PASS | 상태 조회·`play_dead_king_eye.png` |
+| 1인 Play 콘솔 Error / 종료 후 씬 dirty·구성 | 0 / 변경 없음, `LV_Game`·`LV_ART` 다시 Additive | |
+| 2인 Play | NOT RUN | |
+
+남은 점: 붉은 몸이 붉은 어좌 위에 있어 안개 낀 어두운 무대에서 대비가 약하다(실루엣은 보임). 왕은 임시 모델이고 정식 모델은 개발자가 만들 예정이라 이번에는 그대로 둔다.
