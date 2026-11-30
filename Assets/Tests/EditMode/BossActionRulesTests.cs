@@ -38,6 +38,13 @@ namespace ProjectEXO.Tests.EditMode
             return Start + Length;
         }
 
+        private static int TickFinal(FinalBossAttackRules R, BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Now, float RandomSummon, bool bAlone = false)
+        {
+            R.RandomSummon = RandomSummon;
+            R.bAlone = bAlone;
+            return R.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, Now);
+        }
+
         [Test]
         public void GetDistanceWeight_BandWeights_UsesFirstMatchingBand()
         {
@@ -93,7 +100,8 @@ namespace ProjectEXO.Tests.EditMode
             FBossRuleConfig Cfg = MakeConfig();
             Option[] Attacks = { new Option { Kind = EBossActionKind.Retreat }, new Option() };
             BossRuleState S = new BossRuleState();
-            Assert.AreEqual(1, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 0f, bRetreatBlocked: true));
+            FinalBossAttackRules R = new FinalBossAttackRules { bRetreatBlocked = true };
+            Assert.AreEqual(1, R.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 0f));
         }
 
         [Test]
@@ -235,9 +243,10 @@ namespace ProjectEXO.Tests.EditMode
             Cfg.Summon = new FBossSummonConfig { MinPhase = 1, Chance = 1f, Cooldown = 15f };
             Option[] Attacks = { new Option() };
             BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
 
-            BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 0f, RandomSummon: 0f);
-            Assert.IsFalse(BossRules.ConsumeSummonRequest(S));
+            TickFinal(R, S, Cfg, Attacks, 0f, 0f);
+            Assert.IsFalse(R.ConsumeSummonRequest());
         }
 
         [Test]
@@ -248,24 +257,25 @@ namespace ProjectEXO.Tests.EditMode
             Cfg.Summon = new FBossSummonConfig { MinPhase = 1, Chance = 0.4f, Cooldown = 15f, bForceOnPhaseEntry = true };
             Option[] Attacks = { new Option(), new Option { Weight = 0f } };
             BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
 
             Assert.AreEqual(EBossPhaseEvent.TransitionStarted, BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f));
             Assert.AreEqual(EBossPhaseEvent.TransitionEnded, BossRules.TickPhase(S, Cfg, 0.5f, false, false, 2f));
 
             // 고정 첫 공격(꽃비)에서는 소환하지 않는다
-            Assert.AreEqual(1, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 2f, RandomSummon: 0.99f));
-            Assert.IsFalse(BossRules.ConsumeSummonRequest(S));
+            Assert.AreEqual(1, TickFinal(R, S, Cfg, Attacks, 2f, 0.99f));
+            Assert.IsFalse(R.ConsumeSummonRequest());
             float End = PlayAndFinish(S, Cfg, Attacks, 1f, 2f);
 
             // 그다음 고르는 순간: 확률과 관계없이 소환
-            Assert.AreEqual(0, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, End + 1f, RandomSummon: 0.99f));
-            Assert.IsTrue(BossRules.ConsumeSummonRequest(S));
-            Assert.AreEqual(End + 1f + 15f, S.SummonCooldownUntil, 0.0001f);
+            Assert.AreEqual(0, TickFinal(R, S, Cfg, Attacks, End + 1f, 0.99f));
+            Assert.IsTrue(R.ConsumeSummonRequest());
+            Assert.AreEqual(End + 1f + 15f, R.SummonCooldownUntil, 0.0001f);
             End = PlayAndFinish(S, Cfg, Attacks, 1f, End + 1f);
 
             // 쿨타임 중에는 난수 0이어도 소환 없음
-            BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, End + 1f, RandomSummon: 0f);
-            Assert.IsFalse(BossRules.ConsumeSummonRequest(S));
+            TickFinal(R, S, Cfg, Attacks, End + 1f, 0f);
+            Assert.IsFalse(R.ConsumeSummonRequest());
         }
 
         [Test]
@@ -277,16 +287,18 @@ namespace ProjectEXO.Tests.EditMode
             Option[] Attacks = { new Option() };
 
             BossRuleState Miss = new BossRuleState();
+            FinalBossAttackRules RMiss = new FinalBossAttackRules();
             BossRules.TickPhase(Miss, Cfg, 0.5f, false, false, 0f);
             BossRules.TickPhase(Miss, Cfg, 0.5f, false, false, 0f);
-            BossRules.TickAttack(Miss, Cfg, Attacks, 1f, false, 0f, 0f, 0f, RandomSummon: 0.41f);
-            Assert.IsFalse(BossRules.ConsumeSummonRequest(Miss));
+            TickFinal(RMiss, Miss, Cfg, Attacks, 0f, 0.41f);
+            Assert.IsFalse(RMiss.ConsumeSummonRequest());
 
             BossRuleState Hit = new BossRuleState();
+            FinalBossAttackRules RHit = new FinalBossAttackRules();
             BossRules.TickPhase(Hit, Cfg, 0.5f, false, false, 0f);
             BossRules.TickPhase(Hit, Cfg, 0.5f, false, false, 0f);
-            BossRules.TickAttack(Hit, Cfg, Attacks, 1f, false, 0f, 0f, 0f, RandomSummon: 0.39f);
-            Assert.IsTrue(BossRules.ConsumeSummonRequest(Hit));
+            TickFinal(RHit, Hit, Cfg, Attacks, 0f, 0.39f);
+            Assert.IsTrue(RHit.ConsumeSummonRequest());
         }
 
         [Test]
@@ -297,13 +309,14 @@ namespace ProjectEXO.Tests.EditMode
             Cfg.Summon = new FBossSummonConfig { MinPhase = 1, Chance = 1f, Cooldown = 15f };
             Option[] Attacks = { new Option() };
             BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
             BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
             BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
 
-            Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 0f, RandomSummon: 0f, bAlone: true));
-            Assert.IsTrue(BossRules.ConsumeSummonRequest(S));
+            Assert.AreEqual(-1, TickFinal(R, S, Cfg, Attacks, 0f, 0f, true));
+            Assert.IsTrue(R.ConsumeSummonRequest());
             Assert.AreEqual(1f, S.NextAttackTime, 0.0001f);
-            Assert.AreEqual(0, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 1f, RandomSummon: 0f, bAlone: true));
+            Assert.AreEqual(0, TickFinal(R, S, Cfg, Attacks, 1f, 0f, true));
         }
 
         [Test]
@@ -314,18 +327,20 @@ namespace ProjectEXO.Tests.EditMode
             Cfg.Summon = new FBossSummonConfig { MinPhase = 1, Chance = 1f, Cooldown = 15f, AloneRestSeconds = 2.6f };
             Option[] Attacks = { new Option() };
             BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
             BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
             BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
 
-            Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 0f, RandomSummon: 0f, bAlone: true));
+            Assert.AreEqual(-1, TickFinal(R, S, Cfg, Attacks, 0f, 0f, true));
             Assert.AreEqual(2.6f, S.NextAttackTime, 0.0001f);
-            Assert.AreEqual(-1, BossRules.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 2.5f, RandomSummon: 0f, bAlone: true));
+            Assert.AreEqual(-1, TickFinal(R, S, Cfg, Attacks, 2.5f, 0f, true));
 
             // 둘이면 쉬지 않고 바로 공격한다
             BossRuleState Two = new BossRuleState();
+            FinalBossAttackRules RTwo = new FinalBossAttackRules();
             BossRules.TickPhase(Two, Cfg, 0.5f, false, false, 0f);
             BossRules.TickPhase(Two, Cfg, 0.5f, false, false, 0f);
-            Assert.AreEqual(0, BossRules.TickAttack(Two, Cfg, Attacks, 1f, false, 0f, 0f, 0f, RandomSummon: 0f));
+            Assert.AreEqual(0, TickFinal(RTwo, Two, Cfg, Attacks, 0f, 0f));
         }
 
         [Test]
@@ -355,6 +370,12 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsFalse(Attack.bChainsToNext, Attack.Name);
                 Assert.IsTrue(Attack.BandWeights == null || Attack.BandWeights.Length == 0, Attack.Name);
             }
+        }
+        [Test]
+        public void BossData_RuleSet_PicksBossOwnBrain()
+        {
+            Assert.AreEqual(EBossRuleSet.MiniBoss01, AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config.Boss.RuleSet);
+            Assert.AreEqual(EBossRuleSet.FinalBoss, AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_FinalBoss.asset").Config.Boss.RuleSet);
         }
     }
 }

@@ -99,6 +99,7 @@ MonoBehaviour:
         Cooldown: 15
         bForceOnPhaseEntry: 1
         AloneRestSeconds: 2.6
+      RuleSet: 3
     bHiddenBeforeFight: 1
     RetreatBlockerMask:
       serializedVersion: 2

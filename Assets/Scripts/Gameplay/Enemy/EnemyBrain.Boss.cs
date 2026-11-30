@@ -8,11 +8,14 @@ namespace ProjectEXO.Gameplay
     public sealed partial class EnemyBrain
     {
         public BossRuleState Boss { get; } = new BossRuleState();
+        private BossBrain BossLogicCache;
+        private BossBrain BossLogic => BossLogicCache ??= BossBrain.Create(this, Config.Boss.RuleSet);
 
         // 그로기 종료(SetState Normal)에서는 부르지 않는다.
         public void ResetBoss()
         {
             Boss.Reset();
+            BossLogic.Reset();
             BossDetour.Reset();
             bBossStaggerPushing = false;
         }
@@ -24,6 +27,8 @@ namespace ProjectEXO.Gameplay
         // HP는 호스트(Networking)가 소유하므로 비율만 받는다. 호출자가 매 틱 Tick 전에 넣는다.
         public float BossHealthRatio { get; set; } = 1f;
         public event Action<EBossPhaseEvent> BossPhaseChanged;
+        // 혼자 남았는지 판단용. 호출자가 타겟을 고를 때 생존·접속 인원을 넣는다.
+        public int BossAlivePlayerCount { get; set; } = 2;
 
         // 타겟은 호출자(호스트)가 BossRules.SelectTarget으로 골라 넘긴다. 공격 중에는 방향을 바꾸지 않는다.
         private Vector3 TickBoss(float Time, float DeltaTime, Transform Target)
@@ -34,6 +39,7 @@ namespace ProjectEXO.Gameplay
                 return Vector3.zero;
             }
 
+            BossBrain Logic = BossLogic;
             bool bAttackPlaying = Playback != null && Playback.bIsPlaying;
             float Distance = PlanarDistance(Target, out Vector3 ToTarget);
 
@@ -44,17 +50,12 @@ namespace ProjectEXO.Gameplay
                 BossPhaseChanged?.Invoke(PhaseEvent);
             }
 
-            bool bRetreatBlocked = bAttackPlaying || Time < Boss.NextAttackTime || !FindRetreatDirections(Target, ToTarget, Distance);
-
+            Logic.BeforeAttackTick(Time, Target, ToTarget, Distance, bAttackPlaying);
             // 타겟이 없어도 매 틱 부른다 — 공격이 끝난 순간(공격 사이 간격·행동 수)을 놓치지 않게
-            int AttackIndex = BossRules.TickAttack(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, Time,
-                UnityEngine.Random.value, UnityEngine.Random.value, BossAlivePlayerCount <= 1, bRetreatBlocked);
-            if (BossRules.ConsumeSummonRequest(Boss))
-            {
-                BossSummonRequested?.Invoke();
-            }
+            int AttackIndex = Logic.Rules.TickAttack(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, Time, UnityEngine.Random.value);
+            Logic.AfterAttackTick();
 
-            int EntryIndex = BossRules.TickEntryLunge(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying || AttackIndex >= 0, UnityEngine.Random.value, UnityEngine.Random.value, Time);
+            int EntryIndex = Logic.Rules.TickEntryLunge(Boss, Cfg.Boss, Cfg.Attacks, Distance, bAttackPlaying || AttackIndex >= 0, UnityEngine.Random.value, UnityEngine.Random.value, Time);
             if (AttackIndex < 0)
             {
                 AttackIndex = EntryIndex;
@@ -62,18 +63,7 @@ namespace ProjectEXO.Gameplay
 
             if (bAttackPlaying)
             {
-                if (bIsBossMoving)
-                {
-                    return BossMoveMotion(Time, DeltaTime);
-                }
-
-                FEnemyAttackDefinition Playing = Playback.CurrentAttack;
-                if (Playing != null && Playing.bTurnsToTarget && Target != null && Distance > 0.01f)
-                {
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ToTarget / Distance, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
-                }
-
-                return Playing != null && Playing.Kind == EBossActionKind.Retreat ? RetreatMotion(DeltaTime) : LungeMotion(Distance, DeltaTime);
+                return Logic.PlayingMotion(Time, DeltaTime, Target, ToTarget, Distance);
             }
 
             if (Boss.bPhaseTransitioning || Target == null || Distance < 0.01f)
@@ -83,12 +73,7 @@ namespace ProjectEXO.Gameplay
 
             if (AttackIndex >= 0)
             {
-                if (Cfg.Attacks[AttackIndex].Kind == EBossActionKind.Retreat)
-                {
-                    RetreatDirection = RetreatDirectionCount > 0 ? RetreatDirections[UnityEngine.Random.Range(0, RetreatDirectionCount)] : -transform.forward;
-                }
-
-                BeginBossMove(Cfg.GetAttack(AttackIndex), ToTarget, Distance);
+                Logic.OnAttackStarted(AttackIndex, ToTarget, Distance);
                 AttackRequested?.Invoke(AttackIndex);
                 return Vector3.zero;
             }
@@ -122,79 +107,47 @@ namespace ProjectEXO.Gameplay
             return Vector3.zero;
         }
 
-        // 넋 소환처럼 보스 공격과 따로 도는 보조 행동. 호출자(호스트)가 소환체를 만든다.
-        public event Action BossSummonRequested;
-        // 혼자 남았는지 판단용. 호출자가 타겟을 고를 때 생존·접속 인원을 넣는다.
-        public int BossAlivePlayerCount { get; set; } = 2;
-
-        private readonly Vector3[] RetreatDirections = new Vector3[3];
-        private int RetreatDirectionCount;
-        private Vector3 RetreatDirection;
-        private readonly RaycastHit[] RetreatHits = new RaycastHit[8];
-
-        // 타겟에게서 멀어지는 쪽 + 좌우 가운데 막히지 않은 방향을 모은다. 하나라도 있으면 true.
-        // shortcut: "가장 가까운 플레이어" 대신 현재 타겟을 기준으로 잡는다, 타겟 주기 전환으로 둘이 자주 어긋나면 가장 가까운 플레이어를 넘겨받는다
-        private bool FindRetreatDirections(Transform Target, Vector3 ToTarget, float Distance)
+        // 보스 고유 동작은 이 클래스를 상속해 EnemyBrain.<보스>.cs에 둔다. 중첩 클래스라 EnemyBrain의 private 멤버를 그대로 쓴다.
+        // 새 보스 추가: EBossRuleSet 값 + 아래 Create의 case 한 줄 + 보스 파일. 공통 규칙만 쓰는 보스는 Default로 코드 없이 붙는다.
+        private class BossBrain
         {
-            RetreatDirectionCount = 0;
-            float RetreatDistance = GetRetreatDistance();
-            if (Target == null || Distance < 0.01f || RetreatDistance <= 0f)
+            protected readonly EnemyBrain Brain;
+            public readonly BossAttackRules Rules;
+
+            public BossBrain(EnemyBrain InBrain, BossAttackRules InRules = null)
             {
-                return false;
+                Brain = InBrain;
+                Rules = InRules ?? BossAttackRules.Default;
             }
 
-            Vector3 Away = -ToTarget / Distance;
-            TryAddRetreatDirection(Away, RetreatDistance);
-            TryAddRetreatDirection(new Vector3(-Away.z, 0f, Away.x), RetreatDistance);
-            TryAddRetreatDirection(new Vector3(Away.z, 0f, -Away.x), RetreatDistance);
-            return RetreatDirectionCount > 0;
-        }
-
-        private void TryAddRetreatDirection(Vector3 Direction, float RetreatDistance)
-        {
-            Vector3 Origin = transform.position;
-            if (Arena != null && !Arena.Contains(Origin + Direction * RetreatDistance))
+            public static BossBrain Create(EnemyBrain Brain, EBossRuleSet RuleSet)
             {
-                return;
-            }
-
-            Vector3 RayOrigin = Origin + Vector3.up * (Controller.height * 0.5f);
-            int Count = Physics.RaycastNonAlloc(RayOrigin, Direction, RetreatHits, RetreatDistance + Controller.radius, Config.RetreatBlockerMask, QueryTriggerInteraction.Ignore);
-            for (int I = 0; I < Count; I++)
-            {
-                if (RetreatHits[I].transform.root != transform.root)
+                switch (RuleSet)
                 {
-                    return;
+                    case EBossRuleSet.MiniBoss01: return new MiniBoss01Brain(Brain);
+                    case EBossRuleSet.FinalBoss: return new FinalBossBrain(Brain);
+                    default: return new BossBrain(Brain);
                 }
             }
 
-            RetreatDirections[RetreatDirectionCount++] = Direction;
-        }
+            public virtual void Reset() => Rules.Reset();
 
-        private float GetRetreatDistance()
-        {
-            FEnemyAttackDefinition[] Attacks = Config.Attacks;
-            for (int I = 0; Attacks != null && I < Attacks.Length; I++)
+            public virtual void BeforeAttackTick(float Time, Transform Target, Vector3 ToTarget, float Distance, bool bAttackPlaying)
             {
-                if (Attacks[I] != null && Attacks[I].Kind == EBossActionKind.Retreat)
-                {
-                    return Attacks[I].LungeDistance;
-                }
             }
 
-            return 0f;
-        }
-
-        // 몸 방향은 그대로 두고(타겟을 본 채) 판정 구간 동안 정해 둔 방향으로 이동한다.
-        private Vector3 RetreatMotion(float DeltaTime)
-        {
-            FEnemyAttackDefinition Attack = Playback.CurrentAttack;
-            if (Attack.LungeDistance <= 0f || Attack.StrikeDuration <= 0f || Playback.Phase != EEnemyAttackPhase.Active)
+            public virtual void AfterAttackTick()
             {
-                return Vector3.zero;
             }
 
-            return RetreatDirection * (Attack.LungeDistance / Attack.StrikeDuration) * DeltaTime;
+            public virtual void OnAttackStarted(int Index, Vector3 ToTarget, float Distance)
+            {
+            }
+
+            public virtual Vector3 PlayingMotion(float Time, float DeltaTime, Transform Target, Vector3 ToTarget, float Distance)
+            {
+                return Brain.LungeMotion(Distance, DeltaTime);
+            }
         }
     }
 }

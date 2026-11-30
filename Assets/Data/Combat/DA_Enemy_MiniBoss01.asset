@@ -93,6 +93,7 @@ MonoBehaviour:
         AttackPowerMultiplier: 1.3
         FirstAttackIndex: 6
         FirstAttackMaxWait: 3
+      RuleSet: 1
     BossHitReaction:
       bEnabled: 1
       HeavySkills: 02

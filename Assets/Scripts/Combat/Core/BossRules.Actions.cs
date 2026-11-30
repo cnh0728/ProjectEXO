@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ProjectEXO.Combat.Core
 {
-    // 최종보스 1단계에서 더한 행동 규칙: 구간별 가중치·행동 쿨타임·연결 공격·다가가기·물러나기·넋 소환·전원 진입.
+    // 공통 행동 규칙 도우미: 구간별 가중치·행동 쿨타임·연결 공격·페이즈별 간격·전원 진입. 공격 선택 흐름은 BossAttackRules.
     public static partial class BossRules
     {
         public static bool IsEngageReady(FBossRuleConfig Cfg, int MetCount, int AliveCount)
@@ -26,34 +26,7 @@ namespace ProjectEXO.Combat.Core
             return S.PendingChainIndex >= 0 || S.bChainContinues;
         }
 
-        public static bool ConsumeSummonRequest(BossRuleState S)
-        {
-            bool bRequested = S.bSummonRequested;
-            S.bSummonRequested = false;
-            return bRequested;
-        }
-
-        private static bool TryStartSummon(BossRuleState S, FBossRuleConfig Cfg, float Random01, float Now)
-        {
-            FBossSummonConfig Summon = Cfg.Summon;
-            if (Summon == null || S.Phase < Summon.MinPhase)
-            {
-                return false;
-            }
-
-            bool bStart = S.bForcedSummonPending || (Summon.Chance > 0f && Now >= S.SummonCooldownUntil && Clamp01(Random01) < Summon.Chance);
-            if (!bStart)
-            {
-                return false;
-            }
-
-            S.bForcedSummonPending = false;
-            S.SummonCooldownUntil = Now + Summon.Cooldown;
-            S.bSummonRequested = true;
-            return true;
-        }
-
-        private static void StartCooldown(BossRuleState S, IReadOnlyList<IBossAttackOption> Attacks, int Index, float Now)
+        internal static void StartCooldown(BossRuleState S, IReadOnlyList<IBossAttackOption> Attacks, int Index, float Now)
         {
             float Cooldown = Attacks[Index] != null ? Attacks[Index].Cooldown : 0f;
             if (Cooldown <= 0f)
@@ -64,12 +37,12 @@ namespace ProjectEXO.Combat.Core
             S.SetReadyTime(Index, Now + Cooldown);
         }
 
-        private static bool IsChainHead(IReadOnlyList<IBossAttackOption> Attacks, int Index)
+        internal static bool IsChainHead(IReadOnlyList<IBossAttackOption> Attacks, int Index)
         {
             return Attacks != null && Index >= 0 && Index + 1 < Attacks.Count && Attacks[Index] != null && Attacks[Index].bChainsToNext && Attacks[Index + 1] != null;
         }
 
-        private static float RollInterval(BossRuleState S, FBossRuleConfig Cfg, float Random01)
+        internal static float RollInterval(BossRuleState S, FBossRuleConfig Cfg, float Random01)
         {
             float Min = Cfg.AttackIntervalMin;
             float Max = Cfg.AttackIntervalMax;
@@ -102,7 +75,7 @@ namespace ProjectEXO.Combat.Core
             return 0f;
         }
 
-        private static bool IsKind(IReadOnlyList<IBossAttackOption> Attacks, int Index, EBossActionKind Kind)
+        internal static bool IsKind(IReadOnlyList<IBossAttackOption> Attacks, int Index, EBossActionKind Kind)
         {
             return Index >= 0 && Index < Attacks.Count && Attacks[Index] != null && Attacks[Index].Kind == Kind;
         }

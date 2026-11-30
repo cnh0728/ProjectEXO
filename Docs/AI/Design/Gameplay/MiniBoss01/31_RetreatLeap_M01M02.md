@@ -22,11 +22,11 @@
 |---|---|
 | `Scripts/Combat/Core/BossRules.cs:12-14` | `IBossAttackOption`에 `Cooldown`·`Chance` 추가 |
 | `Scripts/Combat/Core/BossRuleState.cs:39-59` | `BossRuleState`에 공격별 다시 쓸 수 있는 시각(`GetReadyTime`)을 두고 `Reset`에서 지운다. 최종보스 행동 쿨타임도 같은 배열을 쓴다 (2026-11-30 병합 정리) |
-| `Scripts/Combat/Core/BossRules.cs:330-354`, `:477` | `SelectWithChance`·`PassesChance`, 가중치 계산 `EffectiveWeight`: 쿨다운 중인 항목은 가중치 0. 고른 항목이 확률에 실패하면 그 항목을 쿨다운 동안 잠그고 한 번 더 고른다(그것도 실패하면 이번 판단은 추격) |
-| `Scripts/Combat/Core/BossRules.cs:202`, `BossRules.Actions.cs:56` | `CommitAttack` → `StartCooldown`: 쿨다운이 있는 항목은 쓰면 다시 쓸 수 있는 시각을 기록 |
+| `Scripts/Combat/Core/BossAttackRules.cs:181-205`, `:263` | `SelectWithChance`·`PassesChance`, 가중치 계산 `EffectiveWeight`: 쿨다운 중인 항목은 가중치 0. 고른 항목이 확률에 실패하면 그 항목을 쿨다운 동안 잠그고 한 번 더 고른다(그것도 실패하면 이번 판단은 추격) |
+| `Scripts/Combat/Core/BossAttackRules.cs:165`, `BossRules.Actions.cs:29` | `CommitAttack` → `StartCooldown`: 쿨다운이 있는 항목은 쓰면 다시 쓸 수 있는 시각을 기록 |
 | `Scripts/Combat/Data/FEnemyCombatConfig.cs:66-100` | `bIsMove`·`Cooldown`·`Chance`·`MoveCurve`(경과 초 → 진행도 0~1)·`MoveDistance`·`bMoveToTarget`·`MoveTargetGap`·`bMoveAway`, `GetMoveProgress`·`ResolveMoveDistance` |
 | `Scripts/Gameplay/Enemy/EnemyBrain.BossMove.cs` (새 파일, partial) | 시작 때 방향·총 거리를 정해 두고, 매 프레임 `진행도 차 × 총 거리`만큼 옮긴다. 기존 `Arena.ClampMotion` → `CharacterController.Move`를 지나므로 구역 경계·벽·기둥에서 멈춘다 |
-| `Scripts/Gameplay/Enemy/EnemyBrain.Boss.cs:67`, `:91` | 재생 중 이동 행동이면 `BossMoveMotion`, 고를 때 `BeginBossMove`. 보스 경로만 바뀌고 금군 경로는 그대로 |
+| `Scripts/Gameplay/Enemy/EnemyBrain.MiniBoss01.cs:14`, `:19` (`MiniBoss01Brain`, 2026-11-30 DEC-113 이동) | 재생 중 이동 행동이면 `BossMoveMotion`, 고를 때 `BeginBossMove`. 보스 경로만 바뀌고 금군 경로는 그대로 |
 | `Scripts/Gameplay/Enemy/EnemyAttackPlayback.cs:85` | 이동 행동은 판정 창을 열지 않는다 (호스트·게스트 모두) |
 | `Animation/Enemy/AC_Enemy_MiniBoss01.controller` | 트리거·상태 Attack8(KillerDoll_JumpInPlace), Attack9(A_MiniBoss01_Leap). 설정은 Attack7과 같음(ActionSpeed, Any State 0.05초, Locomotion으로 0.95/0.1) |
 | `Art/Animation/MiniBoss_01/A_MiniBoss01_Leap.anim` (새 파일) | KillerDoll_JumpForward 복제본. 수평 이동을 포즈에 굽지 않음(`loopBlendPositionXZ` false). 외부 팩 클립은 고치지 않음 (DEC-074) |

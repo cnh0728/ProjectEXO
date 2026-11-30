@@ -22,7 +22,7 @@
 - 판정 실행: `Assets/Scripts/Gameplay/Enemy/EnemyAreaStrike.cs:46` — 판정 구간(Active) 동안 매 프레임 구 겹침 → `Hurtbox`(적 팀·투사체 전용 제외) → 모양 안이면 타마다 한 번 `FTraceHit`를 보낸다. 무기 궤적과 같은 경로라 패링·가드·회피·넉백은 맞는 쪽이 기존 규칙대로 판정하고, 피해는 호스트가 계산한다.
 - 재생 연결: `EnemyAttackPlayback.cs:107`(창 열기), `:126`(매 프레임). 무기 창과 모양 창은 `CloseWindow`에서 함께 닫는다.
 - 관통 투사체: `Assets/Scripts/Gameplay/Combat/Projectile.cs:191` `PierceStep` — 이번 이동 구간에서 벽보다 앞에 있는 `Hurtbox`를 모두 치고, 벽·기둥(트리거가 아닌 충돌체)에 닿으면 멈춘다. 캐릭터 이동 충돌체(`CharacterController`)는 벽으로 보지 않는다(`:200`). 비관통 투사체는 기존 코드 그대로.
-- 공격 중 조준: `EnemyBrain.Boss.cs:61` — 호스트가 보스를 돌리고 회전은 동기화되므로, 모든 피어가 정면으로 쏘면 발마다 타겟을 노린다.
+- 공격 중 조준: `EnemyBrain.FinalBoss.cs:55` (`FinalBossBrain.PlayingMotion`, DEC-113) — 호스트가 보스를 돌리고 회전은 동기화되므로, 모든 피어가 정면으로 쏘면 발마다 타겟을 노린다.
 - 배율 제외: `NetworkEnemy.cs:340`.
 
 ## 검증

@@ -44,6 +44,17 @@ namespace ProjectEXO.Combat.Core
         public FBossPhaseConfig[] Phases = new FBossPhaseConfig[0];
 
         public FBossSummonConfig Summon = new FBossSummonConfig();
+
+        // 보스 고유 코드(BossAttackRules 하위 클래스·EnemyBrain 보스별 두뇌)를 고른다. 공통 규칙만 쓰는 보스는 Default로 두면 코드 없이 데이터만으로 붙는다.
+        public EBossRuleSet RuleSet = EBossRuleSet.Default;
+    }
+
+    public enum EBossRuleSet : byte
+    {
+        Default = 0,
+        MiniBoss01 = 1,
+        MiniBoss02 = 2,
+        FinalBoss = 3
     }
 
     [Serializable]

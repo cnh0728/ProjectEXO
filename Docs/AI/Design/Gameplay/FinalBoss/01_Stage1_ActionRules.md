@@ -99,5 +99,6 @@
 ## 남은 위험
 - 물러나기 방향 기준이 "가장 가까운 플레이어"가 아니라 현재 타겟이다 (`shortcut:` 주석). 타겟 주기 전환과 어긋나면 바꾼다.
 - ~~진입 돌진(`TickEntryLunge`)은 행동 쿨타임을 보지 않는다~~ → 2026-11-30 병합 정리에서 해소: 진입 돌진도 시각(`Now`)을 받아 행동 쿨타임을 본다. 최종보스는 진입 돌진을 끈다.
+- 2026-11-30 DEC-113: 소환·물러나기 막힘은 `FinalBossAttackRules.cs`(소환 상태 포함), 물러나기 방향·소환 이벤트·공격 중 돌기는 `EnemyBrain.FinalBoss.cs`(`FinalBossBrain`)로 옮겼다. 공격 선택 흐름은 `BossAttackRules.cs`. 아래 줄 번호는 옮기기 전 기준 (`Design/Gameplay/Boss_RuleStructure.md`).
 - 2026-11-30 병합 정리: 행동 쿨타임 저장소를 미니보스 1(cs:98)의 `BossRuleState.GetReadyTime`/`SetReadyTime` 하나로 합쳤다(`CooldownUntil` 제거). `IBossAttackOption.Chance`(기본 1)도 공통으로 적용된다. `TickAttack` 인자 순서는 `…, Now, RandomChance, RandomSummon, bAlone, bRetreatBlocked`.
 - 다가가기 중 타겟이 계속 도망가면 계속 쫓는다 (기획상 의도와 같다고 판단, Play에서 확인).

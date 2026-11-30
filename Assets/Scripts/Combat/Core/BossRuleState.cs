@@ -32,10 +32,6 @@ namespace ProjectEXO.Combat.Core
         public float ApproachRange { get; internal set; }
         public float ApproachGiveUpTime { get; internal set; } = float.PositiveInfinity;
 
-        public float SummonCooldownUntil { get; internal set; }
-        public bool bForcedSummonPending { get; internal set; }
-        public bool bSummonRequested { get; internal set; }
-
         private float[] ReadyTimes = Array.Empty<float>();
 
         public float GetReadyTime(int Index)
@@ -82,9 +78,6 @@ namespace ProjectEXO.Combat.Core
             bApproaching = false;
             ApproachRange = 0f;
             ApproachGiveUpTime = float.PositiveInfinity;
-            SummonCooldownUntil = 0f;
-            bForcedSummonPending = false;
-            bSummonRequested = false;
             Array.Clear(ReadyTimes, 0, ReadyTimes.Length);
         }
     }

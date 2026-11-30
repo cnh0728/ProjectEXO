@@ -142,6 +142,10 @@
 - [DEC-112](Decisions/EnemyMiniBoss01/DEC-112.md) 2026-11-30 피격 들썩임 R04는 상체 가산 레이어, 강공격 경직 R05는 앞 0.3초 + 코드 밀기 0.9m
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
+### 보스 공통 — `Decisions/EnemyBoss/`
+
+- [DEC-113](Decisions/EnemyBoss/DEC-113.md) 2026-11-30 보스 규칙 상속 구조 — 보스별 파일 분리
+
 ### 최종보스 — `Decisions/EnemyFinalBoss/`
 
 - [DEC-107](Decisions/EnemyFinalBoss/DEC-107.md) 2026-11-27 최종보스 국무: 개발 범위·단계 진행·보스 규칙 코어 확장
