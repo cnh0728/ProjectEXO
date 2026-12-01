@@ -33,3 +33,18 @@ MonoBehaviour:
     AimMinPitch: -60
     AimMaxPitch: 60
     AimMaxDistance: 80
+    OcclusionFade:
+      bEnabled: 1
+      FadeAlpha: 0.1
+      FadeSpeed: 4
+      ProbeRadius: 0.25
+      MaxUpNormal: 0.7
+  FadeVariantKeepers:
+  - {fileID: 2100000, guid: 648c3d72b63a5064099b528872b729d5, type: 2}
+  - {fileID: 2100000, guid: 39c05f601a4db754eafa3f78da5973b5, type: 2}
+  - {fileID: 2100000, guid: 0fa18d09ec78bb94b809ceb90b00b409, type: 2}
+  - {fileID: 2100000, guid: ef29544c7ab46184cb1efdfc8f3356a0, type: 2}
+  - {fileID: 2100000, guid: 2437aafc640af8844a138e8135550ac2, type: 2}
+  - {fileID: 2100000, guid: 3c7c3f93ac52b6a41b17b57c4ceeae3b, type: 2}
+  - {fileID: 2100000, guid: bc920facaac366a418619ecca32e87f9, type: 2}
+  - {fileID: 2100000, guid: 7eb7027d27e4ff844b808be476ec9b9e, type: 2}

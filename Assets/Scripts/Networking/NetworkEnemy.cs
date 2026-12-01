@@ -109,7 +109,11 @@ namespace ProjectEXO.Networking
             TryGetComponent(out Feedback);
             TryGetComponent(out AttackPause);
             Health.OnValueChanged += OnHealthChangedForFeedback;
-            if (TryGetComponent(out Intro)) Intro.SkipRequested += OnIntroSkipRequestedLocally;
+            if (TryGetComponent(out Intro))
+            {
+                Intro.SkipRequested += OnIntroSkipRequestedLocally;
+                Intro.Revealed += OnIntroRevealed;
+            }
             if (TryGetComponent(out WeakPointView))
             {
                 WeakPointView.Configure(Config.WeakPoint, transform);
@@ -154,6 +158,7 @@ namespace ProjectEXO.Networking
             if (Intro != null)
             {
                 Intro.SkipRequested -= OnIntroSkipRequestedLocally;
+                Intro.Revealed -= OnIntroRevealed;
                 Intro.SetRunning(false);
             }
             ApplyArenaLock(EEnemyState.Dead);

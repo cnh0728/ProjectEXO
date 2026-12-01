@@ -88,6 +88,18 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private int LetterboxSortingOrder = 100;
         private LetterboxLayer Letterbox;
 
+        [Header("컷씬 건너뛰기 동의 표시 (오른쪽 아래)")]
+        [SerializeField] private int SkipVoteSortingOrder = 101;
+        [SerializeField] private string SkipVoteText = "건너뛰기";
+        [SerializeField] private float SkipVoteFontSize = 22f;
+        [SerializeField] private float SkipVoteSlotSize = 30f;
+        [SerializeField] private float SkipVoteSlotGap = 8f;
+        [Tooltip("화면 오른쪽 아래 모서리에서 떨어진 거리(px, 1920×1080 기준).")]
+        [SerializeField] private Vector2 SkipVoteMargin = new Vector2(48f, 36f);
+        [SerializeField] private Color SkipVoteBoxColor = new Color(1f, 1f, 1f, 0.85f);
+        [SerializeField] private Color SkipVoteCheckColor = new Color(0.55f, 0.95f, 0.6f, 1f);
+        private SkipVoteIndicator SkipVotes;
+
         private Canvas RootCanvas;
         private Canvas WorldMarkerCanvas;
         private AimCrosshair Crosshair;
@@ -126,7 +138,7 @@ namespace ProjectEXO.Networking.Hud
         private void EnsureBuilt()
         {
             if (RootCanvas != null && WorldMarkerCanvas != null && EnemyLayer != null && PartnerNameplate != null && Crosshair != null && LockOnIndicator != null
-                && MarkIndicator != null && Letterbox != null && Letterbox.bIsValid)
+                && MarkIndicator != null && Letterbox != null && Letterbox.bIsValid && SkipVotes != null && SkipVotes.bIsValid)
             {
                 return;
             }
@@ -173,6 +185,8 @@ namespace ProjectEXO.Networking.Hud
             MarkIndicator = new CoopMarkIndicator(CanvasRect, AimCrosshair.GetRingSprite(CrosshairRingThickness, CrosshairRingDiameter), MarkBottomOffset, MarkDiameter, MarkIconSize, MarkFontSize, MarkFont,
                 MarkTrackColor, MarkMineColor, MarkPartnerColor, MarkMineText, MarkPartnerText, MarkPopScale, MarkPopSeconds);
             Letterbox = new LetterboxLayer(transform, LetterboxSortingOrder);
+            SkipVotes = new SkipVoteIndicator(transform, ReferenceResolution, SkipVoteSortingOrder, MarkFont, SkipVoteText, SkipVoteFontSize,
+                SkipVoteSlotSize, SkipVoteSlotGap, SkipVoteMargin, SkipVoteBoxColor, SkipVoteCheckColor, TextColor);
         }
 
         private void Update()
@@ -180,6 +194,7 @@ namespace ProjectEXO.Networking.Hud
             EnsureBuilt();
 
             Letterbox.Tick(Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime), Screen.height > 0 ? (float)Screen.width / Screen.height : 0f);
+            SkipVotes.Tick();
 
             NetworkManager Manager = NetworkManager.Singleton;
             bool bOnline = Manager != null && Manager.IsListening && Manager.SpawnManager != null;

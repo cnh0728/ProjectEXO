@@ -32,13 +32,13 @@ Material:
     m_Floats:
     - _Billboard: 0
     - _DstBlend: 1
-    - _EdgeFade: 0
+    - _EdgeFade: 0.5
     - _FarFadeEnd: 0
     - _FarFadeRange: 15
     - _Intensity: 1.4
     - _NearFade: 2
     - _Soft: 1
-    - _SoftDistance: 1.5
+    - _SoftDistance: 0.3
     - _SrcBlend: 1
     m_Colors:
     - _Color: {r: 1, g: 0.33, b: 0.08, a: 1}

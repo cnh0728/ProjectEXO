@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c631b30b49b5fe459e2139ed1aeb22a, type: 3}
+  m_Name: DA_BossIntroCamera_FinalBoss
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroCameraData
+  Config:
+    Shots:
+    - Note: "0 \uC785\uAD6C \uBB38 \u2014 \uADFC\uC815\uC804 \uC548\uC5D0\uC11C \uB2EB\uD788\uB294
+        \uBB38\uC744 \uBD04"
+      Timing:
+        StepIndex: 0
+        Delay: 0
+        BlendSeconds: 0.6
+      bReturnToPlayer: 0
+      Bone: 0
+      LookOffset: {x: -2.02, y: 1.14, z: 13.1}
+      TrackSharpness: 0
+      YawDegrees: 180
+      PitchDegrees: 5
+      StartDistance: 8
+      EndDistance: 6.5
+      StartFieldOfView: 50
+      EndFieldOfView: 50
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "1 \uB113\uC740 \uCEF7 \u2014 \uC785\uAD6C \uCABD \uB192\uC740 \uACF3\uC5D0\uC11C
+        \uC5B4\uC88C, \uC870\uBA85\uC774 \uBD89\uAC8C \uBC14\uB01C"
+      Timing:
+        StepIndex: 1
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 0
+      LookOffset: {x: 0, y: 1.5, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 20
+      PitchDegrees: 18
+      StartDistance: 10
+      EndDistance: 9
+      StartFieldOfView: 55
+      EndFieldOfView: 55
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "2 \uB4F1\uC7A5 \u2014 \uC5B4\uC88C \uC55E \uC804\uC2E0, \uCC9C\uCC9C\uD788
+        \uB2E4\uAC00\uAC10"
+      Timing:
+        StepIndex: 2
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 8
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 1
+      YawDegrees: 15
+      PitchDegrees: 3
+      StartDistance: 5
+      EndDistance: 4
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "3 \uC5BC\uAD74 \u2014 \uACF5\uC2DD \uAD7F\uC758 \uADF8 \uAD6D\uBB34
+        (\uC815\uC801)"
+      Timing:
+        StepIndex: 3
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 10
+      LookOffset: {x: 0, y: 0.05, z: 0.05}
+      TrackSharpness: 3
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 1.6
+      EndDistance: 1.2
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    - Note: "4 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uBCF5\uADC0"
+      Timing:
+        StepIndex: 4
+        Delay: 0
+        BlendSeconds: 1.5
+      bReturnToPlayer: 1
+      Bone: 10
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 2
+      EndDistance: 2
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+    ReleaseSeconds: 0.35
+    FarCutDistance: 20
+    FarStartDistance: 9
+    Screen:
+      LetterboxAspect: 2.39
+      LetterboxInSeconds: 0.5
+      LetterboxOutSeconds: 0.5

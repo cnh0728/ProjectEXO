@@ -149,6 +149,8 @@
 ### 최종보스 — `Decisions/EnemyFinalBoss/`
 
 - [DEC-107](Decisions/EnemyFinalBoss/DEC-107.md) 2026-11-27 최종보스 국무: 개발 범위·단계 진행·보스 규칙 코어 확장
+- [DEC-116](Decisions/EnemyFinalBoss/DEC-116.md) 2026-12-01 등장 시네마틱, 전원 동의 건너뛰기(보스 컷씬 공통, DEC-071 일부 대체), 첫 만남에만 재생
+- [DEC-118](Decisions/EnemyFinalBoss/DEC-118.md) 2026-12-01 전투 배경음악(반복 없음·페이드), 정식 문 모델, 문 닫힘 소리
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
 
@@ -180,9 +182,15 @@
 - [DEC-094](Decisions/UI/DEC-094.md) 2026-11-23 퀵슬롯 1칸: 회복약·R 키 표시·SA_UI_Inventory 재사용
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
+### 카메라 — `Decisions/Camera/`
+- [DEC-117](Decisions/Camera/DEC-117.md) 2026-12-01 카메라를 가리는 벽 반투명화
+- 관련: [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스
+
 ### 아트 방향·3D 에셋 제작 — `Decisions/Art/`
 - [DEC-100](Decisions/Art/DEC-100.md) 2026-11-27 실사·톤앤매너·3D 에셋 제작 규칙·프롬프트 템플릿
 - [DEC-101](Decisions/Art/DEC-101.md) 2026-11-27 아트 담당 부재 — 기능 작업 계획·구현에 아트를 함께 넣는다
+- [DEC-114](Decisions/Art/DEC-114.md) 2026-11-30 캐릭터 본체는 힉스필드 멀티뷰 + Meshy 리깅, 소품은 VARCO
+- [DEC-115](Decisions/Art/DEC-115.md) 2026-11-30 보스 천 물리는 MagicaCloth2 MeshCloth + 규칙으로 만든 페인트맵
 
 ## 기록 절차
 1. **기능 폴더 고르기**: 위 목록에서 주 기능 하나를 정한다. 맞는 폴더가 없으면 기능 단위가 분명할 때만 새 폴더와 섹션을 만들고, 애매하면 개발자에게 묻는다.

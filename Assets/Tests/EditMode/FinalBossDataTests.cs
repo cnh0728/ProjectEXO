@@ -231,5 +231,47 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotNull(Feedback);
             Assert.AreEqual(Config.Attacks.Length, Feedback.AttackCues.Length);
         }
+
+        // MeshCloth는 메시·페인트맵 Read/Write가 꺼져 있으면 Play에서야 조용히 빠진다 (07단계)
+        [Test]
+        public void ClothParts_HaveReadableMeshPaintMapAndColliders()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var ClothRenderers = new HashSet<Renderer>();
+            foreach (MagicaCloth2.MagicaCloth Cloth in Prefab.GetComponentsInChildren<MagicaCloth2.MagicaCloth>(true))
+            {
+                MagicaCloth2.ClothSerializeData Data = Cloth.SerializeData;
+                Assert.AreEqual(MagicaCloth2.ClothProcess.ClothType.MeshCloth, Data.clothType, Cloth.name);
+                Assert.AreEqual(1, Data.sourceRenderers.Count, Cloth.name);
+                var Skinned = Data.sourceRenderers[0] as SkinnedMeshRenderer;
+                Assert.IsNotNull(Skinned, Cloth.name);
+                Assert.IsTrue(Skinned.sharedMesh.isReadable, Cloth.name + " mesh Read/Write");
+                Assert.AreEqual(Data.sourceRenderers.Count, Data.paintMaps.Count, Cloth.name);
+                foreach (Texture2D Map in Data.paintMaps)
+                {
+                    Assert.IsNotNull(Map, Cloth.name);
+                    Assert.IsTrue(Map.isReadable, Cloth.name + " paint map Read/Write");
+                    Assert.AreEqual(1, Map.mipmapCount, Cloth.name + " paint map mip");
+                }
+
+                Assert.Greater(Data.colliderCollisionConstraint.colliderList.Count, 0, Cloth.name);
+                foreach (MagicaCloth2.ColliderComponent Collider in Data.colliderCollisionConstraint.colliderList)
+                {
+                    Assert.IsNotNull(Collider, Cloth.name);
+                }
+
+                ClothRenderers.Add(Skinned);
+            }
+
+            Assert.AreEqual(3, ClothRenderers.Count);
+
+            // 약점 발광 오버레이는 원래 스키닝을 복사하므로 천을 따라가지 않는다
+            SerializedProperty Glow = new SerializedObject(Prefab.GetComponentInChildren<EnemyWeakPoint>(true)).FindProperty("GlowTargets");
+            Assert.Greater(Glow.arraySize, 0);
+            for (int I = 0; I < Glow.arraySize; I++)
+            {
+                Assert.IsFalse(ClothRenderers.Contains(Glow.GetArrayElementAtIndex(I).objectReferenceValue as Renderer), "GlowTargets[" + I + "]");
+            }
+        }
     }
 }

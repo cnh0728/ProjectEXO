@@ -31,7 +31,7 @@
 | 항목 | 결정 |
 |---|---|
 | 2인 | 컷씬이 시작되면 두 플레이어 모두 조작이 잠기고 둘 다 본다 (멀리 있는 플레이어 포함) |
-| 건너뛰기 | 한 명이 누르면 둘 다 건너뛴다. 시작 0.5초 뒤부터. 키는 **임시로 Esc**(인벤토리 닫기 액션) — [2026-11-18 변경] 개발자 결정: 임시로 둔다. 나중에 UI 건너뛰기 버튼을 만들 때 바꾼다(버튼은 `GameplayInputLock.RaiseSkipPressed`를 부르면 된다). [2026-11-21 변경] 개발자 지시 "컷씬 Esc를 커서 잠금 해제로 받지 마": 컷씬 잠금 중과 잠금이 풀린 프레임(`GameplayInputLock.bLockedOrReleasedThisFrame`)에는 `GameFlowController.TickCursor`·`NetworkSpikeBootstrap.Update`가 Esc 해제를 하지 않고, 커서가 풀려 있으면 다시 잠근다(에디터가 Esc로 스스로 푸는 것도 되돌림) |
+| 건너뛰기 | [2026-12-01 변경, DEC-116] **접속한 플레이어 전원이 눌러야** 건너뛴다(혼자면 1명). 누른 수는 화면 오른쪽 아래 체크 칸으로 보인다 — 최종보스 8단계 문서. 이전 규칙: 한 명이 누르면 둘 다 건너뛴다. 시작 0.5초 뒤부터. 키는 **임시로 Esc**(인벤토리 닫기 액션) — [2026-11-18 변경] 개발자 결정: 임시로 둔다. 나중에 UI 건너뛰기 버튼을 만들 때 바꾼다(버튼은 `GameplayInputLock.RaiseSkipPressed`를 부르면 된다). [2026-11-21 변경] 개발자 지시 "컷씬 Esc를 커서 잠금 해제로 받지 마": 컷씬 잠금 중과 잠금이 풀린 프레임(`GameplayInputLock.bLockedOrReleasedThisFrame`)에는 `GameFlowController.TickCursor`·`NetworkSpikeBootstrap.Update`가 Esc 해제를 하지 않고, 커서가 풀려 있으면 다시 잠근다(에디터가 Esc로 스스로 푸는 것도 되돌림) |
 | 재도전 | 컷씬 생략 (같은 세션에서 한 번 본 뒤에는 바로 전투). 디버그 리셋도 같다 — 다시 보려면 Play를 다시 시작한다 |
 | 관절 뒤틀림·가면 벗기 동작, 카메라, 조명, 타이틀 카드, 소리 | 2·3단계 (미구현) |
 

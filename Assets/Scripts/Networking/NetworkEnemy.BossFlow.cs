@@ -34,8 +34,7 @@ namespace ProjectEXO.Networking
             if (IntroState.bRunning)
             {
                 ServerTickIntroTurn();
-                bool bSkip = bIntroSkipRequested;
-                bIntroSkipRequested = false;
+                bool bSkip = ServerTickIntroSkipVotes();
                 if (BossIntroRules.Tick(IntroState, Intro != null ? Intro.Config : null, Time.time, bSkip) && BossRules.Engage(Brain.Boss))
                 {
                     StateValue.Value = (byte)EEnemyState.Normal;
@@ -90,7 +89,7 @@ namespace ProjectEXO.Networking
 
             if (Intro != null && Intro.Config != null && BossIntroRules.TryBegin(IntroState, Intro.Config, Time.time))
             {
-                bIntroSkipRequested = false;
+                ClearIntroSkipVotes();
                 IntroTurnFrom = transform.rotation;
                 IntroTurnTo = TriggerDirection.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(TriggerDirection.normalized, Vector3.up) : transform.rotation;
                 StateValue.Value = (byte)EEnemyState.Intro;
@@ -105,7 +104,9 @@ namespace ProjectEXO.Networking
 
         private BossIntroPlayer Intro;
         private readonly BossIntroState IntroState = new BossIntroState();
-        private bool bIntroSkipRequested;
+        private readonly List<ulong> IntroSkipVoters = new List<ulong>(2);
+        private int SentSkipVotes = -1;
+        private int SentSkipNeeded = -1;
         private Quaternion IntroTurnFrom = Quaternion.identity;
         private Quaternion IntroTurnTo = Quaternion.identity;
 
@@ -130,12 +131,47 @@ namespace ProjectEXO.Networking
         }
 
         [Rpc(SendTo.Server, RequireOwnership = false)]
-        private void RequestSkipIntroRpc()
+        private void RequestSkipIntroRpc(RpcParams Params = default)
         {
-            if (IntroState.bRunning)
+            ulong Sender = Params.Receive.SenderClientId;
+            if (Intro != null && BossIntroRules.CanSkip(IntroState, Intro.Config, Time.time) && !IntroSkipVoters.Contains(Sender))
             {
-                bIntroSkipRequested = true;
+                IntroSkipVoters.Add(Sender);
             }
+        }
+
+        private void ClearIntroSkipVotes()
+        {
+            IntroSkipVoters.Clear();
+            SentSkipVotes = -1;
+            SentSkipNeeded = -1;
+        }
+
+        private bool ServerTickIntroSkipVotes()
+        {
+            IReadOnlyList<ulong> Connected = NetworkManager.ConnectedClientsIds;
+            for (int I = IntroSkipVoters.Count - 1; I >= 0; I--)
+            {
+                bool bStillHere = false;
+                for (int J = 0; J < Connected.Count && !bStillHere; J++) bStillHere = Connected[J] == IntroSkipVoters[I];
+                if (!bStillHere) IntroSkipVoters.RemoveAt(I);
+            }
+
+            int Needed = Connected.Count;
+            if (IntroSkipVoters.Count != SentSkipVotes || Needed != SentSkipNeeded)
+            {
+                SentSkipVotes = IntroSkipVoters.Count;
+                SentSkipNeeded = Needed;
+                IntroSkipVotesRpc((byte)Mathf.Min(SentSkipVotes, 255), (byte)Mathf.Min(Needed, 255));
+            }
+
+            return BossIntroRules.IsSkipAgreed(IntroSkipVoters.Count, Needed);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void IntroSkipVotesRpc(byte Votes, byte Needed)
+        {
+            CinematicScreen.SetSkipVotes(Votes, Needed);
         }
     }
 }

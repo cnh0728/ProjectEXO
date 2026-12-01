@@ -14,6 +14,7 @@ namespace ProjectEXO.Gameplay
         private bool bRunning;
         private bool bPlayedBefore;
         private bool bLockHeld;
+        private bool bRevealRaised;
         private float StartTime;
         private float PreviousElapsed;
 
@@ -22,10 +23,16 @@ namespace ProjectEXO.Gameplay
         public bool bIsRunning => bRunning;
         public float Elapsed => bRunning ? Time.time - StartTime : 0f;
 
+        // 전투 전에 숨는 보스가 이 피어의 컷씬에서 이미 나타났는가
+        public bool bHasRevealed => bRunning && (Data == null || Elapsed >= Data.GetRevealTime());
+
+        public int StartedStepCount => bRunning ? BossIntroRules.CountStartedSteps(Config, Elapsed) : 0;
+
         public event Action Started;
         public event Action<int, FBossIntroStep> StepStarted;
         public event Action<bool> Finished;
         public event Action SkipRequested;
+        public event Action Revealed;
 
         private void Reset()
         {
@@ -56,6 +63,7 @@ namespace ProjectEXO.Gameplay
                 bPlayedBefore = true;
                 StartTime = Time.time - Offset;
                 PreviousElapsed = Offset > 0f ? Offset - 0.0001f : -1f;
+                bRevealRaised = bHasRevealed;
                 AcquireLock();
                 Started?.Invoke();
                 return;
@@ -96,6 +104,12 @@ namespace ProjectEXO.Gameplay
                     if (Beat.bSnap) Feedback.PlayCueAtBone(Beat.Cue, Beat.SnapBone);
                     else Feedback.PlayCue(Beat.Cue);
                 }
+            }
+
+            if (!bRevealRaised && bHasRevealed)
+            {
+                bRevealRaised = true;
+                Revealed?.Invoke();
             }
 
             PreviousElapsed = Now;

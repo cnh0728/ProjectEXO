@@ -104,6 +104,14 @@ key silhouette: [the 1~2 shapes that identify it from far away]
 - PBR 텍스처는 무료 등급에서 나오지 않는다.
 - 리깅은 VARCO `Rig` 노드(humanoid / humanoid-fingers)를 쓴다.
 
+### 3-6. 캐릭터 본체: 힉스필드 멀티뷰 경로 (DEC-114)
+원화에 뒷모습이 있는 캐릭터는 이 경로가 VARCO 단일 이미지보다 뒷면·측면이 정확하다. 실제 적용 기록은 최종보스 [06](../Gameplay/FinalBoss/06_Stage6_FormalModel_Weapons.md).
+1. 이미지: Seedream 5.5(캐릭터 시트용)에 원화를 참조로 넣고 "정면·왼쪽·뒷면 3면도, T포즈, 손 비움, 무기·이펙트 없음" + C1~C3를 붙인다. 시트를 3장으로 잘라 정사각형으로 채운다.
+2. 3D: `tripo_h3_1_multiview_to_3d`, 순서 정면·왼쪽·뒷면, `face_limit` = 예산, `pbr` true. 결과는 Blender에서 **+X를 보고** 높이 약 1로 나온다. 텍스처 4K → 임포트 전 2K로 줄인다.
+3. 리깅: 메시를 Z축 -90°로 돌려 정면 -Y, 실제 높이로 맞춘 GLB를 올린 뒤 `3d_rigging`. 안 돌리면 팔 뼈가 손에 닿지 않는다. 손가락 뼈는 없다. 늘어진 소매·치마 웨이트는 몸통에 묶여 나오니 다시 넣는다.
+4. FBX: 뼈대를 Z축 180° 돌린 뒤 Apply Transform → `axis_forward -Z, axis_up Y`, Unity `bakeAxisConversion` 켬. Unity에서 정면이 +Z인지 확인한다.
+5. 라이선스: 힉스필드에는 PRIVATE 옵션이 없다. 약관 확인 전까지는 출처 기록에 "미확인"으로 남긴다.
+
 ## 4. 생성 후 검수 (C6)
 - [ ] 크기: 플레이어(1.8m) 옆에 놓고 실제 크기가 맞는지
 - [ ] 삼각형 수가 §2 예산 안인지 (넘으면 VARCO `Remesh` 또는 블렌더 Decimate)

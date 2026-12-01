@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77620d7d726929b418473a4e8500dfce, type: 3}
+  m_Name: DA_BossIntro_FinalBoss
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroData
+  Config:
+    Steps:
+    - Note: "\uBB38 \uB2EB\uD798"
+      StartTime: 0
+      Duration: 2.5
+      Cue: 0
+    - Note: "\uC870\uBA85 \uC804\uD658 (\uC5B4\uB460 \u2192 \uBD89\uC740 \uC870\uBA85)"
+      StartTime: 2.5
+      Duration: 2.5
+      Cue: 0
+    - Note: "\uAD6D\uBB34 \uB4F1\uC7A5\xB7\uAD7F"
+      StartTime: 5
+      Duration: 3.5
+      Cue: 0
+    - Note: "\uC815\uCCB4 \uD655\uC778 \u2014 \uC5BC\uAD74 (\uB300\uC0AC \uC5C6\uC74C)"
+      StartTime: 8.5
+      Duration: 2
+      Cue: 0
+    - Note: "\uD50C\uB808\uC774\uC5B4 \uC2DC\uC810 \uBCF5\uADC0"
+      StartTime: 10.5
+      Duration: 1.5
+      Cue: 0
+    SkipAllowedAfter: 0.5
+    RetryStartStep: -1
+  Beats:
+  - Note: "\uBB38\uC774 \uB2EB\uD788\uB294 \uC18C\uB9AC (\uBB38\uC9DD 1.2\uCD08 \uD68C\uC804
+      \uB05D)"
+    StepIndex: 0
+    Delay: 1.15
+    Cue: 17
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC5B4\uB450\uC6B4 \uC870\uBA85 \uD480\uB9BC (\uBD89\uC740 \uC870\uBA85\uC740
+      \uBB34\uB300 \uC18C\uD488\uC774 \uC774 \uB2E8\uACC4\uC5D0 \uCF2C)"
+    StepIndex: 1
+    Delay: 0
+    Cue: 18
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \uC5F0\uCD9C + \uAD7F \uCDA4"
+    StepIndex: 2
+    Delay: 0
+    Cue: 19
+    AnimatorPose: 1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uACE0\uAC1C\uB97C \uB4E4\uC5B4 \uCE74\uBA54\uB77C\uB97C \uBD04"
+    StepIndex: 3
+    Delay: 0.3
+    Cue: 0
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 1
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uCDA4 \uBA48\uCDA4 \u2014 \uB300\uAE30 \uC790\uC138\uB85C"
+    StepIndex: 4
+    Delay: 0
+    Cue: 0
+    AnimatorPose: 0
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  Presentation:
+    SnapSeconds: 0.12
+    SnapOvershoot: 0.15
+    SnapReleaseStep: -1
+    SnapReleaseDelay: 0
+    SnapReleaseSeconds: 0.5
+    PlayerStopSeconds: 0.8
+    BossTurnSeconds: 0
+    RevealStep: 2
+    RevealDelay: 0
+    LookAtCameraSeconds: 1.2
+    LookAtNeckShare: 0.4
+    LookReleaseStep: 4
+    LookReleaseDelay: 0
+    LookReleaseSeconds: 0.6
+    MoonCoolColor: {r: 0.72, g: 0.8, b: 0.95, a: 1}
+    MoonRevealColor: {r: 0.85, g: 0.1, b: 0.08, a: 1}
+    RevealHoldSeconds: 1.5
+    FlickerSeconds: 0.25
+    FlickerDepth: 0.85
+    FlickerPulses: 2

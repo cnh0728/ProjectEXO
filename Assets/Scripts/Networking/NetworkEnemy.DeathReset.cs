@@ -196,7 +196,7 @@ namespace ProjectEXO.Networking
             ServerDismissSpirits();
             BossHitReactions.Reset();
             BossIntroRules.Cancel(IntroState);
-            bIntroSkipRequested = false;
+            ClearIntroSkipVotes();
             BossTarget = null;
             ProcessedMeleeHits.Clear();
             ProcessedIncoming.Clear();

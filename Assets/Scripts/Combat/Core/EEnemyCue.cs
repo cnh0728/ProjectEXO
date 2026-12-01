@@ -18,6 +18,9 @@ namespace ProjectEXO.Combat.Core
         IntroJointSnap = 13,
         FinisherImpact = 14,
         PlayerHit = 15,
-        CoopHit = 16
+        CoopHit = 16,
+        IntroDoorClose = 17,
+        IntroLightShift = 18,
+        IntroReveal = 19
     }
 }

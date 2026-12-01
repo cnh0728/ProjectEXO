@@ -18,6 +18,10 @@
 | 3 | 넋 소환 (여령, 비타겟 앞 2m, 무적 소환체) | **implemented** ([03](FinalBoss/03_Stage3_SpiritSummon.md)) |
 | 4 | 데이터·프리팹·임시 아트 (`DA_Enemy_FinalBoss`, `PF_Enemy_FinalBoss`, 오행 임시 이펙트, 체력바 "국무") | **implemented** ([04](FinalBoss/04_Stage4_Data_Prefab_TempArt.md)) |
 | 5 | 근정전 배치·등장·재도전·임시 왕·엔딩 | **implemented** ([05](FinalBoss/05_Stage5_Placement_Intro_Ending.md)), 1인 Play PASS (2026-11-28) |
+| 6 | 정식 후보 모델(부위 분리)·부채·방울 교체 | **implemented** ([06](FinalBoss/06_Stage6_FormalModel_Weapons.md)), 1인 Play PASS (2026-11-30) |
+| 7 | 천 물리 (소매·치마 MeshCloth, DEC-115) | **implemented** ([07](FinalBoss/07_Stage7_Cloth.md)), 1인 Play 부분 PASS (2026-12-01, 회전 큰 클립에서 소매 덮임) |
+| 8 | 등장 시네마틱 (문 → 조명 → 등장, 전원 동의 건너뛰기, 첫 만남에만, DEC-116) | **implemented** ([08](FinalBoss/08_Stage8_IntroCinematic.md)), 1인 Play PASS (2026-12-01), 2인 NOT RUN |
+| 9 | 정식 문 모델·문 닫힘 소리·전투 배경음악(반복 없음·페이드, DEC-118) | **implemented** ([09](FinalBoss/09_Stage9_Door_Sound_BGM.md)), 청취·Play NOT RUN |
 
 ## 문서 지도
 | § | 파일 | 내용 |
@@ -27,4 +31,8 @@
 | 3 | [03_Stage3_SpiritSummon.md](FinalBoss/03_Stage3_SpiritSummon.md) | 3단계 — 넋 소환 (로컬 소환체·보고 넘김·예외) |
 | 4 | [04_Stage4_Data_Prefab_TempArt.md](FinalBoss/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 행동 표·임시값·임시 아트 목록 |
 | 5 | [05_Stage5_Placement_Intro_Ending.md](FinalBoss/05_Stage5_Placement_Intro_Ending.md) | 5단계 — 배치·등장·재도전·왕·엔딩, Play 체크리스트 |
+| 6 | [06_Stage6_FormalModel_Weapons.md](FinalBoss/06_Stage6_FormalModel_Weapons.md) | 6단계 — 모델 제작 경로·부위 분리·프리팹 교체·크기 주의 |
+| 7 | [07_Stage7_Cloth.md](FinalBoss/07_Stage7_Cloth.md) | 7단계 — 천 물리 구성·마스크 규칙·Play 체크리스트 |
+| 8 | [08_Stage8_IntroCinematic.md](FinalBoss/08_Stage8_IntroCinematic.md) | 8단계 — 등장 시네마틱·건너뛰기 투표·임시 항목·Play 체크리스트 |
+| 9 | [09_Stage9_Door_Sound_BGM.md](FinalBoss/09_Stage9_Door_Sound_BGM.md) | 9단계 — 문 모델·문 소리·전투 음악(곡 이음 방법·고른 근거)·Play 체크리스트 |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

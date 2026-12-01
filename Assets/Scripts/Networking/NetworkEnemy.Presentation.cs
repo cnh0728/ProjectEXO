@@ -33,7 +33,13 @@ namespace ProjectEXO.Networking
 
         private readonly List<Renderer> HiddenRenderers = new List<Renderer>(8);
 
-        private bool IsHiddenBeforeFight(EEnemyState CurrentState) => Config != null && Config.bHiddenBeforeFight && CurrentState == EEnemyState.PreFight;
+        private bool IsHiddenBeforeFight(EEnemyState CurrentState) => Config != null && Config.bHiddenBeforeFight
+            && (CurrentState == EEnemyState.PreFight || (CurrentState == EEnemyState.Intro && Intro != null && !Intro.bHasRevealed));
+
+        private void OnIntroRevealed()
+        {
+            ApplyHiddenBeforeFight(State);
+        }
 
         private void ApplyHiddenBeforeFight(EEnemyState CurrentState)
         {
