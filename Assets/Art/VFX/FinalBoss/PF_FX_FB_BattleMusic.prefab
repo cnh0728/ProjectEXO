@@ -46,8 +46,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.SustainedMusicPlaylist
   Tracks:
   - {fileID: 8300000, guid: 2e9fd8ff9b8b1254797ddc106588876e, type: 3}
-  - {fileID: 8300000, guid: 655ee17ea45fd22439d6e8e353df9070, type: 3}
-  - {fileID: 8300000, guid: 16a72ee099f7e59498ea08bb5526a10d, type: 3}
   Volume: 0.5
   FadeInSeconds: 3
   FadeOutSeconds: 4
