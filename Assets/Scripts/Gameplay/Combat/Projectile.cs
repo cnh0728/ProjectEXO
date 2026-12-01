@@ -20,13 +20,15 @@ namespace ProjectEXO.Gameplay
         }
     }
 
-    public sealed class Projectile : MonoBehaviour
+    public class Projectile : MonoBehaviour
     {
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[16];
 
         [SerializeField] private float StickSeconds = 3f;
         [Tooltip("날아가는 동안 그리는 트레일. 적중으로 화살이 사라지면 떼어 내 남은 꼬리가 자연스럽게 사라지게 한다.")]
         [SerializeField] private TrailRenderer[] Trails = Array.Empty<TrailRenderer>();
+        [Tooltip("투사체가 끝날 때 떼어 낼 자식(파티클·소리). 방출만 멈추고 남은 입자·소리가 끝까지 재생된 뒤 지워진다.")]
+        [SerializeField] private Transform[] Lingering = Array.Empty<Transform>();
 
         private Vector3 Velocity;
         private float Gravity;
@@ -76,6 +78,23 @@ namespace ProjectEXO.Gameplay
                 Trails[I].Clear();
                 Trails[I].emitting = true;
             }
+
+            OnLaunched(Origin, InVelocity, Lifetime, InInstanceId);
+        }
+
+        protected virtual void OnLaunched(Vector3 Origin, Vector3 InVelocity, float Lifetime, uint InInstanceId)
+        {
+        }
+
+        // 발사 순간 타겟까지 수평 거리(m). 0이면 모름. 직선 투사체는 쓰지 않는다.
+        public virtual void SetTargetDistance(float Distance)
+        {
+        }
+
+        protected virtual Vector3 ComputeNext(Vector3 Previous, float DeltaTime)
+        {
+            Velocity += Vector3.down * (Gravity * DeltaTime);
+            return Previous + Velocity * DeltaTime;
         }
 
         public void ConfigureStrike(bool bParryable, float Knockback, float Damage, bool bGuardable, float StaminaDamage, bool bInPierce = false)
@@ -99,8 +118,7 @@ namespace ProjectEXO.Gameplay
 
             float DeltaTime = Time.deltaTime;
             Vector3 Previous = transform.position;
-            Velocity += Vector3.down * (Gravity * DeltaTime);
-            Vector3 Next = Previous + Velocity * DeltaTime;
+            Vector3 Next = ComputeNext(Previous, DeltaTime);
             Vector3 Step = Next - Previous;
             float Distance = Step.magnitude;
 
@@ -169,6 +187,7 @@ namespace ProjectEXO.Gameplay
                         Stuck = null;
                         transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
                         StopTrails();
+                        ReleaseLingering();
                         Destroy(gameObject, StickSeconds);
                         return;
                     }
@@ -248,7 +267,33 @@ namespace ProjectEXO.Gameplay
                 Destroy(Trail.gameObject, Trail.time);
             }
 
+            ReleaseLingering();
             Destroy(gameObject);
+        }
+
+        private void ReleaseLingering()
+        {
+            for (int I = 0; I < Lingering.Length; I++)
+            {
+                Transform Child = Lingering[I];
+                if (Child == null) continue;
+                Child.SetParent(null, true);
+                float Seconds = 0f;
+                foreach (ParticleSystem Particles in Child.GetComponentsInChildren<ParticleSystem>())
+                {
+                    Particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                    Seconds = Mathf.Max(Seconds, Particles.main.startLifetime.constantMax);
+                }
+
+                foreach (AudioSource Source in Child.GetComponentsInChildren<AudioSource>())
+                {
+                    if (Source.clip != null) Seconds = Mathf.Max(Seconds, Source.clip.length - Source.time);
+                }
+
+                Destroy(Child.gameObject, Seconds);
+            }
+
+            Lingering = Array.Empty<Transform>();
         }
 
         private void StopTrails()

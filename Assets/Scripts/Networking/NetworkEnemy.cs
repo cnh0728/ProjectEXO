@@ -271,13 +271,21 @@ namespace ProjectEXO.Networking
 
         private void OnAttackRequested(int AttackIndex)
         {
-            PlayAttackRpc(AttackIndex, ReserveAttackInstance(AttackIndex));
+            float TargetDistance = 0f;
+            if (ServerCurrentTarget != null)
+            {
+                Vector3 To = ServerCurrentTarget.position - transform.position;
+                TargetDistance = new Vector2(To.x, To.z).magnitude;
+            }
+
+            PlayAttackRpc(AttackIndex, ReserveAttackInstance(AttackIndex), TargetDistance);
         }
 
+        // 타겟은 호스트만 알므로 휘어 들어오는 투사체가 모든 피어에서 같은 곳으로 오도록 거리를 함께 보낸다
         [Rpc(SendTo.ClientsAndHost)]
-        private void PlayAttackRpc(int AttackIndex, uint InstanceId)
+        private void PlayAttackRpc(int AttackIndex, uint InstanceId, float TargetDistance)
         {
-            Playback.Play(Config.GetAttack(AttackIndex), InstanceId, Time.time);
+            Playback.Play(Config.GetAttack(AttackIndex), InstanceId, Time.time, TargetDistance);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

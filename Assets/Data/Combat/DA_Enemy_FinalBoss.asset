@@ -836,7 +836,7 @@ MonoBehaviour:
       Damage: 42.9
       Range: 999
       Knockback: 0
-      ProjectilePrefab: {fileID: 785655386644066001, guid: 8d2b6559fdbcdca49a33c65360754dfc, type: 3}
+      ProjectilePrefab: {fileID: 3958134991993036910, guid: 6ff847df09042a342b3c88a98e5f46a2, type: 3}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -898,7 +898,7 @@ MonoBehaviour:
       Damage: 23.1
       Range: 999
       Knockback: 0
-      ProjectilePrefab: {fileID: 785655386644066001, guid: 8d2b6559fdbcdca49a33c65360754dfc, type: 3}
+      ProjectilePrefab: {fileID: 2475513073042476139, guid: feaf9ddea12a47141baccd2ec7754e3f, type: 3}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
       ProjectileSpeed: 20
       ProjectileGravity: 0

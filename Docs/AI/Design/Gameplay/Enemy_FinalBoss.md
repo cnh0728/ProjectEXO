@@ -22,6 +22,7 @@
 | 7 | 천 물리 (소매·치마 MeshCloth, DEC-115) | **implemented** ([07](FinalBoss/07_Stage7_Cloth.md)), 1인 Play 부분 PASS (2026-12-01, 회전 큰 클립에서 소매 덮임) |
 | 8 | 등장 시네마틱 (문 → 조명 → 등장, 전원 동의 건너뛰기, 첫 만남에만, DEC-116) | **implemented** ([08](FinalBoss/08_Stage8_IntroCinematic.md)), 1인 Play PASS (2026-12-01), 2인 NOT RUN |
 | 9 | 정식 문 모델·문 닫힘 소리·전투 배경음악(반복 없음·페이드, DEC-118) | **implemented** ([09](FinalBoss/09_Stage9_Door_Sound_BGM.md)), 청취·Play NOT RUN |
+| 10 | 원거리 투사체 불꽃 나비·초승달 경로·반짝임 소리 (DEC-119) | **implemented** ([10](FinalBoss/10_Stage10_ButterflyProjectile.md)), 1인 Play PASS (2026-12-02, 가속 r 0.1·p 3까지 — 현재 값 r 0.05·p 4는 Play NOT RUN), 청취·2인 NOT RUN |
 
 ## 문서 지도
 | § | 파일 | 내용 |
@@ -35,4 +36,5 @@
 | 7 | [07_Stage7_Cloth.md](FinalBoss/07_Stage7_Cloth.md) | 7단계 — 천 물리 구성·마스크 규칙·Play 체크리스트 |
 | 8 | [08_Stage8_IntroCinematic.md](FinalBoss/08_Stage8_IntroCinematic.md) | 8단계 — 등장 시네마틱·건너뛰기 투표·임시 항목·Play 체크리스트 |
 | 9 | [09_Stage9_Door_Sound_BGM.md](FinalBoss/09_Stage9_Door_Sound_BGM.md) | 9단계 — 문 모델·문 소리·전투 음악(곡 이음 방법·고른 근거)·Play 체크리스트 |
+| 10 | [10_Stage10_ButterflyProjectile.md](FinalBoss/10_Stage10_ButterflyProjectile.md) | 10단계 — 나비 투사체·초승달 경로·Projectile 상속·소리·Play 체크리스트 |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

@@ -62,7 +62,8 @@
 | 넋 MDL_MB1_Spirit | 미니보스 1 모델 + 반투명 재질 | 같은 방식 유지 가능, 나타남·흩어짐 이펙트 추가 |
 | FX_FB_Wood/Fire/Earth/Metal/Water | 단색 파티클 버스트 | 오행별 정식 이펙트 |
 | FX_FB_FlowerRain | 붉은 파티클 300개 낙하 (20 × 20m, 높이 8m) | 꽃잎 메시·텍스처 |
-| FX_FB_Butterfly / ButterflyBurst | 흰 점 파티클 | 나비 플립북 |
+| FX_FB_Butterfly / ButterflyBurst | ~~흰 점 파티클~~ → 2026-12-02 코드로 그린 나비 텍스처 + 가로 크기 날갯짓 ([10](10_Stage10_ButterflyProjectile.md)) | 나비 플립북 |
+| 원거리 투사체 (P05·P06) | ~~황토 발광 구 `PF_Projectile_FB_Earth`~~ → 2026-12-02 불꽃 나비 `PF_Projectile_FB_Butterfly(Large)` ([10](10_Stage10_ButterflyProjectile.md)) | 나비 플립북·정식 텍스처 |
 | FX_FB_Spirit (넋 나타남·흩어짐) | **없음** (반투명 재질만) | 추가 필요 |
 | 방울·쇠붙이 소리 | VARCO 생성 3종 (후보는 `Audio_Candidates/FB_*`, fileId는 `fileIds.txt`) | 개발자 청취 후 교체 가능 |
 | 넋 소환 방울 짧게 | **없음** (넋에 연출 플레이어 없음) | 넋 프리팹에 연출 추가 |

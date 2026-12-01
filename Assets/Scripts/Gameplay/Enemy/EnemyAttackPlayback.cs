@@ -20,6 +20,7 @@ namespace ProjectEXO.Gameplay
 
         private FEnemyAttackDefinition Current;
         private uint CurrentInstanceId;
+        private float CurrentTargetDistance;
         private float StartTime;
         private int OpenHit = -1;
         private EnemyAreaStrike Area;
@@ -38,7 +39,7 @@ namespace ProjectEXO.Gameplay
             AnimatorDriver = InDriver;
         }
 
-        public void Play(FEnemyAttackDefinition Attack, uint InstanceId, float Time)
+        public void Play(FEnemyAttackDefinition Attack, uint InstanceId, float Time, float TargetDistance = 0f)
         {
             if (Attack == null)
             {
@@ -48,6 +49,7 @@ namespace ProjectEXO.Gameplay
             Cancel();
             Current = Attack;
             CurrentInstanceId = InstanceId;
+            CurrentTargetDistance = TargetDistance;
             StartTime = Time;
             OpenHit = -1;
             SetPhase(EEnemyAttackPhase.Windup);
@@ -160,6 +162,7 @@ namespace ProjectEXO.Gameplay
             Spawned.Launch(transform.TransformPoint(Current.ProjectileSpawnOffset), transform.forward * Current.ProjectileSpeed,
                 Current.ProjectileGravity, Current.ProjectileRadius, Current.ProjectileLifetime, ECombatTeam.Enemy, transform, HitInstanceId, 0, true);
             Spawned.ConfigureStrike(Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.bPierce);
+            Spawned.SetTargetDistance(CurrentTargetDistance);
         }
 
         private void SetPhase(EEnemyAttackPhase NewPhase)
