@@ -790,8 +790,8 @@ namespace ProjectEXO.Tests.EditMode
         public void MiniBoss01Data_EntryLungeAndFirstAttackWait()
         {
             FEnemyCombatConfig C = MiniBoss01Config();
-            Assert.AreEqual(4f, C.Boss.EntryLungeRange);
-            Assert.AreEqual(0.7f, C.Boss.EntryLungeChance);
+            Assert.AreEqual(3f, C.Boss.EntryLungeRange, "3m 진입 N12 (12/02)");
+            Assert.AreEqual(1f, C.Boss.EntryLungeChance, "진입하면 항상 세 갈래 랜덤 (12/02)");
             Assert.AreEqual(3f, C.Boss.Phases[0].FirstAttackMaxWait);
         }
 
@@ -842,7 +842,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(100f, C.MaxPosture);
             Assert.AreEqual(6f, C.MoveSpeed);
             Assert.AreEqual(2f, C.Boss.WalkSpeed);
-            Assert.AreEqual(4f, C.Boss.WalkWithinRange);
+            Assert.AreEqual(3f, C.Boss.WalkWithinRange);
             Assert.AreEqual(0.4f, C.Boss.AttackIntervalMin);
             Assert.AreEqual(1f, C.Boss.AttackIntervalMax);
             Assert.AreEqual(0.5f, C.Boss.RepeatWeightScale);
@@ -883,11 +883,11 @@ namespace ProjectEXO.Tests.EditMode
 
         [TestCase(0, "MB1_P01", 0f, 1.5f, 24f, 3, true, true, false, 0, 0f)]
         [TestCase(1, "MB1_P02", 0f, 1.5f, 25.5f, 3, true, true, false, 0, 0f)]
-        [TestCase(2, "MB1_P03", 1.5f, 4f, 51f, 1, false, false, true, 0, 2f)]
-        [TestCase(3, "MB1_P04", 1.5f, 4f, 51f, 1, false, false, true, 0, 2f)]
+        [TestCase(2, "MB1_P03", 1.5f, 3f, 51f, 1, false, false, true, 0, 2f)]
+        [TestCase(3, "MB1_P04", 1.5f, 3f, 51f, 1, false, false, true, 0, 2f)]
         [TestCase(4, "MB1_P05", 0f, 1.5f, 28.5f, 1, true, true, false, 0, 1f)]
         [TestCase(5, "MB1_P06", 0f, 1.5f, 28.5f, 1, true, true, false, 0, 1f)]
-        [TestCase(6, "MB1_P07", 1.5f, 4f, 51f, 1, false, false, true, 1, 2f)]
+        [TestCase(6, "MB1_P07", 1.5f, 3f, 51f, 1, false, false, true, 1, 2f)]
         [TestCase(7, "MB1_P08", 0f, 1.5f, 30.9f, 1, true, true, false, 1, 1f)]
         public void MiniBoss01Data_Attack_MatchesDesignTable(int Index, string Name, float MinRange, float MaxRange, float Damage, int Hits, bool bParryable, bool bGuardable, bool bExcludedFirst, int MinPhase, float Knockback)
         {
@@ -915,9 +915,9 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(-1, BossRules.SelectAttack(C.Attacks, 3f, -1, true, 0, C.Boss, 0.5f));
             for (int I = 0; I < 20; I++)
             {
-                CollectionAssert.Contains(new[] { 0, 1, 4, 5, 8 }, BossRules.SelectAttack(C.Attacks, 1f, -1, false, 0, C.Boss, I / 20f));
-                CollectionAssert.Contains(new[] { 2, 3 }, BossRules.SelectAttack(C.Attacks, 3f, -1, false, 0, C.Boss, I / 20f));
-                CollectionAssert.Contains(new[] { 2, 3, 6 }, BossRules.SelectAttack(C.Attacks, 3f, -1, false, 1, C.Boss, I / 20f));
+                CollectionAssert.Contains(new[] { 0, 1, 4, 5 }, BossRules.SelectAttack(C.Attacks, 1f, -1, false, 0, C.Boss, I / 20f), "물러나기는 근접 후보가 아니라 반응 R06 (12/02)");
+                CollectionAssert.Contains(new[] { 2, 3 }, BossRules.SelectAttack(C.Attacks, 2.5f, -1, false, 0, C.Boss, I / 20f), "돌진 구간 1.5~3m (12/02)");
+                CollectionAssert.Contains(new[] { 2, 3, 6 }, BossRules.SelectAttack(C.Attacks, 2.5f, -1, false, 1, C.Boss, I / 20f));
             }
         }
 

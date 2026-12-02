@@ -18,12 +18,47 @@ namespace ProjectEXO.Combat.Core
             S.PendingChainIndex = -1;
             S.bChainContinues = false;
             S.bApproaching = false;
+            EndCombo(S);
+            S.bRetreatPending = false;
         }
 
         // 연결 공격 앞부분이 끝난 틱처럼 재생은 멈췄지만 행동이 끝나지 않은 상태. 이 동안 타겟을 바꾸거나 페이즈를 넘기지 않는다.
         public static bool IsActionInProgress(BossRuleState S)
         {
-            return S.PendingChainIndex >= 0 || S.bChainContinues;
+            return S.PendingChainIndex >= 0 || S.bChainContinues || S.bComboActive;
+        }
+
+        // 타겟이 쓰러지거나 끊김, 다른 플레이어가 우선 영역에 오름: 하던 행동만 마치고 연속을 끊는다.
+        public static void RequestComboBreak(BossRuleState S)
+        {
+            if (S.bComboActive)
+            {
+                S.bComboBreakRequested = true;
+            }
+        }
+
+        // 물러나기 반응(R06). 쿨타임 중이면 무시한다. 하던 행동을 마친 뒤 보스 고유 규칙이 실행한다.
+        public static bool RequestRetreat(BossRuleState S, FBossRuleConfig Cfg, float Now)
+        {
+            int Index = Cfg != null && Cfg.Combo != null ? Cfg.Combo.RetreatIndex : -1;
+            if (Index < 0 || !S.bFirstAttackDone || Now < S.GetReadyTime(Index))
+            {
+                return false;
+            }
+
+            S.bRetreatPending = true;
+            return true;
+        }
+
+        internal static void EndCombo(BossRuleState S)
+        {
+            S.bComboActive = false;
+            S.ComboCount = 0;
+            S.ComboDone = 0;
+            S.ComboStage = -1;
+            S.bComboSingleUsed = false;
+            S.bComboFinisher = false;
+            S.bComboBreakRequested = false;
         }
 
         internal static void StartCooldown(BossRuleState S, IReadOnlyList<IBossAttackOption> Attacks, int Index, float Now)
