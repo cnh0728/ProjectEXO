@@ -5,8 +5,14 @@ using UnityEngine;
 namespace ProjectEXO.Combat.Data
 {
     [Serializable]
-    public sealed class FEnemyAttackDefinition : IBossAttackOption
+    public sealed class FEnemyAttackDefinition : IBossAttackOption, IBossComboOption
     {
+        [Tooltip("연속 행동 단계 (Boss.Combo). 미니보스 1: 0 = 연격, 1 = 근거리, 2 = 돌진. -1 = 연속 행동에 쓰지 않음.")]
+        public int ComboStage = -1;
+        int IBossComboOption.ComboStage => ComboStage;
+        [Tooltip("예비 동작(첫 판정 전) 동안 타겟 쪽으로 돈다(RotationSpeedDegrees). 판정·빈틈 동안은 방향 고정 (미니보스 1 근거리).")]
+        public bool bTurnsDuringWindup = false;
+
         [Tooltip("전투 첫 공격 후보에서 뺀다 (미니보스 1 돌진 계열).")]
         public bool bExcludedFromFirstAttack = false;
         [Tooltip("이 페이즈부터 후보가 된다. 0 = 처음부터, 1 = 두 번째 페이즈부터.")]

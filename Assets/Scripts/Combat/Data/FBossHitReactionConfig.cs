@@ -30,7 +30,16 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("애니메이터 상체 레이어 HitLight 상태에 넣은 클립. 데이터·애니메이터 어긋남 검사용.")]
         public AnimationClip LightClip;
 
+        [Header("물러나기 반응 (R06)")]
+        [Tooltip("한 플레이어가 RetreatSkills 공격을 연속 이만큼 맞히면 하던 행동을 마친 뒤 물러난다(행동 번호는 Boss.Combo.RetreatIndex). 0 = 끔.")]
+        public int RetreatHitCount = 0;
+        [Tooltip("이 시간(초) 동안 그 플레이어가 RetreatSkills로 맞히지 않으면 수를 0으로 되돌린다.")]
+        public float RetreatHitResetSeconds = 2f;
+        [Tooltip("물러나기 수를 세는 공격 종류. 다른 공격을 맞히면 그 플레이어의 수가 0이 된다.")]
+        public EPlayerSkill[] RetreatSkills = { EPlayerSkill.LightAttack };
+
         public bool IsHeavy(EPlayerSkill Skill) => Contains(HeavySkills, Skill);
+        public bool IsRetreatSkill(EPlayerSkill Skill) => Contains(RetreatSkills, Skill);
         public bool IsIgnored(EPlayerSkill Skill) => Contains(NoReactionSkills, Skill);
 
         public float GetPushProgress(float Elapsed)

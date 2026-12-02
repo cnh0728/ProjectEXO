@@ -32,6 +32,16 @@ namespace ProjectEXO.Combat.Core
         public float ApproachRange { get; internal set; }
         public float ApproachGiveUpTime { get; internal set; } = float.PositiveInfinity;
 
+        public bool bComboActive { get; internal set; }
+        public int ComboCount { get; internal set; }
+        public int ComboDone { get; internal set; }
+        public int ComboStage { get; internal set; } = -1;
+        public bool bComboSingleUsed { get; internal set; }
+        // 마지막 자리 돌진이 고른 순간부터 끝날 때까지 켜져 있다. 이 돌진은 타겟 앞에서 멈추지 않는다.
+        public bool bComboFinisher { get; internal set; }
+        public bool bComboBreakRequested { get; internal set; }
+        public bool bRetreatPending { get; internal set; }
+
         private float[] ReadyTimes = Array.Empty<float>();
 
         public float GetReadyTime(int Index)
@@ -78,6 +88,8 @@ namespace ProjectEXO.Combat.Core
             bApproaching = false;
             ApproachRange = 0f;
             ApproachGiveUpTime = float.PositiveInfinity;
+            BossRules.EndCombo(this);
+            bRetreatPending = false;
             Array.Clear(ReadyTimes, 0, ReadyTimes.Length);
         }
     }

@@ -21,7 +21,13 @@ namespace ProjectEXO.Networking
                 return null;
             }
 
-            if ((Playback.bIsPlaying || BossRules.IsActionInProgress(Brain.Boss)) && BossTarget != null)
+            bool bBusy = Playback.bIsPlaying || BossRules.IsActionInProgress(Brain.Boss);
+            if (bBusy && Brain.Boss.bComboActive && !Brain.Boss.bComboBreakRequested && ShouldBreakBossCombo())
+            {
+                BossRules.RequestComboBreak(Brain.Boss);
+            }
+
+            if (bBusy && BossTarget != null)
             {
                 return BossTarget.transform;
             }
@@ -51,6 +57,34 @@ namespace ProjectEXO.Networking
             }
 
             return BossTarget != null ? BossTarget.transform : null;
+        }
+
+        // 연속 행동 중 타겟이 쓰러지거나 끊김, 다른 플레이어 한 명만 꽃자리 위 → 하던 행동만 마치고 연속 중단 (기획 5-3 N16 예외).
+        private bool ShouldBreakBossCombo()
+        {
+            if (BossTarget == null || BossTarget.bIsDead)
+            {
+                return true;
+            }
+
+            if (Brain.BossArena == null)
+            {
+                return false;
+            }
+
+            CollectAlivePlayers();
+            NetworkPlayer OnStage = null;
+            int StageCount = 0;
+            for (int I = 0; I < PlayerCache.Count; I++)
+            {
+                if (Brain.BossArena.ContainsStage(PlayerCache[I].transform.position))
+                {
+                    OnStage = PlayerCache[I];
+                    StageCount++;
+                }
+            }
+
+            return StageCount == 1 && OnStage != BossTarget;
         }
 
         private void CollectAlivePlayers()

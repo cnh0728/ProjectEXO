@@ -12,9 +12,12 @@ namespace ProjectEXO.Networking
         public EBossHitReaction LastBossHitReaction { get; private set; }
         public BossHitReactionState HostBossHitReactions => BossHitReactions;
 
-        private void ServerApplyBossHitReaction(EPlayerSkill Skill, float Now)
+        public bool LastBossRetreatRequested { get; private set; }
+
+        private void ServerApplyBossHitReaction(ulong AttackerId, EPlayerSkill Skill, float Now)
         {
             LastBossHitReaction = EBossHitReaction.None;
+            LastBossRetreatRequested = false;
             FBossHitReactionConfig Reaction = Config.BossHitReaction;
             if (!Config.bUsesBossRules || Reaction == null || !Reaction.bEnabled)
             {
@@ -24,6 +27,18 @@ namespace ProjectEXO.Networking
             bool bCanReact = State == EEnemyState.Normal && !bBossInvulnerable;
             LastBossHitReaction = BossHitReactionRules.Resolve(BossHitReactions, bCanReact, Reaction.IsIgnored(Skill), Reaction.IsHeavy(Skill),
                 Reaction.HeavyStaggerSeconds, Reaction.StaggerResistSeconds, Now);
+
+            // R05 > R06 > R04 (기획 5-3)
+            if (bCanReact && BossHitReactionRules.CountRetreatHit(BossHitReactions, AttackerId, Reaction.IsRetreatSkill(Skill), Reaction.RetreatHitCount, Reaction.RetreatHitResetSeconds, Now)
+                && LastBossHitReaction != EBossHitReaction.Heavy)
+            {
+                LastBossRetreatRequested = BossRules.RequestRetreat(Brain.Boss, Config.Boss, Now);
+            }
+
+            if (LastBossRetreatRequested)
+            {
+                return;
+            }
 
             switch (LastBossHitReaction)
             {

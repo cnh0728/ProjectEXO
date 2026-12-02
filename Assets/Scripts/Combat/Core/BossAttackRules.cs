@@ -25,6 +25,37 @@ namespace ProjectEXO.Combat.Core
             return false;
         }
 
+        // 행동이 끝난 틱. true면 다음 행동·간격을 하위 클래스가 정했다(PendingChainIndex 또는 NextAttackTime).
+        protected virtual bool OnActionEnded(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, int Played, float Distance, float RandomInterval, float Now)
+        {
+            return false;
+        }
+
+        // 재생 중이 아니고 이어 쓸 행동도 없을 때, 간격 검사 전에 부른다. 0 이상이면 그 행동을 바로 시작한다.
+        protected virtual int PreSelect(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Distance, float Now)
+        {
+            return -1;
+        }
+
+        // 일반 회차의 고르기. true면 Index(음수 = 이번엔 안 함)를 하위 클래스가 정했다.
+        protected virtual bool TrySelect(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Distance, float RandomAttack, float Now, out int Index)
+        {
+            Index = -1;
+            return false;
+        }
+
+        // 진입(TickEntryLunge)의 고르기. true면 Index(음수 = 이번엔 안 함)를 하위 클래스가 정했다.
+        protected virtual bool TrySelectEntry(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Distance, float RandomAttack, float Now, out int Index)
+        {
+            Index = -1;
+            return false;
+        }
+
+        // 일반 회차에서 행동을 시작한 직후. bWasFirstAttack = 이 행동이 전투 첫 공격.
+        protected virtual void OnAttackCommitted(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, int Index, bool bWasFirstAttack, float Now)
+        {
+        }
+
         // 이번 틱에 시작할 행동 번호, 없으면 -1(호출자는 타겟에게 이동한다). 재생 중에는 다시 평가하지 않는다.
         public int TickAttack(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Distance, bool bAttackPlaying,
             float RandomAttack, float RandomInterval, float Now, float RandomChance = 0f)
@@ -39,7 +70,7 @@ namespace ProjectEXO.Combat.Core
                 {
                     S.PendingChainIndex = Played + 1;
                 }
-                else
+                else if (!OnActionEnded(S, Cfg, Attacks, Played, Distance, RandomInterval, Now))
                 {
                     S.NextAttackTime = Now + BossRules.RollInterval(S, Cfg, RandomInterval);
                     S.ActionsSinceTargetSwitch++;
@@ -60,6 +91,14 @@ namespace ProjectEXO.Combat.Core
                 S.bChainContinues = BossRules.IsChainHead(Attacks, Chain);
                 S.bWasAttackPlaying = true;
                 return Chain;
+            }
+
+            int Forced = PreSelect(S, Cfg, Attacks, Distance, Now);
+            if (Forced >= 0 && Forced < Attacks.Count && Attacks[Forced] != null)
+            {
+                S.bApproaching = false;
+                CommitAttack(S, Attacks, Forced, Now);
+                return Forced;
             }
 
             if (S.bPhaseTransitioning || Now < S.NextAttackTime)
@@ -84,6 +123,8 @@ namespace ProjectEXO.Combat.Core
             }
 
             int Index;
+            bool bNormalRound = !S.bPhaseFirstAttackPending;
+            bool bWasFirstAttack = !S.bFirstAttackDone;
             if (S.bPhaseFirstAttackPending)
             {
                 // 사거리 밖이면 고르지 않는다 — 호출자가 거리를 맞춘다
@@ -106,7 +147,10 @@ namespace ProjectEXO.Combat.Core
                     return -1;
                 }
 
-                Index = SelectWithChance(S, Cfg, Attacks, Distance, RandomAttack, RandomChance, Now);
+                if (!TrySelect(S, Cfg, Attacks, Distance, RandomAttack, Now, out Index))
+                {
+                    Index = SelectWithChance(S, Cfg, Attacks, Distance, RandomAttack, RandomChance, Now);
+                }
             }
 
             if (Index < 0)
@@ -125,6 +169,11 @@ namespace ProjectEXO.Combat.Core
             }
 
             CommitAttack(S, Attacks, Index, Now);
+            if (bNormalRound)
+            {
+                OnAttackCommitted(S, Cfg, Attacks, Index, bWasFirstAttack, Now);
+            }
+
             return Index;
         }
 
@@ -146,7 +195,11 @@ namespace ProjectEXO.Combat.Core
                 return -1;
             }
 
-            int Index = Pick(Attacks, Distance, S.LastAttackIndex, !S.bFirstAttackDone, S.Phase, Cfg, RandomAttack, S, Now, true);
+            if (!TrySelectEntry(S, Cfg, Attacks, Distance, RandomAttack, Now, out int Index))
+            {
+                Index = Pick(Attacks, Distance, S.LastAttackIndex, !S.bFirstAttackDone, S.Phase, Cfg, RandomAttack, S, Now, true);
+            }
+
             if (Index < 0 || Attacks[Index].Kind != EBossActionKind.Attack)
             {
                 return -1;
@@ -162,7 +215,7 @@ namespace ProjectEXO.Combat.Core
             return Pick(Attacks, Distance, LastIndex, bFirstAttack, Phase, Cfg, Random01, null, 0f, false);
         }
 
-        private static void CommitAttack(BossRuleState S, IReadOnlyList<IBossAttackOption> Attacks, int Index, float Now)
+        protected static void CommitAttack(BossRuleState S, IReadOnlyList<IBossAttackOption> Attacks, int Index, float Now)
         {
             S.bPhaseFirstAttackPending = false;
             S.LastAttackIndex = Index;
@@ -204,7 +257,7 @@ namespace ProjectEXO.Combat.Core
             return false;
         }
 
-        private int Pick(IReadOnlyList<IBossAttackOption> Attacks, float Distance, int LastIndex, bool bFirstAttack, int Phase, FBossRuleConfig Cfg, float Random01,
+        protected int Pick(IReadOnlyList<IBossAttackOption> Attacks, float Distance, int LastIndex, bool bFirstAttack, int Phase, FBossRuleConfig Cfg, float Random01,
             BossRuleState S, float Now, bool bNoRetreat)
         {
             if (Attacks == null || Attacks.Count == 0)

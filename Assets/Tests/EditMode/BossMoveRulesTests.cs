@@ -109,12 +109,13 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.AreEqual(0f, M.Damage, M.Name + ": 피격 판정 없음");
                 Assert.AreEqual(0f, M.Knockback, M.Name);
                 Assert.AreEqual(0, M.MinPhase, M.Name + ": 1·2페이즈 모두");
-                Assert.AreEqual(1f, M.Weight, M.Name);
                 Assert.IsNotNull(M.Clip, M.Name);
                 Assert.AreEqual(1f, M.GetMoveProgress(M.TotalDuration), 0.0001f, M.Name + ": 동작이 끝나면 이동이 끝나 있어야 한다");
                 Assert.AreEqual(0f, M.GetMoveProgress(0f), 0.0001f, M.Name);
             }
 
+            Assert.AreEqual(0f, M01.Weight, "물러나기는 무작위 후보가 아니라 반응 R06으로만 (12/02)");
+            Assert.AreEqual(1f, M02.Weight);
             Assert.AreEqual(0f, M01.MinRange);
             Assert.AreEqual(1f, M01.Range);
             Assert.AreEqual(8f, M01.Cooldown);
@@ -124,7 +125,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(0.6f, M01.MoveCurve.keys[M01.MoveCurve.length - 1].time - M01.MoveCurve.keys[0].time, 0.001f, "0.6초 동안 이동");
             Assert.IsFalse(M01.bExcludedFromFirstAttack);
 
-            Assert.AreEqual(5f, M02.MinRange);
+            Assert.AreEqual(3f, M02.MinRange, "3m 초과 도약 판정 (12/02)");
             Assert.Greater(M02.Range, 100f);
             Assert.AreEqual(10f, M02.Cooldown);
             Assert.AreEqual(0.4f, M02.Chance, 0.0001f);

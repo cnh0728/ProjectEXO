@@ -72,6 +72,7 @@
 | 5.30 | [30_ComboHitStun.md](MiniBoss01/30_ComboHitStun.md) | 연타 공격만 플레이어 피격 경직 0.2초 |
 | 5.31 | [31_RetreatLeap_M01M02.md](MiniBoss01/31_RetreatLeap_M01M02.md) | 6단계 — 물러나기 M01 · 도약 M02 (DEC-111) |
 | 5.32 | [32_HitReaction_R04R05.md](MiniBoss01/32_HitReaction_R04R05.md) | 7단계 — 피격 들썩임 R04 · 강공격 경직 R05 (DEC-112) |
+| 5.33 | [33_Chain1202_ComboRetreat.md](MiniBoss01/33_Chain1202_ComboRetreat.md) | 기획 12/02판 — 연속 행동·연속 중단·세 갈래·물러나기 반응 R06·근거리 회전 (DEC-124, 브랜치 MB1_Chain1202) |
 | 6 | [90_Verification.md](MiniBoss01/90_Verification.md) | 검증 |
 | 6.9 (전투·배치·모델 (1~21번)) | [91_TempValues_Combat.md](MiniBoss01/91_TempValues_Combat.md) | 임시값 — 전투·배치·모델 (1~21번) |
 | 6.9 (연출·컷씬 (22~56번)) | [92_TempValues_Presentation.md](MiniBoss01/92_TempValues_Presentation.md) | 임시값 — 연출·컷씬 (22~56번) |
