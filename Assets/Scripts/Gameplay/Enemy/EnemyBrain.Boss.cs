@@ -43,6 +43,16 @@ namespace ProjectEXO.Gameplay
             bool bAttackPlaying = Playback != null && Playback.bIsPlaying;
             float Distance = PlanarDistance(Target, out Vector3 ToTarget);
 
+            if (BossRules.IsInEngageGrace(Boss, Time))
+            {
+                if (Target != null && Distance > 0.01f)
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ToTarget / Distance, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
+                }
+
+                return Vector3.zero;
+            }
+
             // 그로기 중에는 이 함수가 돌지 않으므로 전환은 그로기가 끝난 뒤가 된다
             EBossPhaseEvent PhaseEvent = BossRules.TickPhase(Boss, Cfg.Boss, BossHealthRatio, bAttackPlaying, false, Time);
             if (PhaseEvent != EBossPhaseEvent.None)

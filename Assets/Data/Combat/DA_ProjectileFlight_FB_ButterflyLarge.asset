@@ -21,3 +21,6 @@ MonoBehaviour:
     MaxConvergeRatio: 0.8
     StartSpeedRatio: 0.05
     AccelerationPower: 4
+    HomingTurnRate: 90
+    HomingAimHeight: 1
+    HomingStopDistance: 2

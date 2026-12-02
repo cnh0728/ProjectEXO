@@ -22,6 +22,12 @@ namespace ProjectEXO.Combat.Data
         [Range(0f, 1f)] public float StartSpeedRatio = 1f;
         [Tooltip("가속 곡선 지수. 2 = 일정 가속, 3 이상 = 갈수록 가속도가 커진다. 끝 속도 = 평균 × (시작 비율 + (1 − 시작 비율) × 이 값).")]
         [Range(1f, 6f)] public float AccelerationPower = 2f;
+        [Tooltip("타겟 쪽으로 꺾는 최대 각속도(°/s). 0이면 유도 없이 발사 방향 그대로. 끝 구간은 빨라서 같은 각속도로도 덜 꺾여 막판 회피가 된다.")]
+        [Min(0f)] public float HomingTurnRate = 0f;
+        [Tooltip("유도 조준점 = 타겟 발밑 + 이 높이(m).")]
+        public float HomingAimHeight = 1f;
+        [Tooltip("조준점까지 이 거리(m) 안에 들어오면 유도를 멈추고 그 방향으로 직진한다.")]
+        [Min(0f)] public float HomingStopDistance = 2f;
     }
 
     [CreateAssetMenu(fileName = "DA_ProjectileFlight", menuName = "ProjectEXO/Combat/Projectile Flight Data")]

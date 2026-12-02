@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace ProjectEXO.Combat.Core
@@ -72,7 +73,7 @@ namespace ProjectEXO.Combat.Core
         }
 
         // 두 플레이어가 동시에 들어와도 시작은 1회.
-        public static bool Engage(BossRuleState S)
+        public static bool Engage(BossRuleState S, FBossRuleConfig Cfg, float Now)
         {
             if (S.bEngaged)
             {
@@ -80,7 +81,14 @@ namespace ProjectEXO.Combat.Core
             }
 
             S.bEngaged = true;
+            S.EngageGraceUntil = Now + Math.Max(0f, Cfg.EngageGraceSeconds);
+            S.NextAttackTime = Math.Max(S.NextAttackTime, S.EngageGraceUntil);
             return true;
+        }
+
+        public static bool IsInEngageGrace(BossRuleState S, float Now)
+        {
+            return S.bEngaged && Now < S.EngageGraceUntil;
         }
 
         // 우선순위: ① 우선 영역 위 플레이어가 정확히 1명 ② 등 뒤 피격 예약(R03) ③ 기본 타겟(가장 가까운 플레이어 + 행동 N회마다 전환).

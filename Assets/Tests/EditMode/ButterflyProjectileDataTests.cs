@@ -51,6 +51,14 @@ namespace ProjectEXO.Tests.EditMode
             {
                 Assert.IsNotNull(Source.clip, $"{Prefab.name}/{Source.name} AudioSource에 클립이 없다.");
             }
+
+            foreach (ParticleSystem Particles in Prefab.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                if (Particles.lights.enabled)
+                {
+                    Assert.IsNotNull(Particles.lights.light, $"{Prefab.name}/{Particles.name} Lights 모듈에 라이트 템플릿이 없다.");
+                }
+            }
         }
     }
 }

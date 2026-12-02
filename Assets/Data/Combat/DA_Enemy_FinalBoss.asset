@@ -86,6 +86,7 @@ MonoBehaviour:
       bWaitsForEngage: 1
       EngageRadius: 0
       bEngageRequiresAllPlayers: 1
+      EngageGraceSeconds: 3
       bLocksPlayersInArena: 1
       bNoRespawnAfterKill: 1
       EndingDelaySeconds: 5

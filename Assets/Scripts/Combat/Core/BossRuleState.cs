@@ -5,6 +5,7 @@ namespace ProjectEXO.Combat.Core
     public sealed class BossRuleState
     {
         public bool bEngaged { get; internal set; }
+        public float EngageGraceUntil { get; internal set; }
 
         public bool bHasBaseTarget { get; internal set; }
         public ulong BaseTargetId { get; internal set; }
@@ -82,6 +83,7 @@ namespace ProjectEXO.Combat.Core
             PhaseFirstAttackDeadline = float.PositiveInfinity;
             bWasBeyondEntryRange = false;
             bEngaged = false;
+            EngageGraceUntil = 0f;
             PlayingIndex = -1;
             PendingChainIndex = -1;
             bChainContinues = false;

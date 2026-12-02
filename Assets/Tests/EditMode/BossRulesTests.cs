@@ -593,9 +593,42 @@ namespace ProjectEXO.Tests.EditMode
             BossRuleState S = new BossRuleState();
             Assert.IsTrue(BossRules.IsWaitingForEngage(S, Wait));
 
-            Assert.IsTrue(BossRules.Engage(S), "첫 진입에 전투 시작");
+            Assert.IsTrue(BossRules.Engage(S, Wait, 10f), "첫 진입에 전투 시작");
             Assert.IsFalse(BossRules.IsWaitingForEngage(S, Wait));
-            Assert.IsFalse(BossRules.Engage(S), "두 번째 진입은 시작으로 세지 않는다 (동시 진입 = 1회)");
+            Assert.IsFalse(BossRules.Engage(S, Wait, 11f), "두 번째 진입은 시작으로 세지 않는다 (동시 진입 = 1회)");
+        }
+
+        [Test]
+        public void Engage_WithGrace_HoldsAttacksUntilGraceEnds()
+        {
+            FBossRuleConfig Wait = new FBossRuleConfig { bWaitsForEngage = true, EngageGraceSeconds = 3f };
+            BossRuleState S = new BossRuleState();
+            BossRules.Engage(S, Wait, 10f);
+
+            Assert.IsTrue(BossRules.IsInEngageGrace(S, 12.9f));
+            Assert.IsFalse(BossRules.IsInEngageGrace(S, 13f));
+            Assert.AreEqual(13f, S.NextAttackTime, 0.0001f, "대기가 끝나기 전에는 첫 공격을 고르지 않는다");
+        }
+
+        [Test]
+        public void Engage_NoGrace_AttacksImmediately()
+        {
+            FBossRuleConfig Wait = new FBossRuleConfig { bWaitsForEngage = true };
+            BossRuleState S = new BossRuleState();
+            BossRules.Engage(S, Wait, 10f);
+
+            Assert.IsFalse(BossRules.IsInEngageGrace(S, 10f));
+            Assert.LessOrEqual(S.NextAttackTime, 10f);
+        }
+
+        [Test]
+        public void Reset_ClearsEngageGrace()
+        {
+            FBossRuleConfig Wait = new FBossRuleConfig { bWaitsForEngage = true, EngageGraceSeconds = 3f };
+            BossRuleState S = new BossRuleState();
+            BossRules.Engage(S, Wait, 10f);
+            S.Reset();
+            Assert.IsFalse(BossRules.IsInEngageGrace(S, 11f));
         }
 
         [Test]
@@ -610,7 +643,7 @@ namespace ProjectEXO.Tests.EditMode
         {
             FBossRuleConfig Wait = new FBossRuleConfig { bWaitsForEngage = true };
             BossRuleState S = new BossRuleState();
-            BossRules.Engage(S);
+            BossRules.Engage(S, Wait, 0f);
             S.Reset();
             Assert.IsTrue(BossRules.IsWaitingForEngage(S, Wait));
         }

@@ -160,6 +160,8 @@
 - [DEC-116](Decisions/EnemyFinalBoss/DEC-116.md) 2026-12-01 등장 시네마틱, 전원 동의 건너뛰기(보스 컷씬 공통, DEC-071 일부 대체), 첫 만남에만 재생
 - [DEC-118](Decisions/EnemyFinalBoss/DEC-118.md) 2026-12-01 전투 배경음악(반복 없음·페이드), 정식 문 모델, 문 닫힘 소리
 - [DEC-119](Decisions/EnemyFinalBoss/DEC-119.md) 2026-12-02 원거리 투사체 불꽃 나비·초승달 경로(타겟 거리 RPC 동기화)·Projectile 상속 구조
+- [DEC-125](Decisions/EnemyFinalBoss/DEC-125.md) 2026-12-02 나비 투사체 유도탄화(타겟 RPC 동기화, 회전 속도 제한, 막판 직진)
+- [DEC-126](Decisions/EnemyFinalBoss/DEC-126.md) 2026-12-02 보스 전투 시작 대기 시간(EngageGraceSeconds, 국무 3초)
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
 

@@ -274,20 +274,24 @@ namespace ProjectEXO.Networking
         private void OnAttackRequested(int AttackIndex)
         {
             float TargetDistance = 0f;
+            NetworkObject TargetObject = null;
             if (ServerCurrentTarget != null)
             {
                 Vector3 To = ServerCurrentTarget.position - transform.position;
                 TargetDistance = new Vector2(To.x, To.z).magnitude;
+                ServerCurrentTarget.TryGetComponent(out TargetObject);
             }
 
-            PlayAttackRpc(AttackIndex, ReserveAttackInstance(AttackIndex), TargetDistance);
+            bool bHasTarget = TargetObject != null;
+            PlayAttackRpc(AttackIndex, ReserveAttackInstance(AttackIndex), TargetDistance, bHasTarget, bHasTarget ? new NetworkObjectReference(TargetObject) : default);
         }
 
-        // 타겟은 호스트만 알므로 휘어 들어오는 투사체가 모든 피어에서 같은 곳으로 오도록 거리를 함께 보낸다
+        // 타겟은 호스트만 알므로 휘어 들어오는 투사체가 모든 피어에서 같은 사람을 쫓도록 거리와 타겟을 함께 보낸다
         [Rpc(SendTo.ClientsAndHost)]
-        private void PlayAttackRpc(int AttackIndex, uint InstanceId, float TargetDistance)
+        private void PlayAttackRpc(int AttackIndex, uint InstanceId, float TargetDistance, bool bHasTarget, NetworkObjectReference TargetRef)
         {
-            Playback.Play(Config.GetAttack(AttackIndex), InstanceId, Time.time, TargetDistance);
+            Transform Target = bHasTarget && TargetRef.TryGet(out NetworkObject TargetObject) ? TargetObject.transform : null;
+            Playback.Play(Config.GetAttack(AttackIndex), InstanceId, Time.time, TargetDistance, Target);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

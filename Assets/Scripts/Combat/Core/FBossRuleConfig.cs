@@ -34,6 +34,9 @@ namespace ProjectEXO.Combat.Core
         // 켜면 살아 있고 접속한 플레이어 전원이 시작 조건을 채워야 전투가 시작된다 (최종보스 N01).
         public bool bEngageRequiresAllPlayers = false;
 
+        // 전투 시작(등장 연출 끝) 뒤 공격·이동 없이 타겟만 바라보는 시간. 플레이어가 상황을 파악할 틈.
+        public float EngageGraceSeconds = 0f;
+
         public bool bLocksPlayersInArena = false;
 
         public bool bNoRespawnAfterKill = false;

@@ -35,7 +35,7 @@ namespace ProjectEXO.Networking
             {
                 ServerTickIntroTurn();
                 bool bSkip = ServerTickIntroSkipVotes();
-                if (BossIntroRules.Tick(IntroState, Intro != null ? Intro.Config : null, Time.time, bSkip) && BossRules.Engage(Brain.Boss))
+                if (BossIntroRules.Tick(IntroState, Intro != null ? Intro.Config : null, Time.time, bSkip) && BossRules.Engage(Brain.Boss, Config.Boss, Time.time))
                 {
                     StateValue.Value = (byte)EEnemyState.Normal;
                 }
@@ -96,7 +96,7 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            if (BossRules.Engage(Brain.Boss))
+            if (BossRules.Engage(Brain.Boss, Config.Boss, Time.time))
             {
                 StateValue.Value = (byte)EEnemyState.Normal;
             }

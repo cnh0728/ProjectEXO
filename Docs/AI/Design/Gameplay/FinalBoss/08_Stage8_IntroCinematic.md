@@ -126,3 +126,12 @@
 - 문 소리는 보스 위치에서 난다(문에서 약 13m). 3D 소리라면 작게 들릴 수 있다 — Play에서 확인한다.
 - 국무가 전투 중 몸에 두르는 나비(유지 연출 `Engaged`)는 전투 시작(12초) 때 켜진다. 등장 장면에서는 없다.
 - 건너뛰기에 필요한 수는 "접속한 클라이언트 수"다. 2인 중 한 명이 컷씬 중 끊기면 남은 한 명만 눌러도 된다.
+
+## 전투 시작 대기 (DEC-126, 2026-12-02)
+개발자: "보스 시작하자마자 넋 날려서 반응이 힘들던데 시작하고 나서 유저가 상황 파악할 시간 주고 움직여".
+- 기존: 연출이 끝나 `BossRules.Engage`가 불리는 순간 `NextAttackTime`이 0이라 같은 프레임에 공격을 골랐다. 1페이즈는 고정 첫 공격이 없고 플레이어가 멀어 나비(P05·P06)가 잘 뽑혔다.
+- 변경: `FBossRuleConfig.EngageGraceSeconds`(`Assets/Scripts/Combat/Core/FBossRuleConfig.cs:38`, 기본 0 = 기존 동작). `Engage(S, Cfg, Now)`가 `EngageGraceUntil`과 첫 `NextAttackTime`을 `Now + 대기`로 둔다(`Assets/Scripts/Combat/Core/BossRules.cs:74`). 대기 중 두뇌는 공격·이동 없이 타겟 쪽으로 몸만 돌린다(`Assets/Scripts/Gameplay/Enemy/EnemyBrain.Boss.cs:46`). 호출 `NetworkEnemy.BossFlow.cs:38`(연출 끝·건너뛰기), `:99`(연출 없는 보스).
+- 값: 국무 3초(임시, `DA_Enemy_FinalBoss`). 미니보스 1 등은 0.
+- 대기 중에도 보스는 맞는다(무적은 전투 전 대기·페이즈 전환 때만). 페이즈 판정·넋 소환은 대기가 끝난 뒤 돈다.
+- 검증: EditMode `BossRulesTests` 신규 3개(대기 끝까지 공격 시각 미룸, 대기 0이면 바로, Reset이 지움) + 기존 Engage 테스트 갱신 PASS. 전체 834 중 832 PASS / 2 FAIL(기존 2건). Play NOT RUN — 체크: 연출 끝 → 3초 동안 국무가 제자리에서 플레이어 쪽만 보고, 그 뒤 첫 행동.
+- **Play 확인 (2026-12-02, 개발자 승인 1회 "AI가 실행"):** `LV_DEV_Gyeongbokgung` 1인 호스트, 입력 없음, 세션 시작 직후 플레이어를 (-8, 238)로 옮겨 등장 연출을 거쳤다. 전투 시작 t=19.25 → 대기 끝 22.25. 0.5초마다 기록: 0.5초 안에 플레이어 쪽으로 37.5° 돈 뒤 3초까지 회전·위치 변화 없음, HP 100 유지. **+3.01초 첫 행동 = P05 원거리1**(나비 발사 +4.22초), 첫 이동 +5.42초. PASS. 이후 입력 없는 플레이어가 맞아 HP 4.3이 됐지만 P05 명중 여부는 따로 구분하지 않았다. 콘솔 Error 0, 종료 후 세 씬 dirty 없음.

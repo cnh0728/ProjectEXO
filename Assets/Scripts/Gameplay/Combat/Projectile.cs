@@ -91,6 +91,9 @@ namespace ProjectEXO.Gameplay
         {
         }
 
+        public virtual void SetTarget(Transform Target)
+        {
+        }
         protected virtual Vector3 ComputeNext(Vector3 Previous, float DeltaTime)
         {
             Velocity += Vector3.down * (Gravity * DeltaTime);
