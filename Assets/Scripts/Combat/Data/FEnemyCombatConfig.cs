@@ -55,7 +55,43 @@ namespace ProjectEXO.Combat.Data
         public bool bTurnsToTarget = false;
         [Tooltip("페이즈 공격력 배율을 받지 않는다 (꽃비: 공격력 ×1.3은 꽃비가 끝난 뒤부터).")]
         public bool bIgnoresPhasePower = false;
-        public bool bUsesAreaShape => HitShape != EEnemyHitShape.Weapon;
+        public bool bUsesAreaShape => HitShape != EEnemyHitShape.Weapon && HitShape != EEnemyHitShape.Chain;
+
+        [Header("본 체인 판정 (HitShape = Chain)")]
+        [Tooltip("판정 부위. 비어 있으면 체인 판정을 하지 않는다. 피해는 Damage 대신 부위별 값.")]
+        public FEnemyChainPart[] ChainParts = Array.Empty<FEnemyChainPart>();
+        [Tooltip("같은 플레이어를 다시 맞히기까지(초). 부위끼리 공유하고 다른 행동으로도 이어진다. 0 = 타마다 한 번.")]
+        public float ContactCooldown = 0f;
+        [Tooltip("타마다 패링 가능 여부. 비어 있으면 모든 타가 bParryable을 따른다. 채우면 길이 = 타수 (좌우 상모: 마지막 타만 true).")]
+        public bool[] HitParryable = Array.Empty<bool>();
+        [Tooltip("가드 불가(bGuardable 꺼짐)여도 가드 중 첫 접촉 1회는 막고(피해 0) 가드를 푼다. 같은 행동의 이후 접촉은 정상 피해.")]
+        public bool bGuardBlocksFirstContact = false;
+        [Tooltip("이 행동 바로 다음에 고르지 않는 행동 = Attacks 배열 번호 (자기 번호를 넣으면 같은 행동 연속 금지).")]
+        public int[] BlocksNext = Array.Empty<int>();
+        System.Collections.Generic.IReadOnlyList<int> IBossAttackOption.BlocksNext => BlocksNext;
+        [Tooltip("이 행동 동안 본 체인(상모 끈)의 움직임. 공격 시작부터 경과 시간으로 읽는다. 비어 있으면 평소 움직임(ChainMotionDefault).")]
+        public BoneChainMotionData ChainMotion;
+
+        public bool bUsesChain => HitShape == EEnemyHitShape.Chain && ChainParts != null && ChainParts.Length > 0;
+        public int ChainPartCount => bUsesChain ? ChainParts.Length : 1;
+        public int ContactSlots => bUsesChain ? ChainContactRules.ContactSlots(Active, ContactCooldown) : 1;
+        public int InstanceCount => ChainContactRules.InstanceCount(Hits, ContactSlots, ChainPartCount);
+
+        public bool IsHitParryable(int Hit)
+        {
+            return HitParryable != null && HitParryable.Length == Hits ? HitParryable[Mathf.Clamp(Hit, 0, Hits - 1)] : bParryable;
+        }
+
+        public void DecodeInstance(int Offset, out int Hit, out int Part)
+        {
+            ChainContactRules.DecodeOffset(Offset, ContactSlots, ChainPartCount, out Hit, out _, out Part);
+            Hit = Mathf.Clamp(Hit, 0, Hits - 1);
+        }
+
+        public float GetPartDamage(int Part)
+        {
+            return bUsesChain ? ChainParts[Mathf.Clamp(Part, 0, ChainParts.Length - 1)].Damage : Damage;
+        }
 
         public string Name = "Slash";
         public string AnimatorTrigger = "Attack0";
@@ -105,7 +141,7 @@ namespace ProjectEXO.Combat.Data
         public float Cooldown = 0f;
         [Tooltip("후보로 뽑혔을 때 실제로 실행할 확률(0~1). 실패하면 Cooldown 동안 후보에서 빠지고 평소대로 다가간다. 1 = 항상.")]
         public float Chance = 1f;
-        [Tooltip("행동 시작부터 경과 시간(초) → 이동 진행도(0~1). 키가 없으면 이동하지 않는다.")]
+        [Tooltip("행동 시작부터 경과 시간(초) → 이동 진행도(0~1). 키가 없으면 이동하지 않는다. 판정이 있는 공격도 키가 있으면 이 곡선으로 이동한다 (bIsMove 꺼짐 = 판정은 그대로).")]
         public AnimationCurve MoveCurve = new AnimationCurve();
         [Tooltip("이동 거리(m). bMoveToTarget이면 상한(0 = 상한 없음).")]
         public float MoveDistance = 0f;
@@ -117,6 +153,9 @@ namespace ProjectEXO.Combat.Data
         public bool bMoveAway = false;
         float IBossAttackOption.Cooldown => Cooldown;
         float IBossAttackOption.Chance => Chance;
+
+        // 판정이 있는 공격도 곡선에 키가 있으면 이동한다 (돌며 상모·점프 공격).
+        public bool bHasMoveCurve => MoveCurve != null && MoveCurve.length > 0;
 
         public float GetMoveProgress(float Elapsed)
         {
@@ -220,6 +259,12 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("넋 소환(Boss.Summon 규칙)이 부르는 소환체. 비어 있으면 소환하지 않는다.")]
         public FEnemySpiritConfig Spirit = new FEnemySpiritConfig();
         public FBossHitReactionConfig BossHitReaction = new FBossHitReactionConfig();
+
+        [Header("본 체인 움직임 (상모 끈) — 프리팹 BoneChainMotion")]
+        [Tooltip("전투 전 대기 동안의 움직임 (미니보스 2: 느린 좌우 상모, 판정 없음).")]
+        public BoneChainMotionData ChainMotionPreFight;
+        [Tooltip("공격하지 않을 때의 움직임 (걷기·추적·그로기 등). 공격 데이터에 ChainMotion이 없을 때도 쓴다.")]
+        public BoneChainMotionData ChainMotionDefault;
 
         [Header("이동 [임시]")]
         [Tooltip("기본 이동 속도(m/s). 보스 규칙을 쓰는 적은 추적 속도 — 타겟이 Boss.WalkWithinRange 안이면 Boss.WalkSpeed로 걷는다.")]

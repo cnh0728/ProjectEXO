@@ -19,6 +19,7 @@ namespace ProjectEXO.Gameplay
         private FEnemyAttackDefinition Attack;
         private uint InstanceId;
         private float Knockback;
+        private bool bParryable;
 
         public bool bIsOpen { get; private set; }
 
@@ -27,8 +28,9 @@ namespace ProjectEXO.Gameplay
             Owner = InOwner;
         }
 
-        public void Begin(FEnemyAttackDefinition InAttack, uint InInstanceId, float InKnockback)
+        public void Begin(FEnemyAttackDefinition InAttack, uint InInstanceId, float InKnockback, bool bInParryable)
         {
+            bParryable = bInParryable;
             Attack = InAttack;
             InstanceId = InInstanceId;
             Knockback = InKnockback;
@@ -73,7 +75,7 @@ namespace ProjectEXO.Gameplay
                 }
 
                 HitThisWindow.Add(Target);
-                FTraceHit Result = new FTraceHit(InstanceId, ECombatTeam.Enemy, Owner, Target, Candidate.ClosestPoint(Center), Attack.bParryable, Knockback, Attack.Damage,
+                FTraceHit Result = new FTraceHit(InstanceId, ECombatTeam.Enemy, Owner, Target, Candidate.ClosestPoint(Center), bParryable, Knockback, Attack.Damage,
                     Attack.bGuardable, Attack.StaminaDamage);
                 Target.NotifyStruck(Result);
             }

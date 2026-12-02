@@ -32,7 +32,7 @@ namespace ProjectEXO.Gameplay
         private void OnPhaseChanged(EEnemyAttackPhase Phase)
         {
             FEnemyAttackDefinition Attack = Playback.CurrentAttack;
-            SetVisible(Phase == EEnemyAttackPhase.Windup && Attack != null && Attack.bDealsDamage && !Attack.bParryable);
+            SetVisible(Phase == EEnemyAttackPhase.Windup && Attack != null && Attack.bDealsDamage && !Attack.IsHitParryable(0));
         }
 
         private void SetVisible(bool bVisible)

@@ -96,6 +96,8 @@ Combat.Core                Combat.Data                         Gameplay (네트�
 
 [2026-11-18 추가] **머리 위 체력 바는 전투 전 대기 중에 숨긴다** (개발자 지시 — 멀리서 춤추는 보스 위에 체력 바가 떠 있었다). 가면이 벗겨지는 전투 시작 순간부터 보인다. 변경은 HUD 쪽 `EnemyHealthBarLayer` 표시 조건 한 줄(`Design/UI/Combat_HUD.md` 변경 이력). 컴파일 Error 0·EditMode 500/500 PASS, Play는 개발자가 직접 확인.
 
+[2026-11-30 변경] **머리 위 체력 바를 아예 그리지 않는다** (개발자 지시 — 화면 아래 보스 체력바와 겹침). `BossHealthBarSource`가 있는 적은 `EnemyHealthBarLayer`가 제외한다(`Design/UI/Combat_HUD.md` 변경 이력). 위 대기 중 숨김 규칙은 일반 적에게만 의미가 남는다.
+
 ### 정식 에셋으로 바꾸는 법
 - 소리·이펙트·조명·가면: `DA_EnemyFeedback_MiniBoss01`의 해당 줄에서 클립·프리팹 참조만 바꾼다. 정식 모델에 가면이 달려 오면 가면 줄을 지운다.
 - 공격마다 다른 소리·이펙트: `AttackCues`의 그 공격 칸(준비·판정·빈틈)에 넣는다.

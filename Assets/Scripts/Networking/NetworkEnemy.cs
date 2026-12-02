@@ -13,7 +13,8 @@ namespace ProjectEXO.Networking
     [RequireComponent(typeof(EnemyAnimatorDriver))]
     public sealed partial class NetworkEnemy : NetworkBehaviour
     {
-        private const int RecentAttackCapacity = 16;
+        // 상모처럼 접촉마다 번호를 쓰는 공격은 한 행동에 번호가 여럿 필요하다
+        private const int RecentAttackCapacity = 64;
         public const long NoMarkOwner = -1;
 
         public static readonly MarkCooldownTracker SharedMarkCooldowns = new MarkCooldownTracker();
@@ -38,7 +39,8 @@ namespace ProjectEXO.Networking
 
         private readonly HashSet<ulong> ProcessedMeleeHits = new HashSet<ulong>();
         private readonly HashSet<ulong> ProcessedIncoming = new HashSet<ulong>();
-        private readonly Dictionary<uint, int> RecentAttacks = new Dictionary<uint, int>(RecentAttackCapacity);
+        private readonly Dictionary<uint, FRecentAttack> RecentAttacks = new Dictionary<uint, FRecentAttack>(RecentAttackCapacity);
+        private readonly HashSet<ulong> ServerGuardBlockedGroups = new HashSet<ulong>();
         private readonly Queue<uint> RecentAttackOrder = new Queue<uint>(RecentAttackCapacity);
         private readonly List<NetworkPlayer> PlayerCache = new List<NetworkPlayer>(2);
         private readonly List<IBackAttackKillPresenter> BackAttackKillPresenters = new List<IBackAttackKillPresenter>(1);
@@ -337,19 +339,33 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            if (!RecentAttacks.TryGetValue(Msg.AttackInstanceId, out int AttackIndex))
+            if (!RecentAttacks.TryGetValue(Msg.AttackInstanceId, out FRecentAttack Recent))
             {
                 return;
             }
 
+            int AttackIndex = Recent.AttackIndex;
             FEnemyAttackDefinition Attack = Config.GetAttack(AttackIndex);
+            Attack.DecodeInstance((int)(Msg.AttackInstanceId - Recent.FirstInstanceId), out int HitIndex, out int Part);
             EIncomingAttackResult Result = (EIncomingAttackResult)Msg.Result;
-            if ((Result == EIncomingAttackResult.Parried && !Attack.bParryable) || (Result == EIncomingAttackResult.Guarded && !Attack.bGuardable))
+            bool bFirstContactBlock = false;
+            if (Result == EIncomingAttackResult.Guarded && !Attack.bGuardable)
+            {
+                ulong GroupKey = ((ulong)Victim.OwnerClientId << 32) | Recent.FirstInstanceId;
+                bFirstContactBlock = Attack.bGuardBlocksFirstContact && ServerGuardBlockedGroups.Add(GroupKey);
+            }
+
+            if ((Result == EIncomingAttackResult.Parried && !Attack.IsHitParryable(HitIndex)) || (Result == EIncomingAttackResult.Guarded && !Attack.bGuardable && !bFirstContactBlock))
             {
                 Result = EIncomingAttackResult.Hit;
             }
 
-            float AttackDamage = Attack.Damage * (Config.bUsesBossRules && !Attack.bIgnoresPhasePower ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f);
+            if (bFirstContactBlock)
+            {
+                return;
+            }
+
+            float AttackDamage = Attack.GetPartDamage(Part) * (Config.bUsesBossRules && !Attack.bIgnoresPhasePower ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f);
 
             switch (Result)
             {
@@ -375,14 +391,26 @@ namespace ProjectEXO.Networking
             }
         }
 
-        private void RememberAttack(uint InstanceId, int AttackIndex)
+        private readonly struct FRecentAttack
+        {
+            public readonly int AttackIndex;
+            public readonly uint FirstInstanceId;
+
+            public FRecentAttack(int InAttackIndex, uint InFirstInstanceId)
+            {
+                AttackIndex = InAttackIndex;
+                FirstInstanceId = InFirstInstanceId;
+            }
+        }
+
+        private void RememberAttack(uint InstanceId, int AttackIndex, uint FirstInstanceId)
         {
             if (RecentAttackOrder.Count >= RecentAttackCapacity)
             {
                 RecentAttacks.Remove(RecentAttackOrder.Dequeue());
             }
 
-            RecentAttacks[InstanceId] = AttackIndex;
+            RecentAttacks[InstanceId] = new FRecentAttack(AttackIndex, FirstInstanceId);
             RecentAttackOrder.Enqueue(InstanceId);
         }
     }

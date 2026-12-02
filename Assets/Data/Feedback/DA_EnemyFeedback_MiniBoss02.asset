@@ -1,0 +1,529 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7226538a4ed95644d8cd6d33d552cd2c, type: 3}
+  m_Name: DA_EnemyFeedback_MiniBoss02
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyFeedbackData
+  OneShots:
+  - Cue: 8
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Cue: 9
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7160617228067594744, guid: 2416698af6ffafd4b8b0a138b5c7059d, type: 3}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 2.4923522, z: 0}
+        bFollow: 0
+        bScaleWithBody: 1
+      MinInterval: 0.05
+  Sustains:
+  - Sustain: 4
+    Prefab: {fileID: 6974270454998332084, guid: 262e07385bd95f648ab19ef58d9e7627, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 2.4923522, z: 0}
+      bFollow: 1
+      bScaleWithBody: 1
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Sustain: 5
+    Prefab: {fileID: 6188694524662456960, guid: 073674e3b3fe93449a89ed63ebf7dd8f, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0.05, z: 0}
+      bFollow: 1
+      bScaleWithBody: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  AttackCues:
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: 
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  PlayerHitMaxDistance: 2.5
+  bRangedHitsPlayHitPoint: 0
+  AudioVoices: 3
+  SpatialBlend: 1
+  MinDistance: 3
+  MaxDistance: 40

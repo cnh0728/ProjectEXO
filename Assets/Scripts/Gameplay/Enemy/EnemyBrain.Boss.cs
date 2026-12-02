@@ -125,6 +125,7 @@ namespace ProjectEXO.Gameplay
                 switch (RuleSet)
                 {
                     case EBossRuleSet.MiniBoss01: return new MiniBoss01Brain(Brain);
+                    case EBossRuleSet.MiniBoss02: return new MiniBoss02Brain(Brain);
                     case EBossRuleSet.FinalBoss: return new FinalBossBrain(Brain);
                     default: return new BossBrain(Brain);
                 }

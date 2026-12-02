@@ -153,14 +153,14 @@ namespace ProjectEXO.Networking
             LocalSpirit = null;
         }
 
-        // 한 공격의 타마다 인스턴스 번호를 잡아 두고 첫 번호를 돌려준다. 호스트가 맞은 보고를 이 번호로 공격 데이터와 잇는다.
+        // 한 공격의 타(체인 판정이면 타 × 접촉 × 부위)마다 번호를 잡아 두고 첫 번호를 돌려준다. 호스트가 맞은 보고를 이 번호로 공격 데이터와 잇는다.
         private uint ReserveAttackInstance(int AttackIndex)
         {
             uint First = NextInstanceId;
-            int Hits = Config.GetAttack(AttackIndex)?.Hits ?? 1;
-            for (int I = 0; I < Hits; I++)
+            int Count = Config.GetAttack(AttackIndex)?.InstanceCount ?? 1;
+            for (int I = 0; I < Count; I++)
             {
-                RememberAttack(NextInstanceId++, AttackIndex);
+                RememberAttack(NextInstanceId++, AttackIndex, First);
             }
 
             return First;

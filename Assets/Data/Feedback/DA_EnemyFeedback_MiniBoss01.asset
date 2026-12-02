@@ -922,6 +922,92 @@ MonoBehaviour:
         bFollow: 0
         bScaleWithBody: 0
       MinInterval: 0.05
+  - Note: "8 MB1_M01 \uBB3C\uB7EC\uB098\uAE30"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+  - Note: "9 MB1_M02 \uB3C4\uC57D"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+      MinInterval: 0.05
   PlayerHitMaxDistance: 2.5
   bRangedHitsPlayHitPoint: 0
   AudioVoices: 3

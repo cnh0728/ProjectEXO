@@ -200,6 +200,7 @@ namespace ProjectEXO.Networking
             BossTarget = null;
             ProcessedMeleeHits.Clear();
             ProcessedIncoming.Clear();
+            ServerGuardBlockedGroups.Clear();
             ResetVisualsRpc();
         }
 

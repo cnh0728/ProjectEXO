@@ -22,6 +22,7 @@ namespace ProjectEXO.Tests.EditMode
             public float ApproachRange { get; set; }
             public float ApproachTimeout { get; set; }
             public IReadOnlyList<FBossBandWeight> BandWeights { get; set; }
+            public IReadOnlyList<int> BlocksNext { get; set; }
             public float Chance { get; set; } = 1f;
         }
 

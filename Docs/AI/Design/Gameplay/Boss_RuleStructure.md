@@ -17,6 +17,7 @@
 | Gameplay 두뇌 | `Gameplay/Enemy/EnemyBrain.Boss.cs` — `TickBoss` 공통 흐름, 중첩 `BossBrain`(훅 `BeforeAttackTick`·`AfterAttackTick`·`OnAttackStarted`·`PlayingMotion`·`Reset`) | `Gameplay/Enemy/EnemyBrain.FinalBoss.cs` — `FinalBossBrain`, 물러나기 방향·이동, 소환 이벤트 | `Gameplay/Enemy/EnemyBrain.MiniBoss01.cs` — `MiniBoss01Brain`, 이동 행동(`EnemyBrain.BossMove.cs` 호출) |
 | 데이터 | `FBossRuleConfig.RuleSet` (`EBossRuleSet`: Default 0 · MiniBoss01 1 · MiniBoss02 2 · FinalBoss 3) | `DA_Enemy_FinalBoss` RuleSet 3 | `DA_Enemy_MiniBoss01` RuleSet 1 |
 
+- 미니보스 2 (2026-12-01, DEC-122): Core `Combat/Core/MiniBoss02AttackRules.cs`(뒤·좌·우가 모두 막히면 물러나기 제외), 두뇌 `Gameplay/Enemy/EnemyBrain.MiniBoss02.cs`(`MiniBoss02Brain` — 물러나기는 최종보스 파일의 방향 찾기·이동 함수를 그대로 부르고, 곡선 이동 공격은 `EnemyBrain.BossMove.cs`). 데이터 `DA_Enemy_MiniBoss02` RuleSet 2 (4단계). 상세 [MiniBoss02/03](MiniBoss02/03_Stage3_Brain.md).
 - `BossRules`(static)에는 타겟·페이즈·전투 시작·가중치 도우미만 남고, `BossRules.TickAttack`·`TickEntryLunge`·`SelectAttack`은 `BossAttackRules.Default`로 넘기는 얇은 함수다(기존 호출·테스트 유지). 시그니처는 cs:98 그대로 `…, Now, RandomChance = 0f`.
 - `BossBrain`은 `EnemyBrain` 안의 중첩 클래스라 private 멤버를 그대로 쓴다. 컴포넌트를 나누지 않아 프리팹·씬 참조는 바뀌지 않는다.
 - 상태: 공통 상태는 `BossRuleState`, 보스 고유 상태는 하위 클래스 인스턴스(예: 최종보스 소환 쿨타임 `FinalBossAttackRules.SummonCooldownUntil`). 두뇌는 적마다 하나씩 만들고 `EnemyBrain.ResetBoss`가 `Reset`을 부른다.

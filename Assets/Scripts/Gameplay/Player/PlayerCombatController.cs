@@ -40,6 +40,7 @@ namespace ProjectEXO.Gameplay
         private float KnockbackStartTime = float.NegativeInfinity;
         private float LastStaminaSpendTime = float.NegativeInfinity;
         private uint LastJudgedIncomingId;
+        private uint LastGuardBlockedGroup;
         private readonly Collider[] StopQueryBuffer = new Collider[16];
         private float LastTickTime;
 

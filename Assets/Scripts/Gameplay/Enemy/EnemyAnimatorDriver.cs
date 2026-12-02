@@ -62,8 +62,12 @@ namespace ProjectEXO.Gameplay
         private bool bHasPreFightParameter;
         private bool bHasPhaseChangeParameter;
 
+        // 상모 끈(BoneChainMotion)이 전투 전 느린 상모를 고를 때 읽는다. 상태 변경 때 모든 피어에서 불린다.
+        public bool bIsPreFight { get; private set; }
+
         public void SetPreFight(bool bPreFight)
         {
+            bIsPreFight = bPreFight;
             if (HasOptionalParameters() && bHasPreFightParameter)
             {
                 TargetAnimator.SetBool(PreFightHash, bPreFight);

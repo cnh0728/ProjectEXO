@@ -63,7 +63,9 @@ namespace ProjectEXO.Gameplay
             Vector3 ToAttacker = AttackerPosition - transform.position;
             Vector3 Forward = transform.forward;
             bool bFromParryArc = ParryRules.IsInParryArc(Forward.x, Forward.z, ToAttacker.x, ToAttacker.z, Config.ParryFrontArcDegrees);
-            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Hit.bGuardable, bFromParryArc, Time, out bool bPrecise);
+            bool bFirstContactBlock = !Hit.bGuardable
+                && GuardFirstContactRules.CanBlock(Hit.bGuardBlocksFirstContact, State == EPlayerActionState.Guard, Hit.ContactGroup, LastGuardBlockedGroup);
+            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Hit.bGuardable || bFirstContactBlock, bFromParryArc, Time, out bool bPrecise);
             float GuardStamina = Stamina;
             bool bGuardBroken = false;
 
@@ -72,6 +74,11 @@ namespace ProjectEXO.Gameplay
                 case EIncomingAttackResult.Parried:
                     EmpowerUntil = Time + Config.ParryEmpowerDuration;
                     PlayAnim(EPlayerAnimAction.Parry, 0f);
+                    break;
+                case EIncomingAttackResult.Guarded when bFirstContactBlock:
+                    LastGuardBlockedGroup = Hit.ContactGroup;
+                    ChangeState(EPlayerActionState.Idle, Time);
+                    bGuardBroken = true;
                     break;
                 case EIncomingAttackResult.Guarded:
                     if (GuardReleaseRules.IsForcedGuardBreak(Hit.GuardBreakStun))

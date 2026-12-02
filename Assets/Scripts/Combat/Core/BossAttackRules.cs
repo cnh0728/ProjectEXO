@@ -275,7 +275,31 @@ namespace ProjectEXO.Combat.Core
                 return 0f;
             }
 
+            if (IsBlockedByPrevious(Attacks, LastIndex, Index))
+            {
+                return 0f;
+            }
+
             return Index == LastIndex ? Weight * Cfg.RepeatWeightScale : Weight;
+        }
+
+        public static bool IsBlockedByPrevious(IReadOnlyList<IBossAttackOption> Attacks, int LastIndex, int Index)
+        {
+            if (Attacks == null || LastIndex < 0 || LastIndex >= Attacks.Count || Attacks[LastIndex] == null)
+            {
+                return false;
+            }
+
+            IReadOnlyList<int> Blocked = Attacks[LastIndex].BlocksNext;
+            for (int I = 0; Blocked != null && I < Blocked.Count; I++)
+            {
+                if (Blocked[I] == Index)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

@@ -21,6 +21,7 @@ namespace ProjectEXO.Tests.EditMode
             public float ApproachRange { get; set; }
             public float ApproachTimeout { get; set; }
             public System.Collections.Generic.IReadOnlyList<FBossBandWeight> BandWeights { get; set; }
+            public System.Collections.Generic.IReadOnlyList<int> BlocksNext { get; set; }
         }
 
         private static readonly FBossRuleConfig Cfg = new FBossRuleConfig { AttackIntervalMin = 0f, AttackIntervalMax = 0f };

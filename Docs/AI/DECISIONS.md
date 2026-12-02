@@ -142,6 +142,13 @@
 - [DEC-112](Decisions/EnemyMiniBoss01/DEC-112.md) 2026-11-30 피격 들썩임 R04는 상체 가산 레이어, 강공격 경직 R05는 앞 0.3초 + 코드 밀기 0.9m
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
+### 미니보스 2 — `Decisions/EnemyMiniBoss02/`
+
+- [DEC-120](Decisions/EnemyMiniBoss02/DEC-120.md) 2026-12-01 범위(임시 모델·주인공 클립·목 약점) + 공용 판정 규칙: 본 체인·피해 쿨타임·타별 패링·첫 접촉 가드·금지 조합
+- [DEC-121](Decisions/EnemyMiniBoss02/DEC-121.md) 2026-12-01 상모 끈: 시간값 판정 체인 + 매직클로스 끝 더미, 움직임은 데이터 곡선
+- [DEC-122](Decisions/EnemyMiniBoss02/DEC-122.md) 2026-12-01 두뇌: 물러나기 막힘 규칙 + 판정 공격의 곡선 이동
+- [DEC-123](Decisions/EnemyMiniBoss02/DEC-123.md) 2026-12-01 데이터·프리팹: 생성 도구 + 전투 전 신호는 애니메이터 드라이버로
+
 ### 보스 공통 — `Decisions/EnemyBoss/`
 
 - [DEC-113](Decisions/EnemyBoss/DEC-113.md) 2026-11-30 보스 규칙 상속 구조 — 보스별 파일 분리

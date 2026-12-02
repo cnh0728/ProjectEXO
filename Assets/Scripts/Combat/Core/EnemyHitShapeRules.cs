@@ -11,7 +11,9 @@ namespace ProjectEXO.Combat.Core
         // 적 정면 부채꼴 (반지름 + 전체 각도).
         Cone = 2,
         // 적 정면 직사각형 (길이 + 폭).
-        Box = 3
+        Box = 3,
+        // 프리팹의 본 체인(상모 끈·발)을 따라 놓은 캡슐. 모양 계산은 EnemyChainStrike가 물리 겹침으로 한다.
+        Chain = 4
     }
 
     // 적 기준 좌표(정면 +Z, 오른쪽 +X, 수평)로 받은 점이 판정 모양 안인지. Margin은 맞는 쪽 몸 반지름만큼 넓혀 준다.

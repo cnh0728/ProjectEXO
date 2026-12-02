@@ -17,6 +17,8 @@ namespace ProjectEXO.Gameplay
     {
         [SerializeField] private WeaponTrace Weapon;
         [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
+        [Tooltip("본 체인 판정(HitShape = Chain)이 쓰는 체인. 공격 데이터 ChainParts의 Chain = 이 배열 번호.")]
+        [SerializeField] private EnemyStrikeChain[] StrikeChains = new EnemyStrikeChain[0];
 
         private FEnemyAttackDefinition Current;
         private uint CurrentInstanceId;
@@ -24,6 +26,7 @@ namespace ProjectEXO.Gameplay
         private float StartTime;
         private int OpenHit = -1;
         private EnemyAreaStrike Area;
+        private EnemyChainStrike ChainStrike;
 
         public EEnemyAttackPhase Phase { get; private set; }
         public bool bIsPlaying => Phase != EEnemyAttackPhase.None;
@@ -72,6 +75,7 @@ namespace ProjectEXO.Gameplay
         {
             Weapon?.EndWindow();
             Area?.End();
+            ChainStrike?.End();
             OpenHit = -1;
         }
 
@@ -103,22 +107,28 @@ namespace ProjectEXO.Gameplay
                     OpenHit = Hit;
                     uint HitInstanceId = CurrentInstanceId + (uint)Hit;
                     float Knockback = Hit == Current.Hits - 1 ? Current.Knockback : 0f;
+                    bool bHitParryable = Current.IsHitParryable(Hit);
                     if (!Current.bDealsDamage)
                     {
                         // 물러나기처럼 판정 없는 행동은 타임라인(Active 구간)만 쓴다
                     }
                     else if (Current.bIsRanged)
                     {
-                        LaunchProjectile(HitInstanceId, Knockback);
+                        LaunchProjectile(HitInstanceId, Knockback, bHitParryable);
+                    }
+                    else if (Current.bUsesChain)
+                    {
+                        ChainStrike ??= new EnemyChainStrike(transform, StrikeChains);
+                        ChainStrike.Begin(Current, CurrentInstanceId, Hit, bHitParryable, Knockback);
                     }
                     else if (Current.bUsesAreaShape)
                     {
                         Area ??= new EnemyAreaStrike(transform);
-                        Area.Begin(Current, HitInstanceId, Knockback);
+                        Area.Begin(Current, HitInstanceId, Knockback, bHitParryable);
                     }
                     else
                     {
-                        Weapon?.BeginWindow(HitInstanceId, Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.TraceLength, Current.GuardBreakStun, Current.HitStunOverride);
+                        Weapon?.BeginWindow(HitInstanceId, bHitParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.TraceLength, Current.GuardBreakStun, Current.HitStunOverride);
                     }
 
                     SetPhase(EEnemyAttackPhase.Active);
@@ -130,7 +140,8 @@ namespace ProjectEXO.Gameplay
 
                 if (OpenHit >= 0 && Current.bDealsDamage)
                 {
-                    if (Current.bUsesAreaShape) Area?.Tick();
+                    if (Current.bUsesChain) ChainStrike?.Tick(Time);
+                    else if (Current.bUsesAreaShape) Area?.Tick();
                     else Weapon?.Tick();
                 }
 
@@ -150,7 +161,7 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        private void LaunchProjectile(uint HitInstanceId, float Knockback)
+        private void LaunchProjectile(uint HitInstanceId, float Knockback, bool bHitParryable)
         {
             if (!Current.ProjectilePrefab.TryGetComponent(out Projectile Prefab))
             {
@@ -161,7 +172,7 @@ namespace ProjectEXO.Gameplay
             Projectile Spawned = Instantiate(Prefab);
             Spawned.Launch(transform.TransformPoint(Current.ProjectileSpawnOffset), transform.forward * Current.ProjectileSpeed,
                 Current.ProjectileGravity, Current.ProjectileRadius, Current.ProjectileLifetime, ECombatTeam.Enemy, transform, HitInstanceId, 0, true);
-            Spawned.ConfigureStrike(Current.bParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.bPierce);
+            Spawned.ConfigureStrike(bHitParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.bPierce);
             Spawned.SetTargetDistance(CurrentTargetDistance);
         }
 

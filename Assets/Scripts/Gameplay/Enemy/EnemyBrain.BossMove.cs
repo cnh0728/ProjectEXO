@@ -16,7 +16,7 @@ namespace ProjectEXO.Gameplay
         private void BeginBossMove(FEnemyAttackDefinition Attack, Vector3 ToTarget, float Distance)
         {
             BossMoveAttack = null;
-            if (Attack == null || !Attack.bIsMove)
+            if (Attack == null || !(Attack.bIsMove || Attack.bHasMoveCurve))
             {
                 return;
             }

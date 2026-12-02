@@ -1,0 +1,30 @@
+# 미니보스 2 — 상모 화랭이 (MiniBoss02)
+
+상태: **4단계 implemented** (1: 공용 판정 규칙, 2: 상모 끈 임시 리그·데이터 곡선 움직임·매직클로스 끝 더미, 3: 두뇌 — 물러나기 막힘·곡선 이동 공격, 4: `DA_Enemy_MiniBoss02`·`PF_Enemy_MiniBoss02`·임시 아트). 컴파일 Error 0, EditMode 835/836 — 실패 1건은 기존 `FinalBossDataTests.ActionClips_StayNearGround`. Play 1인 호스트 PASS(4단계 보스 단독, 전투 전 대기·패링 입력은 NOT RUN). 결정: DEC-120, DEC-121, DEC-122, DEC-123.
+기획 출처: 노션 "몬스터 기획안" 6장 (11/18 확정, 2026-12-01 개발자 전달 zip). 우선순위: 개발자 지시 > 기획 문서 > 기존 구현.
+
+## 범위 (2026-12-01 개발자 결정)
+- 배치: 근정전 앞마당 (Z05, G04 → 전투 → G05). 개발자 담당.
+- 임시 모델: 기본 휴머노이드. 임시 애니메이션: 주인공 클립.
+- 상모 끝 더미: 매직클로스2로 흔들림(보이는 용도). 피격 판정은 코드가 같은 시간값으로 움직이는 판정용 체인에 둔다 (기획 6-8 — 물리 끈은 피어마다 위치가 달라서).
+- 약점: 목 고정 (`FWeakPointConfig.Bones` = Neck, 기획 그대로).
+- 가드 불가 행동의 첫 접촉: 기획 그대로 (피해 0, 가드만 풀림, 경직 없음).
+
+## 단계
+| # | 단계 | 상태 |
+|---|---|---|
+| 1 | 공용 판정 규칙 (본 체인 판정·피해 쿨타임 1초·부위 우선·타별 패링·첫 접촉 가드·금지 조합) | **implemented** ([01](MiniBoss02/01_Stage1_ContactRules.md)) |
+| 2 | 상모 끈 임시 리그·움직임(데이터 곡선) + 매직클로스2 끝 더미 | **implemented** ([02](MiniBoss02/02_Stage2_RopeRig.md)) |
+| 3 | MiniBoss02 두뇌 (M01 물러나기 막힘, P03·P04·P07 곡선 이동, 페이즈 2 첫 공격 P04는 데이터) | **implemented** ([03](MiniBoss02/03_Stage3_Brain.md)) |
+| 4 | `DA_Enemy_MiniBoss02`·`PF_Enemy_MiniBoss02`·임시 모델/클립·페이즈 VFX·체력바 이름 | **implemented** ([04](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md)) |
+| 5 | 근정전 앞마당 배치 (구역·G04 시작 영역·G04 닫힘·재도전·G05 열림·CP03) | 대기 (씬 변경 별도 승인) |
+| 6 | 연출·사운드 | 범위 미정 |
+| 7 | (선택) 최종보스 넋 소환에 재인 추가 | 대기 |
+
+## 문서 지도
+| § | 파일 | 내용 |
+|---|---|---|
+| 1 | [01_Stage1_ContactRules.md](MiniBoss02/01_Stage1_ContactRules.md) | 1단계 — 공용 판정 규칙 |
+| 2 | [02_Stage2_RopeRig.md](MiniBoss02/02_Stage2_RopeRig.md) | 2단계 — 상모 끈 리그·움직임·끝 더미, 임시값 표 |
+| 3 | [03_Stage3_Brain.md](MiniBoss02/03_Stage3_Brain.md) | 3단계 — 두뇌, 기획 → 구현 표 |
+| 4 | [04_Stage4_Data_Prefab_TempArt.md](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 생성 도구, 임시값 표, 프리팹 구조, 임시 아트, Play 체크리스트 |

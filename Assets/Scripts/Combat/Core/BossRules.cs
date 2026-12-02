@@ -16,6 +16,8 @@ namespace ProjectEXO.Combat.Core
         float ApproachRange { get; }
         float ApproachTimeout { get; }
         IReadOnlyList<FBossBandWeight> BandWeights { get; }
+        // 이 행동 바로 다음에 고르지 않는 행동 번호 (점프 상모 → 점프 후 소고 휘두르기). 비어 있으면 없음.
+        IReadOnlyList<int> BlocksNext { get; }
     }
 
     public enum EBossPhaseEvent : byte
