@@ -225,6 +225,20 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void Approach_Timeout_RerollsThreeWayAtCurrentDistance()
+        {
+            Cfg.Combo.ApproachTimeout = 1.2f;
+            DoFirstAttack();
+            Rolls.Enqueue(0.5f);
+            Assert.AreEqual(-1, Start(Mid, 10f));
+            Assert.IsTrue(S.bApproaching);
+            Assert.AreEqual(-1, Start(Mid, 11f), "제한 시간 전에는 계속 다가간다");
+            Rolls.Enqueue(0.1f);
+            int Index = Start(Mid, 11.3f);
+            CollectionAssert.Contains(new[] { P03, P04 }, Index, "1.2초 안에 못 붙으면 지금 거리에서 세 갈래를 다시 굴린다(돌진)");
+        }
+
+        [Test]
         public void EntryAtThreeMeters_UsesThreeWay()
         {
             DoFirstAttack();

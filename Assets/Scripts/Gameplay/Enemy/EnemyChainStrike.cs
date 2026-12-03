@@ -53,6 +53,17 @@ namespace ProjectEXO.Gameplay
             Knockback = InKnockback;
             ContactsThisHit.Clear();
             bIsOpen = true;
+            if (Attack != null && Attack.ChainParts != null)
+            {
+                for (int P = 0; P < Attack.ChainParts.Length; P++)
+                {
+                    int Index = Attack.ChainParts[P].Chain;
+                    if (Chains != null && Index >= 0 && Index < Chains.Length && Chains[Index] != null)
+                    {
+                        Chains[Index].ResetSweep();
+                    }
+                }
+            }
         }
 
         public void End()
@@ -120,14 +131,22 @@ namespace ProjectEXO.Gameplay
         private void CollectChain(EnemyStrikeChain Chain, int Part, float Damage)
         {
             int Bones = Chain.BoneCount;
+            bool bSweep = Chain.bHasPreviousPositions;
             if (Bones == 1)
             {
                 Transform Only = Chain.GetBone(0);
                 if (Only != null)
                 {
-                    AddOverlaps(Physics.OverlapSphereNonAlloc(Only.position, Chain.GetSegmentRadius(0), Buffer, ~0, QueryTriggerInteraction.Collide), Part, Damage);
+                    Vector3 Now = Only.position;
+                    Vector3 From = bSweep ? Chain.GetPreviousPosition(0) : Now;
+                    int Steps = WeaponTrace.GetSweepSteps(bSweep, Chain.SweepStep, From, From, Now, Now);
+                    for (int I = 1; I <= Steps; I++)
+                    {
+                        AddOverlaps(Physics.OverlapSphereNonAlloc(Vector3.Lerp(From, Now, (float)I / Steps), Chain.GetSegmentRadius(0), Buffer, ~0, QueryTriggerInteraction.Collide), Part, Damage);
+                    }
                 }
 
+                Chain.StorePositions();
                 return;
             }
 
@@ -140,9 +159,20 @@ namespace ProjectEXO.Gameplay
                     continue;
                 }
 
-                int Count = Physics.OverlapCapsuleNonAlloc(A.position, B.position, Chain.GetSegmentRadius(S), Buffer, ~0, QueryTriggerInteraction.Collide);
-                AddOverlaps(Count, Part, Damage);
+                Vector3 NowA = A.position;
+                Vector3 NowB = B.position;
+                Vector3 FromA = bSweep ? Chain.GetPreviousPosition(S) : NowA;
+                Vector3 FromB = bSweep ? Chain.GetPreviousPosition(S + 1) : NowB;
+                int Steps = WeaponTrace.GetSweepSteps(bSweep, Chain.SweepStep, FromA, FromB, NowA, NowB);
+                for (int I = 1; I <= Steps; I++)
+                {
+                    float Alpha = (float)I / Steps;
+                    int Count = Physics.OverlapCapsuleNonAlloc(Vector3.Lerp(FromA, NowA, Alpha), Vector3.Lerp(FromB, NowB, Alpha), Chain.GetSegmentRadius(S), Buffer, ~0, QueryTriggerInteraction.Collide);
+                    AddOverlaps(Count, Part, Damage);
+                }
             }
+
+            Chain.StorePositions();
         }
 
         private void AddOverlaps(int Count, int Part, float Damage)

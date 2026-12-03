@@ -11,9 +11,41 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private float RootRadius = 0.05f;
         [Tooltip("끝 쪽 판정 반지름(m). 상모 끈은 끝으로 갈수록 두꺼운 칼날 모양이라 뿌리보다 크게.")]
         [SerializeField] private float TipRadius = 0.15f;
+        [Tooltip("0보다 크면 판정 창 동안 직전 프레임 위치에서 지금 위치까지 이 간격(m)으로 나눠 검사한다. 발차기처럼 빠른 체인이 프레임 사이로 빠지지 않게. 0 = 지금 위치만.")]
+        [SerializeField] private float MaxSweepStep = 0f;
+
+        private Vector3[] PreviousPositions = new Vector3[0];
+        private bool bHasPrevious;
 
         public int BoneCount => Bones != null ? Bones.Length : 0;
         public Transform GetBone(int Index) => Bones[Index];
+        public float SweepStep => MaxSweepStep;
+        public bool bHasPreviousPositions => bHasPrevious;
+        public Vector3 GetPreviousPosition(int Index) => PreviousPositions[Index];
+
+        public void ResetSweep()
+        {
+            bHasPrevious = false;
+        }
+
+        public void StorePositions()
+        {
+            int Count = BoneCount;
+            if (PreviousPositions.Length != Count)
+            {
+                PreviousPositions = new Vector3[Count];
+            }
+
+            for (int I = 0; I < Count; I++)
+            {
+                if (Bones[I] != null)
+                {
+                    PreviousPositions[I] = Bones[I].position;
+                }
+            }
+
+            bHasPrevious = true;
+        }
 
         // shortcut: 한 구간은 두 끝 중 큰 반지름의 캡슐로 본다(본 간격만큼 조금 넓다), 판정이 넓다는 피드백이 오면 구간을 잘게 나눈다.
         public float GetSegmentRadius(int Segment)

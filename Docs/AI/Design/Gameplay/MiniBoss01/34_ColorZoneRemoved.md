@@ -19,7 +19,7 @@
 ## 검증
 - 컴파일 Error 0 (2026-12-03).
 - EditMode 907/908 PASS. 실패 1건은 이번 변경과 무관한 `FinalBossDataTests.ActionClips_StayNearGround`(DEC-124 때부터 있던 실패).
-- Play NOT RUN — 확인 항목: 보스에 다가갈 때와 컷씬 동안 화면이 컬러로 보이는지, 전투 시작 때 고리·일렁임 없이 비명만 나는지, 재도전 때도 같은지.
+- 1인 Play PASS (2026-12-03, 개발자 요청으로 AI 실행 1회): 대기(PreFight, 카메라 약 34m)·컷씬(Intro)·전투 시작 뒤(Normal) 모두 `ScreenColorZone` 0개, `ColorZone` 패스 꺼짐, 캡처 3장 컬러. 비명 클립(`SFX_MB1_RevealScream`)은 전투 시작 뒤 소리 풀에 걸려 있었다 — 재생 순간 자체는 측정하지 않음. 재도전·2인은 NOT RUN.
 
 ## 미해결
 - 흑백이 빠진 컷씬이 심심하게 보이면 다른 연출로 메울지 정해야 한다.

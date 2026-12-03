@@ -144,6 +144,8 @@
 - [DEC-127](Decisions/EnemyMiniBoss01/DEC-127.md) 2026-12-03 흑백 화면 연출 제거 (전투 시작 컬러 전환·쇼크웨이브 포함, DEC-078 ⑥·DEC-087 ①② 대체)
 - [DEC-128](Decisions/EnemyMiniBoss01/DEC-128.md) 2026-12-03 정식 모델(여령)로 교체 + MagicaCloth2 한삼·치마 MeshCloth
 - [DEC-129](Decisions/EnemyMiniBoss01/DEC-129.md) 2026-12-03 여령 치마·한삼을 렌더러로 나눠 천 2개로 따로 조정
+- [DEC-130](Decisions/EnemyMiniBoss01/DEC-130.md) 2026-12-04 공격 판정을 양팔·한삼 소매를 따라가게 (DEC-086 5항 대체)
+- [DEC-131](Decisions/EnemyMiniBoss01/DEC-131.md) 2026-12-04 P01 회전 발차기를 다리로 판정, 판정 시각을 발차기에 맞춤
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 미니보스 2 — `Decisions/EnemyMiniBoss02/`

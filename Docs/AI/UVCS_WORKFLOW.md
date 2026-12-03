@@ -46,6 +46,7 @@ Checkin할 항목을 고를 때 아래는 **포함하지 않는다**. Pending Ch
 | [2026-11-07] `M_Archer_Face.mat`, `M_Archer_ArrowFX.mat`, `M_Mannequin_Body.mat`, `M_Mannequin_ChestLogo.mat`, `Mobile_RPAsset.asset` | Unity 자동 재직렬화(`_EMISSION` 키워드 정리, 소수점 정밀도, URP 에셋 버전 12→13) | 개발자 PC의 `hidden_changes.conf`로 숨김 |
 | [2026-11-07] `Assets/_Recovery/`(+`.meta`) | Unity 비정상 종료 시 자동 생성되는 복구 씬 | `ignore.conf`. '추가됨'은 개발자 승인으로 `cm undo`(파일은 디스크에 남음) |
 | [2026-12-01] `Assets/Editor/Local.private/`(+`.meta`) — `UvcsWindowDockKeeper.cs` | 개발자 PC 전용 에디터 도구: UVCS 창이 다시 만들어져 Console 옆 등으로 옮겨지면 Project 창 옆 탭으로 되돌린다 | `ignore.conf`의 `*.private`. Unity UVCS 플러그인이 새 파일을 자동으로 '추가됨'으로 올리므로, '추가됨'이 보이면 개발자가 `cm undo`(파일은 디스크에 남음) |
+| [2026-12-02] `Assets/Editor/Local.private/MyDevStartPoint.cs`(+`.meta`) | 개발자 PC 전용 Play 시작점: LV_DEV에서 씬 로드 직후(자동 호스트 스폰 전) 개발용 시작 지점을 덮어쓴다. `Tools/Local/내 시작점/`에서 미니보스1 앞(-118.65, 0.45, 143.00, Y 180)·[2026-12-03] 최종보스 앞(-18.86, 3.38, 240.82, Y 90)·직접 지정·사용 안 함 중 선택, 선택은 EditorPrefs(내 PC). 공용 `DebugStart_GyeonghoeruEntrance`(활 옆)는 그대로 | `ignore.conf`의 `*.private`. '추가됨'이 보이면 개발자가 `cm undo`(파일은 디스크에 남음) |
 | [2026-11-07] `Assets/_Test/`(+`_Test.meta`), `.archify/`, `hidden_changes.conf` | 폐기 예정 테스트 폴더 / 도구 캐시 / 개인 설정 | `ignore.conf`(체크인됨). `_Test`의 '추가됨'은 개발자 지시로 `cm undo`(파일은 디스크에 남음) |
 
 - [2026-11-07] 숨김(`hidden_changes.conf`)은 **변경됨** 상태만 숨긴다. 체크아웃(CO) 상태면 계속 보이므로 내용을 백업 → `cm unco` → 복원해 "변경됨"으로 바꿔 숨겼다. 숨긴 파일을 서버에서 누가 바꾸면 Update 때 병합 확인이 뜬다. 다시 보이게 하려면 `hidden_changes.conf`에서 해당 줄을 지운다.

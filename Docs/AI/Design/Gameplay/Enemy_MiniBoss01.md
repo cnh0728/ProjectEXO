@@ -75,6 +75,8 @@
 | 5.33 | [33_Chain1202_ComboRetreat.md](MiniBoss01/33_Chain1202_ComboRetreat.md) | 기획 12/02판 — 연속 행동·연속 중단·세 갈래·물러나기 반응 R06·근거리 회전 (DEC-124, 브랜치 MB1_Chain1202) |
 | 5.34 | [34_ColorZoneRemoved.md](MiniBoss01/34_ColorZoneRemoved.md) | 흑백 화면 연출 제거 — 전투 시작 컬러 전환·쇼크웨이브 포함 (DEC-127) |
 | 5.35 | [35_Model_Yeoryeong.md](MiniBoss01/35_Model_Yeoryeong.md) | 정식 모델(여령) 교체 + MagicaCloth2 한삼·치마 (DEC-128), 치마·한삼 렌더러 분리·천 2개 (DEC-129, §9) |
+| 5.36 | [36_HitTrace_ArmsHansam.md](MiniBoss01/36_HitTrace_ArmsHansam.md) | 공격 판정 — 양팔·한삼 소매 따라가기, 프레임 사이 쓸기 (DEC-130) |
+| 5.37 | [37_HitTrace_P01Legs.md](MiniBoss01/37_HitTrace_P01Legs.md) | P01 회전 발차기 — 다리 판정, 판정 시각을 발차기에 맞춤 (DEC-131) |
 | 6 | [90_Verification.md](MiniBoss01/90_Verification.md) | 검증 |
 | 6.9 (전투·배치·모델 (1~21번)) | [91_TempValues_Combat.md](MiniBoss01/91_TempValues_Combat.md) | 임시값 — 전투·배치·모델 (1~21번) |
 | 6.9 (연출·컷씬 (22~56번)) | [92_TempValues_Presentation.md](MiniBoss01/92_TempValues_Presentation.md) | 임시값 — 연출·컷씬 (22~56번) |

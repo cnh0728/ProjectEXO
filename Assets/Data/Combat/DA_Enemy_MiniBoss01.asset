@@ -76,7 +76,7 @@ MonoBehaviour:
       TargetSwitchActionCount: 2
       BackHitArcDegrees: 120
       WalkWithinRange: 3
-      WalkSpeed: 2
+      WalkSpeed: 3
       EntryLungeRange: 3
       EntryLungeChance: 1
       DetourBlockedSpeedRatio: 0.3
@@ -86,6 +86,7 @@ MonoBehaviour:
       bWaitsForEngage: 1
       EngageRadius: 7
       bEngageRequiresAllPlayers: 0
+      EngageGraceSeconds: 0
       bLocksPlayersInArena: 1
       bNoRespawnAfterKill: 1
       EndingDelaySeconds: 0
@@ -118,7 +119,7 @@ MonoBehaviour:
         MidLungeShare: 0.33333334
         MidApproachShare: 0.33333334
         MidLeapShare: 0.33333334
-        ApproachTimeout: 0
+        ApproachTimeout: 1.2
         LeapIndex: 9
         RetreatIndex: 8
       RuleSet: 1
@@ -274,7 +275,7 @@ MonoBehaviour:
       ApproachRange: 0
       ApproachTimeout: 0
       BandWeights: []
-      HitShape: 0
+      HitShape: 4
       ShapeRadius: 0
       ShapeAngle: 90
       ShapeLength: 0
@@ -282,7 +283,11 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
-      ChainParts: []
+      ChainParts:
+      - Chain: 0
+        Damage: 24
+      - Chain: 1
+        Damage: 24
       ContactCooldown: 0
       HitParryable: 
       bGuardBlocksFirstContact: 0
@@ -290,12 +295,12 @@ MonoBehaviour:
       ChainMotion: {fileID: 0}
       Name: MB1_P01
       AnimatorTrigger: Attack5
-      Clip: {fileID: 8993902097722301239, guid: e6a86311aefe939468da3ed0e4c32b1c, type: 3}
+      Clip: {fileID: 7400000, guid: e89139555f566f841a9c0fa2516e7d66, type: 2}
       ClipName: 
       bParryable: 1
       Windup: 0.4
       Active: 0.15
-      Recovery: 0.537
+      Recovery: 0.367
       Damage: 24
       Range: 1.5
       Knockback: 0
@@ -312,9 +317,9 @@ MonoBehaviour:
       HitCount: 3
       HitInterval: 0.21
       HitStartTimes:
-      - 0.4
-      - 0.83
-      - 0.98
+      - 0.42
+      - 0.87
+      - 1.4
       LungeDistance: 0
       TraceLength: 0
       bIsMove: 0

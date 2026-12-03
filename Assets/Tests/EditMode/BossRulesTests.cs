@@ -874,7 +874,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(10000f, C.MaxHealth);
             Assert.AreEqual(100f, C.MaxPosture);
             Assert.AreEqual(6f, C.MoveSpeed);
-            Assert.AreEqual(2f, C.Boss.WalkSpeed);
+            Assert.AreEqual(3f, C.Boss.WalkSpeed);
             Assert.AreEqual(3f, C.Boss.WalkWithinRange);
             Assert.AreEqual(0.4f, C.Boss.AttackIntervalMin);
             Assert.AreEqual(1f, C.Boss.AttackIntervalMax);
@@ -969,35 +969,33 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01Prefab_BladeReachCoversMeleeBand()
+        public void MiniBoss01Prefab_TraceFollowsBothArms_WithSweep()
         {
             UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
             SerializedObject Trace = new SerializedObject(Prefab.GetComponentInChildren<ProjectEXO.Gameplay.WeaponTrace>(true));
-            float Reach = Trace.FindProperty("BladeLength").floatValue + Trace.FindProperty("BladeRadius").floatValue;
-            FEnemyCombatConfig C = MiniBoss01Config();
+            UnityEngine.Animator Body = Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+            Assert.IsNotNull(Body, "켜진 모델의 Animator");
 
-            float MeleeMax = 0f;
-            foreach (FEnemyAttackDefinition A in C.Attacks)
-            {
-                if (A.LungeDistance <= 0f && !A.bIsMove) MeleeMax = UnityEngine.Mathf.Max(MeleeMax, A.Range);
-            }
-
-            Assert.GreaterOrEqual(Reach + 0.3f, MeleeMax, "칼 궤적이 근접 사거리 상한(" + MeleeMax + "m)에 닿지 않습니다.");
-            Assert.Greater(Reach, C.StopDistance, "멈추는 거리에서 칼 궤적이 닿지 않습니다.");
+            AssertArm(Trace, "BladeBase", "BladeTip", Body, UnityEngine.HumanBodyBones.RightLowerArm, UnityEngine.HumanBodyBones.RightHand);
+            AssertArm(Trace, "OffHandBladeBase", "OffHandBladeTip", Body, UnityEngine.HumanBodyBones.LeftLowerArm, UnityEngine.HumanBodyBones.LeftHand);
+            Assert.Greater(Trace.FindProperty("BladeRadius").floatValue, 0f);
+            Assert.Greater(Trace.FindProperty("MaxSweepStep").floatValue, 0f, "빠른 휘두름이 프레임 사이로 빠지지 않게 쓸기 검사를 켠다.");
+            Assert.AreEqual(0f, Trace.FindProperty("ForwardAssistLength").floatValue, "손 판정에 정면 보조 막대를 더하면 안 닿았는데 맞는다.");
 
             UnityEngine.GameObject Base = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy.prefab");
             SerializedObject BaseTrace = new SerializedObject(Base.GetComponentInChildren<ProjectEXO.Gameplay.WeaponTrace>(true));
             Assert.AreEqual(1.1f, BaseTrace.FindProperty("BladeLength").floatValue, "공용 PF_Enemy의 칼 길이는 바꾸지 않는다 (금군·훈련 보스 공용)");
+            Assert.IsNull(BaseTrace.FindProperty("BladeTip").objectReferenceValue, "공용 PF_Enemy 판정은 그대로");
+            Assert.AreEqual(0f, BaseTrace.FindProperty("MaxSweepStep").floatValue, "공용 PF_Enemy 판정은 그대로");
+        }
 
-            UnityEngine.Transform Origin = Trace.FindProperty("BladeBase").objectReferenceValue as UnityEngine.Transform;
-            Assert.IsNotNull(Origin, "판정 기준점(BladeBase)");
-            Assert.AreSame(Prefab.transform, Origin.parent, "판정 기준점은 루트 바로 아래 고정 마커여야 한다 — 모델 배율·동작에 따라 높이가 바뀌지 않게.");
-            Assert.AreEqual(0f, Origin.localPosition.x, 0.001f, "판정 기준점은 몸 중심선 위에 있어야 한다.");
-            Assert.AreEqual(0f, Origin.localPosition.z, 0.001f, "판정 기준점은 몸 중심선 위에 있어야 한다.");
-            UnityEngine.CharacterController PlayerBody = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Player.prefab").GetComponent<UnityEngine.CharacterController>();
-            Assert.That(Origin.localPosition.y, Is.InRange(PlayerBody.height * 0.3f, PlayerBody.height * 0.8f), "판정 높이는 플레이어 몸통 높이여야 한다 — 보스가 커져도 플레이어 머리 위로 지나가지 않게.");
-            Assert.IsNull(Trace.FindProperty("BladeTip").objectReferenceValue, "칼끝 마커가 없어야 '기준점에서 정면으로 BladeLength' 판정이 된다.");
-            Assert.AreEqual(1f, Trace.FindProperty("ForwardBias").floatValue, "판정 방향은 항상 보스 정면이어야 한다.");
+        private static void AssertArm(SerializedObject Trace, string BaseField, string TipField, UnityEngine.Animator Body, UnityEngine.HumanBodyBones Forearm, UnityEngine.HumanBodyBones Hand)
+        {
+            UnityEngine.Transform ArmBase = Trace.FindProperty(BaseField).objectReferenceValue as UnityEngine.Transform;
+            UnityEngine.Transform Tip = Trace.FindProperty(TipField).objectReferenceValue as UnityEngine.Transform;
+            Assert.AreSame(Body.GetBoneTransform(Forearm), ArmBase, BaseField + "는 켜진 모델의 아래팔 뼈여야 한다 (모델을 바꾸면 다시 연결).");
+            Assert.IsNotNull(Tip, TipField);
+            Assert.AreSame(Body.GetBoneTransform(Hand), Tip.parent, TipField + "는 같은 쪽 손 뼈 아래에 있어야 한다.");
         }
 
         [Test]
@@ -1276,12 +1274,45 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Greater(Visible, 0, Model.name + ": 보스 모델에 메시가 없습니다.");
             Assert.IsEmpty(Model.GetComponentsInChildren<UnityEngine.Collider>(true), Model.name + ": 모델은 모습용이라 충돌체를 두지 않는다 (충돌·피격은 루트 캡슐).");
 
+            // 공격 판정만 예외로 모델의 팔 뼈를 따라간다 (DEC-130) — 연결은 MiniBoss01Prefab_TraceFollowsBothArms_WithSweep가 본다
             UnityEditor.SerializedProperty Property = TraceObject.GetIterator();
             while (Property.NextVisible(true))
             {
                 if (Property.propertyType != UnityEditor.SerializedPropertyType.ObjectReference) continue;
                 UnityEngine.Transform Referenced = Property.objectReferenceValue as UnityEngine.Transform;
-                Assert.IsFalse(Referenced != null && Referenced.IsChildOf(Model.transform), "WeaponTrace." + Property.name + "가 모델 안을 가리킵니다 — 판정은 루트의 고정 마커 기준이어야 한다.");
+                if (Referenced == null || !Referenced.IsChildOf(Model.transform)) continue;
+                Assert.That(Property.name, Is.EqualTo("BladeBase").Or.EqualTo("BladeTip").Or.EqualTo("OffHandBladeBase").Or.EqualTo("OffHandBladeTip"), "WeaponTrace." + Property.name + "가 모델 안을 가리킵니다 — 팔 판정 외에는 루트 기준이어야 한다.");
+            }
+        }
+
+        [Test]
+        public void MiniBoss01Data_P01_KicksWithBothLegs_WithSweep()
+        {
+            EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset");
+            UnityEngine.GameObject Prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab");
+            UnityEngine.Animator Model = Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
+            FEnemyAttackDefinition P01 = System.Array.Find(Data.Config.Attacks, A => A.Name == "MB1_P01");
+            Assert.IsNotNull(P01);
+            Assert.IsTrue(P01.bUsesChain, "P01은 회전 발차기라 다리 체인으로 판정한다 (DEC-131).");
+            Assert.AreEqual(2, P01.ChainParts.Length);
+
+            SerializedProperty Chains = new SerializedObject(Prefab.GetComponent<ProjectEXO.Gameplay.EnemyAttackPlayback>()).FindProperty("StrikeChains");
+            UnityEngine.HumanBodyBones[] Thighs = { UnityEngine.HumanBodyBones.RightUpperLeg, UnityEngine.HumanBodyBones.LeftUpperLeg };
+            UnityEngine.HumanBodyBones[] Feet = { UnityEngine.HumanBodyBones.RightFoot, UnityEngine.HumanBodyBones.LeftFoot };
+            for (int P = 0; P < 2; P++)
+            {
+                Assert.AreEqual(P01.Damage, P01.ChainParts[P].Damage, "다리 피해는 P01 피해와 같게");
+                ProjectEXO.Gameplay.EnemyStrikeChain Chain = (ProjectEXO.Gameplay.EnemyStrikeChain)Chains.GetArrayElementAtIndex(P01.ChainParts[P].Chain).objectReferenceValue;
+                Assert.IsNotNull(Chain, "StrikeChains " + P01.ChainParts[P].Chain + "번이 비어 있습니다.");
+                Assert.AreSame(Model.GetBoneTransform(Thighs[P]), Chain.GetBone(0), Chain.name + ": 켜진 모델의 허벅지에서 시작해야 한다.");
+                Assert.IsTrue(Chain.GetBone(Chain.BoneCount - 1).IsChildOf(Model.GetBoneTransform(Feet[P])), Chain.name + ": 끝은 같은 쪽 발 아래여야 한다.");
+                Assert.Greater(Chain.SweepStep, 0f, Chain.name + ": 발차기는 한 프레임에 0.5m 넘게 움직여 프레임 사이 쓸기가 필요하다.");
+            }
+
+            UnityEngine.GameObject MiniBoss02 = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss02.prefab");
+            foreach (ProjectEXO.Gameplay.EnemyStrikeChain Other in MiniBoss02.GetComponentsInChildren<ProjectEXO.Gameplay.EnemyStrikeChain>(true))
+            {
+                Assert.AreEqual(0f, Other.SweepStep, "미니보스 2 체인 판정은 바꾸지 않는다: " + Other.name);
             }
         }
 
@@ -1319,19 +1350,32 @@ namespace ProjectEXO.Tests.EditMode
             {
                 UnityEngine.GameObject Instance = (UnityEngine.GameObject)PrefabUtility.InstantiatePrefab(Prefab, Preview);
                 UnityEngine.Animator Model = Instance.GetComponent<ProjectEXO.Gameplay.EnemyAnimatorDriver>().Animator;
-                UnityEngine.Transform[] Hands = { Model.GetBoneTransform(UnityEngine.HumanBodyBones.LeftHand), Model.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand) };
+                UnityEngine.Transform[] HandPoints = { Model.GetBoneTransform(UnityEngine.HumanBodyBones.LeftHand), Model.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand) };
+                SerializedProperty Chains = new SerializedObject(Instance.GetComponent<ProjectEXO.Gameplay.EnemyAttackPlayback>()).FindProperty("StrikeChains");
                 foreach (FEnemyAttackDefinition Attack in Data.Config.Attacks)
                 {
                     if (Attack.Hits < 2 || Attack.Clip == null) continue;
                     UnityEngine.AnimationClip Clip = Attack.Clip;
+                    // 판정이 붙은 부위의 끝으로 휘두름을 찾는다 — 발차기 공격을 손으로 재면 엉뚱한 순간에 짝지어진다
+                    UnityEngine.Transform[] Hands = HandPoints;
+                    if (Attack.bUsesChain)
+                    {
+                        Hands = new UnityEngine.Transform[Attack.ChainParts.Length];
+                        for (int P = 0; P < Hands.Length; P++)
+                        {
+                            ProjectEXO.Gameplay.EnemyStrikeChain Chain = (ProjectEXO.Gameplay.EnemyStrikeChain)Chains.GetArrayElementAtIndex(Attack.ChainParts[P].Chain).objectReferenceValue;
+                            Hands[P] = Chain.GetBone(Chain.BoneCount - 1);
+                        }
+                    }
+
                     float Speed = Clip.length / Attack.TotalDuration;
                     int Frames = UnityEngine.Mathf.CeilToInt(Clip.length * 60f);
                     float[] HandSpeed = new float[Frames];
-                    UnityEngine.Vector3[] Previous = new UnityEngine.Vector3[2];
+                    UnityEngine.Vector3[] Previous = new UnityEngine.Vector3[Hands.Length];
                     for (int F = 0; F < Frames; F++)
                     {
                         Clip.SampleAnimation(Model.gameObject, F / 60f);
-                        for (int K = 0; K < 2; K++)
+                        for (int K = 0; K < Hands.Length; K++)
                         {
                             UnityEngine.Vector3 Local = Model.transform.InverseTransformPoint(Hands[K].position);
                             if (F > 0) HandSpeed[F] = UnityEngine.Mathf.Max(HandSpeed[F], (Local - Previous[K]).magnitude * 60f);
@@ -1339,21 +1383,38 @@ namespace ProjectEXO.Tests.EditMode
                         }
                     }
 
+                    // 기준은 3프레임 합의 최대 — 한 프레임만 튀는 값(발차기 시작)에 기준이 끌려 올라가지 않게
                     float Max = 0f;
-                    foreach (float S in HandSpeed) Max = UnityEngine.Mathf.Max(Max, S);
+                    for (int F = 1; F < Frames - 1; F++) Max = UnityEngine.Mathf.Max(Max, HandSpeed[F - 1] + HandSpeed[F] + HandSpeed[F + 1]);
                     System.Collections.Generic.List<float> Peaks = new System.Collections.Generic.List<float>();
                     for (int F = 2; F < Frames - 2; F++)
                     {
                         float Here = HandSpeed[F - 1] + HandSpeed[F] + HandSpeed[F + 1];
-                        if (Here >= Max * 0.45f * 3f && Here >= HandSpeed[F - 2] + HandSpeed[F - 1] + HandSpeed[F] && Here >= HandSpeed[F] + HandSpeed[F + 1] + HandSpeed[F + 2]) Peaks.Add(F / 60f);
+                        if (Here >= Max * 0.45f && Here >= HandSpeed[F - 2] + HandSpeed[F - 1] + HandSpeed[F] && Here >= HandSpeed[F] + HandSpeed[F + 1] + HandSpeed[F + 2]) Peaks.Add(F / 60f);
                     }
 
+                    // 이웃 프레임 꼭짓점은 같은 휘두름 하나로 묶는다
+                    System.Collections.Generic.List<float> Swings = new System.Collections.Generic.List<float>();
+                    foreach (float Peak in Peaks)
+                    {
+                        if (Swings.Count == 0 || Peak - Swings[Swings.Count - 1] > 0.1f) Swings.Add(Peak);
+                    }
+
+                    int LastSwing = -1;
                     for (int Hit = 0; Hit < Attack.Hits; Hit++)
                     {
                         float Center = (Attack.GetHitStart(Hit) + Attack.Active * 0.5f) * Speed;
                         float Nearest = float.MaxValue;
-                        foreach (float Peak in Peaks) Nearest = UnityEngine.Mathf.Min(Nearest, UnityEngine.Mathf.Abs(Peak - Center));
+                        int NearestSwing = -1;
+                        for (int W = 0; W < Swings.Count; W++)
+                        {
+                            float Gap = UnityEngine.Mathf.Abs(Swings[W] - Center);
+                            if (Gap < Nearest) { Nearest = Gap; NearestSwing = W; }
+                        }
+
                         Assert.LessOrEqual(Nearest / Speed, 0.12f, Attack.Name + " " + (Hit + 1) + "타: 피해 순간(" + (Center / Speed).ToString("F2") + "초)에 클립의 휘두름이 없습니다 — 클립을 바꿨으면 준비·간격 시간을 휘두름에 맞춘다.");
+                        Assert.Greater(NearestSwing, LastSwing, Attack.Name + " " + (Hit + 1) + "타: 앞 타와 같은 휘두름에 짝지어졌습니다 — 타마다 다른 휘두름에 맞춘다.");
+                        LastSwing = NearestSwing;
                     }
 
                     Checked++;
