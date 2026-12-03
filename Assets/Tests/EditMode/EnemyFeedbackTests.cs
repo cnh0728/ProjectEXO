@@ -20,6 +20,7 @@ namespace ProjectEXO.Tests.EditMode
         private const string BossPrefabPath = "Assets/Prefabs/PF_Enemy_MiniBoss01.prefab";
         private const string ZoneDataPath = "Assets/Data/Feedback/DA_ColorZone_MiniBoss01.asset";
         private const string RendererPath = "Assets/Settings/PC_Renderer.asset";
+        private const string ZonePrefabPath = "Assets/VFX/Enemy/PF_FX_Temp_ColorZone.prefab";
         private const string ZoneShaderName = "ProjectEXO/FX/ScreenColorZone";
 
         // ---- 규칙 ----
@@ -254,23 +255,13 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(Pass.isActive, "평소에는 꺼져 있어야 한다 (ScreenColorZone이 필요할 때만 켠다). 켜진 채 저장됐으면 끄고 다시 저장한다");
             Assert.IsTrue((Pass.requirements & ScriptableRenderPassInput.Depth) != 0, "깊이로 월드 위치를 구한다");
             Assert.IsTrue(Pass.fetchColorBuffer, "화면 색을 읽어야 한다");
-            // [2026-11-18 추가] 꽃잎(SH_FX_UnlitColorZoneExempt)이 남긴 스텐실을 읽어 그 픽셀을 건너뛴다 — 꺼지면 꽃잎이 흑백이 된다
+            // 꽃잎(SH_FX_UnlitColorZoneExempt)이 남긴 스텐실을 읽어 그 픽셀을 건너뛴다 — 꺼지면 꽃잎이 흑백이 된다
             Assert.IsTrue(Pass.bindDepthStencilAttachment, "깊이·스텐실 연결이 꺼져 있다 — 흑백 구역의 꽃잎이 컬러로 남지 않는다");
             Assert.IsTrue(Pass.passMaterial.shader.isSupported);
 
-            // 프리팹의 화면 효과가 같은 패스·수치 에셋을 가리키는지
-            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
-            ScreenColorZone Zone = null;
-            foreach (FEnemySustainCue Sustain in Feedback.Sustains)
-            {
-                if (Sustain.Prefab != null && Sustain.Prefab.TryGetComponent(out ScreenColorZone Found))
-                {
-                    Zone = Found;
-                    Assert.AreEqual(EEnemySustain.PreFight, Sustain.Sustain, "색 구역은 전투 전 대기 연출이다");
-                }
-            }
-
-            Assert.IsNotNull(Zone, "미니보스 1 연출 데이터에 ScreenColorZone 프리팹이 없다");
+            // 미니보스 1은 흑백을 쓰지 않지만(DEC-127) 남겨 둔 프리팹이 같은 패스·수치 에셋을 가리켜야 다시 붙일 때 바로 쓴다
+            ScreenColorZone Zone = AssetDatabase.LoadAssetAtPath<GameObject>(ZonePrefabPath).GetComponent<ScreenColorZone>();
+            Assert.IsNotNull(Zone, ZonePrefabPath);
             Assert.AreSame(Pass, Zone.RendererFeature);
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<ColorZoneData>(ZoneDataPath), Zone.ZoneData);
         }

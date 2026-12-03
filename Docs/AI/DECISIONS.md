@@ -141,6 +141,7 @@
 - [DEC-111](Decisions/EnemyMiniBoss01/DEC-111.md) 2026-11-30 물러나기 M01 · 도약 M02를 공격 목록의 이동 행동으로 (쿨다운·확률 추가)
 - [DEC-112](Decisions/EnemyMiniBoss01/DEC-112.md) 2026-11-30 피격 들썩임 R04는 상체 가산 레이어, 강공격 경직 R05는 앞 0.3초 + 코드 밀기 0.9m
 - [DEC-124](Decisions/EnemyMiniBoss01/DEC-124.md) 2026-12-02 기획 12/02판 연속 행동·세 갈래·물러나기 반응 R06 (브랜치 MB1_Chain1202)
+- [DEC-127](Decisions/EnemyMiniBoss01/DEC-127.md) 2026-12-03 흑백 화면 연출 제거 (전투 시작 컬러 전환·쇼크웨이브 포함, DEC-078 ⑥·DEC-087 ①② 대체)
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 미니보스 2 — `Decisions/EnemyMiniBoss02/`

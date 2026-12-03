@@ -301,29 +301,6 @@ MonoBehaviour:
         bFollow: 0
         bScaleWithBody: 0
       MinInterval: 0.05
-  - Sustain: 1
-    Prefab: {fileID: 3300840217568137930, guid: 9afadfb7251f80645850dd608865328d, type: 3}
-    Anchor:
-      bUseBone: 0
-      Bone: 0
-      Offset: {x: 0, y: 0, z: 0}
-      bFollow: 0
-      bScaleWithBody: 0
-    EndOnCue: 0
-    EndEntry:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
-      Anchor:
-        bUseBone: 0
-        Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
-        bFollow: 0
-        bScaleWithBody: 0
-      MinInterval: 0.05
   - Sustain: 2
     Prefab: {fileID: 8380815405143649496, guid: c74fdffde8abdb348a4b9fa7f535d5c4, type: 3}
     Anchor:

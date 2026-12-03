@@ -40,35 +40,20 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01ColorZone_EndsWhenFightStarts_SeparateFromMoonlight()
+        public void MiniBoss01Feedback_HasNoColorZone()
         {
-            int Count = 0;
-            FEnemySustainCue Zone = null;
             foreach (FEnemySustainCue Sustain in Feedback.Sustains)
             {
-                if (Sustain != null && Sustain.Prefab != null && Sustain.Prefab.GetComponentInChildren<ScreenColorZone>(true) != null)
-                {
-                    Count++;
-                    Zone = Sustain;
-                }
+                Assert.IsFalse(Sustain != null && Sustain.Prefab != null && Sustain.Prefab.GetComponentInChildren<ScreenColorZone>(true) != null,
+                    "미니보스 1에는 흑백 연출을 쓰지 않는다 (개발자 결정 DEC-127).");
             }
 
-            Assert.AreEqual(1, Count, "흑백 효과는 연출 한 줄에만 있어야 한다 (전역 값 한 벌).");
-            Assert.AreEqual(EEnemySustain.PreFight, Zone.Sustain, "전투 전 대기·컷씬 동안 흑백이고 전투가 시작되면 끝난다.");
-            Assert.IsTrue(EnemyCueRules.IsSustainActive(Zone.Sustain, EEnemyState.Intro, false), "컷씬 중에는 흑백이 유지돼야 한다.");
-            Assert.IsFalse(EnemyCueRules.IsSustainActive(Zone.Sustain, EEnemyState.Normal, false), "전투가 시작되면 흑백이 끝나야 한다.");
-            Assert.AreEqual(EEnemyCue.None, Zone.EndOnCue, "컷씬 중간(가면 벗기 등)에 컬러로 돌아오면 안 된다 — 전투 시작 순간에만 전환.");
-            Assert.IsNull(AssetDatabase.LoadAssetAtPath<GameObject>(MoonlightPath).GetComponentInChildren<ScreenColorZone>(true), "흑백 효과는 달빛 프리팹과 따로 있어야 한다.");
+            Assert.IsNull(AssetDatabase.LoadAssetAtPath<GameObject>(MoonlightPath).GetComponentInChildren<ScreenColorZone>(true), "달빛 프리팹에도 흑백 효과가 붙으면 안 된다.");
+        }
 
-            ColorZoneData Data = Zone.Prefab.GetComponentInChildren<ScreenColorZone>(true).ZoneData;
-            Assert.Greater(Data.WaveSeconds, 0f, "전투 시작 순간 쇼크웨이브로 퍼져야 한다.");
-            Assert.GreaterOrEqual(Data.WaveMaxRadius, Data.FadeStartDistance, "파동이 효과가 보이는 거리 끝까지 퍼져야 흑백이 남지 않는다.");
-            Assert.Greater(Data.RingDistortion, 0f, "고리에서 화면이 일렁여야 한다.");
-            Assert.Greater(Data.RingColor.maxColorComponent, 0f, "어두운 밤 장면에서도 보이게 고리에 빛을 더해야 한다 (곱하기만으로는 안 보였다).");
-            Assert.GreaterOrEqual(Data.WaveSeconds, 1f, "0.6초는 화면에서 약 6프레임 만에 지나가 보이지 않았다.");
-            Assert.Greater(Data.RingFloorHeight, 0f, "고리는 바닥에만 그린다 — 기둥·벽까지 그리면 회색 안개처럼 보였다 (레퍼런스: 바닥의 얇은 원).");
-            Assert.LessOrEqual(Data.RingWidth, 0.6f, "고리 바깥 경계는 얇고 선명해야 한다.");
-            Assert.Greater(Data.RingTrailLength, Data.RingWidth, "안쪽 꼬리가 경계보다 길어야 퍼지는 방향이 읽힌다.");
+        [Test]
+        public void ColorZonePassPulse_PeaksWhenRingPassesCamera()
+        {
             Assert.AreEqual(1f, ScreenColorZone.ComputePassPulse(0f, 0.15f), 1e-4f, "고리가 카메라를 지나는 순간 일렁임이 가장 크다");
             Assert.AreEqual(0f, ScreenColorZone.ComputePassPulse(0.15f, 0.15f), 1e-4f);
             Assert.AreEqual(0f, ScreenColorZone.ComputePassPulse(-1f, 0.15f), 1e-4f, "아직 지나가지 않았으면 일렁임 없음");
