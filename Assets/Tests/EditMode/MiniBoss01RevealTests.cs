@@ -118,11 +118,13 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.AreEqual(0u, LightLayers & 1u, "얼굴 조명은 기본 레이어(다른 모든 물체)를 비추지 않는다.");
                 Assert.AreNotEqual(0u, LightLayers, "얼굴 조명 레이어가 비었다.");
 
-                SkinnedMeshRenderer[] Renderers = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab").GetComponent<EnemyAnimatorDriver>().Animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                Animator BossBody = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss01.prefab").GetComponent<EnemyAnimatorDriver>().Animator;
+                string HeadBoneName = null;
+                foreach (HumanBone Bone in BossBody.avatar.humanDescription.human) if (Bone.humanName == "Head") HeadBoneName = Bone.boneName;
                 int Faces = 0;
-                foreach (SkinnedMeshRenderer Renderer in Renderers)
+                foreach (SkinnedMeshRenderer Renderer in BossBody.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
-                    if (!Renderer.name.Contains("Head")) continue;
+                    if (!System.Array.Exists(Renderer.bones, B => B != null && B.name == HeadBoneName)) continue;
                     Faces++;
                     Assert.AreNotEqual(0u, Renderer.renderingLayerMask & LightLayers, Renderer.name + ": 얼굴이 있는 머리 메시는 얼굴 조명을 받아야 한다.");
                 }

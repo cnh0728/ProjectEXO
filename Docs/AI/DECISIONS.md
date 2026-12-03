@@ -142,6 +142,8 @@
 - [DEC-112](Decisions/EnemyMiniBoss01/DEC-112.md) 2026-11-30 피격 들썩임 R04는 상체 가산 레이어, 강공격 경직 R05는 앞 0.3초 + 코드 밀기 0.9m
 - [DEC-124](Decisions/EnemyMiniBoss01/DEC-124.md) 2026-12-02 기획 12/02판 연속 행동·세 갈래·물러나기 반응 R06 (브랜치 MB1_Chain1202)
 - [DEC-127](Decisions/EnemyMiniBoss01/DEC-127.md) 2026-12-03 흑백 화면 연출 제거 (전투 시작 컬러 전환·쇼크웨이브 포함, DEC-078 ⑥·DEC-087 ①② 대체)
+- [DEC-128](Decisions/EnemyMiniBoss01/DEC-128.md) 2026-12-03 정식 모델(여령)로 교체 + MagicaCloth2 한삼·치마 MeshCloth
+- [DEC-129](Decisions/EnemyMiniBoss01/DEC-129.md) 2026-12-03 여령 치마·한삼을 렌더러로 나눠 천 2개로 따로 조정
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 미니보스 2 — `Decisions/EnemyMiniBoss02/`

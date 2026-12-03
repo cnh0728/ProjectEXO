@@ -110,7 +110,7 @@ namespace ProjectEXO.Tests.EditMode
                 foreach (SkinnedMeshRenderer R in Body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
                     if (R.name.Contains("LOD1") || R.name.Contains("LOD2")) continue;
-                    if (R.name.Contains("Body") || R.name.Contains("Head")) Skins.Add(R);
+                    if (System.Array.IndexOf(R.bones, Head) >= 0) Skins.Add(R);
                 }
 
                 Assert.IsNotEmpty(Skins, "몸·머리 메시를 찾지 못했다 (모델이 바뀌면 이 검사를 맞춘다)");
