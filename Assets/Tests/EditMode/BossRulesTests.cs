@@ -1381,8 +1381,8 @@ namespace ProjectEXO.Tests.EditMode
 
             string ArenaGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Gameplay/Enemy/BossArena.cs");
             Assert.IsNotEmpty(ArenaGuid);
-            // 보스마다 전투 구역 하나: 미니보스 1 + 최종보스 (DEC-107)
-            Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
+            // 보스마다 전투 구역 하나: 미니보스 1 + 미니보스 2 + 최종보스 (DEC-107)
+            Assert.AreEqual(3, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
             StringAssert.Contains("m_Name: FinalBoss_Arena", Scene);
             StringAssert.Contains("m_Name: MiniBoss01_Arena", Scene);
             StringAssert.DoesNotContain(ArenaGuid, DevScene, "전투 구역도 LV_Game에만 둔다");

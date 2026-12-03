@@ -86,6 +86,7 @@ MonoBehaviour:
       bWaitsForEngage: 1
       EngageRadius: 0
       bEngageRequiresAllPlayers: 1
+      EngageGraceSeconds: 0
       bLocksPlayersInArena: 1
       bNoRespawnAfterKill: 1
       EndingDelaySeconds: 0
@@ -103,6 +104,24 @@ MonoBehaviour:
         Cooldown: 15
         bForceOnPhaseEntry: 0
         AloneRestSeconds: 0
+      Combo:
+        bEnabled: 0
+        ComboRange: 1.5
+        MidRangeMax: 3
+        MinCountByPhase: 0100000002000000
+        MaxCountByPhase: 0200000003000000
+        RestMin: 1
+        RestMax: 1.5
+        FinisherStage: 2
+        FinisherMinPhase: 1
+        FinisherChance: 0.4
+        SingleUseStage: 0
+        MidLungeShare: 0.33333334
+        MidApproachShare: 0.33333334
+        MidLeapShare: 0.33333334
+        ApproachTimeout: 0
+        LeapIndex: -1
+        RetreatIndex: -1
       RuleSet: 2
     bHiddenBeforeFight: 0
     RetreatBlockerMask:
@@ -217,19 +236,22 @@ MonoBehaviour:
         m_RotationOrder: 4
       PushDistance: 0.9
       LightClip: {fileID: 7400000, guid: bc9671016737d2d419cb74c14e0e3e87, type: 2}
+      RetreatHitCount: 0
+      RetreatHitResetSeconds: 2
+      RetreatSkills: 01
     ChainMotionPreFight: {fileID: 11400000, guid: 0203610205640314498d6d43da6b18cb, type: 2}
     ChainMotionDefault: {fileID: 11400000, guid: 224bf49b0b434a14e82e85aecaf06d49, type: 2}
     MoveSpeed: 4.5
     RotationSpeedDegrees: 360
     AggroRange: 15
     StopDistance: 1.5
-    BodyHeight: 2.4
+    BodyHeight: 4.5
     KnockbackDuration: 0.2
     bKnockbackImmune: 1
     AttackCooldown: 2
     ParriedStaggerDuration: 0
     UnparryableWarningSprite: {fileID: 0}
-    UnparryableWarningHeight: 3.8041172
+    UnparryableWarningHeight: 7.1327224
     UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
@@ -242,7 +264,9 @@ MonoBehaviour:
       ActiveSeconds: 10
       DamageMultiplier: 1.5
     Attacks:
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -309,7 +333,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -376,7 +402,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -464,7 +492,9 @@ MonoBehaviour:
       bMoveToTarget: 1
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 1
       MinRange: 2.5
       Weight: 0
@@ -553,7 +583,9 @@ MonoBehaviour:
       bMoveToTarget: 1
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -618,7 +650,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -683,7 +717,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 2.5
       Weight: 0
@@ -766,7 +802,9 @@ MonoBehaviour:
       bMoveToTarget: 1
       MoveTargetGap: 1.5
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -831,7 +869,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -896,7 +936,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0

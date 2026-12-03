@@ -249,7 +249,7 @@ namespace ProjectEXO.EditorTools
             C.MaxPosture = 100f;
             C.MoveSpeed = 4.5f;
             C.StopDistance = 1.5f;
-            C.BodyHeight = 2.4f;
+            C.BodyHeight = 4.5f;
             C.bKnockbackImmune = true;
             C.ParriedStaggerDuration = 0f;
             C.bHiddenBeforeFight = false;

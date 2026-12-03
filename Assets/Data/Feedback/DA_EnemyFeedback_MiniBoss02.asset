@@ -39,7 +39,7 @@ MonoBehaviour:
       Anchor:
         bUseBone: 0
         Bone: 0
-        Offset: {x: 0, y: 2.4923522, z: 0}
+        Offset: {x: 0, y: 4.6731625, z: 0}
         bFollow: 0
         bScaleWithBody: 1
       MinInterval: 0.05
@@ -49,7 +49,7 @@ MonoBehaviour:
     Anchor:
       bUseBone: 0
       Bone: 0
-      Offset: {x: 0, y: 2.4923522, z: 0}
+      Offset: {x: 0, y: 4.6731625, z: 0}
       bFollow: 1
       bScaleWithBody: 1
     EndOnCue: 0

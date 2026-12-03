@@ -14,6 +14,7 @@ namespace ProjectEXO.Tests.EditMode
         private const string DataPath = "Assets/Data/Combat/DA_Enemy_MiniBoss02.asset";
         private const string PrefabPath = "Assets/Prefabs/PF_Enemy_MiniBoss02.prefab";
         private const string FeedbackPath = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss02.asset";
+        private const string ModelPath = "Assets/Art/Characters/MiniBoss_02/Models/SK_MB2_Yeonhui.fbx";
         private const int P01 = 0, P02 = 1, P03 = 2, P04 = 3, P07 = 6;
 
         private static FEnemyCombatConfig Config => AssetDatabase.LoadAssetAtPath<EnemyCombatData>(DataPath).Config;
@@ -66,6 +67,63 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual("Sangmo_Root", Chains.GetArrayElementAtIndex(0).objectReferenceValue.name);
             Assert.AreEqual("MB2_FootChain_L", Chains.GetArrayElementAtIndex(1).objectReferenceValue.name);
             Assert.AreEqual("MB2_FootChain_R", Chains.GetArrayElementAtIndex(2).objectReferenceValue.name);
+        }
+
+        [Test]
+        public void Prefab_UsesFormalModelWithSocketsOnHands()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            Animator Model = Prefab.GetComponent<EnemyAnimatorDriver>().Animator;
+            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath), PrefabUtility.GetCorrespondingObjectFromOriginalSource(Model.gameObject));
+            Assert.IsTrue(Model.avatar != null && Model.avatar.isValid && Model.avatar.isHuman);
+            float Authored = 0f;
+            foreach (SkinnedMeshRenderer Each in AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath).GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Authored = Mathf.Max(Authored, Each.bounds.max.y);
+            }
+
+            Assert.AreEqual(Config.BodyHeight, Model.transform.lossyScale.y * Authored, 0.01f, "몸 키가 BodyHeight와 다름");
+            Assert.IsNotNull(Model.GetComponent<FootWaterEmitter>(), "클립의 Footstep 이벤트를 받을 컴포넌트가 몸에 없음");
+
+            SerializedObject Trace = new SerializedObject(Prefab.GetComponentInChildren<WeaponTrace>());
+            Transform HandR = Model.GetBoneTransform(HumanBodyBones.RightHand);
+            Transform HandL = Model.GetBoneTransform(HumanBodyBones.LeftHand);
+            AssertSocket(Trace, "BladeBase", "Socket_Chae_Base", HandR);
+            AssertSocket(Trace, "BladeTip", "Socket_Chae_Tip", HandR);
+            AssertSocket(Trace, "OffHandBladeBase", "Socket_Sogo_EdgeA", HandL);
+            AssertSocket(Trace, "OffHandBladeTip", "Socket_Sogo_EdgeB", HandL);
+
+            SkinnedMeshRenderer Body = Model.GetComponentInChildren<SkinnedMeshRenderer>();
+            Assert.AreEqual(Body.sharedMesh.subMeshCount, Body.sharedMaterials.Length);
+            foreach (Material Mat in Body.sharedMaterials)
+            {
+                Assert.IsNotNull(Mat);
+            }
+        }
+
+        [Test]
+        public void GameLevelScene_HasMiniBoss02InCourtyard()
+        {
+            string Scene = System.IO.File.ReadAllText("Assets/Scenes/LV_Game_Gyeongbokgung.unity");
+            string Guid = AssetDatabase.AssetPathToGUID(PrefabPath);
+            Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Scene, "m_SourcePrefab: \\{fileID: \\d+, guid: " + Guid).Count, "미니보스 2 배치 수");
+            StringAssert.Contains("value: MiniBoss02_Z05", Scene);
+            StringAssert.Contains("m_Name: MiniBoss02_Arena", Scene);
+            StringAssert.Contains("m_Name: MiniBoss02_Door_G04", Scene);
+            StringAssert.Contains("m_Name: MiniBoss02_StageObjects", Scene);
+            StringAssert.Contains("m_Name: Checkpoint_2_AfterMiniBoss2", Scene);
+            Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(Scene, "propertyPath: CheckpointIndexOnDeath\\s+value: 2"), "처치하면 체크포인트 2(CP03)로 바뀌어야 함");
+
+            string DevScene = System.IO.File.ReadAllText("Assets/Scenes/LV_DEV_Gyeongbokgung.unity");
+            StringAssert.DoesNotContain(Guid, DevScene, "LV_DEV에는 게임플레이 오브젝트를 두지 않는다 (DEC-065)");
+        }
+
+        private static void AssertSocket(SerializedObject Trace, string Field, string Expected, Transform Hand)
+        {
+            Transform Socket = Trace.FindProperty(Field).objectReferenceValue as Transform;
+            Assert.IsNotNull(Socket, $"{Field} 비어 있음");
+            Assert.AreEqual(Expected, Socket.name);
+            Assert.AreEqual(Hand, Socket.parent, $"{Field}는 {Hand.name} 아래여야 함");
         }
 
         // 기획 6-3 구간 가중치: 각 구간 합 100 (2.5~6m는 페이즈 2의 P04 15 포함)

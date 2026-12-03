@@ -17,7 +17,7 @@
 | 2 | 상모 끈 임시 리그·움직임(데이터 곡선) + 매직클로스2 끝 더미 | **implemented** ([02](MiniBoss02/02_Stage2_RopeRig.md)) |
 | 3 | MiniBoss02 두뇌 (M01 물러나기 막힘, P03·P04·P07 곡선 이동, 페이즈 2 첫 공격 P04는 데이터) | **implemented** ([03](MiniBoss02/03_Stage3_Brain.md)) |
 | 4 | `DA_Enemy_MiniBoss02`·`PF_Enemy_MiniBoss02`·임시 모델/클립·페이즈 VFX·체력바 이름 | **implemented** ([04](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md)) |
-| 5 | 근정전 앞마당 배치 (구역·G04 시작 영역·G04 닫힘·재도전·G05 열림·CP03) | 대기 (씬 변경 별도 승인) |
+| 5 | 근정전 앞마당 배치 (구역·G04 닫힘·재도전·CP03, G05 열림은 보류) | **implemented** ([05](MiniBoss02/05_Stage5_Placement.md)) |
 | 6 | 연출·사운드 | 범위 미정 |
 | 7 | (선택) 최종보스 넋 소환에 재인 추가 | 대기 |
 
@@ -28,3 +28,5 @@
 | 2 | [02_Stage2_RopeRig.md](MiniBoss02/02_Stage2_RopeRig.md) | 2단계 — 상모 끈 리그·움직임·끝 더미, 임시값 표 |
 | 3 | [03_Stage3_Brain.md](MiniBoss02/03_Stage3_Brain.md) | 3단계 — 두뇌, 기획 → 구현 표 |
 | 4 | [04_Stage4_Data_Prefab_TempArt.md](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 생성 도구, 임시값 표, 프리팹 구조, 임시 아트, Play 체크리스트 |
+| 5 | [05_Stage5_Placement.md](MiniBoss02/05_Stage5_Placement.md) | 5단계 — 근정전 앞마당 배치·문·체크포인트 |
+| A1 | [A1_FormalModel_Rig.md](MiniBoss02/A1_FormalModel_Rig.md) | 정식 모델(연희 원혼) — 리깅·얼굴 셰이프 키·페이즈 2 텍스처·프리팹 교체 |

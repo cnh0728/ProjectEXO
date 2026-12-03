@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace ProjectEXO.EditorTools
 {
-    // 미니보스 2(상모 화랭이) 데이터·컨트롤러·임시 아트·프리팹을 한 번에 만든다. 이미 있는 에셋은 건드리지 않아 손으로 고친 값이 보존된다.
+    // 미니보스 2(상모 화랭이) 데이터·컨트롤러·프리팹(정식 모델)을 한 번에 만든다. 이미 있는 에셋은 건드리지 않아 손으로 고친 값이 보존된다.
     public static partial class MiniBoss02Builder
     {
         private const string MenuPath = "ProjectEXO/Enemy/미니보스 2 데이터·프리팹 만들기";
@@ -34,9 +34,7 @@ namespace ProjectEXO.EditorTools
 
         public const string FootChainLeftName = "MB2_FootChain_L";
         public const string FootChainRightName = "MB2_FootChain_R";
-        private const float FootChainRadius = 0.15f;
-        private const float ChaeLength = 0.6f;
-        private const float SogoDiameter = 0.4f;
+        public const float FootChainRadius = 0.15f;
 
         [MenuItem(MenuPath)]
         public static void BuildAll()
@@ -47,15 +45,11 @@ namespace ProjectEXO.EditorTools
             AnimatorController Controller = EnsureController(Data.Config.Attacks);
             EnemyFeedbackData Feedback = EnsureFeedback(Data.Config.Attacks.Length);
             BossHealthBarData HealthBar = EnsureHealthBar();
-            Material White = EnsureMaterial("M_MB2_White", new Color32(0xD9, 0xD2, 0xC3, 0xFF));
-            Material Yellow = EnsureMaterial("M_MB2_Yellow", new Color32(0x9C, 0x82, 0x40, 0xFF));
-            Material Ink = EnsureMaterial("M_MB2_Ink", new Color32(0x2B, 0x26, 0x26, 0xFF));
-            Material Brass = EnsureMaterial("M_MB2_Brass", new Color32(0x8A, 0x6A, 0x35, 0xFF));
             AssetDatabase.SaveAssets();
 
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null)
             {
-                BuildPrefab(Data, Controller, Feedback, HealthBar, White, Yellow, Ink, Brass);
+                BuildPrefab(Data, Controller, Feedback, HealthBar);
             }
 
             AssetDatabase.SaveAssets();
@@ -225,23 +219,7 @@ namespace ProjectEXO.EditorTools
             return Data;
         }
 
-        private static Material EnsureMaterial(string Name, Color BaseColor)
-        {
-            string Path = $"{MaterialFolder}/{Name}.mat";
-            Material Existing = AssetDatabase.LoadAssetAtPath<Material>(Path);
-            if (Existing != null)
-            {
-                return Existing;
-            }
-
-            Material Mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            Mat.SetColor("_BaseColor", BaseColor);
-            Mat.SetFloat("_Smoothness", 0.25f);
-            AssetDatabase.CreateAsset(Mat, Path);
-            return Mat;
-        }
-
-        private static void BuildPrefab(EnemyCombatData Data, AnimatorController Controller, EnemyFeedbackData Feedback, BossHealthBarData HealthBar, Material White, Material Yellow, Material Ink, Material Brass)
+        private static void BuildPrefab(EnemyCombatData Data, AnimatorController Controller, EnemyFeedbackData Feedback, BossHealthBarData HealthBar)
         {
             GameObject BasePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefabPath);
             GameObject Instance = (GameObject)PrefabUtility.InstantiatePrefab(BasePrefab);
@@ -250,16 +228,6 @@ namespace ProjectEXO.EditorTools
                 Instance.name = "PF_Enemy_MiniBoss02";
                 Instance.GetComponentInChildren<Animator>().runtimeAnimatorController = Controller;
                 SetField(Instance.GetComponent<EnemyBrain>(), "Data", Data);
-
-                SkinnedMeshRenderer Body = Instance.GetComponentInChildren<SkinnedMeshRenderer>();
-                Material[] Mats = Body.sharedMaterials;
-                Mats[0] = White;
-                if (Mats.Length > 1)
-                {
-                    Mats[1] = Ink;
-                }
-
-                Body.sharedMaterials = Mats;
 
                 EnemyFeedbackPlayer FeedbackPlayer = Instance.AddComponent<EnemyFeedbackPlayer>();
                 SetField(FeedbackPlayer, "Data", Feedback);
@@ -278,97 +246,7 @@ namespace ProjectEXO.EditorTools
                 Object.DestroyImmediate(Instance);
             }
 
-            EnemyBodyScaleTool.Apply(PrefabPath);
-
-            GameObject Root = PrefabUtility.LoadPrefabContents(PrefabPath);
-            try
-            {
-                Animator Model = Root.GetComponentInChildren<Animator>();
-                AddProps(Root, Model, White, Yellow, Ink, Brass);
-                SangmoRopeBuilder.Build(Root, new SangmoRopeBuilder.FSpec(), null);
-                SangmoRopeBuilder.AddPointChain(Root, HumanBodyBones.LeftFoot, FootChainLeftName, FootChainRadius);
-                SangmoRopeBuilder.AddPointChain(Root, HumanBodyBones.RightFoot, FootChainRightName, FootChainRadius);
-                PrefabUtility.SaveAsPrefabAsset(Root, PrefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(Root);
-            }
-        }
-
-        // 임시 소품: 전립·채·소고. 충돌체를 두지 않는다 — 판정은 WeaponTrace·상모 체인이 맡는다.
-        private static void AddProps(GameObject Root, Animator Model, Material White, Material Yellow, Material Ink, Material Brass)
-        {
-            Transform Head = Model.GetBoneTransform(HumanBodyBones.Head);
-            Transform HandR = Model.GetBoneTransform(HumanBodyBones.RightHand);
-            Transform ArmR = Model.GetBoneTransform(HumanBodyBones.RightLowerArm);
-            Transform HandL = Model.GetBoneTransform(HumanBodyBones.LeftHand);
-            Transform ArmL = Model.GetBoneTransform(HumanBodyBones.LeftLowerArm);
-            float BodyScale = Model.transform.lossyScale.y;
-
-            Transform Hat = new GameObject("MB2_Jeonrip").transform;
-            Hat.SetParent(Head, false);
-            Hat.position = Head.position + Vector3.up * 0.2f * BodyScale;
-            Hat.rotation = Quaternion.identity;
-            AddPrimitive(Hat, "Brim", PrimitiveType.Cylinder, Hat.position, Quaternion.identity, new Vector3(0.5f, 0.015f, 0.5f) * BodyScale, Ink, true);
-            AddPrimitive(Hat, "Crown", PrimitiveType.Cylinder, Hat.position + Vector3.up * 0.06f * BodyScale, Quaternion.identity, new Vector3(0.2f, 0.06f, 0.2f) * BodyScale, Ink, true);
-
-            Vector3 ChaeDir = (HandR.position - ArmR.position).normalized;
-            Transform ChaeBase = new GameObject("Chae_Base").transform;
-            ChaeBase.SetParent(HandR, false);
-            ChaeBase.position = HandR.position;
-            Transform ChaeTip = new GameObject("Chae_Tip").transform;
-            ChaeTip.SetParent(HandR, false);
-            ChaeTip.position = HandR.position + ChaeDir * ChaeLength * BodyScale;
-            AddPrimitive(HandR, "MB2_Chae", PrimitiveType.Cylinder, (ChaeBase.position + ChaeTip.position) * 0.5f, Quaternion.FromToRotation(Vector3.up, ChaeDir), new Vector3(0.03f, ChaeLength * 0.5f, 0.03f) * BodyScale, Yellow, true);
-
-            Vector3 SogoNormal = (HandL.position - ArmL.position).normalized;
-            Vector3 SogoAcross = Vector3.Cross(SogoNormal, Vector3.up).normalized;
-            if (SogoAcross.sqrMagnitude < 0.01f)
-            {
-                SogoAcross = Vector3.right;
-            }
-
-            float SogoRadius = SogoDiameter * 0.5f * BodyScale;
-            Vector3 SogoCenter = HandL.position + SogoNormal * SogoRadius;
-            AddPrimitive(HandL, "MB2_Sogo", PrimitiveType.Cylinder, SogoCenter, Quaternion.FromToRotation(Vector3.up, Vector3.Cross(SogoAcross, SogoNormal)), new Vector3(SogoDiameter, 0.04f, SogoDiameter) * BodyScale, Brass, true);
-            Transform SogoA = new GameObject("Sogo_EdgeA").transform;
-            SogoA.SetParent(HandL, false);
-            SogoA.position = SogoCenter + SogoAcross * SogoRadius;
-            Transform SogoB = new GameObject("Sogo_EdgeB").transform;
-            SogoB.SetParent(HandL, false);
-            SogoB.position = SogoCenter - SogoAcross * SogoRadius;
-
-            WeaponTrace Trace = Root.GetComponentInChildren<WeaponTrace>();
-            SetField(Trace, "BladeBase", ChaeBase);
-            SetField(Trace, "BladeTip", ChaeTip);
-            SetField(Trace, "OffHandBladeBase", SogoA);
-            SetField(Trace, "OffHandBladeTip", SogoB);
-            SetField(Trace, "BladeDirectionReference", ArmR);
-            SerializedObject TraceSo = new SerializedObject(Trace);
-            TraceSo.FindProperty("BladeLength").floatValue = ChaeLength;
-            TraceSo.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void AddPrimitive(Transform Parent, string Name, PrimitiveType Type, Vector3 Position, Quaternion Rotation, Vector3 WorldScale, Material Mat, bool bWorldPosition = false)
-        {
-            GameObject Go = GameObject.CreatePrimitive(Type);
-            Go.name = Name;
-            Object.DestroyImmediate(Go.GetComponent<Collider>());
-            Go.transform.SetParent(Parent, false);
-            if (bWorldPosition)
-            {
-                Go.transform.SetPositionAndRotation(Position, Rotation);
-            }
-            else
-            {
-                Go.transform.localPosition = Position;
-                Go.transform.rotation = Parent.rotation * Rotation;
-            }
-
-            Vector3 ParentScale = Parent.lossyScale;
-            Go.transform.localScale = new Vector3(WorldScale.x / ParentScale.x, WorldScale.y / ParentScale.y, WorldScale.z / ParentScale.z);
-            Go.GetComponent<MeshRenderer>().sharedMaterial = Mat;
+            Debug.Log(MiniBoss02ModelSwap.Apply(PrefabPath));
         }
 
         private static void SetField(Object Target, string Field, Object Value)
