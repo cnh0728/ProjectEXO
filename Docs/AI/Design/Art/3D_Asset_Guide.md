@@ -88,6 +88,7 @@ condition: [how worn and damaged], colors: [main colors + hex],
 key silhouette: [the 1~2 shapes that identify it from far away]
 ```
 - 캐릭터·몬스터의 색 hex와 실루엣 요소는 Art_Concept §4~§8에서 그대로 가져온다.
+- 가늘고 휜 물건(활 등)은 옆모습 이미지로 만들면 3D 깊이가 깨진다. 곧게 편 정면 이미지로 만들고 휨은 Blender에서 넣는다 (2026-12-04 장궁, [Weapon_Hwando_Longbow.md](../Gameplay/Weapon_Hwando_Longbow.md)).
 
 ### 3-5. Generate3D 옵션 (C5)
 | 종류 | polygonCount | textureSize | tPose | 나머지 |

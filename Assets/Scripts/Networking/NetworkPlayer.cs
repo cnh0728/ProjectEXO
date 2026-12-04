@@ -143,6 +143,8 @@ namespace ProjectEXO.Networking
             }
 
             Combat.ChargePoseChanged += OnLocalChargePoseChanged;
+            Combat.CrouchChanged += OnLocalCrouchChanged;
+            Combat.BellRung += OnLocalBellRung;
 
             PartyRespawnManager StartParty = PartyRespawnManager.Instance;
             int StartIndex = StartParty != null && StartParty.IsSpawned ? StartParty.ActiveCheckpointIndex.Value : 0;
@@ -220,6 +222,8 @@ namespace ProjectEXO.Networking
             }
 
             Combat.ChargePoseChanged -= OnLocalChargePoseChanged;
+            Combat.CrouchChanged -= OnLocalCrouchChanged;
+            Combat.BellRung -= OnLocalBellRung;
 
             LocalUiFocus.SetInventoryOpen(false);
             if (Local == this)
@@ -256,6 +260,7 @@ namespace ProjectEXO.Networking
             if (IsSpawned && IsServer)
             {
                 ServerTickCombatState(Time.time);
+                ServerTickStealth(Time.deltaTime);
             }
 
             if (!IsSpawned || !IsOwner)

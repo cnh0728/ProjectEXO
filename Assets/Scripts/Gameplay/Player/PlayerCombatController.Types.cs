@@ -16,7 +16,8 @@ namespace ProjectEXO.Gameplay
         DodgeAttack = 7,
         HitStun = 8,
         Dead = 9,
-        RangedRelease = 10
+        RangedRelease = 10,
+        Bell = 11
     }
 
     public struct FCombatInput
@@ -29,6 +30,8 @@ namespace ProjectEXO.Gameplay
         public bool bParry;
         public bool bGuardHeld;
         public bool bDodge;
+        public bool bBell;
+        public bool bCrouchToggle;
         public float CameraYawDegrees;
         public Vector3 AimDirection;
         public bool bHasAimPoint;

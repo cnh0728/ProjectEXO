@@ -112,6 +112,7 @@
 ### 일반몹 금군 — `Decisions/EnemyMob01/`
 
 - [DEC-064](Decisions/EnemyMob01/DEC-064.md) 2026-11-14 금군: 기획 대비 변경·MobRules
+- [DEC-140](Decisions/EnemyMob01/DEC-140.md) 2026-12-04 유인/은신: 방울·앉기·금군 시야각 120°·소리 확인
 - 관련: [DEC-063](Decisions/ParryGuard/DEC-063.md) 가드 불가(잡기) 예고 빌보드
 
 ### 미니보스 1 — `Decisions/EnemyMiniBoss01/`
@@ -215,7 +216,8 @@
 - [DEC-115](Decisions/Art/DEC-115.md) 2026-11-30 보스 천 물리는 MagicaCloth2 MeshCloth + 규칙으로 만든 페인트맵
 - [DEC-135](Decisions/Art/DEC-135.md) 2026-12-04 일반몹 천 물리는 부위 분리 없이 한 메시 + 마스크, 깃털은 뼈를 넣어 BoneSpring
 - [DEC-138](Decisions/Art/DEC-138.md) 2026-12-04 주인공 활은 나무 장궁, 기존 아처 활 리그를 쓰는 프리팹 베리언트
-- [DEC-139](Decisions/Art/DEC-139.md) 2026-12-04 영상 동작은 색 구분 마네킹 영상(Kling) → MediaPipe → 휴머노이드 클립 (국무 굿 춤)
+- [DEC-139](Decisions/Art/DEC-139.md) 2026-12-04 영상 동작은 색 구분 마네킹 영상(Kling) → MediaPipe → 휴머노이드 클립 (국무 굿 춤) — 1항은 DEC-141로 대체
+- [DEC-141](Decisions/Art/DEC-141.md) 2026-12-04 애니메이션은 동세 추출 없이 Blender 키 자세 + IK → 뼈 회전 JSON → Unity 자동 굽기
 
 ## 기록 절차
 1. **기능 폴더 고르기**: 위 목록에서 주 기능 하나를 정한다. 맞는 폴더가 없으면 기능 단위가 분명할 때만 새 폴더와 섹션을 만들고, 애매하면 개발자에게 묻는다.

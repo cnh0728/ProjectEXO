@@ -32,7 +32,7 @@ MonoBehaviour:
     bUsesMobRules: 1
     Mob:
       DetectRange: 10
-      DetectFovDegrees: 360
+      DetectFovDegrees: 120
       AlertDuration: 0.8
       DisengageRange: 15
       RangedChaseMaxSeconds: 5
@@ -58,6 +58,14 @@ MonoBehaviour:
       DissolveSeconds: 1.5
       RespawnDelay: 10
       RespawnClearDistance: 20
+      ProximityDetectRange: 4
+      ProximityMinPlayerSpeed: 0.5
+      CrouchSightHeight: 0.6
+      BellHearRange: 15
+      InvestigateTurnSeconds: 1
+      InvestigateSpeed: 2
+      InvestigateLookSeconds: 4
+      InvestigateSpacing: 2
     MoveSpeed: 3.5
     RotationSpeedDegrees: 360
     AggroRange: 10

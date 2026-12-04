@@ -188,7 +188,10 @@ namespace ProjectEXO.Gameplay
             switch (State)
             {
                 case EPlayerActionState.Idle:
-                    TickIdle(Time, Input);
+                    if (!TickStealthInput(Time, Input)) TickIdle(Time, Input);
+                    break;
+                case EPlayerActionState.Bell:
+                    TickBell(Time);
                     break;
                 case EPlayerActionState.LightAttack:
                 case EPlayerActionState.HeavyAttack:
@@ -519,6 +522,12 @@ namespace ProjectEXO.Gameplay
             if (State == EPlayerActionState.HitStun && NewState != EPlayerActionState.HitStun)
             {
                 AnimatorDriver?.SetStunned(false);
+            }
+
+            // 앉은 채 공격·회피·피격하면 일어선다. 방울은 앉은 채로 쓴다 (기획안 3-1)
+            if (NewState != EPlayerActionState.Idle && NewState != EPlayerActionState.Bell)
+            {
+                SetCrouching(false);
             }
 
             State = NewState;

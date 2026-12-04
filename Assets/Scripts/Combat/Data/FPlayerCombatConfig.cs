@@ -77,5 +77,11 @@ namespace ProjectEXO.Combat.Data
 
         [Header("조준 [임시]")]
         public float AimOriginHeight = 1.4f;
+
+        [Header("유인/은신 — 방울(Q)·앉기(X). 방울 기력은 회피 1회(DodgeStaminaCost)와 같다")]
+        public float BellWindup = 0.3f;
+        public float BellRecovery = 0.5f;
+        public float BellCooldown = 10f;
+        public float CrouchMoveSpeedScale = 0.5f;
     }
 }

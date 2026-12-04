@@ -52,3 +52,7 @@ MonoBehaviour:
     RootMotionHeadOnAngle: 30
     RootMotionStopSearchMargin: 0.5
     AimOriginHeight: 1.4
+    BellWindup: 0.3
+    BellRecovery: 0.5
+    BellCooldown: 10
+    CrouchMoveSpeedScale: 0.5

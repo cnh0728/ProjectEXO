@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace ProjectEXO.Combat.Core
 {
-    /// <summary>[2026-11-14 추가] 공격 선택에 필요한 값만 (Core는 Data의 공격 정의를 모른다). <c>FEnemyAttackDefinition</c>이 구현한다.</summary>
     public interface IMobAttackOption
     {
         float MinRange { get; }
@@ -13,11 +12,12 @@ namespace ProjectEXO.Combat.Core
 
     public enum EMobAction : byte
     {
-        /// <summary>제자리 (절·가드·경직·감지 반응·공격 재생 중).</summary>
         Hold = 0,
         Patrol = 1,
         Chase = 2,
-        Attack = 3
+        Attack = 3,
+        // 소리 위치로 걸어간다
+        Investigate = 4
     }
 
     public enum EMobHitReaction : byte
@@ -28,22 +28,27 @@ namespace ProjectEXO.Combat.Core
         GuardBreak = 3
     }
 
-    /// <summary>호스트의 Gameplay 계층이 매 틱 채워 주는 관측값.</summary>
+    public enum EMobInvestigatePhase : byte
+    {
+        Turn = 0,
+        Move = 1,
+        LookAround = 2
+    }
+
+    // 호스트의 Gameplay 계층이 매 틱 채워 주는 관측값. 감지 판정은 Gameplay 계층(StealthRules + 시야선).
     public readonly struct FMobSenses
     {
-        /// <summary>감지 범위·시야 안에 생존 플레이어가 있는지 (판정은 Gameplay 계층).</summary>
         public readonly bool bPlayerDetected;
-        /// <summary>가장 가까운 생존 플레이어까지 거리. 없으면 float.MaxValue.</summary>
         public readonly float NearestDistance;
-        /// <summary>원거리 추격 대상(쏜 플레이어)까지 거리. 추격 중이 아니면 무시.</summary>
         public readonly float ShooterDistance;
         public readonly bool bAttackPlaying;
-        /// <summary>[0,1) 난수 2개: 공격 선택, 공격 사이 간격.</summary>
         public readonly float RandomAttack;
         public readonly float RandomInterval;
+        public readonly bool bArrivedAtSound;
 
-        public FMobSenses(bool bInPlayerDetected, float InNearestDistance, float InShooterDistance, bool bInAttackPlaying, float InRandomAttack, float InRandomInterval)
+        public FMobSenses(bool bInPlayerDetected, float InNearestDistance, float InShooterDistance, bool bInAttackPlaying, float InRandomAttack, float InRandomInterval, bool bInArrivedAtSound = false)
         {
+            bArrivedAtSound = bInArrivedAtSound;
             bPlayerDetected = bInPlayerDetected;
             NearestDistance = InNearestDistance;
             ShooterDistance = InShooterDistance;
@@ -57,9 +62,7 @@ namespace ProjectEXO.Combat.Core
     {
         public readonly EMobAction Action;
         public readonly int AttackIndex;
-        /// <summary>전투 이탈: HP를 전부 회복시킨다 (N07).</summary>
         public readonly bool bHealFull;
-        /// <summary>Chase 대상이 가장 가까운 플레이어가 아니라 쏜 플레이어 (원거리 추격).</summary>
         public readonly bool bChaseShooter;
 
         public FMobDecision(EMobAction InAction, int InAttackIndex = -1, bool bInHealFull = false, bool bInChaseShooter = false)
@@ -87,10 +90,8 @@ namespace ProjectEXO.Combat.Core
 
     public readonly struct FMobHitResult
     {
-        /// <summary>적 상태 배율 (절 0.1, 가드 0/0.3, 그 외 1).</summary>
         public readonly float DamageMultiplier;
         public readonly EMobHitReaction Reaction;
-        /// <summary>이탈 거리 밖 원거리 피해는 즉시 회복 (저격만으로 처치 불가, 4-6).</summary>
         public readonly bool bHealFull;
 
         public FMobHitResult(float InDamageMultiplier, EMobHitReaction InReaction, bool bInHealFull = false)
@@ -101,13 +102,10 @@ namespace ProjectEXO.Combat.Core
         }
     }
 
-    /// <summary>일반몹 하나의 행동 상태 (호스트 소유). 전이는 <see cref="MobRules"/>만 수행한다.</summary>
     public sealed class MobRuleState
     {
         public EEnemyState State { get; internal set; } = EEnemyState.Patrol;
-        /// <summary>Alert·Bowing·Stunned가 끝나는 시각.</summary>
         public float StateUntil { get; internal set; }
-        /// <summary>전투 중(감지~이탈). HP 바 표시·절 참여 제외 기준.</summary>
         public bool bEngaged { get; internal set; }
         public bool bHitWhileBowing { get; internal set; }
         public int LightHitStreak { get; internal set; }
@@ -118,6 +116,9 @@ namespace ProjectEXO.Combat.Core
         public bool bFirstAttackDone { get; internal set; }
         public bool bRangedChase { get; internal set; }
         public float RangedChaseUntil { get; internal set; }
+        public EMobInvestigatePhase InvestigatePhase { get; internal set; }
+        // 소리 확인 중 절하면 절이 끝난 뒤 소리 확인을 잇는다
+        internal bool bResumeInvestigate;
         internal bool bWasAttackPlaying;
 
         public void Reset()
@@ -134,18 +135,14 @@ namespace ProjectEXO.Combat.Core
             bFirstAttackDone = false;
             bRangedChase = false;
             RangedChaseUntil = 0f;
+            InvestigatePhase = EMobInvestigatePhase.Turn;
+            bResumeInvestigate = false;
             bWasAttackPlaying = false;
         }
     }
 
-    /// <summary>
-    /// [2026-11-14 추가] 일반몹(금군) 행동 규칙 (잡몹 기획안 4-3 BT N00~N17). 순수 함수 + <see cref="MobRuleState"/>.
-    /// BT 프레임워크 대신 기획의 우선순위 순서 그대로 위에서부터 확인한다:
-    /// 사망 > 동시 절 > 절 직후 반격 > 가드 > 피격 반응 > 전투 이탈 > 공격 선택 > 감지 > 추적 > 정찰.
-    /// 개발자 지시로 기획과 다른 점: 패링 경직 없음(N03은 아무 일도 하지 않음), 절 직후 타겟 = 가까운 플레이어, 강공격 = 가드 브레이크,
-    /// 타겟은 항상 가장 가까운 플레이어(비전투 중 원거리 피격 추격만 예외).
-    /// R04(등 뒤 피격 → 돌아섬)는 Gameplay 계층이 전투 중 매 틱 타겟을 향해 돌므로 별도 상태가 없다. R05(기력 0)는 기력 미동기화로 보류.
-    /// </summary>
+    // 잡몹 기획안 4-3 BT N00~N17 + 유인/은신 기획안 소리 확인. BT 프레임워크 대신 우선순위 순서 그대로 위에서부터 확인한다.
+    // R04(등 뒤 피격 → 돌아섬)는 Gameplay 계층이 전투 중 매 틱 타겟을 향해 도는 것으로 대신한다. R05(기력 0)는 기력 미동기화로 보류.
     public static class MobRules
     {
         public static FMobDecision Tick(MobRuleState S, FMobRuleConfig Cfg, IReadOnlyList<IMobAttackOption> Attacks, in FMobSenses Senses, float Now)
@@ -170,6 +167,14 @@ namespace ProjectEXO.Combat.Core
 
                     if (!S.bHitWhileBowing)
                     {
+                        if (S.bResumeInvestigate)
+                        {
+                            S.bResumeInvestigate = false;
+                            S.State = EEnemyState.Investigate;
+                            S.InvestigatePhase = EMobInvestigatePhase.Move;
+                            return new FMobDecision(EMobAction.Investigate);
+                        }
+
                         S.State = EEnemyState.Patrol;
                         return new FMobDecision(EMobAction.Patrol);
                     }
@@ -198,11 +203,13 @@ namespace ProjectEXO.Combat.Core
                     break;
 
                 case EEnemyState.Patrol: // N15 / N17
+                case EEnemyState.Investigate:
                     if (!Senses.bPlayerDetected)
                     {
-                        return new FMobDecision(EMobAction.Patrol);
+                        return S.State == EEnemyState.Patrol ? new FMobDecision(EMobAction.Patrol) : TickInvestigate(S, Cfg, in Senses, Now);
                     }
 
+                    S.bResumeInvestigate = false;
                     S.bEngaged = true;
                     S.State = EEnemyState.Alert;
                     S.StateUntil = Now + Cfg.AlertDuration;
@@ -260,10 +267,6 @@ namespace ProjectEXO.Combat.Core
             return new FMobDecision(EMobAction.Chase); // N16
         }
 
-        /// <summary>
-        /// 거리 조건을 통과한 후보 중 가중치 랜덤 (4-3 행동 선택 규칙). 직전 행동은 가중치 × <see cref="FMobRuleConfig.RepeatWeightScale"/>.
-        /// 첫 공격은 <see cref="FMobRuleConfig.FirstAttackIndex"/> 고정 — 그 사거리 밖이면 -1(다가간다). 후보가 없으면 -1.
-        /// </summary>
         public static int SelectAttack(IReadOnlyList<IMobAttackOption> Attacks, float Distance, int LastIndex, bool bFirstAttack, FMobRuleConfig Cfg, float Random01)
         {
             if (Attacks == null || Attacks.Count == 0)
@@ -309,21 +312,40 @@ namespace ProjectEXO.Combat.Core
             return Last; // 부동소수 오차 대비
         }
 
-        /// <summary>전역 절 신호 (N02). 정찰 중인 몹만 참여한다. 참여했으면 true.</summary>
         public static bool TryStartBow(MobRuleState S, FMobRuleConfig Cfg, float Now)
         {
-            if (S.State != EEnemyState.Patrol)
+            if (S.State != EEnemyState.Patrol && S.State != EEnemyState.Investigate)
             {
                 return false;
             }
 
+            S.bResumeInvestigate = S.State == EEnemyState.Investigate;
             S.State = EEnemyState.Bowing;
             S.StateUntil = Now + Cfg.BowDuration;
             S.bHitWhileBowing = false;
             return true;
         }
 
-        /// <summary>플레이어 공격 적중 (호스트). 상태 배율과 피격 반응을 돌려주고 가드·경직·전투 진입 전이를 한다. HP 0 처리는 호출자가 <see cref="ApplyDeath"/>로.</summary>
+        // 방울 소리 (유인/은신 기획안 3-1). 대기·정찰·복귀 중이면 멈춰서 보고, 소리 확인 중이면 목적지만 바뀐다. 반응했으면 true.
+        public static bool HearSound(MobRuleState S, FMobRuleConfig Cfg, float Now)
+        {
+            if (S.State == EEnemyState.Patrol)
+            {
+                S.State = EEnemyState.Investigate;
+                S.InvestigatePhase = EMobInvestigatePhase.Turn;
+                S.StateUntil = Now + Cfg.InvestigateTurnSeconds;
+                return true;
+            }
+
+            if (S.State == EEnemyState.Investigate)
+            {
+                S.InvestigatePhase = EMobInvestigatePhase.Move;
+                return true;
+            }
+
+            return false;
+        }
+
         public static FMobHitResult OnHit(MobRuleState S, FMobRuleConfig Cfg, in FMobHit Hit, float Now)
         {
             bool bLight = Hit.Skill == EPlayerSkill.LightAttack;
@@ -422,6 +444,41 @@ namespace ProjectEXO.Combat.Core
         {
             S.Reset();
             S.State = EEnemyState.Dead;
+        }
+
+        private static FMobDecision TickInvestigate(MobRuleState S, FMobRuleConfig Cfg, in FMobSenses Senses, float Now)
+        {
+            switch (S.InvestigatePhase)
+            {
+                case EMobInvestigatePhase.Turn:
+                    if (Now < S.StateUntil)
+                    {
+                        return new FMobDecision(EMobAction.Hold);
+                    }
+
+                    S.InvestigatePhase = EMobInvestigatePhase.Move;
+                    return new FMobDecision(EMobAction.Investigate);
+
+                case EMobInvestigatePhase.Move:
+                    if (!Senses.bArrivedAtSound)
+                    {
+                        return new FMobDecision(EMobAction.Investigate);
+                    }
+
+                    S.InvestigatePhase = EMobInvestigatePhase.LookAround;
+                    S.StateUntil = Now + Cfg.InvestigateLookSeconds;
+                    return new FMobDecision(EMobAction.Hold);
+
+                default:
+                    if (Now < S.StateUntil)
+                    {
+                        return new FMobDecision(EMobAction.Hold);
+                    }
+
+                    S.State = EEnemyState.Patrol;
+                    S.InvestigatePhase = EMobInvestigatePhase.Turn;
+                    return new FMobDecision(EMobAction.Patrol);
+            }
         }
 
         private static void EnterCombat(MobRuleState S, float Now)

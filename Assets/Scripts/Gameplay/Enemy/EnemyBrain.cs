@@ -182,28 +182,30 @@ namespace ProjectEXO.Gameplay
             return MoveAlong(SteerDirection(Goal, Time), Config.Mob.PatrolSpeed, DeltaTime);
         }
 
-        private bool CanDetect(Transform Target, Vector3 ToTarget, float Distance)
+        // 호스트가 플레이어마다 부른다. 앉은 플레이어는 낮은 높이로 선을 그어 낮은 엄폐물이 사이에 있으면 가려지게 한다 (기획안 3-1 낮은 엄폐물 판정).
+        public bool CanDetectPlayer(Transform Target, bool bCrouching, float PlayerPlanarSpeed)
         {
             FEnemyCombatConfig Cfg = Config;
-            if (Target == null || Distance > Cfg.Mob.DetectRange)
-            {
-                return false;
-            }
-
-            if (Cfg.Mob.DetectFovDegrees < 360f && Vector3.Angle(transform.forward, ToTarget) > Cfg.Mob.DetectFovDegrees * 0.5f)
-            {
-                return false;
-            }
-
-            Vector3 Eye = transform.position + Vector3.up * Cfg.EyeHeight;
-            Vector3 TargetEye = Target.position + Vector3.up * Cfg.EyeHeight;
-            return !Physics.Linecast(Eye, TargetEye, out RaycastHit Hit, Cfg.SightBlockerMask, QueryTriggerInteraction.Ignore) || Hit.transform.root == Target.root;
-        }
-
-        public bool CanSee(Transform Target)
-        {
             float Distance = PlanarDistance(Target, out Vector3 ToTarget);
-            return CanDetect(Target, ToTarget, Distance);
+            if (Target == null)
+            {
+                return false;
+            }
+
+            float Angle = Vector3.Angle(transform.forward, ToTarget);
+            switch (StealthRules.Classify(Cfg.Mob, Distance, Angle, bCrouching, PlayerPlanarSpeed))
+            {
+                case EStealthSight.Detected:
+                    return true;
+                case EStealthSight.NotDetected:
+                    return false;
+            }
+
+            float EyeHeight = bCrouching ? Cfg.Mob.CrouchSightHeight : Cfg.EyeHeight;
+            float TargetHeight = bCrouching ? Cfg.Mob.CrouchSightHeight : Cfg.EyeHeight;
+            Vector3 Eye = transform.position + Vector3.up * EyeHeight;
+            Vector3 TargetPoint = Target.position + Vector3.up * TargetHeight;
+            return !Physics.Linecast(Eye, TargetPoint, out RaycastHit Hit, Cfg.SightBlockerMask, QueryTriggerInteraction.Ignore) || Hit.transform.root == Target.root;
         }
 
         private static float PlanarLength(Vector3 V)
@@ -213,6 +215,72 @@ namespace ProjectEXO.Gameplay
         }
 
         public MobRuleState Mob { get; } = new MobRuleState();
+        // 호스트가 Tick 전에 채운다: 지금 타겟이 이 몹이 감지한 플레이어인지
+        public bool bMobTargetDetected { get; set; }
+        private Vector3 InvestigateDestination;
+        private Vector3 InvestigateFacing;
+
+        public bool HearSound(Vector3 SoundPosition, Vector3 ArrivalOffset, float Time)
+        {
+            if (!Config.bUsesMobRules || State == EEnemyState.Dead || !MobRules.HearSound(Mob, Config.Mob, Time))
+            {
+                return false;
+            }
+
+            InvestigateDestination = ReachablePoint(SoundPosition + ArrivalOffset);
+            ArrivalOffset.y = 0f;
+            InvestigateFacing = ArrivalOffset;
+            NextPathTime = 0f;
+            return true;
+        }
+
+        // 금천 건너편처럼 갈 수 없는 곳이면 갈 수 있는 가장 가까운 지점 (기획안 3-1). NavMesh가 없으면 그 자리 그대로(직선 이동).
+        private Vector3 ReachablePoint(Vector3 Destination)
+        {
+            if (UnityEngine.AI.NavMesh.SamplePosition(Destination, out UnityEngine.AI.NavMeshHit Hit, Config.Mob.BellHearRange, UnityEngine.AI.NavMesh.AllAreas))
+            {
+                Destination = Hit.position;
+            }
+
+            Path ??= new UnityEngine.AI.NavMeshPath();
+            if (UnityEngine.AI.NavMesh.CalculatePath(transform.position, Destination, UnityEngine.AI.NavMesh.AllAreas, Path)
+                && Path.status == UnityEngine.AI.NavMeshPathStatus.PathPartial)
+            {
+                int Count = Path.GetCornersNonAlloc(PathCorners);
+                if (Count > 0)
+                {
+                    Destination = PathCorners[Count - 1];
+                }
+            }
+
+            return Destination;
+        }
+
+        private Vector3 InvestigateMotion(in FMobDecision Decision, float Time, float DeltaTime)
+        {
+            if (Decision.Action == EMobAction.Investigate)
+            {
+                return MoveAlong(SteerDirection(InvestigateDestination, Time), Config.Mob.InvestigateSpeed, DeltaTime);
+            }
+
+            Vector3 Face = Mob.InvestigatePhase == EMobInvestigatePhase.Turn ? InvestigateDestination - transform.position : InvestigateFacing;
+            Face.y = 0f;
+            if (Face.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Face, Vector3.up), Config.RotationSpeedDegrees * DeltaTime);
+            }
+
+            return Vector3.zero;
+        }
+
+        private void UpdateInvestigatePose()
+        {
+            int Pose = Mob.State != EEnemyState.Investigate ? EnemyAnimatorDriver.InvestigatePoseNone
+                : Mob.InvestigatePhase == EMobInvestigatePhase.Turn ? EnemyAnimatorDriver.InvestigatePoseTurn
+                : Mob.InvestigatePhase == EMobInvestigatePhase.LookAround ? EnemyAnimatorDriver.InvestigatePoseLook
+                : EnemyAnimatorDriver.InvestigatePoseNone;
+            AnimatorDriver?.SetInvestigatePose(Pose);
+        }
         public event Action FullHealRequested;
         private Transform RangedChaseTarget;
 
@@ -222,6 +290,7 @@ namespace ProjectEXO.Gameplay
         {
             if (Config.bUsesMobRules)
             {
+                AnimatorDriver?.SetInvestigatePose(EnemyAnimatorDriver.InvestigatePoseNone);
                 if (NewState == EEnemyState.Dead) MobRules.ApplyDeath(Mob);
                 else if (NewState == EEnemyState.Normal)
                 {
@@ -353,8 +422,10 @@ namespace ProjectEXO.Gameplay
             bool bAttackPlaying = Playback != null && Playback.bIsPlaying;
             float Nearest = PlanarDistance(Target, out Vector3 ToTarget);
             float ShooterDistance = PlanarDistance(RangedChaseTarget, out Vector3 ToShooter);
-            FMobSenses Senses = new FMobSenses(CanDetect(Target, ToTarget, Nearest), Nearest, ShooterDistance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value);
+            bool bArrived = Mob.State == EEnemyState.Investigate && PlanarLength(InvestigateDestination - transform.position) < PatrolArriveDistance;
+            FMobSenses Senses = new FMobSenses(Target != null && bMobTargetDetected, Nearest, ShooterDistance, bAttackPlaying, UnityEngine.Random.value, UnityEngine.Random.value, bArrived);
             FMobDecision Decision = MobRules.Tick(Mob, Cfg.Mob, Cfg.Attacks, in Senses, Time);
+            UpdateInvestigatePose();
 
             if (Decision.bHealFull)
             {
@@ -379,6 +450,11 @@ namespace ProjectEXO.Gameplay
                 }
 
                 return Vector3.zero;
+            }
+
+            if (Mob.State == EEnemyState.Investigate)
+            {
+                return InvestigateMotion(in Decision, Time, DeltaTime);
             }
 
             if (Decision.Action == EMobAction.Patrol)

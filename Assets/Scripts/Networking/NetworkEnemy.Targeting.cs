@@ -104,11 +104,8 @@ namespace ProjectEXO.Networking
         {
             CollectAlivePlayers();
 
-            bool bPreferVisible = Config != null && Config.bUsesMobRules;
             Transform Best = null;
-            Transform BestVisible = null;
             float BestSqr = float.MaxValue;
-            float BestVisibleSqr = float.MaxValue;
             for (int I = 0; I < PlayerCache.Count; I++)
             {
                 Transform Candidate = PlayerCache[I].transform;
@@ -118,15 +115,9 @@ namespace ProjectEXO.Networking
                     BestSqr = Sqr;
                     Best = Candidate;
                 }
-
-                if (bPreferVisible && Sqr < BestVisibleSqr && Brain.CanSee(Candidate))
-                {
-                    BestVisibleSqr = Sqr;
-                    BestVisible = Candidate;
-                }
             }
 
-            return BestVisible != null ? BestVisible : Best;
+            return Best;
         }
     }
 }

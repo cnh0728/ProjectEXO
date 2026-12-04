@@ -41,7 +41,7 @@ namespace ProjectEXO.Gameplay
             bool bHasPending = Strategy != null && Strategy.bHasPendingInput;
             FMotorInput MotorInput = new FMotorInput
             {
-                Move = bCharging && Strategy != null ? Input.Move * Strategy.ChargeMoveSpeedScale : Input.Move,
+                Move = (bCharging && Strategy != null ? Input.Move * Strategy.ChargeMoveSpeedScale : Input.Move) * (bIsCrouching ? Config.CrouchMoveSpeedScale : 1f),
                 bJump = Input.bJump && State == EPlayerActionState.Idle && !bHasPending && Stamina >= Config.JumpStaminaCost,
                 CameraYawDegrees = Input.CameraYawDegrees,
                 bLockMovement = bLock,
@@ -122,6 +122,7 @@ namespace ProjectEXO.Gameplay
 
         private void OnJumped()
         {
+            SetCrouching(false);
             if (Config.JumpStaminaCost > 0f)
             {
                 TrySpendStamina(Config.JumpStaminaCost, LastTickTime);

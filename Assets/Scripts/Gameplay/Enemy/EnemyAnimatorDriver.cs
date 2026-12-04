@@ -13,6 +13,12 @@ namespace ProjectEXO.Gameplay
         public const string DeathTrigger = "Death";
         public const string PreFightParameter = "bPreFight";
         public const string PhaseChangeParameter = "bPhaseChange";
+        // 일반몹 소리 확인 자세 (0 없음, 1 멈춰서 봄, 2 둘러보기). 호스트가 쓰고 NetworkAnimator가 옮긴다.
+        public const string InvestigatePoseParameter = "InvestigatePose";
+        public const int InvestigatePoseNone = 0;
+        public const int InvestigatePoseTurn = 1;
+        public const int InvestigatePoseLook = 2;
+        private static readonly int InvestigatePoseHash = Animator.StringToHash(InvestigatePoseParameter);
 
         private static readonly int PreFightHash = Animator.StringToHash(PreFightParameter);
         private static readonly int PhaseChangeHash = Animator.StringToHash(PhaseChangeParameter);
@@ -61,6 +67,8 @@ namespace ProjectEXO.Gameplay
         private bool bOptionalParametersChecked;
         private bool bHasPreFightParameter;
         private bool bHasPhaseChangeParameter;
+        private bool bHasInvestigatePoseParameter;
+        private int InvestigatePose;
 
         // 상모 끈(BoneChainMotion)이 전투 전 느린 상모를 고를 때 읽는다. 상태 변경 때 모든 피어에서 불린다.
         public bool bIsPreFight { get; private set; }
@@ -82,6 +90,15 @@ namespace ProjectEXO.Gameplay
             }
         }
 
+        public void SetInvestigatePose(int Pose)
+        {
+            if (Pose != InvestigatePose && HasOptionalParameters() && bHasInvestigatePoseParameter)
+            {
+                InvestigatePose = Pose;
+                TargetAnimator.SetInteger(InvestigatePoseHash, Pose);
+            }
+        }
+
         private bool HasOptionalParameters()
         {
             if (TargetAnimator == null || TargetAnimator.runtimeAnimatorController == null)
@@ -95,6 +112,11 @@ namespace ProjectEXO.Gameplay
                 AnimatorControllerParameter[] Parameters = TargetAnimator.parameters;
                 for (int I = 0; I < Parameters.Length; I++)
                 {
+                    if (Parameters[I].type == AnimatorControllerParameterType.Int && Parameters[I].nameHash == InvestigatePoseHash)
+                    {
+                        bHasInvestigatePoseParameter = true;
+                    }
+
                     if (Parameters[I].type != AnimatorControllerParameterType.Bool)
                     {
                         continue;

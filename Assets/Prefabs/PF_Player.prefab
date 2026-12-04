@@ -220,6 +220,30 @@ MonoBehaviour:
       NameHash: -1127499274
       Synchronize: 1
       ParameterType: 1
+    - name: bIsGuarding
+      NameHash: -823774098
+      Synchronize: 1
+      ParameterType: 4
+    - name: Guard
+      NameHash: 1859337416
+      Synchronize: 1
+      ParameterType: 9
+    - name: GuardBreak
+      NameHash: -627812707
+      Synchronize: 1
+      ParameterType: 9
+    - name: GuardPoseTime
+      NameHash: 190073759
+      Synchronize: 1
+      ParameterType: 1
+    - name: bIsStunned
+      NameHash: 506401007
+      Synchronize: 1
+      ParameterType: 4
+    - name: GuardHit
+      NameHash: -1861591642
+      Synchronize: 1
+      ParameterType: 9
   AnimatorParametersExpanded: 0
 --- !u!114 &701416229531427438
 MonoBehaviour:
@@ -260,8 +284,6 @@ MonoBehaviour:
   ParryActionName: Parry
   DodgeActionName: Dodge
   LockOnActionName: LockOn
-  EquipSlot1ActionName: Previous
-  EquipSlot2ActionName: Next
   InteractActionName: Interact
   UseItemActionName: UseItem
   InventoryActionName: Inventory
@@ -372,6 +394,7 @@ MonoBehaviour:
   BladeRadius: 0.25
   ForwardBias: 1
   ForwardAssistLength: 0
+  MaxSweepStep: 0
 --- !u!114 &2905099401612338801
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -402,7 +425,7 @@ MonoBehaviour:
     OffHandLocalBladeAxis: {x: -0.27380794, y: -0.07092798, z: -0.95916533}
     Item: {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   - Name: Bow
-    Prefab: {fileID: 2539613891524627501, guid: 4de164d9d8582174c8611b8442e1271a, type: 3}
+    Prefab: {fileID: 3315851989524724068, guid: 5a30f4942b708a540980197d625d6fba, type: 3}
     MainHand: 1
     LocalPositionOffset: {x: 0.045293223, y: -0.08418477, z: 0.024165519}
     LocalEulerOffset: {x: 0, y: 184.84122, z: 0}
@@ -433,6 +456,7 @@ MonoBehaviour:
   MinDistance: 2
   MaxDistance: 30
   BodyCenterHeight: 1.1
+  LandMinAirTime: 0.3
 --- !u!1 &5727388955966030813
 GameObject:
   m_ObjectHideFlags: 0
@@ -593,6 +617,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.Hurtbox
   Team: 0
   OwnerRoot: {fileID: 1655677127429830979}
+  bProjectileOnly: 0
 --- !u!1001 &7342156508897618904
 PrefabInstance:
   m_ObjectHideFlags: 0

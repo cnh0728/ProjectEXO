@@ -12,6 +12,7 @@ namespace ProjectEXO.Networking
     {
         private void ServerApplyMobHitResult(NetworkPlayer Attacker, in FMobHitResult MobHit)
         {
+            ServerMarkDetected(Attacker);
             if (MobHit.bHealFull)
             {
                 Health.Value = Config.MaxHealth;

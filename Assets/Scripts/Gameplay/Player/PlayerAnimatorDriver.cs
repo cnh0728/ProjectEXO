@@ -22,6 +22,8 @@ namespace ProjectEXO.Gameplay
         public const string GuardHitTrigger = "GuardHit";
         private static readonly int GuardHitHash = Animator.StringToHash(GuardHitTrigger);
         public const string StunnedParameter = "bIsStunned";
+        public const string CrouchingParameter = "bIsCrouching";
+        private static readonly int CrouchingHash = Animator.StringToHash(CrouchingParameter);
         private static readonly int StunnedHash = Animator.StringToHash(StunnedParameter);
         public const string MoveXParameter = "MoveX";
         public const string MoveYParameter = "MoveY";
@@ -96,6 +98,14 @@ namespace ProjectEXO.Gameplay
             if (Definition != null && Definition.bHasAnimatedBones && TargetAnimator != null)
             {
                 TargetAnimator.Rebind();
+            }
+        }
+
+        public void SetCrouching(bool bCrouching)
+        {
+            if (TargetAnimator != null)
+            {
+                TargetAnimator.SetBool(CrouchingHash, bCrouching);
             }
         }
 

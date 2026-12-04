@@ -231,7 +231,7 @@ namespace ProjectEXO.Networking
                 }
 
                 bool bAttacksPaused = AttackPause != null && AttackPause.bAttacksPaused;
-                Transform Target = !bCanAct || bAttacksPaused ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : FindNearestAlivePlayer();
+                Transform Target = !bCanAct || bAttacksPaused ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : Config.bUsesMobRules ? ServerSelectMobTarget() : FindNearestAlivePlayer();
                 ServerCurrentTarget = Target;
                 Brain.BossHealthRatio = Config.MaxHealth > 0f ? Health.Value / Config.MaxHealth : 0f;
                 Brain.Tick(Now, Time.deltaTime, Target);

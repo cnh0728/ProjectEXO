@@ -77,6 +77,7 @@ namespace ProjectEXO.Networking.Hud
 
                 EEnemyState EnemyState = Enemy.State;
                 bool bShow = !Bar.bHasScreenBossBar && Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing
+                    && EnemyState != EEnemyState.Investigate
                     && EnemyState != EEnemyState.PreFight
                     && EnemyState != EEnemyState.Intro;
                 Vector3 World = Enemy.transform.position + Vector3.up * HeadOffset;
