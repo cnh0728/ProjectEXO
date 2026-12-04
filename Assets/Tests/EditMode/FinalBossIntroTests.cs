@@ -122,6 +122,24 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void GutClip_IsBakedHumanoid_AndLastsFromRevealToReturn()
+        {
+            AnimatorController Controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            AnimatorState Gut = Controller.layers[0].stateMachine.states.Select(S => S.state).FirstOrDefault(S => S.name == "FB_IntroGut");
+            Assert.IsNotNull(Gut, "FB_IntroGut 상태가 없다");
+            var Clip = Gut.motion as AnimationClip;
+            Assert.IsNotNull(Clip);
+            Assert.IsTrue(Clip.isHumanMotion, "굿 클립은 휴머노이드여야 국무 모델에 그대로 입혀진다");
+
+            AnimationClipSettings Settings = AnimationUtility.GetAnimationClipSettings(Clip);
+            Assert.IsTrue(Settings.loopBlendOrientation && Settings.loopBlendPositionY, "도는 동작·높이는 자세에 구워 보스 위치·방향이 바뀌지 않아야 한다");
+
+            FBossIntroStep[] Steps = Intro.Config.Steps;
+            float Needed = Steps[Steps.Length - 1].StartTime - Intro.GetRevealTime();
+            Assert.GreaterOrEqual(Clip.length, Needed, "춤이 복귀 단계 전에 끝나 멈춰 보인다");
+        }
+
+        [Test]
         public void Feedback_HasIntroCues_AndDarkMoodEndsOnLightShift()
         {
             EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);

@@ -104,6 +104,25 @@ MonoBehaviour:
         Cooldown: 15
         bForceOnPhaseEntry: 1
         AloneRestSeconds: 2.6
+        GestureIndex: 18
+      Combo:
+        bEnabled: 0
+        ComboRange: 1.5
+        MidRangeMax: 3
+        MinCountByPhase: 0100000002000000
+        MaxCountByPhase: 0200000003000000
+        RestMin: 1
+        RestMax: 1.5
+        FinisherStage: 2
+        FinisherMinPhase: 1
+        FinisherChance: 0.4
+        SingleUseStage: 0
+        MidLungeShare: 0.33333334
+        MidApproachShare: 0.33333334
+        MidLeapShare: 0.33333334
+        ApproachTimeout: 0
+        LeapIndex: -1
+        RetreatIndex: -1
       RuleSet: 3
     bHiddenBeforeFight: 1
     RetreatBlockerMask:
@@ -131,6 +150,11 @@ MonoBehaviour:
         m_RotationOrder: 4
       PushDistance: 0
       LightClip: {fileID: 0}
+      RetreatHitCount: 0
+      RetreatHitResetSeconds: 2
+      RetreatSkills: 01
+    ChainMotionPreFight: {fileID: 0}
+    ChainMotionDefault: {fileID: 0}
     MoveSpeed: 4.5
     RotationSpeedDegrees: 360
     AggroRange: 15
@@ -154,7 +178,9 @@ MonoBehaviour:
       ActiveSeconds: 10
       DamageMultiplier: 1.5
     Attacks:
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -174,10 +200,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P01a \uC5F0\uACA91 1~3\uD0C0"
       AnimatorTrigger: FB_Combo13
-      Clip: {fileID: 8993902097722301239, guid: 0a987e125746c3f438b8cc2c19bf82dc, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: 1ed6662411f79554e8a467c7d590d144, type: 2}
+      ClipName: A_FinalBoss_Combo13
       bParryable: 1
       Windup: 0.5
       Active: 0.2
@@ -187,6 +219,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -213,7 +246,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -230,10 +265,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P01b \uC5F0\uACA91 4\xB75\uD0C0 \uD68C\uC804"
       AnimatorTrigger: FB_Spin45
-      Clip: {fileID: 8993902097722301239, guid: 097fd4498d50f8c46a091ce786363e1b, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: 7c061d0805b0d0c4c99329099b48866b, type: 2}
+      ClipName: A_FinalBoss_Spin45
       bParryable: 1
       Windup: 0.15
       Active: 0.2
@@ -243,6 +284,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -269,7 +311,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -289,10 +333,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P02a \uC5F0\uACA92 1~3\uD0C0"
       AnimatorTrigger: FB_Combo13
-      Clip: {fileID: 8993902097722301239, guid: 0a987e125746c3f438b8cc2c19bf82dc, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: 1ed6662411f79554e8a467c7d590d144, type: 2}
+      ClipName: A_FinalBoss_Combo13
       bParryable: 1
       Windup: 0.5
       Active: 0.2
@@ -302,6 +352,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -328,7 +379,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -345,10 +398,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P02b \uC5F0\uACA92 4\xB75\uD0C0 \uCD94\uACA9"
       AnimatorTrigger: FB_Chase45
-      Clip: {fileID: 8993902097722301239, guid: bd951e34c10efe141b9f7e8e07c3f890, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: 0f031208b2a32f048a9c3131fd0fc94b, type: 2}
+      ClipName: A_FinalBoss_Chase45
       bParryable: 1
       Windup: 0.3
       Active: 0.2
@@ -358,6 +417,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -384,7 +444,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -407,10 +469,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P03 \uADFC\uAC70\uB9AC1 \uB0B4\uB824\uCC0D\uAE30"
       AnimatorTrigger: FB_Slam
-      Clip: {fileID: 8993902097722301239, guid: b1d7c10948b16124d9142513fcc50863, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: a878a66d2c79b1643bd7ee7f813dc7e9, type: 2}
+      ClipName: A_FinalBoss_Slam
       bParryable: 0
       Windup: 0.8
       Active: 0.2
@@ -420,6 +488,7 @@ MonoBehaviour:
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -446,7 +515,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -469,10 +540,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P04 \uADFC\uAC70\uB9AC2 \uD718\uB450\uB974\uAE30"
       AnimatorTrigger: FB_Sweep
-      Clip: {fileID: 8993902097722301239, guid: 463910ae967ade1488554260cabef946, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: aec52b03c65a73f4da5d6d9331c2496f, type: 2}
+      ClipName: A_FinalBoss_Sweep
       bParryable: 1
       Windup: 0.8
       Active: 0.25
@@ -482,6 +559,7 @@ MonoBehaviour:
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -508,7 +586,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -531,6 +611,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P07 \uAD11\uC5ED"
       AnimatorTrigger: FB_Burst
       Clip: {fileID: -623603649343465320, guid: dc0d3714b6e026f428f92b2864ca9099, type: 3}
@@ -544,6 +630,7 @@ MonoBehaviour:
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -570,7 +657,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -590,6 +679,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_M01 \uBB3C\uB7EC\uB098\uAE30"
       AnimatorTrigger: FB_Retreat
       Clip: {fileID: 8993902097722301239, guid: fb7d00b77aea19a42ad033e5816dce1f, type: 3}
@@ -603,6 +698,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -629,7 +725,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -649,6 +747,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_\uB2E4\uAC00\uAC00\uAE30"
       AnimatorTrigger: 
       Clip: {fileID: 0}
@@ -662,6 +766,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -688,7 +793,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 1
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 1
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -708,10 +815,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P08a \uB3CC\uC9C4"
       AnimatorTrigger: FB_Dash
-      Clip: {fileID: 8993902097722301239, guid: c27a96f95fad7534385c44aeaeb931f4, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: 1d187c3b93296c64d8246da9a42953ec, type: 2}
+      ClipName: A_FinalBoss_Dash
       bParryable: 0
       Windup: 0.6
       Active: 0.8
@@ -721,6 +834,7 @@ MonoBehaviour:
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -747,7 +861,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -764,10 +880,16 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P08b \uB3CC\uC9C4 \uB4A4 \uD718\uB450\uB974\uAE30"
       AnimatorTrigger: FB_DashSweep
-      Clip: {fileID: 8993902097722301239, guid: 797d5bb7230807247a63b8406b50263b, type: 3}
-      ClipName: 
+      Clip: {fileID: 7400000, guid: 48e7959d17a49e94b8c4fc28540d106e, type: 2}
+      ClipName: A_FinalBoss_DashSweep
       bParryable: 1
       Windup: 0.2
       Active: 0.25
@@ -777,6 +899,7 @@ MonoBehaviour:
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -803,7 +926,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -826,11 +951,17 @@ MonoBehaviour:
       bPierce: 1
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P05 \uC6D0\uAC70\uB9AC1 \uAD00\uD1B5"
       AnimatorTrigger: FB_BellLong
-      Clip: {fileID: -623603649343465320, guid: 38b60850c0401a34399d0f34eeebab1a, type: 3}
-      ClipName: 
-      bParryable: 0
+      Clip: {fileID: 7400000, guid: e2be9f36164b0bf47adb5d304f5b6c93, type: 2}
+      ClipName: A_FinalBoss_FanSweepLong
+      bParryable: 1
       Windup: 1.2
       Active: 0.1
       Recovery: 1.1
@@ -839,11 +970,12 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 3958134991993036910, guid: 6ff847df09042a342b3c88a98e5f46a2, type: 3}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 18
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.6
       ProjectileLifetime: 1
-      bGuardable: 0
+      bGuardable: 1
       StaminaDamage: 0
       GuardBreakStun: 0
       HitStunOverride: 0
@@ -865,7 +997,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -888,11 +1022,17 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 1
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P06 \uC6D0\uAC70\uB9AC2 \uC138 \uAC08\uB798"
       AnimatorTrigger: FB_BellTriple
-      Clip: {fileID: -623603649343465320, guid: 1b4dca1ce8ffb364d97f371e1f739b97, type: 3}
-      ClipName: 
-      bParryable: 0
+      Clip: {fileID: 7400000, guid: 89724d99e5f11934289e26a775c12476, type: 2}
+      ClipName: A_FinalBoss_FanSweepTriple
+      bParryable: 1
       Windup: 0.5
       Active: 0.1
       Recovery: 0.6
@@ -901,16 +1041,17 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 2475513073042476139, guid: feaf9ddea12a47141baccd2ec7754e3f, type: 3}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 18
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.4
       ProjectileLifetime: 1
-      bGuardable: 0
+      bGuardable: 1
       StaminaDamage: 0
       GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 3
-      HitInterval: 0.3
+      HitInterval: 0.35
       HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0
@@ -927,7 +1068,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -947,6 +1090,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_\uCD94\uC801"
       AnimatorTrigger: 
       Clip: {fileID: 0}
@@ -960,6 +1109,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -986,7 +1136,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -1003,6 +1155,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 1
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_P09 \uAF43\uBE44"
       AnimatorTrigger: FB_FlowerRain
       Clip: {fileID: 7400000, guid: 543c5f21c002a8948965c337f670a647, type: 2}
@@ -1016,6 +1174,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -1042,7 +1201,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -1059,6 +1220,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 1
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_S01 \uC5EC\uB839 \uB10B MB1_P05"
       AnimatorTrigger: Attack0
       Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
@@ -1072,6 +1239,7 @@ MonoBehaviour:
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -1098,7 +1266,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -1115,6 +1285,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 1
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_S01 \uC5EC\uB839 \uB10B MB1_P06"
       AnimatorTrigger: Attack0
       Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
@@ -1128,6 +1304,7 @@ MonoBehaviour:
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -1154,7 +1331,9 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
-    - bExcludedFromFirstAttack: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
       MinPhase: 0
       MinRange: 0
       Weight: 0
@@ -1171,6 +1350,12 @@ MonoBehaviour:
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 1
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: "FB_S01 \uC5EC\uB839 \uB10B MB1_P08"
       AnimatorTrigger: Attack0
       Clip: {fileID: 8993902097722301239, guid: 571d683d7395fbc43862b1bd842f8da0, type: 3}
@@ -1184,6 +1369,7 @@ MonoBehaviour:
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -1191,6 +1377,71 @@ MonoBehaviour:
       bGuardable: 1
       StaminaDamage: 0
       GuardBreakStun: 0.8
+      HitStunOverride: 0
+      HitCount: 1
+      HitInterval: 0.4
+      HitStartTimes: []
+      LungeDistance: 0
+      TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
+      MinPhase: 0
+      MinRange: 0
+      Weight: 0
+      Kind: 3
+      bChainsToNext: 0
+      ApproachRange: 0
+      ApproachTimeout: 0
+      BandWeights: []
+      HitShape: 0
+      ShapeRadius: 0
+      ShapeAngle: 90
+      ShapeLength: 0
+      ShapeWidth: 0
+      bPierce: 0
+      bTurnsToTarget: 0
+      bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
+      Name: "FB_S00 \uB10B \uC18C\uD658 \uBD80\uCC44\uC9C8"
+      AnimatorTrigger: FB_FanSummon
+      Clip: {fileID: 7400000, guid: 4a21b8923f71766409558f9dfe9f9b60, type: 2}
+      ClipName: A_FinalBoss_FanSummon
+      bParryable: 1
+      Windup: 0.7
+      Active: 0.3
+      Recovery: 1
+      Damage: 0
+      Range: 999
+      Knockback: 0
+      ProjectilePrefab: {fileID: 0}
+      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
+      ProjectileSpeed: 20
+      ProjectileGravity: 0
+      ProjectileRadius: 0.1
+      ProjectileLifetime: 3
+      bGuardable: 1
+      StaminaDamage: 0
+      GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.4

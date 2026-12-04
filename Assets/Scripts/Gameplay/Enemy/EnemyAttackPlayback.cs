@@ -22,10 +22,9 @@ namespace ProjectEXO.Gameplay
 
         private FEnemyAttackDefinition Current;
         private uint CurrentInstanceId;
-        private float CurrentTargetDistance;
-        private Transform CurrentTarget;
         private float StartTime;
         private int OpenHit = -1;
+        private int NextLaunchHit;
         private EnemyAreaStrike Area;
         private EnemyChainStrike ChainStrike;
 
@@ -36,6 +35,7 @@ namespace ProjectEXO.Gameplay
         public float GetElapsed(float Time) => bIsPlaying ? Time - StartTime : 0f;
 
         public event Action<EEnemyAttackPhase> PhaseChanged;
+        public event Action<FEnemyProjectileRequest> ProjectileRequested;
 
         public void Configure(WeaponTrace InWeapon, EnemyAnimatorDriver InDriver)
         {
@@ -43,7 +43,7 @@ namespace ProjectEXO.Gameplay
             AnimatorDriver = InDriver;
         }
 
-        public void Play(FEnemyAttackDefinition Attack, uint InstanceId, float Time, float TargetDistance = 0f, Transform Target = null)
+        public void Play(FEnemyAttackDefinition Attack, uint InstanceId, float Time)
         {
             if (Attack == null)
             {
@@ -53,10 +53,9 @@ namespace ProjectEXO.Gameplay
             Cancel();
             Current = Attack;
             CurrentInstanceId = InstanceId;
-            CurrentTargetDistance = TargetDistance;
-            CurrentTarget = Target;
             StartTime = Time;
             OpenHit = -1;
+            NextLaunchHit = 0;
             SetPhase(EEnemyAttackPhase.Windup);
             AnimatorDriver?.PlayAttack(Attack);
         }
@@ -95,6 +94,11 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
+            if (Current.bIsRanged && Current.bDealsDamage)
+            {
+                RequestDueProjectiles(Elapsed);
+            }
+
             if (StrikeTime < Current.StrikeDuration)
             {
                 if (Current.bIsMove)
@@ -116,7 +120,7 @@ namespace ProjectEXO.Gameplay
                     }
                     else if (Current.bIsRanged)
                     {
-                        LaunchProjectile(HitInstanceId, Knockback, bHitParryable);
+                        // 발사는 RequestDueProjectiles가 맡는다
                     }
                     else if (Current.bUsesChain)
                     {
@@ -163,20 +167,22 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        private void LaunchProjectile(uint HitInstanceId, float Knockback, bool bHitParryable)
+        // 프레임이 판정 창(Active)보다 길게 끊겨도 발을 빠뜨리지 않도록 시작 시각이 지난 발은 모두 요청한다.
+        // 발사는 호스트만 정한다 — 요청은 호스트의 NetworkEnemy만 받는다 (DEC-134).
+        private void RequestDueProjectiles(float Elapsed)
         {
-            if (!Current.ProjectilePrefab.TryGetComponent(out Projectile Prefab))
+            while (NextLaunchHit < Current.Hits && Elapsed >= Current.GetHitStart(NextLaunchHit))
             {
-                Debug.LogError($"[EnemyAttackPlayback] '{Current.Name}' 투사체 프리팹에 Projectile 컴포넌트가 없습니다.", this);
-                return;
+                ProjectileRequested?.Invoke(new FEnemyProjectileRequest(CurrentInstanceId + (uint)NextLaunchHit, NextLaunchHit, GetProjectileOrigin(), transform.forward * Current.ProjectileSpeed, Elapsed - Current.GetHitStart(NextLaunchHit)));
+                NextLaunchHit++;
             }
+        }
 
-            Projectile Spawned = Instantiate(Prefab);
-            Spawned.Launch(transform.TransformPoint(Current.ProjectileSpawnOffset), transform.forward * Current.ProjectileSpeed,
-                Current.ProjectileGravity, Current.ProjectileRadius, Current.ProjectileLifetime, ECombatTeam.Enemy, transform, HitInstanceId, 0, true);
-            Spawned.ConfigureStrike(bHitParryable, Knockback, Current.Damage, Current.bGuardable, Current.StaminaDamage, Current.bPierce);
-            Spawned.SetTargetDistance(CurrentTargetDistance);
-            Spawned.SetTarget(CurrentTarget);
+        private Vector3 GetProjectileOrigin()
+        {
+            Animator Model = AnimatorDriver != null ? AnimatorDriver.Animator : null;
+            Transform Bone = Current.ProjectileSpawnBone != HumanBodyBones.LastBone && Model != null && Model.isHuman ? Model.GetBoneTransform(Current.ProjectileSpawnBone) : null;
+            return Bone != null ? Bone.position : transform.TransformPoint(Current.ProjectileSpawnOffset);
         }
 
         private void SetPhase(EEnemyAttackPhase NewPhase)

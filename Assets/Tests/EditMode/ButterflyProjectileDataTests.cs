@@ -29,6 +29,29 @@ namespace ProjectEXO.Tests.EditMode
 
         [TestCase("FB_P05")]
         [TestCase("FB_P06")]
+        public void FinalBossRangedAttack_IsParryableAndGuardable(string NamePrefix)
+        {
+            EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>(BossDataPath);
+            Assert.IsNotNull(Data, BossDataPath);
+            FEnemyAttackDefinition[] Attacks = Data.Config.Attacks;
+            for (int I = 0; I < Attacks.Length; I++)
+            {
+                if (!Attacks[I].Name.StartsWith(NamePrefix)) continue;
+                Assert.IsTrue(Attacks[I].bIsRanged, $"{NamePrefix}는 투사체 공격이어야 한다.");
+                for (int Hit = 0; Hit < Attacks[I].Hits; Hit++)
+                {
+                    Assert.IsTrue(Attacks[I].IsHitParryable(Hit), $"{NamePrefix} {Hit}타: 투사체도 패링할 수 있어야 한다 (DEC-132).");
+                }
+
+                Assert.IsTrue(Attacks[I].bGuardable, $"{NamePrefix}: 투사체도 가드할 수 있어야 한다 (DEC-132).");
+                return;
+            }
+
+            Assert.Fail($"{NamePrefix} 행동이 {BossDataPath}에 없다.");
+        }
+
+        [TestCase("FB_P05")]
+        [TestCase("FB_P06")]
         public void FinalBossRangedAttack_UsesButterflyProjectile_WithFlightAndLingeringFx(string NamePrefix)
         {
             GameObject Prefab = FindProjectile(NamePrefix);

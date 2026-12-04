@@ -214,6 +214,36 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void SummonGesture_IsUnpickedGestureWithClipNearSpiritAppear()
+        {
+            FEnemyCombatConfig Cfg = Config;
+            int Index = Cfg.Boss.Summon.GestureIndex;
+            Assert.That(Index, Is.InRange(0, Cfg.Attacks.Length - 1));
+            FEnemyAttackDefinition Gesture = Cfg.Attacks[Index];
+            Assert.AreEqual(EBossActionKind.Gesture, Gesture.Kind);
+            Assert.IsFalse(Gesture.bDealsDamage);
+            Assert.AreEqual(0f, BossRules.GetDistanceWeight(Gesture, 1f) + BossRules.GetDistanceWeight(Gesture, 6f), "부채질은 소환 회차에만 나온다");
+            Assert.IsNotNull(Gesture.Clip);
+            Assert.That(Gesture.TotalDuration, Is.GreaterThan(Cfg.Spirit.AppearSeconds), "넋이 나타나기 전에 부채질이 끝난다");
+        }
+
+        [Test]
+        public void RangedFanAttacks_LaunchFromRightHand_ClipMatchesTimeline()
+        {
+            int Checked = 0;
+            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            {
+                if (Attack.AnimatorTrigger != "FB_BellLong" && Attack.AnimatorTrigger != "FB_BellTriple") continue;
+                Assert.IsNotNull(Attack.ProjectilePrefab, Attack.Name);
+                Assert.AreEqual(HumanBodyBones.RightHand, Attack.ProjectileSpawnBone, Attack.Name);
+                Assert.AreEqual(Attack.TotalDuration, Attack.Clip.length, 0.05f, $"{Attack.Name}: 부채가 가운데를 지나는 시각이 발사 시각과 어긋난다");
+                Checked++;
+            }
+
+            Assert.AreEqual(2, Checked);
+        }
+
+        [Test]
         public void OtherEnemies_NotHiddenBeforeFight()
         {
             foreach (string Guid in AssetDatabase.FindAssets("t:EnemyCombatData", new[] { "Assets/Data" }))

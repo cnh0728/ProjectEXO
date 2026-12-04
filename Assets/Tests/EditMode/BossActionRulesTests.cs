@@ -345,6 +345,47 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void TickAttack_SummonWithGesture_PlaysGestureInsteadOfAttack()
+        {
+            FBossRuleConfig Cfg = MakeConfig();
+            Cfg.Phases = new[] { new FBossPhaseConfig { HealthRatioThreshold = 0.6f, TransitionDuration = 0f } };
+            Cfg.Summon = new FBossSummonConfig { MinPhase = 1, Chance = 1f, Cooldown = 15f, GestureIndex = 1 };
+            Option[] Attacks = { new Option(), new Option { Kind = EBossActionKind.Gesture, Weight = 0f } };
+            BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
+            BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
+            BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
+
+            Assert.AreEqual(1, TickFinal(R, S, Cfg, Attacks, 0f, 0f));
+            Assert.IsTrue(R.ConsumeSummonRequest());
+
+            // 부채질이 끝나면 보통 간격 뒤 일반 공격으로 돌아온다 (쿨타임 중이라 다시 소환하지 않음)
+            R.TickAttack(S, Cfg, Attacks, 1f, true, 0f, 0f, 0.1f);
+            R.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 2f);
+            Assert.AreEqual(3f, S.NextAttackTime, 0.0001f);
+            Assert.AreEqual(0, TickFinal(R, S, Cfg, Attacks, 3f, 0f));
+        }
+
+        [Test]
+        public void TickAttack_SummonWithGestureAlone_RestsUntilSpiritFinishes()
+        {
+            FBossRuleConfig Cfg = MakeConfig();
+            Cfg.Phases = new[] { new FBossPhaseConfig { HealthRatioThreshold = 0.6f, TransitionDuration = 0f } };
+            Cfg.Summon = new FBossSummonConfig { MinPhase = 1, Chance = 1f, Cooldown = 15f, AloneRestSeconds = 4f, GestureIndex = 1 };
+            Option[] Attacks = { new Option(), new Option { Kind = EBossActionKind.Gesture, Weight = 0f } };
+            BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
+            BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
+            BossRules.TickPhase(S, Cfg, 0.5f, false, false, 0f);
+
+            Assert.AreEqual(1, TickFinal(R, S, Cfg, Attacks, 0f, 0f, true));
+            R.bAlone = true;
+            R.TickAttack(S, Cfg, Attacks, 1f, true, 0f, 0f, 0.1f);
+            R.TickAttack(S, Cfg, Attacks, 1f, false, 0f, 0f, 2f);
+            Assert.AreEqual(4f, S.NextAttackTime, 0.0001f);
+        }
+
+        [Test]
         public void IsEngageReady_AllPlayersRequired_NeedsEveryAlivePlayer()
         {
             FBossRuleConfig Cfg = new FBossRuleConfig { bEngageRequiresAllPlayers = true };

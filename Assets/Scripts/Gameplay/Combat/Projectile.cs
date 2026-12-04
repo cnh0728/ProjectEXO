@@ -23,6 +23,8 @@ namespace ProjectEXO.Gameplay
     public class Projectile : MonoBehaviour
     {
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[16];
+        // 긴 프레임·앞당기기를 직선 한 번으로 Sweep하면 휘는 경로가 플레이어 쪽으로 모이는 부분을 건너뛰어 빗나간다
+        private const float FlyStepSeconds = 1f / 60f;
 
         [SerializeField] private float StickSeconds = 3f;
         [Tooltip("날아가는 동안 그리는 트레일. 적중으로 화살이 사라지면 떼어 내 남은 꼬리가 자연스럽게 사라지게 한다.")]
@@ -48,9 +50,12 @@ namespace ProjectEXO.Gameplay
         private float StrikeStaminaDamage;
         private bool bPierce;
         private readonly System.Collections.Generic.List<Hurtbox> PiercedThisFlight = new System.Collections.Generic.List<Hurtbox>(2);
+        private Func<Hurtbox, bool> StrikeFilter;
 
         public event Action<Projectile, FProjectileHit> Hit;
         public event Action<Vector3> Stuck;
+        public event Action<Projectile> Ended;
+        public bool bIsDone => bDone;
 
         public void Launch(Vector3 Origin, Vector3 InVelocity, float InGravity, float InRadius, float Lifetime,
             ECombatTeam InTeam, Transform InOwnerRoot, uint InInstanceId, byte InChargePercent, bool bInJudgeHits)
@@ -67,6 +72,7 @@ namespace ProjectEXO.Gameplay
             bJudgeHits = bInJudgeHits;
             bDone = false;
             bStrikesHurtbox = false;
+            StrikeFilter = null;
             if (Velocity.sqrMagnitude > 0.0001f)
             {
                 transform.rotation = Quaternion.LookRotation(Velocity.normalized, Vector3.up);
@@ -112,6 +118,32 @@ namespace ProjectEXO.Gameplay
             StrikeStaminaDamage = StaminaDamage;
         }
 
+        // 칠 수 있는 Hurtbox만 true. 거른 Hurtbox와 그 몸의 이동 충돌체는 없는 것처럼 지나간다.
+        public void SetStrikeFilter(Func<Hurtbox, bool> Filter)
+        {
+            StrikeFilter = Filter;
+        }
+
+        // 늦게 만든 투사체를 늦은 만큼 날린다. 출발점부터 지나온 길의 벽·몸 닿음도 판정한다
+        public void Advance(float Seconds)
+        {
+            Seconds = Mathf.Clamp(Seconds, 0f, DieTime - Time.time);
+            DieTime -= Seconds;
+            Fly(Seconds);
+            if (!bDone && Time.time >= DieTime)
+            {
+                Finish();
+            }
+        }
+
+        public void ForceEnd()
+        {
+            if (!bDone)
+            {
+                Finish();
+            }
+        }
+
         private void Update()
         {
             if (bDone)
@@ -119,94 +151,132 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            float DeltaTime = Time.deltaTime;
-            Vector3 Previous = transform.position;
-            Vector3 Next = ComputeNext(Previous, DeltaTime);
-            Vector3 Step = Next - Previous;
-            float Distance = Step.magnitude;
-
-            if (bPierce && Distance > 0.0001f)
-            {
-                if (PierceStep(Previous, Step / Distance, Distance))
-                {
-                    return;
-                }
-            }
-            else if (Distance > 0.0001f)
-            {
-                Vector3 Direction = Step / Distance;
-                int Count = Physics.SphereCastNonAlloc(Previous, Radius, Direction, HitBuffer, Distance, ~0, QueryTriggerInteraction.Collide);
-                float BestDistance = float.MaxValue;
-                int BestIndex = -1;
-                bool bBestIsHurtbox = false;
-
-                for (int I = 0; I < Count; I++)
-                {
-                    Collider Candidate = HitBuffer[I].collider;
-                    if (Candidate == null || (OwnerRoot != null && Candidate.transform.IsChildOf(OwnerRoot)))
-                    {
-                        continue;
-                    }
-
-                    bool bIsHurtbox = Candidate.TryGetComponent(out Hurtbox Target);
-                    if (bIsHurtbox && Target.CombatTeam == Team)
-                    {
-                        continue;
-                    }
-
-                    if (!bIsHurtbox && Candidate.isTrigger)
-                    {
-                        continue;
-                    }
-
-                    if (HitBuffer[I].distance < BestDistance)
-                    {
-                        BestDistance = HitBuffer[I].distance;
-                        BestIndex = I;
-                        bBestIsHurtbox = bIsHurtbox;
-                    }
-                }
-
-                if (BestIndex >= 0)
-                {
-                    Vector3 Point = HitBuffer[BestIndex].point;
-                    transform.position = Previous + Direction * Mathf.Max(0f, BestDistance);
-                    if (bBestIsHurtbox && bJudgeHits && HitBuffer[BestIndex].collider.TryGetComponent(out Hurtbox Struck))
-                    {
-                        FProjectileHit Result = new FProjectileHit(InstanceId, ChargePercent, Struck, Point);
-                        Hit?.Invoke(this, Result);
-                        if (bStrikesHurtbox)
-                        {
-                            FTraceHit Strike = new FTraceHit(InstanceId, Team, OwnerRoot, Struck, Point, bStrikeParryable, StrikeKnockback, StrikeDamage, bStrikeGuardable, StrikeStaminaDamage);
-                            Struck.NotifyStruck(Strike);
-                        }
-                    }
-
-                    if (!bBestIsHurtbox && StickSeconds > 0f)
-                    {
-                        bDone = true;
-                        Hit = null;
-                        Stuck?.Invoke(Point);
-                        Stuck = null;
-                        transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
-                        StopTrails();
-                        ReleaseLingering();
-                        Destroy(gameObject, StickSeconds);
-                        return;
-                    }
-
-                    Finish();
-                    return;
-                }
-
-                transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
-            }
-
-            transform.position = Next;
-            if (Time.time >= DieTime)
+            Fly(Time.deltaTime);
+            if (!bDone && Time.time >= DieTime)
             {
                 Finish();
             }
+        }
+
+        private void Fly(float Seconds)
+        {
+            if (Seconds <= 0f)
+            {
+                return;
+            }
+
+            // 0.25 여유: 60fps 근처의 프레임이 1조각 + 아주 작은 조각으로 쪼개지지 않게
+            int Steps = Mathf.Max(1, Mathf.CeilToInt(Seconds / FlyStepSeconds - 0.25f));
+            float Delta = Seconds / Steps;
+            for (int I = 0; I < Steps && !bDone; I++)
+            {
+                MoveBy(Delta);
+            }
+        }
+
+        // 멈췄으면 true
+        private bool MoveBy(float DeltaTime)
+        {
+            Vector3 Previous = transform.position;
+            Vector3 Next = ComputeNext(Previous, DeltaTime);
+            if (Step(Previous, Next))
+            {
+                return true;
+            }
+
+            transform.position = Next;
+            return false;
+        }
+
+        private bool CanStrike(Hurtbox Target)
+        {
+            return Target.CombatTeam != Team && (StrikeFilter == null || StrikeFilter(Target));
+        }
+
+        // 멈췄으면 true
+        private bool Step(Vector3 Previous, Vector3 Next)
+        {
+            Vector3 Delta = Next - Previous;
+            float Distance = Delta.magnitude;
+            if (Distance <= 0.0001f)
+            {
+                return false;
+            }
+
+            if (bPierce)
+            {
+                return PierceStep(Previous, Delta / Distance, Distance);
+            }
+
+            Vector3 Direction = Delta / Distance;
+            int Count = Physics.SphereCastNonAlloc(Previous, Radius, Direction, HitBuffer, Distance, ~0, QueryTriggerInteraction.Collide);
+            float BestDistance = float.MaxValue;
+            int BestIndex = -1;
+            bool bBestIsHurtbox = false;
+
+            for (int I = 0; I < Count; I++)
+            {
+                Collider Candidate = HitBuffer[I].collider;
+                if (Candidate == null || (OwnerRoot != null && Candidate.transform.IsChildOf(OwnerRoot)))
+                {
+                    continue;
+                }
+
+                bool bIsHurtbox = Candidate.TryGetComponent(out Hurtbox Target);
+                if (bIsHurtbox && !CanStrike(Target))
+                {
+                    continue;
+                }
+
+                // 네트워크 적 투사체: 캐릭터 이동 충돌체는 벽이 아니다 (거른 원격 플레이어 몸을 지나가야 한다)
+                if (!bIsHurtbox && (Candidate.isTrigger || (StrikeFilter != null && Candidate is CharacterController)))
+                {
+                    continue;
+                }
+
+                if (HitBuffer[I].distance < BestDistance)
+                {
+                    BestDistance = HitBuffer[I].distance;
+                    BestIndex = I;
+                    bBestIsHurtbox = bIsHurtbox;
+                }
+            }
+
+            if (BestIndex >= 0)
+            {
+                Vector3 Point = HitBuffer[BestIndex].point;
+                transform.position = Previous + Direction * Mathf.Max(0f, BestDistance);
+                if (bBestIsHurtbox && bJudgeHits && HitBuffer[BestIndex].collider.TryGetComponent(out Hurtbox Struck))
+                {
+                    FProjectileHit Result = new FProjectileHit(InstanceId, ChargePercent, Struck, Point);
+                    Hit?.Invoke(this, Result);
+                    if (bStrikesHurtbox)
+                    {
+                        FTraceHit Strike = new FTraceHit(InstanceId, Team, OwnerRoot, Struck, Point, bStrikeParryable, StrikeKnockback, StrikeDamage, bStrikeGuardable, StrikeStaminaDamage);
+                        Struck.NotifyStruck(Strike);
+                    }
+                }
+
+                if (!bBestIsHurtbox && StickSeconds > 0f)
+                {
+                    bDone = true;
+                    Hit = null;
+                    Stuck?.Invoke(Point);
+                    Stuck = null;
+                    transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
+                    StopTrails();
+                    ReleaseLingering();
+                    RaiseEnded();
+                    Destroy(gameObject, StickSeconds);
+                    return true;
+                }
+
+                Finish();
+                return true;
+            }
+
+            transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
+            return false;
         }
 
         // 관통: 이번 이동 구간에서 벽보다 앞에 있는 맞는 쪽을 모두 친다. 벽·기둥에 닿으면 멈춘다. 멈췄으면 true.
@@ -236,7 +306,7 @@ namespace ProjectEXO.Gameplay
             {
                 Collider Candidate = HitBuffer[I].collider;
                 if (Candidate == null || HitBuffer[I].distance > BlockDistance || !Candidate.TryGetComponent(out Hurtbox Target)
-                    || Target.CombatTeam == Team || Target.bIsProjectileOnly || PiercedThisFlight.Contains(Target))
+                    || !CanStrike(Target) || Target.bIsProjectileOnly || PiercedThisFlight.Contains(Target))
                 {
                     continue;
                 }
@@ -271,7 +341,15 @@ namespace ProjectEXO.Gameplay
             }
 
             ReleaseLingering();
+            RaiseEnded();
             Destroy(gameObject);
+        }
+
+        private void RaiseEnded()
+        {
+            Action<Projectile> Handler = Ended;
+            Ended = null;
+            Handler?.Invoke(this);
         }
 
         private void ReleaseLingering()

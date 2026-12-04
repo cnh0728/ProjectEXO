@@ -28,6 +28,8 @@
 - [DEC-057](Decisions/Network/DEC-057.md) 2026-11-08 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩)
 - [DEC-065](Decisions/Network/DEC-065.md) 2026-11-14 LV_DEV 부트스트랩 + LV_Game 단일 출처
 - [DEC-069](Decisions/Network/DEC-069.md) 2026-11-17 거리별 볼륨 보이스챗 (Vivox)
+- [DEC-133](Decisions/Network/DEC-133.md) 2026-12-02 적 투사체는 호스트가 쏘고 위치 동기화 (운반 프리팹, 맞는 판정은 맞는 사람 화면) — DEC-134로 대부분 대체
+- [DEC-134](Decisions/Network/DEC-134.md) 2026-12-04 적 투사체 발사만 호스트, 비행은 각 피어 (늦은 발은 시간상 위치에서, 앞당긴 구간도 Sweep 판정)
 - 관련: [DEC-023](Decisions/Inventory/DEC-023.md) 2인 공유 인벤토리, [DEC-045](Decisions/Animation/DEC-045.md) 상체 충전 레이어·충전 이벤트 동기화·활 왼손, [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-071](Decisions/EnemyMiniBoss01/DEC-071.md) 보스전 진입 컷씬 1단계 (뼈대)
 
 ### 전투 규칙 (표식·태세·그로기·넉백·백어택) — `Decisions/CombatRules/`
@@ -53,6 +55,7 @@
 - [DEC-060](Decisions/ParryGuard/DEC-060.md) 2026-11-13 가드 추가·패링 강화 공격 (자동 반격 제거)
 - [DEC-062](Decisions/ParryGuard/DEC-062.md) 2026-11-13 적 투사체도 가드·패링 대상
 - [DEC-063](Decisions/ParryGuard/DEC-063.md) 2026-11-14 가드 불가(잡기) 예고 빌보드
+- [DEC-132](Decisions/ParryGuard/DEC-132.md) 2026-12-02 최종보스 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불
 - 관련: [DEC-079](Decisions/Feedback/DEC-079.md) 받은 공격 세기별 효과음 단계, [DEC-006](Decisions/CombatRules/DEC-006.md) 표식 쿨타임·패링 불가 공격·체크포인트, [DEC-012](Decisions/WeaponControls/DEC-012.md) 전투 입력: 원거리 락온 불가·공격 중 입력 제한, [DEC-013](Decisions/CombatRules/DEC-013.md) 일간 임시식·패링 실패 규칙, [DEC-064](Decisions/EnemyMob01/DEC-064.md) 금군: 기획 대비 변경·MobRules
 
 ### 무기 구조·조작·락온·전투 데이터 — `Decisions/WeaponControls/`
@@ -167,6 +170,8 @@
 - [DEC-119](Decisions/EnemyFinalBoss/DEC-119.md) 2026-12-02 원거리 투사체 불꽃 나비·초승달 경로(타겟 거리 RPC 동기화)·Projectile 상속 구조
 - [DEC-125](Decisions/EnemyFinalBoss/DEC-125.md) 2026-12-02 나비 투사체 유도탄화(타겟 RPC 동기화, 회전 속도 제한, 막판 직진)
 - [DEC-126](Decisions/EnemyFinalBoss/DEC-126.md) 2026-12-02 보스 전투 시작 대기 시간(EngageGraceSeconds, 국무 3초)
+- [DEC-137](Decisions/EnemyFinalBoss/DEC-137.md) 2026-12-02 넋 소환은 국무의 부채질 행동으로 (소환 회차에는 국무 공격 쉼)
+- 관련: [DEC-132](Decisions/ParryGuard/DEC-132.md) 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불, [DEC-133](Decisions/Network/DEC-133.md) 적 투사체 호스트 발사·위치 동기화, [DEC-134](Decisions/Network/DEC-134.md) 적 투사체 발사만 호스트·각 피어 비행
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
 
@@ -199,7 +204,8 @@
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`
-- [DEC-117](Decisions/Camera/DEC-117.md) 2026-12-01 카메라를 가리는 벽 반투명화
+- [DEC-117](Decisions/Camera/DEC-117.md) 2026-12-01 카메라를 가리는 벽 반투명화 (3·4항은 DEC-136로 대체)
+- [DEC-136](Decisions/Camera/DEC-136.md) 2026-12-02 벽 투명화를 캐릭터 주변 구멍(디더 셰이더) + 구멍 자리 90% 반투명 덧그리기로
 - 관련: [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스
 
 ### 아트 방향·3D 에셋 제작 — `Decisions/Art/`
@@ -207,6 +213,9 @@
 - [DEC-101](Decisions/Art/DEC-101.md) 2026-11-27 아트 담당 부재 — 기능 작업 계획·구현에 아트를 함께 넣는다
 - [DEC-114](Decisions/Art/DEC-114.md) 2026-11-30 캐릭터 본체는 힉스필드 멀티뷰 + Meshy 리깅, 소품은 VARCO
 - [DEC-115](Decisions/Art/DEC-115.md) 2026-11-30 보스 천 물리는 MagicaCloth2 MeshCloth + 규칙으로 만든 페인트맵
+- [DEC-135](Decisions/Art/DEC-135.md) 2026-12-04 일반몹 천 물리는 부위 분리 없이 한 메시 + 마스크, 깃털은 뼈를 넣어 BoneSpring
+- [DEC-138](Decisions/Art/DEC-138.md) 2026-12-04 주인공 활은 나무 장궁, 기존 아처 활 리그를 쓰는 프리팹 베리언트
+- [DEC-139](Decisions/Art/DEC-139.md) 2026-12-04 영상 동작은 색 구분 마네킹 영상(Kling) → MediaPipe → 휴머노이드 클립 (국무 굿 춤)
 
 ## 기록 절차
 1. **기능 폴더 고르기**: 위 목록에서 주 기능 하나를 정한다. 맞는 폴더가 없으면 기능 단위가 분명할 때만 새 폴더와 섹션을 만들고, 애매하면 개발자에게 묻는다.

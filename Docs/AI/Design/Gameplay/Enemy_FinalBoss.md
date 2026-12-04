@@ -23,6 +23,8 @@
 | 8 | 등장 시네마틱 (문 → 조명 → 등장, 전원 동의 건너뛰기, 첫 만남에만, DEC-116) | **implemented** ([08](FinalBoss/08_Stage8_IntroCinematic.md)), 1인 Play PASS (2026-12-01), 2인 NOT RUN |
 | 9 | 정식 문 모델·문 닫힘 소리·전투 배경음악(반복 없음·페이드, DEC-118) | **implemented** ([09](FinalBoss/09_Stage9_Door_Sound_BGM.md)), 청취·Play NOT RUN |
 | 10 | 원거리 투사체 불꽃 나비·초승달 경로·반짝임 소리 (DEC-119) | **implemented** ([10](FinalBoss/10_Stage10_ButterflyProjectile.md)), 1인 Play PASS (2026-12-02, 가속 r 0.1·p 3까지 — 현재 값 r 0.05·p 4는 Play NOT RUN), 청취·2인 NOT RUN |
+| 11 | 애니메이션 1차 교체(한손검·KillerDoll), 부채질 클립 3종, 넋 소환 = 부채질 행동 (DEC-137) | **implemented** ([11](FinalBoss/11_Stage11_AnimSwap.md)), EditMode 914/914 PASS, Play NOT RUN |
+| 12 | 등장 굿 춤을 참고 영상에서 따기 (색 마네킹 영상 → 관절 → 휴머노이드 클립, DEC-139) | **implemented** ([12](FinalBoss/12_Stage12_IntroGutMocap.md)), EditMode 신규 PASS, Play NOT RUN |
 
 ## 문서 지도
 | § | 파일 | 내용 |
@@ -37,4 +39,6 @@
 | 8 | [08_Stage8_IntroCinematic.md](FinalBoss/08_Stage8_IntroCinematic.md) | 8단계 — 등장 시네마틱·건너뛰기 투표·임시 항목·Play 체크리스트 |
 | 9 | [09_Stage9_Door_Sound_BGM.md](FinalBoss/09_Stage9_Door_Sound_BGM.md) | 9단계 — 문 모델·문 소리·전투 음악(곡 이음 방법·고른 근거)·Play 체크리스트 |
 | 10 | [10_Stage10_ButterflyProjectile.md](FinalBoss/10_Stage10_ButterflyProjectile.md) | 10단계 — 나비 투사체·초승달 경로·Projectile 상속·소리·Play 체크리스트 |
+| 11 | [11_Stage11_AnimSwap.md](FinalBoss/11_Stage11_AnimSwap.md) | 11단계 — 클립 배정표·시간 매핑·부채질 키 포즈·소환 부채질 규칙·Play 체크리스트 |
+| 12 | [12_Stage12_IntroGutMocap.md](FinalBoss/12_Stage12_IntroGutMocap.md) | 12단계 — 영상 → 마네킹 영상 → 관절 → 클립 흐름·굽기 규칙·다시 만들기·Play 체크리스트 |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

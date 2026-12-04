@@ -89,6 +89,8 @@ namespace ProjectEXO.Combat.Core
         public bool bForceOnPhaseEntry = false;
         // 혼자 남아 소환할 때 보스가 쉬는 최소 시간. 소환체가 나타나 공격을 마칠 때까지(나타남 + 공격 길이) 겹치지 않게 한다.
         public float AloneRestSeconds = 0f;
+        // 소환하는 회차에 보스가 공격 대신 재생할 Gesture 행동 번호. 음수면 보스는 소환과 따로 공격한다.
+        public int GestureIndex = -1;
     }
 
     public enum EBossActionKind : byte
@@ -97,7 +99,9 @@ namespace ProjectEXO.Combat.Core
         // 피해 판정 없이 정해진 방향으로 LungeDistance만큼 이동한다. 직전 행동이 물러나기면 다시 고르지 않는다.
         Retreat = 1,
         // 재생 없이 타겟이 ApproachRange 안에 들어올 때까지 이동한 뒤, 간격 없이 다시 고른다.
-        Approach = 2
+        Approach = 2,
+        // 피해 판정 없이 클립만 재생한다. 가중치로 고르지 않고 규칙이 직접 시작한다 (넋 소환 부채질).
+        Gesture = 3
     }
 
     // 같은 행동이 거리 구간마다 가중치가 다를 때 쓴다. 첫 번째로 맞는 구간의 가중치를 쓴다.

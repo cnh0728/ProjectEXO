@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
 
 namespace ProjectEXO.Combat.Core
 {
-    // 최종보스 고유 규칙: 넋 소환(혼자 남으면 국무 공격 쉼)·물러나기 막힘. 두뇌가 매 틱 TickAttack 전에 입력 필드를 채운다.
+    // 최종보스 고유 규칙: 넋 소환(부채질 행동으로 대신하거나, 혼자 남으면 국무 공격 쉼)·물러나기 막힘. 두뇌가 매 틱 TickAttack 전에 입력 필드를 채운다.
     public sealed class FinalBossAttackRules : BossAttackRules
     {
         public float RandomSummon = 1f;
@@ -13,6 +14,8 @@ namespace ProjectEXO.Combat.Core
         private bool bForcedSummonPending;
         private bool bSummonRequested;
         private int SeenPhase;
+        private bool bGesturePending;
+        private float GestureRestUntil;
 
         public override void Reset()
         {
@@ -20,6 +23,8 @@ namespace ProjectEXO.Combat.Core
             bForcedSummonPending = false;
             bSummonRequested = false;
             SeenPhase = 0;
+            bGesturePending = false;
+            GestureRestUntil = 0f;
         }
 
         public bool ConsumeSummonRequest()
@@ -36,7 +41,19 @@ namespace ProjectEXO.Combat.Core
 
         protected override bool SkipsThisRound(BossRuleState S, FBossRuleConfig Cfg, float RandomInterval, float Now)
         {
-            if (!TryStartSummon(S, Cfg.Summon, Now) || !bAlone)
+            if (!TryStartSummon(S, Cfg.Summon, Now))
+            {
+                return false;
+            }
+
+            if (Cfg.Summon.GestureIndex >= 0)
+            {
+                bGesturePending = true;
+                GestureRestUntil = bAlone ? Now + Cfg.Summon.AloneRestSeconds : 0f;
+                return false;
+            }
+
+            if (!bAlone)
             {
                 return false;
             }
@@ -44,6 +61,38 @@ namespace ProjectEXO.Combat.Core
             // 혼자 남았을 때는 소환체 공격과 겹치지 않게 이번 회차 보스 공격을 쉰다
             float Rest = BossRules.RollInterval(S, Cfg, RandomInterval);
             S.NextAttackTime = Now + Math.Max(Cfg.Summon.AloneRestSeconds, Rest);
+            return true;
+        }
+
+        protected override bool TrySelect(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Distance, float RandomAttack, float Now, out int Index)
+        {
+            Index = -1;
+            if (!bGesturePending)
+            {
+                return false;
+            }
+
+            bGesturePending = false;
+            int Gesture = Cfg.Summon.GestureIndex;
+            if (Attacks == null || Gesture >= Attacks.Count || Attacks[Gesture] == null)
+            {
+                return false;
+            }
+
+            Index = Gesture;
+            return true;
+        }
+
+        protected override bool OnActionEnded(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, int Played, float Distance, float RandomInterval, float Now)
+        {
+            if (Cfg.Summon == null || Played != Cfg.Summon.GestureIndex || Now >= GestureRestUntil)
+            {
+                return false;
+            }
+
+            // 혼자 남았을 때는 부채질이 끝나도 넋 공격이 끝날 때까지 국무 공격을 미룬다
+            S.NextAttackTime = Math.Max(Now + BossRules.RollInterval(S, Cfg, RandomInterval), GestureRestUntil);
+            S.ActionsSinceTargetSwitch++;
             return true;
         }
 

@@ -35,6 +35,7 @@ namespace ProjectEXO.Gameplay
         private float EmpowerUntil = float.NegativeInfinity;
         private uint EmpoweredInstanceId;
         private bool bGuardCanParry;
+        private float PaidParryStamina;
         private Vector3 KnockbackDirection;
         private float KnockbackDistance;
         private float KnockbackStartTime = float.NegativeInfinity;
@@ -438,6 +439,8 @@ namespace ProjectEXO.Gameplay
         private void EnterGuard(float Time, bool bCanParry = true)
         {
             bGuardCanParry = bCanParry;
+            // 패링 가드는 호출 직전에 ParryStaminaCost를 냈다 — 성공 시 이 값을 돌려준다
+            PaidParryStamina = bCanParry ? Config.ParryStaminaCost : 0f;
             ChangeState(EPlayerActionState.Guard, Time);
             PlayAnim(EPlayerAnimAction.Guard, 0f);
         }

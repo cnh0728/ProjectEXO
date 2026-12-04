@@ -116,6 +116,8 @@ namespace ProjectEXO.Combat.Data
         public GameObject ProjectilePrefab;
         [Tooltip("적 루트 기준 발사 위치(로컬, m). 정면(+Z)으로 쏜다.")]
         public Vector3 ProjectileSpawnOffset = new Vector3(0f, 1.4f, 0.6f);
+        [Tooltip("이 뼈(휴머노이드) 위치에서 쏜다. LastBone이면 위의 고정 위치를 쓴다. 방향은 그대로 적 정면.")]
+        public HumanBodyBones ProjectileSpawnBone = HumanBodyBones.LastBone;
         public float ProjectileSpeed = 20f;
         public float ProjectileGravity = 0f;
         public float ProjectileRadius = 0.1f;

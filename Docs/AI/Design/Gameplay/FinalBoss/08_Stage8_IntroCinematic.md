@@ -51,7 +51,7 @@
 | `Assets/Data/Combat/DA_BossIntro_FinalBoss.asset` (신규) | 단계 5개, 박자 5개(문 소리 · 조명 전환 · 등장+굿 · 카메라 응시 · 춤 멈춤), 등장 = 2단계, 재도전 −1 |
 | `Assets/Data/Combat/DA_BossIntroCamera_FinalBoss.asset` (신규) | 컷 5개(위 표). 문 컷은 국무 엉덩이 뼈 기준 (오른쪽 −2.02, 위 1.14, 앞 13.10)m — 국무 위치(−2.2, 3.56, 243.2)와 문 위치에 묶여 있다 |
 | `Assets/Data/Feedback/DA_EnemyFeedback_FinalBoss.asset` | 한 번 연출 +2줄(`IntroDoorClose` = `SFX_FB_DoorClose`, `IntroReveal` = 나비 흩어짐 + `SFX_FB_BellLong`). 어두운 무대 줄 `EndOnCue` = `IntroLightShift`. **붉은 조명 줄 삭제** → 씬 오브젝트로 옮김(전에도 보스를 따라가지 않는 고정 위치였음) |
-| `Assets/Animation/Enemy/AC_Enemy_FinalBoss.controller` | `IntroPose`(Int) + 상태 `FB_IntroGut`(임시 클립 `A_MiniBoss01_Dance` 참조). Any State → 굿 [IntroPose = 1] 0.3초, 굿 → Locomotion [≠ 1] 0.5초 |
+| `Assets/Animation/Enemy/AC_Enemy_FinalBoss.controller` | `IntroPose`(Int) + 상태 `FB_IntroGut`(2026-12-04부터 `A_FinalBoss_IntroGut`, [12단계](12_Stage12_IntroGutMocap.md)). Any State → 굿 [IntroPose = 1] 0.3초, 굿 → Locomotion [≠ 1] 0.5초 |
 | `Assets/Prefabs/PF_Enemy_FinalBoss.prefab` | `BossIntroPlayer`·`BossIntroBodyDirector`·`BossIntroCameraDirector` 추가 (공용 `PF_Enemy` 그대로) |
 | `Assets/Audio/Enemy/FinalBoss/SFX_FB_DoorClose.wav` (신규) | VARCO Sound 생성 3개 중 1번 (3.2초). 나머지 후보 fileId: `46ed756e-0145-41ad-8da9-e6bf9f1fb137`, `5bd42380-2387-4542-8b2a-d112916734c4` |
 
@@ -112,7 +112,7 @@
 ## 임시로 진행한 것 (정식본이 오면 교체)
 | 항목 | 지금 | 바꾸는 곳 |
 |---|---|---|
-| 굿 춤 클립 | 미니보스 1 춤 `A_MiniBoss01_Dance` 참조 (같은 춤이라 플레이어에게 미니보스와 겹쳐 보일 수 있음) | `AC_Enemy_FinalBoss` 상태 `FB_IntroGut`의 클립 |
+| 굿 춤 클립 | ~~미니보스 1 춤 참조~~ → 2026-12-04 참고 영상에서 딴 `A_FinalBoss_IntroGut` (8.47초, 쓸 구간 미정, [12단계](12_Stage12_IntroGutMocap.md)) | `AC_Enemy_FinalBoss` 상태 `FB_IntroGut`의 클립 |
 | 문 | ~~큐브 두 짝 + 임시 문 머티리얼~~ → 9단계에서 VARCO 대문 모델로 교체(DEC-118), 1.2초 회전 | `FinalBoss_Door_Closed` 자식 |
 | 문 닫힘 소리 | ~~VARCO 생성 1번~~ → 9단계에서 저음이 강한 새 후보로 교체(DEC-118), 같은 파일 `SFX_FB_DoorClose` | 연출 데이터 `IntroDoorClose` 줄 |
 | 등장 연출 | 사망 때 쓰는 나비 흩어짐 + 방울 길게 재사용 | 연출 데이터 `IntroReveal` 줄 |

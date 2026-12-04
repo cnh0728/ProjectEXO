@@ -3,7 +3,6 @@ using ProjectEXO.Combat.Core;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>[2026-10-31 추가] 패링·회피 판정 (Combat_Player.md §3, §11-9·10, DEC-003·DEC-013).</summary>
     public sealed class ParryRulesTests
     {
         private const float GrabDamage = 35f;
@@ -44,7 +43,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(ParryRules.Resolve(true, true, true), Is.EqualTo(EIncomingAttackResult.Dodged));
         }
 
-        // [2026-11-06 추가] DEC-041: 공격 중 패링 캔슬 구간 판정
         private const float ActiveEnd = 0.35f; // 선딜 0.15 + 판정 0.2 (근거리 일반공격 기본값)
 
         [Test]
@@ -75,7 +73,6 @@ namespace ProjectEXO.Tests.EditMode
         {
             Assert.That(ParryRules.CanParryCancelAction(0f, 0f, true, false), Is.True, "활 발사는 선딜·판정이 0이라 시작부터 후딜");
         }
-        // [2026-11-06 추가] DEC-047: 전방 패링 범위 (정면 +Z 기준, 전체 각도)
         [TestCase(0f, 1f, true)]      // 정면
         [TestCase(0.5f, 1f, true)]    // 약 26.6° → 60° 범위(±30°) 안
         [TestCase(1f, 1f, false)]     // 45° → 밖
@@ -106,7 +103,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(EIncomingAttackResult.Dodged, ParryRules.Resolve(true, true, false, false), "회피 무적은 방향과 무관");
         }
 
-        // [2026-11-13 추가] 가드: 패링 창 밖 가드 = 막음, 패링 창 우선, 범위 밖·패링 불가 = 피격
         [Test]
         public void Resolve_Guarding_BlocksOnlyParryableFrontAttacks()
         {
@@ -143,7 +139,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(ParryRules.ComputeGuardBreakStun(1000f, 0.05f, 0.5f, 3f), Is.EqualTo(3f), "최대");
         }
 
-        // [2026-11-14 추가] DEC-064 ⑥: 가드 가능 여부는 패링 가능 여부와 별개 (금군 돌진 = 패링 가능·가드 불가)
         [Test]
         public void Resolve_ParryableButUnguardable_ParriesInWindow_HitsWhenOnlyGuarding()
         {
@@ -153,7 +148,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(ParryRules.Resolve(true, false, true, false, true, true), Is.EqualTo(EIncomingAttackResult.Dodged));
         }
 
-        // [2026-11-14 추가] DEC-064 ⑪: 공격별 기력 피해가 있으면 그 값이 가드 비용, 0이면 기존 식
         [Test]
         public void ResolveGuard_AttackStaminaDamage_OverridesPerDamageCost()
         {
@@ -166,6 +160,17 @@ namespace ProjectEXO.Tests.EditMode
             // 기력 5로 기력 피해 10짜리를 막으면 절반만 막고 절반(7.5)은 HP
             Assert.That(ParryRules.ResolveGuard(15f, 10f, 5f, 2f, out Cost), Is.EqualTo(7.5f).Within(0.0001f));
             Assert.That(Cost, Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void ResolveParryStaminaRefund_OnlyParried_RefundsPaidCost()
+        {
+            Assert.That(ParryRules.ResolveParryStaminaRefund(EIncomingAttackResult.Parried, 5f), Is.EqualTo(5f), "패링 성공 = 입력 비용 전부 환불");
+            Assert.That(ParryRules.ResolveParryStaminaRefund(EIncomingAttackResult.Parried, 0f), Is.EqualTo(0f), "누르고 있어 복귀한 가드는 낸 비용이 없다");
+            Assert.That(ParryRules.ResolveParryStaminaRefund(EIncomingAttackResult.Guarded, 5f), Is.EqualTo(0f), "가드는 환불 없음");
+            Assert.That(ParryRules.ResolveParryStaminaRefund(EIncomingAttackResult.Hit, 5f), Is.EqualTo(0f));
+            Assert.That(ParryRules.ResolveParryStaminaRefund(EIncomingAttackResult.Dodged, 5f), Is.EqualTo(0f));
+            Assert.That(ParryRules.ResolveParryStaminaRefund(EIncomingAttackResult.Parried, -3f), Is.EqualTo(0f));
         }
     }
 }
