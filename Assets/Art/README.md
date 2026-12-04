@@ -109,3 +109,5 @@ Assets/Art/
 | 2026-11-06 | 최초 작성 (Animation, Environment, VFX, Shared 추가) | 레벨 아트 |
 | 2026-11-06 | 실제와 맞춤: 씬 이름 예시 `LV_ART_Gyeongbokgung`, 아직 없는 `Shared/`·`Environment/Shared/` 표시 | 레벨 아트 |
 | 2026-11-20 | `VFX/Blood/` 추가: 피 이펙트를 `VFX/Combat/`에서 분리 (다른 이펙트와 공유 파일 없음, GUID 유지) | 아트 |
+| 2026-12-04 | 플레이어(무사) 모델 추가: `Characters/Hero/Models/SK_Hero_Musa.fbx`(몸, 옷, 끈, 방울, 리그 73본), `Weapons/Sword/Models/SM_Sword_Musa.fbx`, `Weapons/Bow/Models/SK_Bow_Musa.fbx`(Archer 활과 같은 본 7개), `Weapons/Bow/Models/SM_Quiver_Musa.fbx`. 텍스처는 각 폴더 `Textures/`. 재질(.mat)은 아직 만들지 않음 | 기획 (AI 작업) |
+| 2026-12-04 | 플레이어(무사) 옷 색 변형 텍스처 9장 추가: `Characters/Hero/Textures/T_Hero_Musa_Clothes_{Red, Yellow, Brown, Green, BlueDark, RedDark, YellowDark, BrownDark, GreenDark}_BC.png`. 기본(파랑)은 `T_Hero_Musa_Clothes_BC.png`. 겉옷 색 영역만 바뀌고 UV 배치는 같음 | 기획 (AI 작업) |
