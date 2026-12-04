@@ -226,7 +226,7 @@ Play 검증은 CLAUDE.md §5 규칙대로 진입 직전에 질문한다. 실행�
 - 회복약 줍기: 최대 수량(5)이면 **거부되어 월드 아이템이 남는다**(기존에는 소비됐음 — 요청 "획득 실패 시 월드 아이템 제거 금지").
 - 사용 연출: 공유 수량은 사용자를 알 수 없어 `OnConsumableCountChanged` 구독을 없애고 호스트가 성공 시 `NotifyItemUsedRpc`(Everyone)로 사용자 오브젝트에서만 재생.
 - `ServerReviveInPlace(NewHealth)`·`ServerRespawnAt(Position)`에서 `FReviveRuleConfig` 인자 제거(리필은 `PartyRespawnManager`가 공유 풀에 호출). `PartyRules.ResolveConsumableHeal` 제거, `ReviveRulesTests`에서 해당 단정(50) 삭제.
-- 장착 검증: `TryEquipSlot`(공개) = 1·2 키와 UI 버튼 공용(소유자: 보유·사망·행동 중 검사). 호스트는 `EquippedSlot.OnValueChanged`에서 미보유 슬롯 감지 시 소유자에게 `RevertEquipRpc`(슬롯 0). **한계:** 소유자 쓰기 변수라 악의적 클라이언트가 되돌림을 무시하면 그 클라이언트에서 미보유 무기가 보일 수 있음. 피해량은 호스트 계산이라 전투 수치 조작으로는 이어지지 않음. 완전 차단 = 서버 권한 RPC 전환(Authority 변경, 승인 필요 — DEC-023 ⑥).
+- 장착 검증: `TryEquipSlot`(공개) = UI 버튼용(1·2 키는 2026-12-04 제거, 소유자: 보유·사망·행동 중 검사). 호스트는 `EquippedSlot.OnValueChanged`에서 미보유 슬롯 감지 시 소유자에게 `RevertEquipRpc`(슬롯 0). **한계:** 소유자 쓰기 변수라 악의적 클라이언트가 되돌림을 무시하면 그 클라이언트에서 미보유 무기가 보일 수 있음. 피해량은 호스트 계산이라 전투 수치 조작으로는 이어지지 않음. 완전 차단 = 서버 권한 RPC 전환(Authority 변경, 승인 필요 — DEC-023 ⑥).
 - 인벤토리 필드를 지운 `PF_Player`의 `InitialUnlockedWeaponMask`·`ConsumableSlotCapacity` YAML 항목은 함께 삭제.
 
 ### 14.3 검증 결과

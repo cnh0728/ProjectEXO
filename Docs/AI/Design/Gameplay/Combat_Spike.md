@@ -68,10 +68,10 @@ Humanoid 모델이 검을 휘두르고, 검이 적에게 닿으면 피해가 들
 | T | 락온 토글: **카메라 전방 ±60° 안 가장 가까운** 적에게 **캐릭터 방향 고정** (20m 안) | 다시 누르면 해제. 잡은 뒤 다른 적이 가까워져도 바꾸지 않음. **잡은 적이 죽으면 시야각 안 다음 가까운 적으로 자동 전환, 없으면 해제**(DEC-011). 25m 밖이면 해제. **카메라는 자유** |
 | E | 줍기 (근처 2m 안 소모품·장비) | 재화는 1.5m 안에서 **자동 흡수**. 장비(활)를 주우면 무기 슬롯 2 해금 |
 | R | 소모품 사용 (회복약 +40 HP [임시]) | 슬롯 1종, 최대 5개 [임시]. 행동 중이 아닐 때 |
-| 1 / 2 | 무기 슬롯 전환 (검 / 활) | 행동 중이 아닐 때만. 모든 피어에 동기화 |
+| (키 없음) | 무기 전환은 인벤토리에서 무기 카드 클릭(2026-12-04, 1/2 디버그 키 제거) | 행동 중이 아닐 때만. 모든 피어에 동기화 |
 | Esc / 클릭 | 커서 해제 / 잠금 | 디버그 패널 밖 클릭 |
 
-입력 에셋: `Assets/InputSystem_Actions.inputactions` Player 맵 — `Attack`(LMB) `Parry`(RMB, 게임패드 LB) `Dodge`(LeftShift, B) `LockOn`(T, R3) `Previous`/`Next`(1/2). `Sprint`·`HeavyAttack` 액션은 제거.
+입력 에셋: `Assets/InputSystem_Actions.inputactions` Player 맵 — `Attack`(LMB) `Parry`(RMB, 게임패드 LB) `Dodge`(LeftShift, B) `LockOn`(T, R3) `Previous`/`Next`(1/2 바인딩은 남아 있으나 코드가 읽지 않음). `Sprint`·`HeavyAttack` 액션은 제거.
 
 ## 3. 구조와 책임
 ```

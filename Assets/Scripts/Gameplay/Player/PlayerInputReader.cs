@@ -21,9 +21,6 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private string ParryActionName = "Parry";
         [SerializeField] private string DodgeActionName = "Dodge";
         [SerializeField] private string LockOnActionName = "LockOn";
-        // [2026-10-30 변경] 무기 슬롯 전환은 템플릿의 Previous(1)/Next(2)를 재사용한다 (DEC-010 장비 시스템)
-        [SerializeField] private string EquipSlot1ActionName = "Previous";
-        [SerializeField] private string EquipSlot2ActionName = "Next";
         // [2026-10-30 추가] 아이템 줍기(E, 템플릿 Interact)·사용(R, 새 UseItem 액션) (DEC-011)
         [SerializeField] private string InteractActionName = "Interact";
         [SerializeField] private string UseItemActionName = "UseItem";
@@ -40,8 +37,6 @@ namespace ProjectEXO.Gameplay
         private InputAction ParryAction;
         private InputAction DodgeAction;
         private InputAction LockOnAction;
-        private InputAction EquipSlot1Action;
-        private InputAction EquipSlot2Action;
         private InputAction InteractAction;
         private InputAction UseItemAction;
         private InputAction InventoryAction;
@@ -85,8 +80,6 @@ namespace ProjectEXO.Gameplay
         public bool bGuardHeld => bReading && ParryAction.IsPressed();
         public bool bDodgePressed => bReading && DodgeAction.WasPressedThisFrame();
         public bool bLockOnPressed => bReading && LockOnAction.WasPressedThisFrame();
-        public bool bEquipSlot1Pressed => bReading && EquipSlot1Action.WasPressedThisFrame();
-        public bool bEquipSlot2Pressed => bReading && EquipSlot2Action.WasPressedThisFrame();
         public bool bInteractPressed => bReading && InteractAction.WasPressedThisFrame();
         public bool bUseItemPressed => bReading && UseItemAction.WasPressedThisFrame();
         public bool bInventoryPressed => bReading && InventoryAction.WasPressedThisFrame();
@@ -135,8 +128,6 @@ namespace ProjectEXO.Gameplay
                 ParryAction = PlayerMap.FindAction(ParryActionName, true);
                 DodgeAction = PlayerMap.FindAction(DodgeActionName, true);
                 LockOnAction = PlayerMap.FindAction(LockOnActionName, true);
-                EquipSlot1Action = PlayerMap.FindAction(EquipSlot1ActionName, true);
-                EquipSlot2Action = PlayerMap.FindAction(EquipSlot2ActionName, true);
                 InteractAction = PlayerMap.FindAction(InteractActionName, true);
                 UseItemAction = PlayerMap.FindAction(UseItemActionName, true);
                 InventoryAction = PlayerMap.FindAction(InventoryActionName, true);

@@ -309,12 +309,6 @@ namespace ProjectEXO.Networking
                     Combat.LockOn.Toggle(transform.position, AimDirection);
                 }
 
-                if (Equipment != null && Combat.bCanSwapWeapon)
-                {
-                    if (InputReader.bEquipSlot1Pressed) TryEquipSlot(0);
-                    else if (InputReader.bEquipSlot2Pressed) TryEquipSlot(1);
-                }
-
                 if (InputReader.bInteractPressed && NearbyPickup != null && NearbyPickup.TryGetComponent(out NetworkWorldItem Pickup))
                 {
                     Pickup.RequestPickupRpc();
