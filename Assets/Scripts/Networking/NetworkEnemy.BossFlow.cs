@@ -27,6 +27,7 @@ namespace ProjectEXO.Networking
         private EEnemyState ServerInitialState => Config.bUsesBossRules && Config.Boss.bWaitsForEngage ? EEnemyState.PreFight : EEnemyState.Normal;
 
         private bool bWarnedMissingArena;
+        private bool bEngageNeedsClear;
         private Quaternion BossSpawnRotation = Quaternion.identity;
 
         private void ServerTickBossPreFight(bool bSessionStarted)
@@ -79,7 +80,7 @@ namespace ProjectEXO.Networking
                     }
                 }
 
-                bEntered = BossRules.IsEngageReady(Config.Boss, MetCount, PlayerCache.Count);
+                bEntered = BossRules.ResolveEngageAfterReset(ref bEngageNeedsClear, MetCount, BossRules.IsEngageReady(Config.Boss, MetCount, PlayerCache.Count));
             }
 
             if (!bEntered)

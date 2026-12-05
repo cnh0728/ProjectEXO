@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59f94a878f65b5243bfe05cd42efda19, type: 3}
   m_Name: DA_StageVisual_MiniBoss01
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossStageVisualData
-  MatMaterial: {fileID: 2100000, guid: a9b35b7685a13444d974b456cdcf1d82, type: 2}
+  MatMaterial: {fileID: 2100000, guid: 468a5f5a5017d664d9899b34655012e8, type: 2}
   MatThickness: 0.03
   BorderMaterial: {fileID: 2100000, guid: a0b855348f3618141bc1aa53b71c39c1, type: 2}
-  BorderWidth: 0.3
+  BorderWidth: 0
   BorderRise: 0.01

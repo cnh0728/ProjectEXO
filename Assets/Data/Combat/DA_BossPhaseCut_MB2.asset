@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebb006bc7982e71468bb811a3f68c413, type: 3}
+  m_Name: DA_BossPhaseCut_MB2
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossPhaseCutData
+  Config:
+    Shots:
+    - Note: "\uAC00\uC2B4\uC758 \uBD99\uC740 \uC5BC\uAD74\uB4E4 \u2014 \uB4E4\uC369\uC784"
+      StartSeconds: 0
+      BlendSeconds: 0.7
+      bReturnToPlayer: 0
+      Bone: 8
+      LookOffset: {x: 0, y: -0.15, z: 0}
+      YawDegrees: 0
+      PitchDegrees: 8
+      StartDistance: 4.2
+      EndDistance: 3.4
+      StartFieldOfView: 42
+      EndFieldOfView: 36
+    - Note: "\uBA38\uB9AC\xB7\uC5BC\uAD74 \u2014 \uAC10\uC740 \uB208\xB7\uD53C\uB208\uBB3C
+        \uBC88\uC9D0"
+      StartSeconds: 2
+      BlendSeconds: 0.8
+      bReturnToPlayer: 0
+      Bone: 10
+      LookOffset: {x: 0, y: -0.3, z: 0}
+      YawDegrees: 30
+      PitchDegrees: 12
+      StartDistance: 4
+      EndDistance: 3.6
+      StartFieldOfView: 40
+      EndFieldOfView: 38
+    - Note: "\uD50C\uB808\uC774\uC5B4 \uC2DC\uC810 \uBCF5\uADC0"
+      StartSeconds: 3.3
+      BlendSeconds: 0.7
+      bReturnToPlayer: 1
+      Bone: 8
+      LookOffset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 3
+      EndDistance: 3
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+    TotalSeconds: 4
+    PlayerStopSeconds: 0.25
+    ReleaseSeconds: 0.25
+    FarCutDistance: 20
+    Screen:
+      LetterboxAspect: 2.39
+      LetterboxInSeconds: 0.5
+      LetterboxOutSeconds: 0.5

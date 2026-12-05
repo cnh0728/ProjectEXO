@@ -158,10 +158,17 @@
 - [DEC-121](Decisions/EnemyMiniBoss02/DEC-121.md) 2026-12-01 상모 끈: 시간값 판정 체인 + 매직클로스 끝 더미, 움직임은 데이터 곡선
 - [DEC-122](Decisions/EnemyMiniBoss02/DEC-122.md) 2026-12-01 두뇌: 물러나기 막힘 규칙 + 판정 공격의 곡선 이동
 - [DEC-123](Decisions/EnemyMiniBoss02/DEC-123.md) 2026-12-01 데이터·프리팹: 생성 도구 + 전투 전 신호는 애니메이터 드라이버로
+- [DEC-147](Decisions/EnemyMiniBoss02/DEC-147.md) 2026-12-05 v6 모델: 징·팔 분리, P2 감은 눈+피눈물 + 들썩임 셰이프 키(기획 변경), 옷자락 MeshCloth
+- [DEC-148](Decisions/EnemyMiniBoss02/DEC-148.md) 2026-12-05 페이즈 2 컷(기획 추가)·전환 4초(수치 변경)·텍스처 번짐 셰이더·손 UV/손목 수리
+- [DEC-142](Decisions/EnemyMiniBoss02/DEC-142.md) 2026-12-05 공격 판정 정확도: 소고 보조 막대 끔·쓸기·판정 시각, 상모 끈 바깥 구간 쓸기
+- [DEC-143](Decisions/EnemyMiniBoss02/DEC-143.md) 2026-12-05 상모 끈 4.5m(기획 3m와 다름)·P01~P03 내림 각
+- [DEC-144](Decisions/EnemyMiniBoss02/DEC-144.md) 2026-12-05 P04 판정을 착지로(1.95/.4/.25), 반격 불가 경고 미적용
+- [DEC-145](Decisions/EnemyMiniBoss02/DEC-145.md) 2026-12-05 P03 피해 쿨타임 0.45초·타당 피해 16 (기획 1초·24와 다름)
 
 ### 보스 공통 — `Decisions/EnemyBoss/`
 
 - [DEC-113](Decisions/EnemyBoss/DEC-113.md) 2026-11-30 보스 규칙 상속 구조 — 보스별 파일 분리
+- [DEC-146](Decisions/EnemyBoss/DEC-146.md) 2026-12-05 전멸 리셋 뒤 보스는 전투 구역이 한 번 비어야 다시 시작
 
 ### 최종보스 — `Decisions/EnemyFinalBoss/`
 

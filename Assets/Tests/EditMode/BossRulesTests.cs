@@ -1308,12 +1308,6 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsTrue(Chain.GetBone(Chain.BoneCount - 1).IsChildOf(Model.GetBoneTransform(Feet[P])), Chain.name + ": 끝은 같은 쪽 발 아래여야 한다.");
                 Assert.Greater(Chain.SweepStep, 0f, Chain.name + ": 발차기는 한 프레임에 0.5m 넘게 움직여 프레임 사이 쓸기가 필요하다.");
             }
-
-            UnityEngine.GameObject MiniBoss02 = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/PF_Enemy_MiniBoss02.prefab");
-            foreach (ProjectEXO.Gameplay.EnemyStrikeChain Other in MiniBoss02.GetComponentsInChildren<ProjectEXO.Gameplay.EnemyStrikeChain>(true))
-            {
-                Assert.AreEqual(0f, Other.SweepStep, "미니보스 2 체인 판정은 바꾸지 않는다: " + Other.name);
-            }
         }
 
         [Test]

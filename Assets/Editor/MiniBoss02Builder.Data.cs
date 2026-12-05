@@ -10,6 +10,7 @@ namespace ProjectEXO.EditorTools
     {
         public const int P01 = 0, P02 = 1, P03 = 2, P04 = 3, P05 = 4, P06 = 5, P07 = 6, M01 = 7, ChaseMid = 8, ChaseFar = 9;
         private const float AttackPower = 30f;
+        private const float P03HitDamage = 16f;
 
         private static BoneChainMotionData EnsureMotion(string Path, System.Action<BoneChainMotionData> Fill)
         {
@@ -77,6 +78,8 @@ namespace ProjectEXO.EditorTools
             ResetAttackMotion(D, 3.8f);
             D.Angle = Keys(0f, 180f, 0.35f, 80f, 0.6f, 90f, 3.0f, 1170f, 3.8f, 1260f);
             D.Bank = Keys(0f, 0f, 0.6f, 35f, 1.35f, 35f, 1.45f, -35f, 2.15f, -35f, 2.25f, 35f, 3.0f, 35f, 3.8f, 0f);
+            // 기운 원의 낮은 쪽만 사람 높이로 내려온다 — 더 내리면 낮은 쪽 끝이 지면을 뚫는다 (DEC-143)
+            D.Lift = Keys(0f, 10f, 0.6f, -12f, 3.0f, -12f, 3.8f, 10f);
             D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.008f, 3.0f, 0.008f, 3.2f, 0.03f, 3.8f, 0.03f);
         }
 
@@ -84,7 +87,8 @@ namespace ProjectEXO.EditorTools
         {
             ResetAttackMotion(D, 3.1f);
             D.Angle = Keys(0f, 180f, 0.6f, 180f, 2.2f, 900f, 3.1f, 900f);
-            D.Lift = Keys(0f, 10f, 0.4f, -20f, 0.6f, -15f, 2.2f, -15f, 2.6f, 15f, 3.1f, 10f);
+            // 끈이 4.5m라 앉은 자세(앵커 1.3m)에서 −15°면 끝이 지면에 닿는다 (DEC-143)
+            D.Lift = Keys(0f, 10f, 0.4f, -14f, 0.6f, -10f, 2.2f, -10f, 2.6f, 15f, 3.1f, 10f);
             D.Droop = AnimationCurve.Constant(0f, 3.1f, 0.3f);
             D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.008f, 2.2f, 0.008f, 2.4f, 0.035f, 3.1f, 0.035f);
         }
@@ -93,16 +97,19 @@ namespace ProjectEXO.EditorTools
         {
             ResetAttackMotion(D, 2.7f);
             D.Angle = Keys(0f, 180f, 0.4f, 180f, 1.9f, 1260f, 2.1f, 1290f, 2.4f, 1255f, 2.7f, 1260f);
+            // 판정 창 동안 앵커가 2.2~3.0m라 이 각이어야 끝이 사람 높이에 들고 지면 위에 남는다 (DEC-143)
+            D.Lift = Keys(0f, 10f, 0.4f, -18f, 1.9f, -18f, 2.3f, 10f);
             D.TimeLag = Keys(0f, 0.03f, 0.4f, 0.03f, 0.6f, 0.006f, 1.9f, 0.006f, 2.05f, 0.035f, 2.7f, 0.035f);
         }
 
         public static void FillJump(BoneChainMotionData D)
         {
             ResetAttackMotion(D, 2.6f);
-            D.Angle = Keys(0f, 180f, 0.6f, 180f, 1.6f, 900f, 1.8f, 925f, 2.1f, 895f, 2.6f, 900f);
+            // 판정은 착지 순간(기획 "착지 순간 회피")이라 착지까지 계속 돌고, 착지 앵커(3.4~4.8m)에서 끈이 사람 높이로 내려온다 (DEC-144)
+            D.Angle = Keys(0f, 180f, 0.6f, 180f, 2.35f, 1440f, 2.45f, 1465f, 2.6f, 1440f);
             D.Bank = Keys(0f, 0f, 0.6f, 0f, 1.1f, 60f, 1.6f, 0f);
-            D.Lift = AnimationCurve.Constant(0f, 2.6f, 20f);
-            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.75f, 0.006f, 1.6f, 0.006f, 1.75f, 0.035f, 2.6f, 0.035f);
+            D.Lift = Keys(0f, 20f, 1.6f, 20f, 1.95f, -32f, 2.35f, -32f, 2.6f, 10f);
+            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.75f, 0.006f, 2.35f, 0.006f, 2.5f, 0.035f, 2.6f, 0.035f);
         }
 
         private static void EnsureMotions(out BoneChainMotionData Walk, out BoneChainMotionData Side, out BoneChainMotionData Low, out BoneChainMotionData Spin, out BoneChainMotionData Jump)
@@ -168,8 +175,10 @@ namespace ProjectEXO.EditorTools
             A[P02].BandWeights = Bands(0f, 2.5f, 15f);
             A[P02].Range = 2.5f;
 
-            A[P03] = Attack("MB2_P03 돌며 상모돌리기", "MB2_SpinSangmo", "A_Hero_DualBlade_Combo_06_3", 0.4f, 1.5f, 0.8f, 0.8f);
-            MakeSangmo(A[P03], Spin, new FEnemyChainPart { Chain = 0, Damage = AttackPower * 0.8f });
+            // 끈이 같은 자리를 약 0.5초마다 지나가 1초 쿨타임이면 한 번 걸러 안 맞는다. 피해를 나눠 최대 피해 48은 기획과 같게 둔다 (DEC-145)
+            A[P03] = Attack("MB2_P03 돌며 상모돌리기", "MB2_SpinSangmo", "A_Hero_DualBlade_Combo_06_3", 0.4f, 1.5f, 0.8f, P03HitDamage / AttackPower);
+            MakeSangmo(A[P03], Spin, new FEnemyChainPart { Chain = 0, Damage = P03HitDamage });
+            A[P03].ContactCooldown = 0.45f;
             A[P03].Knockback = 1f;
             A[P03].BandWeights = Bands(0f, 2.5f, 15f, 2.5f, 6f, 35f);
             A[P03].Range = 6f;
@@ -178,7 +187,8 @@ namespace ProjectEXO.EditorTools
             A[P03].MoveTargetGap = 1f;
             A[P03].MoveDistance = 3f;
 
-            A[P04] = Attack("MB2_P04 점프 상모돌리기", "MB2_JumpSangmo", "A_Hero_DualBlade_Jump", 0.6f, 1.0f, 1.0f, 1.2f);
+            // 판정 창 = 임시 점프 클립의 착지~웅크림. 전체 2.6초는 그대로라 클립 속도가 같다 (DEC-144)
+            A[P04] = Attack("MB2_P04 점프 상모돌리기", "MB2_JumpSangmo", "A_Hero_DualBlade_Jump", 1.95f, 0.4f, 0.25f, 1.2f);
             MakeSangmo(A[P04], Jump,
                 new FEnemyChainPart { Chain = 0, Damage = AttackPower * 1.2f },
                 new FEnemyChainPart { Chain = 1, Damage = AttackPower * 1.5f },

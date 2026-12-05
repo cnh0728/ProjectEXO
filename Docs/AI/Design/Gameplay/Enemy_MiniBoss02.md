@@ -29,4 +29,5 @@
 | 3 | [03_Stage3_Brain.md](MiniBoss02/03_Stage3_Brain.md) | 3단계 — 두뇌, 기획 → 구현 표 |
 | 4 | [04_Stage4_Data_Prefab_TempArt.md](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 생성 도구, 임시값 표, 프리팹 구조, 임시 아트, Play 체크리스트 |
 | 5 | [05_Stage5_Placement.md](MiniBoss02/05_Stage5_Placement.md) | 5단계 — 근정전 앞마당 배치·문·체크포인트 |
+| 6 | [06_HitTrace_Accuracy.md](MiniBoss02/06_HitTrace_Accuracy.md) | 공격 판정 정확도 — 측정 방법·전후 표, 상모 끈 4.5m·내림 각, P04 착지 판정, P03 쿨타임 (DEC-142~145) |
 | A1 | [A1_FormalModel_Rig.md](MiniBoss02/A1_FormalModel_Rig.md) | 정식 모델(연희 원혼) — 리깅·얼굴 셰이프 키·페이즈 2 텍스처·프리팹 교체 |

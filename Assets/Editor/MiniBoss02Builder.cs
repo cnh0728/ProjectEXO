@@ -35,6 +35,23 @@ namespace ProjectEXO.EditorTools
         public const string FootChainLeftName = "MB2_FootChain_L";
         public const string FootChainRightName = "MB2_FootChain_R";
         public const float FootChainRadius = 0.15f;
+        public const float FootSweepStep = 0.2f;
+        // 기획 3m는 키 2.4m 모델 기준이다. 키 4.5m 모델 앵커(지면 4.15m)에서 3m 끈은 서 있는 플레이어에 닿지 않는다 (DEC-143)
+        public const float RopeLength = 4.5f;
+        public const float RopeSweepStep = 0.3f;
+        public const int RopeSweepFromSegment = 4;
+        public const string BossRibbonMeshPath = "Assets/Art/Characters/MiniBoss_02/Models/SM_MB2_SangmoRibbon_Boss.asset";
+
+        public static SangmoRopeBuilder.FSpec RopeSpec()
+        {
+            return new SangmoRopeBuilder.FSpec
+            {
+                Length = RopeLength,
+                MeshPath = BossRibbonMeshPath,
+                SweepStep = RopeSweepStep,
+                SweepFromSegment = RopeSweepFromSegment,
+            };
+        }
 
         [MenuItem(MenuPath)]
         public static void BuildAll()
@@ -67,23 +84,8 @@ namespace ProjectEXO.EditorTools
             Refill(SpinMotionPath, FillSpin);
             Refill(JumpMotionPath, FillJump);
 
-            // 뼈·정점 구성은 그대로라 정점 위치만 바꾼다 (바인드 포즈·스킨 가중치 유지). CopySerialized는 기존 메시 에셋에 반영되지 않았다
-            Mesh Ribbon = AssetDatabase.LoadAssetAtPath<Mesh>(SangmoRopeBuilder.RibbonMeshPath);
-            SangmoRopeBuilder.FSpec Spec = new SangmoRopeBuilder.FSpec();
-            Mesh Fresh = SangmoRopeBuilder.BuildRibbonMesh(Spec, Spec.Segments + 1);
-            if (Fresh.vertexCount == Ribbon.vertexCount)
-            {
-                Ribbon.vertices = Fresh.vertices;
-                Ribbon.RecalculateNormals();
-                Ribbon.RecalculateBounds();
-                EditorUtility.SetDirty(Ribbon);
-            }
-            else
-            {
-                Debug.LogError($"[{nameof(MiniBoss02Builder)}] 띠 정점 수가 달라 메시를 바꾸지 않았습니다. 프리팹에서 상모 끈을 다시 만드세요 ({Fresh.vertexCount} ≠ {Ribbon.vertexCount})");
-            }
-
-            Object.DestroyImmediate(Fresh);
+            RefillRibbon(new SangmoRopeBuilder.FSpec());
+            RefillRibbon(RopeSpec());
 
             foreach (string Path in new[] { PrefabPath, SangmoRopeBuilder.TestPrefabPath })
             {
@@ -105,6 +107,31 @@ namespace ProjectEXO.EditorTools
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[{nameof(MiniBoss02Builder)}] 상모 움직임·띠 다시 넣기 완료");
+        }
+
+        // 뼈·정점 구성은 그대로라 정점 위치만 바꾼다 (바인드 포즈·스킨 가중치 유지). CopySerialized는 기존 메시 에셋에 반영되지 않았다
+        private static void RefillRibbon(SangmoRopeBuilder.FSpec Spec)
+        {
+            Mesh Ribbon = AssetDatabase.LoadAssetAtPath<Mesh>(Spec.MeshPath);
+            if (Ribbon == null)
+            {
+                return;
+            }
+
+            Mesh Fresh = SangmoRopeBuilder.BuildRibbonMesh(Spec, Spec.Segments + 1);
+            if (Fresh.vertexCount == Ribbon.vertexCount)
+            {
+                Ribbon.vertices = Fresh.vertices;
+                Ribbon.RecalculateNormals();
+                Ribbon.RecalculateBounds();
+                EditorUtility.SetDirty(Ribbon);
+            }
+            else
+            {
+                Debug.LogError($"[{nameof(MiniBoss02Builder)}] 띠 정점 수가 달라 {Spec.MeshPath}를 바꾸지 않았습니다. 프리팹에서 상모 끈을 다시 만드세요 ({Fresh.vertexCount} ≠ {Ribbon.vertexCount})");
+            }
+
+            Object.DestroyImmediate(Fresh);
         }
 
         private static void Refill(string Path, System.Action<BoneChainMotionData> Fill)

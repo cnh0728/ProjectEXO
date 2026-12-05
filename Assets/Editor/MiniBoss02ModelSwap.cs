@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using ProjectEXO.Gameplay;
 using UnityEditor;
 using UnityEngine;
@@ -8,10 +9,9 @@ namespace ProjectEXO.EditorTools
     public static class MiniBoss02ModelSwap
     {
         private const string MenuPath = "ProjectEXO/Enemy/미니보스 2 정식 모델로 교체";
+        private const string RebuildMenuPath = "ProjectEXO/Enemy/미니보스 2 상모 끈·발 판정 다시 만들기";
 
-        public const string ModelPath = "Assets/Art/Characters/MiniBoss_02/Models/SK_MB2_Yeonhui.fbx";
-        public const string BodyMaterialPath = "Assets/Art/Characters/MiniBoss_02/Materials/M_MB2_Yeonhui.mat";
-        public const string MouthMaterialPath = "Assets/Art/Characters/MiniBoss_02/Materials/M_MB2_MouthInner.mat";
+        public const string SwapDataPath = "Assets/Art/Characters/MiniBoss_02/Models/DA_ModelSwap_MB2.asset";
 
         // 소켓은 Blender에서 소품 메시 끝에 붙인 뼈다. 모델을 바꾸면 소켓도 같이 따라온다.
         public const string ChaeBaseSocket = "Socket_Chae_Base";
@@ -25,15 +25,24 @@ namespace ProjectEXO.EditorTools
             Debug.Log(Apply(MiniBoss02Builder.PrefabPath), AssetDatabase.LoadAssetAtPath<GameObject>(MiniBoss02Builder.PrefabPath));
         }
 
+        // 모델·배율은 그대로 두고 소켓·상모 끈·발 판정만 다시 만든다 (끈 길이·쓸기 값을 바꾼 뒤)
+        [MenuItem(RebuildMenuPath)]
+        public static void RebuildAttachmentsMenu()
+        {
+            EnemyModelSwapData Data = AssetDatabase.LoadAssetAtPath<EnemyModelSwapData>(SwapDataPath);
+            Debug.Log($"[{nameof(MiniBoss02ModelSwap)}] 끈·판정 다시 만들기" + RebuildAttachments(MiniBoss02Builder.PrefabPath, Data), AssetDatabase.LoadAssetAtPath<GameObject>(MiniBoss02Builder.PrefabPath));
+        }
+
         public static string Apply(string PrefabPath)
         {
-            GameObject ModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
-            Material BodyMat = AssetDatabase.LoadAssetAtPath<Material>(BodyMaterialPath);
-            Material MouthMat = AssetDatabase.LoadAssetAtPath<Material>(MouthMaterialPath);
-            if (ModelAsset == null || BodyMat == null || MouthMat == null)
+            EnemyModelSwapData Data = AssetDatabase.LoadAssetAtPath<EnemyModelSwapData>(SwapDataPath);
+            string Invalid = Validate(Data);
+            if (Invalid != null)
             {
-                return $"[{nameof(MiniBoss02ModelSwap)}] 모델·재질을 찾지 못했습니다: {ModelPath}";
+                return $"[{nameof(MiniBoss02ModelSwap)}] {SwapDataPath}: {Invalid}";
             }
+
+            GameObject ModelAsset = Data.Model;
 
             GameObject Root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
@@ -63,11 +72,9 @@ namespace ProjectEXO.EditorTools
                     ModelGo.transform.localScale = Vector3.one;
                 }
 
-                Model.avatar = AvatarOf(ModelPath);
+                Model.avatar = AvatarOf(AssetDatabase.GetAssetPath(ModelAsset));
                 CopyBodyComponents(Root, Model);
-
-                SkinnedMeshRenderer Body = ModelGo.GetComponentInChildren<SkinnedMeshRenderer>();
-                Body.sharedMaterials = new[] { BodyMat, MouthMat };
+                List<SkinnedMeshRenderer> GlowBodies = ApplyRenderers(ModelGo, Data);
 
                 SetField(Driver, "TargetAnimator", Model);
                 Component NetAnimator = Root.GetComponent("NetworkAnimator");
@@ -82,8 +89,12 @@ namespace ProjectEXO.EditorTools
                     SetField(Weak, "BodyAnimator", Model);
                     SerializedObject WeakSo = new SerializedObject(Weak);
                     SerializedProperty Glow = WeakSo.FindProperty("GlowTargets");
-                    Glow.arraySize = 1;
-                    Glow.GetArrayElementAtIndex(0).objectReferenceValue = Body;
+                    Glow.arraySize = GlowBodies.Count;
+                    for (int I = 0; I < GlowBodies.Count; I++)
+                    {
+                        Glow.GetArrayElementAtIndex(I).objectReferenceValue = GlowBodies[I];
+                    }
+
                     WeakSo.ApplyModifiedPropertiesWithoutUndo();
                 }
 
@@ -94,11 +105,11 @@ namespace ProjectEXO.EditorTools
                 PrefabUtility.UnloadPrefabContents(Root);
             }
 
-            return $"[{nameof(MiniBoss02ModelSwap)}] {PrefabPath} 정식 모델로 교체\n" + EnemyBodyScaleTool.Apply(PrefabPath) + RebuildAttachments(PrefabPath);
+            return $"[{nameof(MiniBoss02ModelSwap)}] {PrefabPath} 정식 모델로 교체\n" + EnemyBodyScaleTool.Apply(PrefabPath) + RebuildAttachments(PrefabPath, Data);
         }
 
         // 키를 맞춘 뒤에 만든다: 끈 앵커는 머리 배율을 되돌려 길이를 미터로 고정하고, 칼날 길이는 소켓 간 실제 거리라 배율이 정해진 다음이어야 한다
-        private static string RebuildAttachments(string PrefabPath)
+        private static string RebuildAttachments(string PrefabPath, EnemyModelSwapData Data)
         {
             GameObject Root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
@@ -110,13 +121,13 @@ namespace ProjectEXO.EditorTools
                     return $"소켓 뼈가 없습니다: {Missing}. 끈·판정 체인을 다시 만들지 않았습니다.";
                 }
 
-                SkinnedMeshRenderer Body = Model.GetComponentInChildren<SkinnedMeshRenderer>();
+                SkinnedMeshRenderer Body = FindCrownBody(Model, Data);
                 ClearStrikeChains(Root);
-                SangmoRopeBuilder.FSpec Rope = new SangmoRopeBuilder.FSpec();
+                SangmoRopeBuilder.FSpec Rope = MiniBoss02Builder.RopeSpec();
                 Rope.RootHeightAboveHead = MeasureCrownTop(Body) - Model.GetBoneTransform(HumanBodyBones.Head).position.y;
                 SangmoRopeBuilder.Build(Root, Rope, null);
-                SangmoRopeBuilder.AddPointChain(Root, HumanBodyBones.LeftFoot, MiniBoss02Builder.FootChainLeftName, MiniBoss02Builder.FootChainRadius);
-                SangmoRopeBuilder.AddPointChain(Root, HumanBodyBones.RightFoot, MiniBoss02Builder.FootChainRightName, MiniBoss02Builder.FootChainRadius);
+                SangmoRopeBuilder.AddPointChain(Root, HumanBodyBones.LeftFoot, MiniBoss02Builder.FootChainLeftName, MiniBoss02Builder.FootChainRadius, MiniBoss02Builder.FootSweepStep);
+                SangmoRopeBuilder.AddPointChain(Root, HumanBodyBones.RightFoot, MiniBoss02Builder.FootChainRightName, MiniBoss02Builder.FootChainRadius, MiniBoss02Builder.FootSweepStep);
                 PrefabUtility.SaveAsPrefabAsset(Root, PrefabPath);
                 return $"\n끈 앵커 머리 위 {Rope.RootHeightAboveHead:F2}m, 칼날 길이 {Vector3.Distance(FindDeep(Model.transform, ChaeBaseSocket).position, FindDeep(Model.transform, ChaeTipSocket).position):F3}m";
             }
@@ -147,6 +158,100 @@ namespace ProjectEXO.EditorTools
             TraceSo.FindProperty("BladeLength").floatValue = Vector3.Distance(ChaeBase.position, ChaeTip.position);
             TraceSo.ApplyModifiedPropertiesWithoutUndo();
             return null;
+        }
+
+        // 모델 아래 렌더러를 메시로 찾아 머티리얼을 주고, 약점 발광에 넣을 렌더러를 돌려준다
+        private static List<SkinnedMeshRenderer> ApplyRenderers(GameObject ModelGo, EnemyModelSwapData Data)
+        {
+            var Glow = new List<SkinnedMeshRenderer>();
+            foreach (SkinnedMeshRenderer Each in ModelGo.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                EnemyModelSwapData.FRendererEntry Entry = EntryFor(Data, Each.sharedMesh);
+                if (Entry == null)
+                {
+                    continue;
+                }
+
+                Each.sharedMaterials = Entry.Materials;
+                if (Entry.bWeakPointGlow)
+                {
+                    Glow.Add(Each);
+                }
+            }
+
+            return Glow;
+        }
+
+        private static SkinnedMeshRenderer FindCrownBody(Animator Model, EnemyModelSwapData Data)
+        {
+            foreach (SkinnedMeshRenderer Each in Model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                EnemyModelSwapData.FRendererEntry Entry = EntryFor(Data, Each.sharedMesh);
+                if (Entry != null && Entry.bMeasureCrown)
+                {
+                    return Each;
+                }
+            }
+
+            return null;
+        }
+
+        private static EnemyModelSwapData.FRendererEntry EntryFor(EnemyModelSwapData Data, Mesh Mesh)
+        {
+            foreach (EnemyModelSwapData.FRendererEntry Entry in Data.Renderers)
+            {
+                if (Entry != null && Entry.Mesh == Mesh)
+                {
+                    return Entry;
+                }
+            }
+
+            return null;
+        }
+
+        public static string Validate(EnemyModelSwapData Data)
+        {
+            if (Data == null || Data.Model == null)
+            {
+                return "교체 데이터나 모델이 없습니다.";
+            }
+
+            int Crowns = 0;
+            var ModelMeshes = new HashSet<Mesh>();
+            foreach (SkinnedMeshRenderer Each in Data.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                ModelMeshes.Add(Each.sharedMesh);
+            }
+
+            foreach (EnemyModelSwapData.FRendererEntry Entry in Data.Renderers)
+            {
+                if (Entry == null || Entry.Mesh == null || !ModelMeshes.Contains(Entry.Mesh))
+                {
+                    return "모델에 없는 메시를 가리키는 줄이 있습니다.";
+                }
+
+                if (Entry.Materials.Length != Entry.Mesh.subMeshCount)
+                {
+                    return $"{Entry.Mesh.name}: 머티리얼 {Entry.Materials.Length}칸, 서브메시 {Entry.Mesh.subMeshCount}개";
+                }
+
+                foreach (Material Mat in Entry.Materials)
+                {
+                    if (Mat == null)
+                    {
+                        return $"{Entry.Mesh.name}: 빈 머티리얼 칸";
+                    }
+                }
+
+                Crowns += Entry.bMeasureCrown ? 1 : 0;
+            }
+
+            if (ModelMeshes.Count != Data.Renderers.Length)
+            {
+                return $"모델 렌더러 {ModelMeshes.Count}개, 데이터 줄 {Data.Renderers.Length}개";
+            }
+
+            return Crowns == 1 ? null : $"상모 높이를 잴 몸 렌더러가 {Crowns}개입니다 (1개여야 함).";
         }
 
         // 클립의 애니메이션 이벤트(Footstep 등)는 Animator와 같은 오브젝트의 컴포넌트가 받는다. 꺼 둔 옛 몸에 붙은 것을 새 몸에 옮긴다.

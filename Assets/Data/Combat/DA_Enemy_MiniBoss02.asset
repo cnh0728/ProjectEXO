@@ -92,7 +92,7 @@ MonoBehaviour:
       EndingDelaySeconds: 0
       Phases:
       - HealthRatioThreshold: 0.6
-        TransitionDuration: 2
+        TransitionDuration: 4
         AttackPowerMultiplier: 1.3
         FirstAttackIndex: 3
         FirstAttackMaxWait: 3
@@ -104,6 +104,7 @@ MonoBehaviour:
         Cooldown: 15
         bForceOnPhaseEntry: 0
         AloneRestSeconds: 0
+        GestureIndex: -1
       Combo:
         bEnabled: 0
         ComboRange: 1.5
@@ -307,6 +308,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -376,6 +378,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -429,8 +432,8 @@ MonoBehaviour:
       bIgnoresPhasePower: 0
       ChainParts:
       - Chain: 0
-        Damage: 24
-      ContactCooldown: 1
+        Damage: 16
+      ContactCooldown: 0.45
       HitParryable: 
       bGuardBlocksFirstContact: 1
       BlocksNext: 02000000
@@ -443,11 +446,12 @@ MonoBehaviour:
       Windup: 0.4
       Active: 1.5
       Recovery: 0.8
-      Damage: 24
+      Damage: 16
       Range: 6
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -531,14 +535,15 @@ MonoBehaviour:
       Clip: {fileID: 8993902097722301239, guid: 789b5bd2ff9ad8c4d8a5dfbe23293fa2, type: 3}
       ClipName: 
       bParryable: 0
-      Windup: 0.6
-      Active: 1
-      Recovery: 1
+      Windup: 1.95
+      Active: 0.4
+      Recovery: 0.25
       Damage: 36
       Range: 6
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -616,14 +621,15 @@ MonoBehaviour:
       Clip: {fileID: 8993902097722301239, guid: b1d7c10948b16124d9142513fcc50863, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.9
-      Active: 0.2
-      Recovery: 1
+      Windup: 1
+      Active: 0.3
+      Recovery: 0.8
       Damage: 45
       Range: 2.5
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -691,6 +697,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -750,14 +757,15 @@ MonoBehaviour:
       Clip: {fileID: 8993902097722301239, guid: 3fb5b96f49a4980459e3cb07e8eff999, type: 3}
       ClipName: 
       bParryable: 1
-      Windup: 0.7
+      Windup: 0.8
       Active: 0.25
-      Recovery: 1
+      Recovery: 0.9
       Damage: 39
       Range: 6
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -843,6 +851,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -910,6 +919,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
@@ -977,6 +987,7 @@ MonoBehaviour:
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1

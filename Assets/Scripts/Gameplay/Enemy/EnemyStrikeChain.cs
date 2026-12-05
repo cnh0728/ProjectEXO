@@ -13,6 +13,8 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private float TipRadius = 0.15f;
         [Tooltip("0보다 크면 판정 창 동안 직전 프레임 위치에서 지금 위치까지 이 간격(m)으로 나눠 검사한다. 발차기처럼 빠른 체인이 프레임 사이로 빠지지 않게. 0 = 지금 위치만.")]
         [SerializeField] private float MaxSweepStep = 0f;
+        [Tooltip("쓸기 검사를 이 구간 번호(뿌리 = 0)부터만 한다. 끝 쪽만 빠르게 도는 상모 끈은 뿌리 쪽 쓸기가 검사 횟수만 늘린다. 0 = 모든 구간.")]
+        [SerializeField, Min(0)] private int SweepFromSegment = 0;
 
         private Vector3[] PreviousPositions = new Vector3[0];
         private bool bHasPrevious;
@@ -20,6 +22,7 @@ namespace ProjectEXO.Gameplay
         public int BoneCount => Bones != null ? Bones.Length : 0;
         public Transform GetBone(int Index) => Bones[Index];
         public float SweepStep => MaxSweepStep;
+        public bool SweepsSegment(int Segment) => Segment >= SweepFromSegment;
         public bool bHasPreviousPositions => bHasPrevious;
         public Vector3 GetPreviousPosition(int Index) => PreviousPositions[Index];
 

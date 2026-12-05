@@ -77,6 +77,7 @@
 | 5.35 | [35_Model_Yeoryeong.md](MiniBoss01/35_Model_Yeoryeong.md) | 정식 모델(여령) 교체 + MagicaCloth2 한삼·치마 (DEC-128), 치마·한삼 렌더러 분리·천 2개 (DEC-129, §9) |
 | 5.36 | [36_HitTrace_ArmsHansam.md](MiniBoss01/36_HitTrace_ArmsHansam.md) | 공격 판정 — 양팔·한삼 소매 따라가기, 프레임 사이 쓸기 (DEC-130) |
 | 5.37 | [37_HitTrace_P01Legs.md](MiniBoss01/37_HitTrace_P01Legs.md) | P01 회전 발차기 — 다리 판정, 판정 시각을 발차기에 맞춤 (DEC-131) |
+| 5.38 | [38_Telegraph_GroundRing.md](MiniBoss01/38_Telegraph_GroundRing.md) | 돌진 P03·P04·P07 예고 — 발밑 붉은 고리 |
 | 6 | [90_Verification.md](MiniBoss01/90_Verification.md) | 검증 |
 | 6.9 (전투·배치·모델 (1~21번)) | [91_TempValues_Combat.md](MiniBoss01/91_TempValues_Combat.md) | 임시값 — 전투·배치·모델 (1~21번) |
 | 6.9 (연출·컷씬 (22~56번)) | [92_TempValues_Presentation.md](MiniBoss01/92_TempValues_Presentation.md) | 임시값 — 연출·컷씬 (22~56번) |

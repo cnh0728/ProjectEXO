@@ -111,6 +111,7 @@ namespace ProjectEXO.Networking
             if (!IsServer || Rules == null) return;
             if (State == EEnemyState.Dead && Config.bUsesBossRules && Config.Boss.bNoRespawnAfterKill) return;
             ServerResetState();
+            bEngageNeedsClear = Config.bUsesBossRules && Config.Boss.bWaitsForEngage;
         }
 
         public void ServerDebugKill(NetworkPlayer Killer)

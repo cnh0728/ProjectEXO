@@ -89,7 +89,22 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 - 체크포인트 도달 연출. 저장은 2026-11-01 구현됨(DEC-019, `Design/Save/Checkpoint_Snapshot.md`): `ServerActivateCheckpoint`가 올린 인덱스를 `CheckpointActivated` 이벤트로 알리고 `CheckpointSaveService`가 파일에 쓴다.
 - 적 리셋 시 월드 아이템 복구 여부(지금은 주운 아이템은 그대로, 디스폰된 아이템은 돌아오지 않음).
 
+## 9. 전멸 리셋 뒤 보스 재시작 (DEC-146, 2026-12-05)
+- **기존 동작:** 전멸 리스폰이 보스를 전투 전 대기로 되돌린 직후, 호스트가 아직 부활 전 위치(구역 안)를 보고 0.05초 만에 다시 인트로를 시작했다. 아무도 없는 곳에서 컷씬이 돌고, 보스는 구역 끝에서 플레이어를 향해 제자리로 달렸다. 플레이어가 돌아오면 인트로 없이 이어서 싸웠다.
+- **변경:** `ServerResetForCheckpoint`가 `bEngageNeedsClear`를 켠다(`NetworkEnemy.DeathReset.cs`). 시작 판정(`NetworkEnemy.BossFlow.cs`)은 `BossRules.ResolveEngageAfterReset`로 조건 만족 인원이 0명인 프레임을 한 번 본 뒤에만 시작한다. 디버그 리셋·금군 시체 리셋은 그대로.
+- **검증:**
+
+| 항목 | 결과 |
+|---|---|
+| 컴파일 (Error 필터) | PASS |
+| EditMode 전체 | PASS 958/958 (`BossIntroTests.EngageAfterReset_WaitsUntilNobodyMeetsCondition` 추가) |
+| 2인 Play (MPPM, AI 실행, 미니보스 1) | PASS — 리셋 순간 게스트가 아직 구역 안(-122, 118)이었는데 22초 동안 전투 전 대기 유지. 돌아오자 인트로(18초) → 공격 10회. 게스트 화면도 인트로·조작 잠금·보스 HP 10000 확인. 자연 전멸 1회 더 같은 결과. 콘솔 Error 0 |
+| 미니보스 2·최종보스 | NOT RUN (같은 코드 경로) |
+
+- **남은 위험:** 보스 타겟 선택은 구역 밖 플레이어도 후보에 넣는다. 전투 중 한 명이 구역 밖으로 나가는 경우(디버그 부활 등)에는 보스가 그 플레이어를 쫓아 구역 끝에 머물 수 있다 — 구역 잠금 때문에 일반 플레이에서는 드물다.
+
 ## 변경 이력
+- 2026-12-05: 전멸 리셋 직후 보스가 바로 다시 시작하던 문제 수정 (DEC-146). EditMode 958/958, 2인 Play PASS.
 - 2026-11-07: 부활 시 애니메이터가 Death에 머무는 문제 수정 — `PlayRevive`(Rebind)로 바로 선 상태. 컴파일·EditMode PASS, Play NOT RUN (개발자 확인 대기).
 - 2026-11-01: 최초 구현 (DEC-018). EditMode PASS.
 - 2026-11-01: 2인 스모크 PASS(동료 부활·반경 이탈 리셋·전멸 재시작·보스 처치 체크포인트 1). 게스트 화면 표시 NOT RUN.

@@ -93,11 +93,13 @@ namespace ProjectEXO.Tests.EditMode
             AssertSocket(Trace, "OffHandBladeBase", "Socket_Sogo_EdgeA", HandL);
             AssertSocket(Trace, "OffHandBladeTip", "Socket_Sogo_EdgeB", HandL);
 
-            SkinnedMeshRenderer Body = Model.GetComponentInChildren<SkinnedMeshRenderer>();
-            Assert.AreEqual(Body.sharedMesh.subMeshCount, Body.sharedMaterials.Length);
-            foreach (Material Mat in Body.sharedMaterials)
+            foreach (SkinnedMeshRenderer Body in Model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                Assert.IsNotNull(Mat);
+                Assert.AreEqual(Body.sharedMesh.subMeshCount, Body.sharedMaterials.Length, Body.name);
+                foreach (Material Mat in Body.sharedMaterials)
+                {
+                    Assert.IsNotNull(Mat, Body.name);
+                }
             }
         }
 
@@ -165,6 +167,20 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void Config_NoUnparryableWarning_DesignUsesMotionSizeOnly()
+        {
+            Assert.IsNull(Config.UnparryableWarningSprite, "기획 3-1: 패링 불가는 별도 예고 UI 없이 동작 크기로 구분 — 미니보스 2는 반격 불가 경고를 쓰지 않는다 (DEC-144).");
+        }
+
+        [Test]
+        public void JumpSangmo_HitWindowOnLanding_KeepsTotalDuration()
+        {
+            FEnemyAttackDefinition A = Config.Attacks[P04];
+            Assert.AreEqual(2.6f, A.TotalDuration, 0.001f, "전체 길이를 바꾸면 점프 클립 속도와 착지 시각이 바뀐다.");
+            Assert.GreaterOrEqual(A.GetHitStart(0), 1.9f, "기획 \"착지 순간 회피\": 판정은 공중이 아니라 착지에 연다 (DEC-144).");
+        }
+
+        [Test]
         public void SangmoAttacks_MatchDesign()
         {
             FEnemyCombatConfig C = Config;
@@ -172,7 +188,7 @@ namespace ProjectEXO.Tests.EditMode
             {
                 new[] { 18f },
                 new[] { 21f },
-                new[] { 24f },
+                new[] { 16f }, // 기획 0.8배(24)와 다름 — 쿨타임 0.45초로 3번 나눠 맞아 최대 피해 48은 같다 (DEC-145)
                 new[] { 36f, 45f, 45f },
             };
 
@@ -191,6 +207,22 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             CollectionAssert.AreEqual(new[] { false, false, true }, C.Attacks[P01].HitParryable);
+        }
+
+        [Test]
+        public void SpinSangmo_ShortCooldown_KeepsDesignMaxDamage()
+        {
+            FEnemyCombatConfig C = Config;
+            for (int I = P01; I <= P04; I++)
+            {
+                if (I == P03) continue;
+                Assert.AreEqual(1f, C.Attacks[I].ContactCooldown, 0.001f, C.Attacks[I].Name + ": 기획 피해 쿨타임 1초");
+            }
+
+            FEnemyAttackDefinition Spin = C.Attacks[P03];
+            Assert.AreEqual(0.45f, Spin.ContactCooldown, 0.001f, "끈이 같은 자리를 약 0.5초마다 지나간다 — 1초면 한 번 걸러 안 맞는다 (DEC-145).");
+            // 서 있는 플레이어가 받는 최대 피해: 측정상 한 자리에 3번 (DEC-145). 기획(24 × 2번 = 48)과 같아야 한다
+            Assert.AreEqual(48f, Spin.ChainParts[0].Damage * 3f, 0.001f);
         }
 
         [Test]

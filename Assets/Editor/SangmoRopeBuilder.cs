@@ -27,14 +27,18 @@ namespace ProjectEXO.EditorTools
         public const string TestPrefabPath = "Assets/Prefabs/PF_MiniBoss02_RopeTest.prefab";
         private const string MannequinPath = "Assets/Art/Characters/Mannequin/Models/SK_Mannequin.fbx";
 
-        // 2026-12-01 개발자 승인 임시값 (Design/Gameplay/MiniBoss02/02_Stage2_RopeRig.md 임시값 표)
+        // 임시값 표: Design/Gameplay/MiniBoss02/02_Stage2_RopeRig.md
         public sealed class FSpec
         {
             public float Length = 3f;
+            // 길이가 다른 끈끼리 띠 메시를 나눠 쓰면 다시 만들 때 서로의 정점을 덮어쓴다
+            public string MeshPath = RibbonMeshPath;
+            public float SweepStep = 0f;
+            public int SweepFromSegment = 0;
             public int Segments = 8;
             public float RootRadius = 0.05f;
             public float TipRadius = 0.15f;
-            // 보이는 띠 폭(반)은 판정 반지름과 따로 둔다 — 얇게 보여도 판정 난이도는 승인값 그대로 (2026-12-01 개발자 승인)
+            // 보이는 띠 폭(반)은 판정 반지름과 따로 둔다 — 얇게 보여도 판정 난이도는 승인값 그대로
             public float RibbonRootHalfWidth = 0.025f;
             public float RibbonTipHalfWidth = 0.06f;
             public int TailSegments = 3;
@@ -148,6 +152,8 @@ namespace ProjectEXO.EditorTools
             SetObjects(StrikeSo.FindProperty("Bones"), Chain);
             StrikeSo.FindProperty("RootRadius").floatValue = Spec.RootRadius;
             StrikeSo.FindProperty("TipRadius").floatValue = Spec.TipRadius;
+            StrikeSo.FindProperty("MaxSweepStep").floatValue = Spec.SweepStep;
+            StrikeSo.FindProperty("SweepFromSegment").intValue = Spec.SweepFromSegment;
             StrikeSo.ApplyModifiedPropertiesWithoutUndo();
 
             BoneChainMotion Motion = Anchor.gameObject.AddComponent<BoneChainMotion>();
@@ -184,7 +190,7 @@ namespace ProjectEXO.EditorTools
             }
 
             RibbonMesh.bindposes = BindPoses;
-            RibbonMesh = SaveAsset(RibbonMesh, RibbonMeshPath);
+            RibbonMesh = SaveAsset(RibbonMesh, Spec.MeshPath);
 
             Renderer.sharedMesh = RibbonMesh;
             Renderer.bones = Bones.ToArray();
@@ -277,7 +283,7 @@ namespace ProjectEXO.EditorTools
         }
 
         // 발 같은 한 점 판정: 본 하나짜리 체인 = 구. 체인 판정 부위 번호는 StrikeChains에 등록되는 순서다.
-        public static EnemyStrikeChain AddPointChain(GameObject Root, HumanBodyBones BoneId, string Name, float Radius)
+        public static EnemyStrikeChain AddPointChain(GameObject Root, HumanBodyBones BoneId, string Name, float Radius, float SweepStep = 0f)
         {
             Animator Body = Root.GetComponentInChildren<Animator>();
             Transform Bone = Body != null && Body.isHuman ? Body.GetBoneTransform(BoneId) : null;
@@ -297,6 +303,7 @@ namespace ProjectEXO.EditorTools
             SetObjects(So.FindProperty("Bones"), new[] { Point });
             So.FindProperty("RootRadius").floatValue = Radius;
             So.FindProperty("TipRadius").floatValue = Radius;
+            So.FindProperty("MaxSweepStep").floatValue = SweepStep;
             So.ApplyModifiedPropertiesWithoutUndo();
             RegisterStrikeChain(Root, Strike);
             return Strike;

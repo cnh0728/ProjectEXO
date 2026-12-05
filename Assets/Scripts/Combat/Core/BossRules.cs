@@ -72,6 +72,22 @@ namespace ProjectEXO.Combat.Core
             return Cfg.EngageRadius > 0f ? HorizontalDistance <= Cfg.EngageRadius : bInsideArena;
         }
 
+        // 전멸 리셋 직후 호스트는 아직 부활 전(구역 안) 위치를 보므로, 조건을 만족하는 플레이어가 한 번 0명이 된 뒤에만 다시 시작한다.
+        public static bool ResolveEngageAfterReset(ref bool bNeedsClear, int MetCount, bool bReady)
+        {
+            if (!bNeedsClear)
+            {
+                return bReady;
+            }
+
+            if (MetCount == 0)
+            {
+                bNeedsClear = false;
+            }
+
+            return false;
+        }
+
         // 두 플레이어가 동시에 들어와도 시작은 1회.
         public static bool Engage(BossRuleState S, FBossRuleConfig Cfg, float Now)
         {

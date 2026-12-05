@@ -127,6 +127,20 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void EngageAfterReset_WaitsUntilNobodyMeetsCondition()
+        {
+            bool bNeedsClear = false;
+            Assert.IsTrue(BossRules.ResolveEngageAfterReset(ref bNeedsClear, 1, true), "평소에는 기존 판정 그대로");
+
+            bNeedsClear = true;
+            Assert.IsFalse(BossRules.ResolveEngageAfterReset(ref bNeedsClear, 2, true), "리셋 직후 부활 전 위치가 아직 구역 안이어도 시작하지 않는다");
+            Assert.IsTrue(bNeedsClear);
+            Assert.IsFalse(BossRules.ResolveEngageAfterReset(ref bNeedsClear, 0, false), "모두 조건 밖이 된 프레임에는 표시만 지운다");
+            Assert.IsFalse(bNeedsClear);
+            Assert.IsTrue(BossRules.ResolveEngageAfterReset(ref bNeedsClear, 1, true), "다시 들어오면 시작한다");
+        }
+
+        [Test]
         public void MiniBoss01_UsesProximityRadius()
         {
             Object Data = AssetDatabase.LoadMainAssetAtPath("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset");

@@ -163,7 +163,7 @@ namespace ProjectEXO.Gameplay
                 Vector3 NowB = B.position;
                 Vector3 FromA = bSweep ? Chain.GetPreviousPosition(S) : NowA;
                 Vector3 FromB = bSweep ? Chain.GetPreviousPosition(S + 1) : NowB;
-                int Steps = WeaponTrace.GetSweepSteps(bSweep, Chain.SweepStep, FromA, FromB, NowA, NowB);
+                int Steps = WeaponTrace.GetSweepSteps(bSweep && Chain.SweepsSegment(S), Chain.SweepStep, FromA, FromB, NowA, NowB);
                 for (int I = 1; I <= Steps; I++)
                 {
                     float Alpha = (float)I / Steps;
