@@ -5,7 +5,6 @@ using UnityEditor;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>[2026-11-14 추가] 일반몹(금군) 행동 규칙 (잡몹 기획안 4-3, 개발자 변경 지시 포함) + DA_Enemy_* 일반몹 데이터 검증.</summary>
     public sealed class MobRulesTests
     {
         private sealed class Option : IMobAttackOption
@@ -30,7 +29,6 @@ namespace ProjectEXO.Tests.EditMode
             return new FMobSenses(bDetected, Nearest, Shooter, bAttacking, RandomAttack, RandomInterval);
         }
 
-        /// <summary>정찰 → 감지 → 감지 반응 종료까지 진행해 전투 상태로 만든다.</summary>
         private static MobRuleState Engaged(FMobRuleConfig Cfg, float Now)
         {
             MobRuleState S = new MobRuleState();
@@ -306,7 +304,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(EEnemyState.Dead, S.State);
         }
 
-        // [2026-11-14 추가] 2단계: 다단 공격 타임라인 = 준비 + 판정 × 타수 + 간격 × (타수 − 1) + 빈틈
         [Test]
         public void AttackDefinition_MultiHit_DurationCountsEveryHitAndGap()
         {
@@ -318,7 +315,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(0.2f, Attack.StrikeDuration, 0.0001f);
         }
 
-        // [2026-11-14 추가] DEC-064 ⑧ (개발자 지시): 패링 경직은 없애지 않고 데이터 0초. 가드 불가였던 기존 공격은 계속 가드 불가
+        // DEC-064 ⑧: 패링 경직은 없애지 않고 데이터 0초. 가드 불가였던 기존 공격은 계속 가드 불가
         [Test]
         public void EnemyCombatData_ParryStaggerIsZero_AndUnparryableStaysUnguardable()
         {
@@ -334,7 +331,7 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-14 추가] DEC-027: 금군 프리팹이 일반몹 데이터와 정찰 B 지점을 가리키는지 (빠지면 보스 수치로 동작하거나 제자리에 선다)
+        // 빠지면 보스 수치로 동작하거나 제자리에 선다 (DEC-027)
         [Test]
         public void MobPrefab_ReferencesMobDataAndPatrolPoint()
         {
@@ -349,9 +346,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(PatrolB.IsChildOf(Prefab.transform), "PatrolPointB는 프리팹 안의 오브젝트여야 합니다.");
         }
 
-        // [2026-11-14 추가] 5단계: 정식 레벨 배치가 기획 수(Z02 7 + Z04 10)와 맞고, 절 기준점·NavMesh 데이터가 빠지지 않았는지. 씬을 열지 않고 파일로 확인한다
         [Test]
-        public void GameLevelScene_HasSeventeenMobs_BowFocusPoint_AndNavMeshData()
+        public void GameLevelScene_HasPlannedMobs_BowFocusPoint_AndNavMeshData()
         {
             const string ScenePath = "Assets/Scenes/LV_Game_Gyeongbokgung.unity";
             string Scene = System.IO.File.ReadAllText(ScenePath);
@@ -359,7 +355,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotEmpty(MobGuid);
 
             int MobCount = System.Text.RegularExpressions.Regex.Matches(Scene, "m_SourcePrefab: \\{fileID: \\d+, guid: " + MobGuid).Count;
-            Assert.AreEqual(17, MobCount, "금군 배치 수 (기획안 4-5: Z02 7마리 + Z04 10마리)");
+            Assert.AreEqual(17, MobCount, "금군 배치 수 (기획안 4-5: Z02 7마리 + Z04 10마리, Z01은 튜토리얼 기획안에 따라 없음)");
+            Assert.AreEqual(0, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z01_").Count, "Z01에는 금군이 없다 (튜토리얼은 Z02 남쪽)");
             Assert.AreEqual(7, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z02_").Count, "Z02 배치 수");
             Assert.AreEqual(10, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z04_").Count, "Z04 배치 수");
 
@@ -396,7 +393,7 @@ namespace ProjectEXO.Tests.EditMode
                     Assert.Greater(Attack.Weight, 0f, Path + " / " + Attack.Name);
                     Assert.Less(Attack.MinRange, Attack.Range, Path + " / " + Attack.Name);
                     Assert.LessOrEqual(Attack.Range, Mob.DisengageRange, Path + " / " + Attack.Name);
-                    // [2026-11-14 추가] 2단계: 다단·돌진 수치 (타임라인이 음수·0이 되지 않게), 개발자 지시 "일반몹 공격은 전부 패링 가능"
+                    // 타임라인이 음수·0이 되지 않게, 개발자 지시 "일반몹 공격은 전부 패링 가능"
                     Assert.GreaterOrEqual(Attack.HitCount, 1, Path + " / " + Attack.Name);
                     Assert.Greater(Attack.Active, 0f, Path + " / " + Attack.Name);
                     Assert.GreaterOrEqual(Attack.HitInterval, 0f, Path + " / " + Attack.Name);

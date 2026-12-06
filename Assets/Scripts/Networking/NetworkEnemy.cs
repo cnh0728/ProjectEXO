@@ -213,7 +213,7 @@ namespace ProjectEXO.Networking
                 ServerTickRules(Now);
                 ServerTickSummon(Now);
 
-                if (Config.bUsesMobRules && Config.Mob.BowPeriod > 0f)
+                if (Config.bUsesMobRules && Config.Mob.BowPeriod > 0f && !bTutorialActive)
                 {
                     int BowCycle = (int)(Now / Config.Mob.BowPeriod);
                     if (BowCycle != LastBowCycle)
@@ -231,7 +231,7 @@ namespace ProjectEXO.Networking
                 }
 
                 bool bAttacksPaused = AttackPause != null && AttackPause.bAttacksPaused;
-                Transform Target = !bCanAct || bAttacksPaused ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : Config.bUsesMobRules ? ServerSelectMobTarget() : FindNearestAlivePlayer();
+                Transform Target = !bCanAct || bAttacksPaused ? null : Config.bUsesBossRules ? ServerSelectBossTarget() : Config.bUsesMobRules ? (bTutorialActive ? ServerTickTutorialMob(Now) : ServerSelectMobTarget()) : FindNearestAlivePlayer();
                 ServerCurrentTarget = Target;
                 Brain.BossHealthRatio = Config.MaxHealth > 0f ? Health.Value / Config.MaxHealth : 0f;
                 Brain.Tick(Now, Time.deltaTime, Target);
@@ -364,7 +364,7 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            float AttackDamage = Attack.GetPartDamage(Part) * (Config.bUsesBossRules && !Attack.bIgnoresPhasePower ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f);
+            float AttackDamage = Attack.GetPartDamage(Part) * (Config.bUsesBossRules && !Attack.bIgnoresPhasePower ? BossRules.GetAttackPowerMultiplier(Brain.Boss, Config.Boss) : 1f) * TutorialDamageScale;
 
             switch (Result)
             {

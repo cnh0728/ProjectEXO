@@ -141,11 +141,11 @@ namespace ProjectEXO.Networking
 
             if (Enemy.Config.bUsesMobRules)
             {
-                ServerDropForMobKill(Enemy.transform);
+                ServerDropForMobKill(Enemy.transform, Enemy.ServerForcedDropCount);
             }
         }
 
-        private void ServerDropForMobKill(Transform Origin)
+        private void ServerDropForMobKill(Transform Origin, int ForcedCount)
         {
             FZoneItemRule Zone = Progression.GetZone(ZoneIndex.Value);
             if (Zone == null)
@@ -153,7 +153,7 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            int Count = ItemDropRules.ResolveMobDropCount(ZoneKillCount.Value, Zone.GuaranteedKillCount, Zone.ItemsPerGuaranteedKill, Zone.PostGuaranteeChance, Zone.PostGuaranteeItems, UnityEngine.Random.value);
+            int Count = ForcedCount >= 0 ? ForcedCount : ItemDropRules.ResolveMobDropCount(ZoneKillCount.Value, Zone.GuaranteedKillCount, Zone.ItemsPerGuaranteedKill, Zone.PostGuaranteeChance, Zone.PostGuaranteeItems, UnityEngine.Random.value);
             ZoneKillCount.Value = ZoneKillCount.Value + 1;
             for (int I = 0; I < Count; I++)
             {

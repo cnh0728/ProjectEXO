@@ -1,0 +1,491 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed06436e6f9d5664f9afdc95ad521bf9, type: 3}
+  m_Name: DA_TutorialQuests
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.TutorialQuestData
+  Groups:
+  - Id: TUT01
+    Title: "\uBAB8 \uC228\uAE30\uAE30"
+    Steps:
+    - Keys:
+      - X
+      Description: "\uC549\uC544\uC11C \uBAB8\uC744 \uB0AE\uCD94\uC138\uC694"
+      PartialDescription: 
+      Condition: 4
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 1
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - X
+      Description: "\uC549\uC740 \uCC44\uB85C \uBC14\uB2E5\uC5D0 \uD45C\uC2DC\uB41C
+        \uACF3\uAE4C\uC9C0 \uAC00\uC138\uC694"
+      PartialDescription: "\uC549\uC544\uC11C \uBAB8\uC744 \uB0AE\uCD94\uC138\uC694"
+      Condition: 16
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 1
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    bCombat: 0
+  - Id: TUT02
+    Title: "\uBC29\uC6B8 \uC720\uC778"
+    Steps:
+    - Keys:
+      - Q
+      Description: "\uBC29\uC6B8\uC744 \uD754\uB4E4\uC5B4 \uAE08\uAD70\uC744 \uBD80\uB974\uC138\uC694"
+      PartialDescription: 
+      Condition: 17
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 2
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys: []
+      Description: "\uAE08\uAD70\uC774 \uC18C\uB9AC\uB97C \uB530\uB77C\uC635\uB2C8\uB2E4.
+        \uC228\uC5B4\uC11C \uAE30\uB2E4\uB9AC\uC138\uC694"
+      PartialDescription: 
+      Condition: 18
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 2
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    bCombat: 0
+  - Id: TUT03
+    Title: "\uC804\uD22C \uC2A4\uD0AC\uACFC \uD2B9\uC218 \uACF5\uACA9"
+    Steps:
+    - Keys:
+      - "\uC88C\uD074\uB9AD"
+      Description: "\uC138 \uBC88 \uC774\uC5B4\uC11C \uBCA0\uC138\uC694"
+      PartialDescription: 
+      Condition: 6
+      Target: 1
+      Skill: 1
+      SuccessText: "\uC5F0\uC18D \uBCA0\uAE30 \uC131\uACF5"
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 3
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - "\uC88C\uD074\uB9AD \uAE38\uAC8C"
+      Description: "\uB4F1 \uB4A4\uB85C \uB3CC\uC544\uAC00 \uAC15\uACF5\uACA9\uD558\uC138\uC694"
+      PartialDescription: 
+      Condition: 19
+      Target: 1
+      Skill: 2
+      SuccessText: "\uBC31\uC5B4\uD0DD \uC131\uACF5"
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 4
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - "\uC6B0\uD074\uB9AD"
+      Description: "\uCE7C\uC774 \uB2FF\uB294 \uC21C\uAC04 \uB9C9\uC544 \uD295\uACA8\uB0B4\uC138\uC694"
+      PartialDescription: 
+      Condition: 9
+      Target: 1
+      Skill: 3
+      SuccessText: "\uD328\uB9C1 \uC131\uACF5"
+      SuccessCue: 2
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 5
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - Shift
+      Description: "\uB3CC\uC9C4\uC740 \uB9C9\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.
+        \uB2FF\uB294 \uC21C\uAC04 \uD53C\uD558\uC138\uC694"
+      PartialDescription: 
+      Condition: 11
+      Target: 1
+      Skill: 4
+      SuccessText: "\uC815\uBC00 \uD68C\uD53C \uC131\uACF5"
+      SuccessCue: 3
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 5
+        AttackIndex: 3
+        Interval: 4
+        Distance: 6
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - "\uC88C\uD074\uB9AD \uAE38\uAC8C"
+      - "\uC88C\uD074\uB9AD"
+      Description: "\uD65C\uC744 \uB4E4\uC5C8\uC2B5\uB2C8\uB2E4. \uC870\uC900\uD574\uC11C
+        \uBE5B\uB098\uB294 \uACF3\uC744 \uC3D8\uC138\uC694"
+      PartialDescription: 
+      Condition: 20
+      Target: 1
+      Skill: 5
+      SuccessText: "\uC57D\uC810 \uC801\uC911"
+      SuccessCue: 0
+      EquipItemId: 11
+      bExtra: 0
+      Mob:
+        Action: 6
+        AttackIndex: 0
+        Interval: 3
+        Distance: 8
+        bCoopDone: 0
+        bKillable: 0
+    - Keys: []
+      Description: "\uB3D9\uB8CC\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911"
+      PartialDescription: 
+      Condition: 21
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 1
+      Mob:
+        Action: 3
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 1
+        bKillable: 0
+    - Keys: []
+      Description: "\uC774\uC81C \uAE08\uAD70\uC744 \uC4F0\uB7EC\uB728\uB9AC\uC138\uC694"
+      PartialDescription: 
+      Condition: 22
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 1
+      Mob:
+        Action: 5
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 1
+    bCombat: 1
+  - Id: TUT04
+    Title: "\uC778\uBCA4\uD1A0\uB9AC"
+    Steps:
+    - Keys:
+      - E
+      Description: "\uB5A8\uC5B4\uC9C4 \uBB3C\uAC74\uC744 \uC8FC\uC6B0\uC138\uC694"
+      PartialDescription: 
+      Condition: 13
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - Tab
+      Description: "\uC778\uBCA4\uD1A0\uB9AC\uB97C \uC5EC\uC138\uC694"
+      PartialDescription: 
+      Condition: 23
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - "\uC88C\uD074\uB9AD"
+      Description: "\uB20C\uB7EC\uC11C \uC7A5\uCC29\uD558\uC138\uC694. \uC624\uD589
+        \uBC30\uC728\uC774 \uBC14\uB01D\uB2C8\uB2E4"
+      PartialDescription: 
+      Condition: 24
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - "\uC88C\uD074\uB9AD"
+      Description: "\uC30D\uAC80\uC744 \uB20C\uB7EC \uBB34\uAE30\uB97C \uBC14\uAFB8\uC138\uC694.
+        \uC2F8\uC6B0\uB294 \uC911\uC5D0\uB294 \uBC14\uAFC0 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"
+      PartialDescription: 
+      Condition: 25
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 10
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    bCombat: 0
+  - Id: TUT05
+    Title: "\uC0AC\uC8FC \uD655\uC778"
+    Steps:
+    - Keys:
+      - Tab
+      Description: "\uC778\uBCA4\uD1A0\uB9AC\uB97C \uB2EB\uC73C\uC138\uC694"
+      PartialDescription: 
+      Condition: 26
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - ESC
+      Description: "\uBA54\uB274\uB97C \uC5EC\uC138\uC694"
+      PartialDescription: 
+      Condition: 27
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - "\uC88C\uD074\uB9AD"
+      Description: "\uC2A4\uD14C\uC774\uD130\uC2A4\uB97C \uB204\uB974\uC138\uC694"
+      PartialDescription: 
+      Condition: 28
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys: []
+      Description: "\uC624\uB978\uCABD \uC0C1\uB300 \uC0AC\uC8FC\uC5D0\uC11C \uB3D9\uB8CC\uAC00
+        \uC798\uD558\uB294 \uC2A4\uD0AC\uC744 \uD655\uC778\uD558\uC138\uC694"
+      PartialDescription: 
+      Condition: 29
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    bCombat: 0
+  MaxStartCheckpointIndex: 0
+  StartArea: 1
+  CancelArea: 2
+  SkipBinding: <Keyboard>/f1
+  SkipHoldSeconds: 1
+  LureArriveDistance: 2.5
+  Assist:
+    LightComboGraceBonus: 0.4
+    ParryWindowScale: 2
+    PreciseDodgeWindowScale: 2
+  BackAttackArcDegrees: 180
+  WeakPointHitRadius: 0.6
+  MaxFailures: 5
+  SuccessReplayDelay: 0.5
+  MobStartDistance: 10
+  MobDamageScale: 0
+  MobHealthFloor: 0.1
+  MobDropCount: 1
+  MobArriveDistance: 0.5
+  MobAttackFacingDegrees: 30
+  PrimaryLabelFormat: "\uB0B4 \uC8FC\uC2A4\uD0AC: {0}"
+  SkillNames:
+  - 
+  - "\uC77C\uBC18\uACF5\uACA9"
+  - "\uAC15\uACF5\uACA9"
+  - "\uBC18\uACA9"
+  - "\uD68C\uD53C\uACF5\uACA9"
+  - "\uC6D0\uAC70\uB9AC \uACF5\uACA9"
+  PrimaryTag: "\uC8FC\uC2A4\uD0AC"
+  PrimaryNote: "\uB0B4 \uC8FC\uC2A4\uD0AC\uC785\uB2C8\uB2E4. \uC5F0\uACC4\uC5D0 \uC4F0\uBA74
+    \uD0DC\uC138\uAC00 \uB354 \uB9CE\uC774 \uAE4E\uC785\uB2C8\uB2E4"
+  PrimaryColor: {r: 0.9490196, g: 0.7882353, b: 0.29803923, a: 1}
+  PanelLeft: 35
+  PanelWidth: 420
+  Padding: {x: 24, y: 20}
+  PanelColor: {r: 0.3137255, g: 0.3137255, b: 0.3137255, a: 0.9490196}
+  TitleFontSize: 26
+  TitleColor: {r: 0.93333334, g: 0.9019608, b: 0.8235294, a: 1}
+  BodyFontSize: 17
+  BodyColor: {r: 0.8117647, g: 0.7764706, b: 0.69803923, a: 1}
+  KeyFontSize: 20
+  KeyHeight: 48
+  KeyBackColor: {r: 1, g: 1, b: 1, a: 1}
+  KeyTextColor: {r: 0, g: 0, b: 0, a: 1}
+  DotFilled: {fileID: 21300000, guid: 570ec0e471de3bd4cad6ae5c501ab9c8, type: 3}
+  DotEmpty: {fileID: 21300000, guid: e6f58976773995c419097164e67dff6c, type: 3}
+  DotSize: 13
+  CheckSprite: {fileID: 21300000, guid: cd364bc1c6c4c3a449ad9256b4b61bdf, type: 3}
+  CheckColor: {r: 0.49411765, g: 0.8784314, b: 0.5411765, a: 1}
+  BubbleSortingOrder: 11
+  BubbleWidth: 400
+  BubbleGap: 14
+  BubbleFallbackOffset: {x: 40, y: 120}
+  BubbleBottomOffset: 72
+  HighlightColor: {r: 0.9490196, g: 0.7882353, b: 0.29803923, a: 1}
+  HighlightThickness: 4
+  InventoryCombatText: "\uC2F8\uC6B0\uB294 \uC911\uC5D0\uB294 \uC7A5\uCC29\uD560
+    \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"
+  CompleteText: "\uC644\uB8CC"
+  CompleteHoldSeconds: 0.8
+  FinishText: "\uC0AC\uB0E5\uC744 \uC2DC\uC791\uD558\uC138\uC694"
+  FinishSeconds: 3
+  ModalTitle: "\uD568\uAED8 \uBB34\uB108\uB728\uB9AC\uAE30"
+  ModalImage: {fileID: 21300000, guid: c7c0f85907d323348a016c87afd3d181, type: 3}
+  ModalBody: "1. \uBCF4\uC2A4\uC5D0\uAC8C\uB294 \uCCB4\uB825 \uC704\uC5D0 \uD0DC\uC138
+    \uAC8C\uC774\uC9C0\uAC00 \uC788\uC2B5\uB2C8\uB2E4. \uD0DC\uC138\uB294 \uD611\uB3D9
+    \uC5F0\uACC4\uB85C\uB9CC \uAE4E\uC785\uB2C8\uB2E4.\n2. \uD55C \uC0AC\uB78C\uC774
+    \uD2B9\uC218 \uACF5\uACA9\uC5D0 \uC131\uACF5\uD558\uBA74 \uBCF4\uC2A4\uC5D0\uAC8C
+    \uC5F0\uACC4 \uD45C\uC2DC\uAC00 \uC0DD\uAE41\uB2C8\uB2E4. \uD45C\uC2DC\uB294
+    \uB3D9\uB8CC\uB9CC \uC774\uC5B4\uBC1B\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n3.
+    \uB3D9\uB8CC\uAC00 \uD2B9\uC218 \uACF5\uACA9\uC73C\uB85C \uD45C\uC2DC\uB97C \uC774\uC5B4\uBC1B\uC73C\uBA74
+    \uD0DC\uC138\uAC00 \uAE4E\uC774\uACE0, \uD0DC\uC138\uAC00 \uBAA8\uB450 \uAE4E\uC774\uBA74
+    \uBCF4\uC2A4\uAC00 \uBB34\uB108\uC838 \uD070 \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4.\n4.
+    \uBCF4\uC2A4\uC758 \uC57D\uC810\uC740 30\uCD08\uB9C8\uB2E4 \uBE5B\uB0A9\uB2C8\uB2E4.
+    \uBE5B\uB0A0 \uB54C \uD65C\uB85C \uB9DE\uD788\uC138\uC694.\n5. \uC5F0\uACC4\uC5D0
+    \uC8FC\uC2A4\uD0AC\uC744 \uC4F0\uBA74 \uD0DC\uC138\uAC00 \uB354 \uB9CE\uC774
+    \uAE4E\uC785\uB2C8\uB2E4."
+  ModalConfirmLabel: "\uD655\uC778"
+  ModalConfirmBindings:
+  - <Keyboard>/enter
+  - <Keyboard>/numpadEnter
+  - <Keyboard>/space
+  - <Gamepad>/buttonSouth
+  ModalSortingOrder: 12
+  ModalWidth: 1200
+  ModalPadding: {x: 40, y: 40}
+  ModalImageSize: {x: 640, y: 360}
+  ModalGap: 28
+  ModalDimColor: {r: 0, g: 0, b: 0, a: 0.5}
+  ModalColor: {r: 0.227451, g: 0.227451, b: 0.227451, a: 0.972549}
+  ModalTitleFontSize: 36
+  ModalTitleColor: {r: 1, g: 1, b: 1, a: 1}
+  ModalBodyFontSize: 22
+  ModalBodyColor: {r: 1, g: 1, b: 1, a: 1}
+  ModalBodyLineSpacing: 30
+  ModalButtonSize: {x: 278, y: 62}
+  ModalButtonColor: {r: 0.7019608, g: 0.7019608, b: 0.7019608, a: 1}
+  ModalButtonHoverColor: {r: 0.8392157, g: 0.8392157, b: 0.8392157, a: 1}
+  ModalButtonFontSize: 30
+  ModalButtonTextColor: {r: 0, g: 0, b: 0, a: 1}
+  CoopHintTitle: "\uD611\uB3D9 \uC5F0\uACC4"
+  CoopHintMakerText: "\uB3D9\uB8CC\uAC00 \uD45C\uC2DC\uB97C \uC774\uC5B4\uBC1B\uC744
+    \uCC28\uB840\uC785\uB2C8\uB2E4"
+  CoopHintPartnerText: "\uB3D9\uB8CC\uAC00 \uB9CC\uB4E0 \uD45C\uC2DC\uB97C \uD2B9\uC218
+    \uACF5\uACA9\uC73C\uB85C \uC774\uC5B4\uBC1B\uC73C\uC138\uC694"
+  CoopHintSeconds: 3
+  AppearClip: {fileID: 8300000, guid: a1a1ee042c67d214e8a834f0062c660e, type: 3}
+  AppearVolume: 0.6
+  CompleteClip: {fileID: 8300000, guid: ac7c560302530174cb7815b0098e66f6, type: 3}
+  CompleteVolume: 0.85

@@ -360,7 +360,7 @@ namespace ProjectEXO.Gameplay
             {
                 if (State != EEnemyState.Dead && Time >= StunnedUntil)
                 {
-                    Motion = TickMob(Time, DeltaTime, Target);
+                    Motion = bRunScripted ? TickScripted(Time, DeltaTime) : TickMob(Time, DeltaTime, Target);
                 }
             }
             else if (bCanAct && Target != null)

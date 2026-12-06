@@ -179,6 +179,8 @@
 - [DEC-125](Decisions/EnemyFinalBoss/DEC-125.md) 2026-12-02 나비 투사체 유도탄화(타겟 RPC 동기화, 회전 속도 제한, 막판 직진)
 - [DEC-126](Decisions/EnemyFinalBoss/DEC-126.md) 2026-12-02 보스 전투 시작 대기 시간(EngageGraceSeconds, 국무 3초)
 - [DEC-137](Decisions/EnemyFinalBoss/DEC-137.md) 2026-12-02 넋 소환은 국무의 부채질 행동으로 (소환 회차에는 국무 공격 쉼)
+- [DEC-142](Decisions/EnemyFinalBoss/DEC-142.md) 2026-12-04 등장 오프닝: 뒷모습에서 춤추며 돌아섬, 춤 구간 2컷, 인트로 12 → 24.5초
+- [DEC-144](Decisions/EnemyFinalBoss/DEC-144.md) 2026-12-04 원거리 2(P06) 영상 박자 2.8초(발사 0.9·1.5·2.1), Blender 클립 수평 이동을 자세에 남김(`rootXZInPose`)
 - 관련: [DEC-132](Decisions/ParryGuard/DEC-132.md) 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불, [DEC-133](Decisions/Network/DEC-133.md) 적 투사체 호스트 발사·위치 동기화, [DEC-134](Decisions/Network/DEC-134.md) 적 투사체 발사만 호스트·각 피어 비행
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
@@ -209,6 +211,8 @@
 - [DEC-058](Decisions/UI/DEC-058.md) 2026-11-11 UI 배칭 (아틀라스·Canvas 분리)
 - [DEC-091](Decisions/UI/DEC-091.md) 2026-11-22 보스 체력바 (미니보스 1 디자인, 보스 공용 구조)
 - [DEC-094](Decisions/UI/DEC-094.md) 2026-11-23 퀵슬롯 1칸: 회복약·R 키 표시·SA_UI_Inventory 재사용
+- [DEC-143](Decisions/UI/DEC-143.md) 2026-12-04 스폰 구역 튜토리얼 퀘스트: 오른쪽 카드·각자 진행·실전 금군·시작 지점 이동 — 카드·Z01 단계·연습 금군은 DEC-145로 대체
+- [DEC-145](Decisions/UI/DEC-145.md) 2026-12-04 튜토리얼 기획안 적용: Z02 남쪽 TUT01~06·왼쪽 튜토리얼 창·인벤토리 Tab·ESC 메뉴·스테이터스와 TUT05·TUT06 보스 전 모달
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

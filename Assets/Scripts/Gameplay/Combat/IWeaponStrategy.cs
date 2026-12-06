@@ -51,6 +51,7 @@ namespace ProjectEXO.Gameplay
     {
         FPlayerCombatConfig Config { get; }
         ItemStatSheet ItemStats { get; }
+        float ComboGraceBonus { get; }
         Transform Root { get; }
         float Stamina { get; }
         Transform MuzzleOrigin { get; }

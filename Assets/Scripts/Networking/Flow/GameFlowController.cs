@@ -471,6 +471,8 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
+        public void LeaveToMainMenu() => ReturnToMainMenu(null);
+
         private async void ReturnToMainMenu(string Message)
         {
             if (bReturning)
@@ -533,7 +535,7 @@ namespace ProjectEXO.Networking.Flow
 
         private static void TickCursor()
         {
-            if (LocalUiFocus.bInventoryOpen || LocalUiFocus.bInventoryClosedThisFrame)
+            if (LocalUiFocus.bPanelOpenOrClosedThisFrame)
             {
                 return;
             }

@@ -65,7 +65,7 @@ namespace ProjectEXO.Gameplay
             bool bFromParryArc = ParryRules.IsInParryArc(Forward.x, Forward.z, ToAttacker.x, ToAttacker.z, Config.ParryFrontArcDegrees);
             bool bFirstContactBlock = !Hit.bGuardable
                 && GuardFirstContactRules.CanBlock(Hit.bGuardBlocksFirstContact, State == EPlayerActionState.Guard, Hit.ContactGroup, LastGuardBlockedGroup);
-            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Hit.bGuardable || bFirstContactBlock, bFromParryArc, Time, out bool bPrecise);
+            EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Hit.bGuardable || bFirstContactBlock, bFromParryArc, Hit.AttackerRoot, Time, out bool bPrecise);
             float GuardStamina = Stamina;
             bool bGuardBroken = false;
 
@@ -123,15 +123,15 @@ namespace ProjectEXO.Gameplay
             return false;
         }
 
-        private EIncomingAttackResult JudgeIncoming(bool bParryable, bool bGuardable, bool bFromParryArc, float Time, out bool bPreciseDodge)
+        private EIncomingAttackResult JudgeIncoming(bool bParryable, bool bGuardable, bool bFromParryArc, Transform Attacker, float Time, out bool bPreciseDodge)
         {
             float Elapsed = Time - StateStartTime;
             bool bDodgeInvulnerable = State == EPlayerActionState.Dodge && Elapsed >= Config.DodgeInvulnerableStart && Elapsed <= Config.DodgeInvulnerableEnd;
             bool bGuarding = State == EPlayerActionState.Guard;
-            bool bParryWindow = bGuarding && bGuardCanParry && Elapsed <= Config.ParryWindow;
+            bool bParryWindow = bGuarding && bGuardCanParry && Elapsed <= Config.ParryWindow * AssistScale(Attacker, Assist.ParryWindowScale);
 
             EIncomingAttackResult Result = ParryRules.Resolve(bParryable, bGuardable, bDodgeInvulnerable, bParryWindow, bGuarding, bFromParryArc);
-            bPreciseDodge = Result == EIncomingAttackResult.Dodged && Elapsed <= Config.PreciseDodgeWindow;
+            bPreciseDodge = Result == EIncomingAttackResult.Dodged && Elapsed <= Config.PreciseDodgeWindow * AssistScale(Attacker, Assist.PreciseDodgeWindowScale);
             return Result;
         }
     }

@@ -201,7 +201,7 @@ namespace ProjectEXO.Networking
             return Member;
         }
 
-        private static NetworkPlayer FindPartner(NetworkPlayer Local)
+        internal static NetworkPlayer FindPartner(NetworkPlayer Local)
         {
             NetworkManager Manager = NetworkManager.Singleton;
             if (Local == null || Manager == null || Manager.SpawnManager == null)

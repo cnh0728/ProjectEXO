@@ -93,6 +93,15 @@ namespace ProjectEXO.Networking
             HitPointRpc(new FEnemyHitPointMessage { Point = Msg.Point, bCoopCompleted = bCoopCompleted });
         }
 
+        public static event System.Action CoopCompleted;
+
+        // Separate from HitPointRpc because that one is skipped when the enemy's feedback wants no hit point.
+        [Rpc(SendTo.ClientsAndHost)]
+        private void CoopCompletedRpc()
+        {
+            CoopCompleted?.Invoke();
+        }
+
         [Rpc(SendTo.ClientsAndHost)]
         private void HitPointRpc(FEnemyHitPointMessage Msg)
         {

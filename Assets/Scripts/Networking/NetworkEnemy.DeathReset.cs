@@ -97,7 +97,9 @@ namespace ProjectEXO.Networking
                 PartyRespawnManager.Instance.ServerActivateCheckpoint(CheckpointIndexOnDeath);
             }
 
+            ServerOnTutorialMobDied();
             PartyInventory.Instance?.ServerOnEnemyKilled(this);
+            ServerAfterTutorialDeathDrop();
         }
 
         [Rpc(SendTo.Server, RequireOwnership = false)]

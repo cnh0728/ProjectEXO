@@ -11,6 +11,7 @@ namespace ProjectEXO.Networking
         public byte InventorySlot => PlayerSlot.Value;
 
         public static event System.Action<int> LocalItemPickedUp;
+        public static event System.Action LocalItemUsed;
 
         public void ServerNotifyPickup(int ItemId)
         {
@@ -172,6 +173,7 @@ namespace ProjectEXO.Networking
         private void NotifyItemUsedRpc()
         {
             Feedback?.PlayReplicated(EFeedbackCue.ItemUse);
+            if (IsOwner) LocalItemUsed?.Invoke();
         }
 
         public void ServerApplySnapshot(FPlayerSnapshot Snapshot, FPartySnapshot Party)

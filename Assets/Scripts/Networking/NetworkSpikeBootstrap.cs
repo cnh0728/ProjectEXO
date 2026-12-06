@@ -164,7 +164,7 @@ namespace ProjectEXO.Networking
             TickAutoHost();
             TickAutoJoin();
 
-            if (LocalUiFocus.bInventoryOpen || LocalUiFocus.bInventoryClosedThisFrame)
+            if (LocalUiFocus.bPanelOpenOrClosedThisFrame)
             {
                 return;
             }

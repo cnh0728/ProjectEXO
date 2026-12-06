@@ -1815,7 +1815,7 @@ MonoBehaviour:
     - "\uBC18\uACA9"
     - "\uD68C\uD53C\uACF5\uACA9"
     - "\uC6D0\uAC70\uB9AC"
-    Controls: "<b><color=#D9B36C>[ I ]</color></b>  \uC5F4\uAE30 / \uB2EB\uAE30       
+    Controls: "<b><color=#D9B36C>[ Tab ]</color></b>  \uC5F4\uAE30 / \uB2EB\uAE30       
       <b><color=#D9B36C>[ ESC ]</color></b>  \uB2EB\uAE30"
   Theme:
     Text: {r: 0.9098039, g: 0.8666667, b: 0.79607844, a: 1}

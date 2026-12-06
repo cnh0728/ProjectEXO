@@ -93,9 +93,10 @@
 - 배치 시점 확인(에디터, 2026-11-14): 17개 A·B 지점 모두 NavMesh 위(오차 ≤ 0.13m), A→B 경로 전부 PathComplete, 조정 뒤 직선 경로를 막는 콜라이더 없음.
 - **다시 굽기 (2026-11-20)**: 아트가 연못 바닥 `Z03_PondBed`를 +1.02m 올려서(cs:47) 연못 NavMesh가 옛 높이에 남아 있었다. LV_DEV+LV_Game+LV_ART를 연 상태에서 같은 NavMeshSurface 설정으로 **기존 데이터 에셋에 덮어 구움**(`NavMeshBuilder.UpdateNavMeshData` — GUID 그대로, 씬 파일 무변경). 소스 381개 모두 LV_ART 지형(LV_Game 오브젝트 0). 결과: 삼각형 6,992 → 6,941, 연못 바닥 2m 격자 NavMesh 위 459 → 2,562 / 2,646점, `PatrolPointB` 가진 19개 A·B 모두 NavMesh 위·A→B PathComplete 19/19(전후 동일), 북쪽 다리(-119.9, 142) NavMesh 위, 경회루 1층 → 금군 경로 PathComplete. 굽는 시간 0.56초. Play NOT RUN.
 - **낮은 엄폐물 (2026-12-04, DEC-140)**: 씬 루트 `StealthCovers`의 `PF_Cover_*` 11개는 `NavMeshObstacle` carving으로 NavMesh에 구멍을 낸다(다시 굽지 않음). 위치는 `Stealth_Lure.md` §11.
+- ~~스폰 구역 튜토리얼 금군 (DEC-143)~~: Z01 6마리는 튜토리얼 기획안 적용(DEC-145)으로 지웠다. 정식 레벨 금군은 다시 17마리. 튜토리얼 금군은 Z02 B M2(호스트)·C M3(참가자)가 맡는다. 튜토리얼 동안은 호스트가 `NetworkEnemy.Tutorial.cs`로 고정 행동·피해 0·HP 10% 하한·확정 드롭 1개를 적용하고, 감지·이탈·절은 쓰지 않는다(`Design/UI/Tutorial_Quest.md` "튜토리얼 금군").
 - `DefaultNetworkPrefabs.asset`에 `PF_Enemy_Mob01`이 자동 등록됐다(NGO).
 - 시험 배치: `LV_NetSpike`의 금군 1마리·`BowFocusPoint`는 그 씬이 개발자 PC의 `hidden_changes.conf`로 숨겨져 있어 **로컬 전용**이다(`UVCS_WORKFLOW.md` 체크인 제외).
-- 검증: `MobRulesTests.GameLevelScene_HasSeventeenMobs_BowFocusPoint_AndNavMeshData`. **레벨 배치 Play 1인 PASS**(2026-11-14, LV_DEV → LV_Game Additive로 확인 — 17마리 스폰·Patrol·NavMesh 위, Z04 B M4 감지·추적, 16마리 동시 절이 근정전 방향). 메인 화면에서 들어가는 정식 흐름·2인은 NOT RUN.
+- 검증: `MobRulesTests.GameLevelScene_HasPlannedMobs_BowFocusPoint_AndNavMeshData` (2026-12-04 이름 변경, 23마리). **레벨 배치 Play 1인 PASS**(2026-11-14, LV_DEV → LV_Game Additive로 확인 — 17마리 스폰·Patrol·NavMesh 위, Z04 B M4 감지·추적, 16마리 동시 절이 근정전 방향). 메인 화면에서 들어가는 정식 흐름·2인은 NOT RUN.
 
 ## 3.6 유인/은신 (2026-12-04, DEC-140)
 감지·타겟 규칙이 바뀌었다: 시야각 120°, 서서 움직이는 플레이어 4m 근접 감지, 앉은 플레이어 낮은 시야선, **감지한 플레이어 중 가장 가까운 쪽**만 타겟(§2 타겟 행·§3.2 감지는 이 규칙으로 대체), 방울 소리 확인 상태 `Investigate`. 상세 → [Stealth_Lure.md](Stealth_Lure.md).

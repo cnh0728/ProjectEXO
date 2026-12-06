@@ -283,13 +283,21 @@ namespace ProjectEXO.Networking
                         LocalUiFocus.SetInventoryOpen(false);
                     }
                 }
-                else if (InputReader.bInventoryPressed)
+                // The tutorial modal closes only from its own button so a habitual Esc does not skip it.
+                else if (LocalUiFocus.bModalOpen)
+                {
+                }
+                else if (InputReader.bMenuPressed && !LocalUiFocus.bInventoryOpen && !LocalUiFocus.bInventoryClosedThisFrame)
+                {
+                    Hud.GameMenuView.HandleMenuKey();
+                }
+                else if (InputReader.bInventoryPressed && !LocalUiFocus.bMenuOpen)
                 {
                     LocalUiFocus.ToggleInventory();
                 }
             }
 
-            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bInventoryOpen;
+            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bAnyPanelOpen && !LocalUiFocus.bModalClosedThisFrame;
             float CameraYaw = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.YawDegrees : transform.eulerAngles.y;
             Vector3 AimDirection = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.Forward : transform.forward;
 

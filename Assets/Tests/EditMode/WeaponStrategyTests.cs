@@ -13,6 +13,7 @@ namespace ProjectEXO.Tests.EditMode
         {
             public FPlayerCombatConfig Config { get; } = new FPlayerCombatConfig();
             public ItemStatSheet ItemStats { get; } = new ItemStatSheet();
+            public float ComboGraceBonus => 0f;
             public Transform Root { get; }
             public float Stamina { get; set; } = 100f;
             public Transform MuzzleOrigin => null;

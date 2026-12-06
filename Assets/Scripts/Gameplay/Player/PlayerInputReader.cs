@@ -20,6 +20,7 @@ namespace ProjectEXO.Gameplay
         // 인벤토리 토글(I)·닫기(Esc). 키 읽기는 여기 한 곳에서만 한다 (DESIGN-GAMEPLAY-INV-001 §9)
         [SerializeField] private string InventoryActionName = "Inventory";
         [SerializeField] private string InventoryCloseActionName = "InventoryClose";
+        [SerializeField] private string MenuActionName = "Menu";
         [SerializeField] private string BellActionName = "Bell";
         [SerializeField] private string CrouchActionName = "Crouch";
 
@@ -36,6 +37,7 @@ namespace ProjectEXO.Gameplay
         private InputAction UseItemAction;
         private InputAction InventoryAction;
         private InputAction InventoryCloseAction;
+        private InputAction MenuAction;
         private InputAction BellAction;
         private InputAction CrouchAction;
 
@@ -81,6 +83,7 @@ namespace ProjectEXO.Gameplay
         public bool bUseItemPressed => bReading && UseItemAction.WasPressedThisFrame();
         public bool bInventoryPressed => bReading && InventoryAction.WasPressedThisFrame();
         public bool bInventoryClosePressed => bReading && InventoryCloseAction.WasPressedThisFrame();
+        public bool bMenuPressed => bReading && MenuAction.WasPressedThisFrame();
         public bool bBellPressed => bReading && BellAction.WasPressedThisFrame();
         public bool bCrouchPressed => bReading && CrouchAction.WasPressedThisFrame();
 
@@ -132,6 +135,7 @@ namespace ProjectEXO.Gameplay
                 UseItemAction = PlayerMap.FindAction(UseItemActionName, true);
                 InventoryAction = PlayerMap.FindAction(InventoryActionName, true);
                 InventoryCloseAction = PlayerMap.FindAction(InventoryCloseActionName, true);
+                MenuAction = PlayerMap.FindAction(MenuActionName, true);
                 BellAction = PlayerMap.FindAction(BellActionName, true);
                 CrouchAction = PlayerMap.FindAction(CrouchActionName, true);
             }

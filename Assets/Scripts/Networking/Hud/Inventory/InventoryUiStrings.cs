@@ -96,7 +96,7 @@ namespace ProjectEXO.Networking
 
         [Header("푸터")]
         [Tooltip("하단 조작 안내. 구현된 키(I, ESC)만 적는다. <b>·<color> 같은 TMP 리치 텍스트를 쓸 수 있다.")]
-        public string Controls = "<b><color=#D9B36C>[ I ]</color></b>  열기 / 닫기        <b><color=#D9B36C>[ ESC ]</color></b>  닫기";
+        public string Controls = "<b><color=#D9B36C>[ Tab ]</color></b>  열기 / 닫기        <b><color=#D9B36C>[ ESC ]</color></b>  닫기";
 
         public string FieldName(EItemStatField Field)
         {

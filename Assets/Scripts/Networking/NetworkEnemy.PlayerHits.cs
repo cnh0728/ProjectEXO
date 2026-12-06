@@ -164,6 +164,7 @@ namespace ProjectEXO.Networking
                 case EMarkOutcome.CoopCompleted:
                     MarkOwner.Value = NoMarkOwner;
                     Posture.Value = Rules.Posture;
+                    CoopCompletedRpc();
                     if (Result.bEnteredGroggy)
                     {
                         ServerEnterGroggy();
@@ -289,7 +290,7 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            Health.Value = Mathf.Max(0f, Health.Value - Damage);
+            Health.Value = ApplyTutorialHealthFloor(Health.Value, Damage);
             if (Health.Value <= 0f)
             {
                 ServerDie();

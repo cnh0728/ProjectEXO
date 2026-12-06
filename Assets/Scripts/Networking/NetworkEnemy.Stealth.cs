@@ -64,7 +64,7 @@ namespace ProjectEXO.Networking
                 }
 
                 EEnemyState MobState = Enemy.Brain.Mob.State;
-                if (MobState != EEnemyState.Patrol && MobState != EEnemyState.Investigate)
+                if ((MobState != EEnemyState.Patrol && MobState != EEnemyState.Investigate) || !Enemy.bTutorialHearsBell)
                 {
                     continue;
                 }

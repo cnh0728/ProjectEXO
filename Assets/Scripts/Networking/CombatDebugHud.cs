@@ -88,7 +88,7 @@ namespace ProjectEXO.Networking
                     string Bow = Local.Owns(ItemIds.Bow) ? "보유" : "미보유(월드에서 E로 줍기)";
                     Inventory.TryGetItem(ItemIds.Potion, out ProjectEXO.Combat.Data.ItemData Potion);
                     float Heal = Potion != null ? Potion.HealAmount : 0f;
-                    GUILayout.Label($"[개인] 엽전: {Local.GetOwnedCount(ItemIds.Currency)}   회복약: {Local.GetOwnedCount(ItemIds.Potion)}개 (R, +{Heal:0} HP)   활: {Bow}   [I] 인벤토리");
+                    GUILayout.Label($"[개인] 엽전: {Local.GetOwnedCount(ItemIds.Currency)}   회복약: {Local.GetOwnedCount(ItemIds.Potion)}개 (R, +{Heal:0} HP)   활: {Bow}   [Tab] 인벤토리 · [Esc] 메뉴");
                     GUILayout.Label($"구간 {Inventory.CurrentZoneId}  장착 칸 {Local.AccessoryCount}/{Local.AccessorySlotCount}  처치 {Inventory.ZoneKillCount.Value}  {(Local.InCombat.Value ? "전투 중" : "비전투")}");
                 }
                 if (Local.NearbyPickup != null)
