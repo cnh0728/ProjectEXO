@@ -122,21 +122,52 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void GutClip_IsBakedHumanoid_AndLastsFromRevealToReturn()
+        public void RevealDanceClip_IsBakedHumanoid_AndLastsFromRevealToReturn()
         {
             AnimatorController Controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            AnimatorState Gut = Controller.layers[0].stateMachine.states.Select(S => S.state).FirstOrDefault(S => S.name == "FB_IntroGut");
-            Assert.IsNotNull(Gut, "FB_IntroGut 상태가 없다");
-            var Clip = Gut.motion as AnimationClip;
+            FBossIntroBeat RevealBeat = Intro.Beats.FirstOrDefault(B => B.Cue == EEnemyCue.IntroReveal);
+            Assert.IsNotNull(RevealBeat, "등장 박자가 없다");
+            AnimatorStateTransition Into = Controller.layers[0].stateMachine.anyStateTransitions.FirstOrDefault(T =>
+                T.conditions.Any(C => C.parameter == BossIntroBodyDirector.PoseParameter && C.mode == AnimatorConditionMode.Equals && Mathf.Approximately(C.threshold, RevealBeat.AnimatorPose)));
+            Assert.IsNotNull(Into, $"IntroPose {RevealBeat.AnimatorPose}로 가는 상태가 없다");
+            var Clip = Into.destinationState.motion as AnimationClip;
             Assert.IsNotNull(Clip);
-            Assert.IsTrue(Clip.isHumanMotion, "굿 클립은 휴머노이드여야 국무 모델에 그대로 입혀진다");
+            Assert.IsTrue(Clip.isHumanMotion, "춤 클립은 휴머노이드여야 국무 모델에 그대로 입혀진다");
 
             AnimationClipSettings Settings = AnimationUtility.GetAnimationClipSettings(Clip);
             Assert.IsTrue(Settings.loopBlendOrientation && Settings.loopBlendPositionY, "도는 동작·높이는 자세에 구워 보스 위치·방향이 바뀌지 않아야 한다");
 
             FBossIntroStep[] Steps = Intro.Config.Steps;
             float Needed = Steps[Steps.Length - 1].StartTime - Intro.GetRevealTime();
-            Assert.GreaterOrEqual(Clip.length, Needed, "춤이 복귀 단계 전에 끝나 멈춰 보인다");
+            float Remaining = Clip.length * (1f - Into.destinationState.cycleOffset);
+            Assert.GreaterOrEqual(Remaining, Needed, "춤이 복귀 단계 전에 끝나 처음(준비 자세)으로 돌아간다");
+        }
+
+        [Test]
+        public void Opening_TurnsAfterRevealAndBeforeFaceStep()
+        {
+            FBossIntroPresentation P = Intro.Presentation;
+            Assert.IsTrue(P.bOpeningFaceAway, "뒷모습으로 등장해 돌아서야 한다");
+            Assert.GreaterOrEqual(P.OpeningTurnDelay, Intro.GetRevealTime(), "보이기 전에 돌면 돌아서는 모습이 안 보인다");
+            float FaceStart = BossIntroBeatRules.ResolveTime(Intro.Config, 3, 0f);
+            Assert.LessOrEqual(P.OpeningTurnDelay + P.OpeningTurnSeconds, FaceStart, "얼굴 컷 전에 다 돌아서 있어야 한다");
+
+            Assert.Less(P.OpeningFaceAwayDelay, Intro.GetRevealTime(), "등 돌려 두기는 숨어 있을 때 끝나야 한다");
+
+            // 등 돌린 뒤 ~ 다 돌아설 때까지 보스 방향 기준 컷이 있으면 카메라가 엉뚱한 곳을 보거나 따라 돈다 (문 컷이 깨졌던 원인)
+            FBossIntroShot[] Shots = AssetDatabase.LoadAssetAtPath<BossIntroCameraData>(CameraPath).Config.Shots;
+            float TurnEnd = P.OpeningTurnDelay + P.OpeningTurnSeconds;
+            float Total = BossIntroRules.GetTotalDuration(Intro.Config);
+            for (int I = 0; I < Shots.Length; I++)
+            {
+                float Start = BossIntroShotRules.GetShotStartTime(Intro.Config, Shots[I].Timing);
+                float End = I + 1 < Shots.Length ? BossIntroShotRules.GetShotStartTime(Intro.Config, Shots[I + 1].Timing) : Total;
+                bool bOverlaps = Start < TurnEnd && End > P.OpeningFaceAwayDelay;
+                if (bOverlaps && !Shots[I].bReturnToPlayer)
+                {
+                    Assert.IsTrue(Shots[I].bPlayerSideBasis, $"등 돌린 동안의 컷은 플레이어 쪽 기준이어야 한다 ({Shots[I].Note}, {Start}~{End}초)");
+                }
+            }
         }
 
         [Test]

@@ -63,6 +63,14 @@ MonoBehaviour:
       DissolveSeconds: 1.5
       RespawnDelay: 10
       RespawnClearDistance: 20
+      ProximityDetectRange: 4
+      ProximityMinPlayerSpeed: 0.5
+      CrouchSightHeight: 0.6
+      BellHearRange: 15
+      InvestigateTurnSeconds: 1
+      InvestigateSpeed: 2
+      InvestigateLookSeconds: 3
+      InvestigateSpacing: 2
     SightBlockerMask:
       serializedVersion: 2
       m_Bits: 4294967295
@@ -1033,7 +1041,7 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 89724d99e5f11934289e26a775c12476, type: 2}
       ClipName: A_FinalBoss_FanSweepTriple
       bParryable: 1
-      Windup: 0.5
+      Windup: 0.9
       Active: 0.1
       Recovery: 0.6
       Damage: 23.1
@@ -1051,7 +1059,7 @@ MonoBehaviour:
       GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 3
-      HitInterval: 0.35
+      HitInterval: 0.5
       HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0

@@ -22,16 +22,25 @@ MonoBehaviour:
       StartTime: 2.5
       Duration: 2.5
       Cue: 0
-    - Note: "\uAD6D\uBB34 \uB4F1\uC7A5\xB7\uAD7F"
+    - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \u2014 \uB4B7\uBAA8\uC2B5, \uCDA4\uCD94\uBA70
+        \uB3CC\uC544\uC12C"
       StartTime: 5
-      Duration: 3.5
+      Duration: 6
       Cue: 0
     - Note: "\uC815\uCCB4 \uD655\uC778 \u2014 \uC5BC\uAD74 (\uB300\uC0AC \uC5C6\uC74C)"
-      StartTime: 8.5
+      StartTime: 11
+      Duration: 2
+      Cue: 0
+    - Note: "\uCDA4 \u2014 \uC5EC\uB7EC \uAC01\uB3C4"
+      StartTime: 13
+      Duration: 8
+      Cue: 0
+    - Note: "\uCDA4 \uB9C8\uBB34\uB9AC \u2014 \uC815\uBA74 \uC5BC\uAD74"
+      StartTime: 21
       Duration: 2
       Cue: 0
     - Note: "\uD50C\uB808\uC774\uC5B4 \uC2DC\uC810 \uBCF5\uADC0"
-      StartTime: 10.5
+      StartTime: 23
       Duration: 1.5
       Cue: 0
     SkipAllowedAfter: 0.5
@@ -71,11 +80,11 @@ MonoBehaviour:
     CoolBlend: 0
     RevealBlend: 0
     LightBlendSeconds: 0
-  - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \uC5F0\uCD9C + \uAD7F \uCDA4"
+  - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \uC5F0\uCD9C + \uCDA4 (\uB4B7\uBAA8\uC2B5)"
     StepIndex: 2
-    Delay: 0
+    Delay: 0.4
     Cue: 19
-    AnimatorPose: 1
+    AnimatorPose: 2
     bFreezePose: 0
     bLookAtCamera: 0
     bSnap: 0
@@ -103,9 +112,10 @@ MonoBehaviour:
     CoolBlend: 0
     RevealBlend: 0
     LightBlendSeconds: 0
-  - Note: "\uCDA4 \uBA48\uCDA4 \u2014 \uB300\uAE30 \uC790\uC138\uB85C"
-    StepIndex: 4
-    Delay: 0
+  - Note: "\uCEF7\uC52C \uB05D \u2014 \uB300\uAE30 \uC790\uC138\uB85C (\uCE74\uBA54\uB77C\uAC00
+      \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uB3CC\uC544\uC628 \uB4A4)"
+    StepIndex: 6
+    Delay: 1.5
     Cue: 0
     AnimatorPose: 0
     bFreezePose: 0
@@ -127,8 +137,13 @@ MonoBehaviour:
     SnapReleaseSeconds: 0.5
     PlayerStopSeconds: 0.8
     BossTurnSeconds: 0
+    bOpeningFaceAway: 1
+    OpeningFaceAwayDelay: 5.15
+    bOpeningTurnRight: 1
+    OpeningTurnDelay: 8
+    OpeningTurnSeconds: 3
     RevealStep: 2
-    RevealDelay: 0
+    RevealDelay: 0.4
     LookAtCameraSeconds: 1.2
     LookAtNeckShare: 0.4
     LookReleaseStep: 4

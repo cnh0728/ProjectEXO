@@ -24,7 +24,9 @@
 | 9 | 정식 문 모델·문 닫힘 소리·전투 배경음악(반복 없음·페이드, DEC-118) | **implemented** ([09](FinalBoss/09_Stage9_Door_Sound_BGM.md)), 청취·Play NOT RUN |
 | 10 | 원거리 투사체 불꽃 나비·초승달 경로·반짝임 소리 (DEC-119) | **implemented** ([10](FinalBoss/10_Stage10_ButterflyProjectile.md)), 1인 Play PASS (2026-12-02, 가속 r 0.1·p 3까지 — 현재 값 r 0.05·p 4는 Play NOT RUN), 청취·2인 NOT RUN |
 | 11 | 애니메이션 1차 교체(한손검·KillerDoll), 부채질 클립 3종, 넋 소환 = 부채질 행동 (DEC-137) | **implemented** ([11](FinalBoss/11_Stage11_AnimSwap.md)), EditMode 914/914 PASS, Play NOT RUN |
-| 12 | 등장 굿 춤을 참고 영상에서 따기 (색 마네킹 영상 → 관절 → 휴머노이드 클립, DEC-139) | **implemented** ([12](FinalBoss/12_Stage12_IntroGutMocap.md)), EditMode 신규 PASS, Play NOT RUN |
+| 12 | 등장 굿 춤을 참고 영상에서 따기 (색 마네킹 영상 → 관절 → 휴머노이드 클립, 뒷모습 시작, 3차: Blender에서 팔 다시 잡고 다듬기, DEC-139) | **implemented** ([12](FinalBoss/12_Stage12_IntroGutMocap.md), [12-3차](FinalBoss/12_Stage12_IntroGutBlender.md)), EditMode 959/960 (무관 1), Play NOT RUN |
+| 13 | 원거리 2(P06) 부채 3연타를 참고 영상 보고 Blender 키 자세로, 영상 박자 2.8초 (DEC-141, DEC-144) | **implemented** ([13](FinalBoss/13_Stage13_RangedB_FanTriple.md)), EditMode 971/972 (무관 1), Play NOT RUN |
+| 14 | 달려왔다 튕겨 물러나기 왕복 막기 + 적 위치 보간 Lerp (모든 적) | **implemented** ([14](FinalBoss/14_Fix_RetreatPingPong_Interp.md)), EditMode 1000/1000 PASS, Play NOT RUN |
 
 ## 문서 지도
 | § | 파일 | 내용 |
@@ -41,4 +43,7 @@
 | 10 | [10_Stage10_ButterflyProjectile.md](FinalBoss/10_Stage10_ButterflyProjectile.md) | 10단계 — 나비 투사체·초승달 경로·Projectile 상속·소리·Play 체크리스트 |
 | 11 | [11_Stage11_AnimSwap.md](FinalBoss/11_Stage11_AnimSwap.md) | 11단계 — 클립 배정표·시간 매핑·부채질 키 포즈·소환 부채질 규칙·Play 체크리스트 |
 | 12 | [12_Stage12_IntroGutMocap.md](FinalBoss/12_Stage12_IntroGutMocap.md) | 12단계 — 영상 → 마네킹 영상 → 관절 → 클립 흐름·굽기 규칙·다시 만들기·Play 체크리스트 |
+| 12-3 | [12_Stage12_IntroGutBlender.md](FinalBoss/12_Stage12_IntroGutBlender.md) | 12단계 3차 — Blender 원본 파일·팔 IK·JSON 자동 굽기·다듬는 법 |
+| 13 | [13_Stage13_RangedB_FanTriple.md](FinalBoss/13_Stage13_RangedB_FanTriple.md) | 13단계 — 원거리 2 영상 → 키 자세 박자표·Blender 원본·수평 이동 굽기·Play 체크리스트 |
+| 14 | [14_Fix_RetreatPingPong_Interp.md](FinalBoss/14_Fix_RetreatPingPong_Interp.md) | 14 — 왕복 원인·물러나기 금지 규칙·보간 변경·Play 체크리스트 |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

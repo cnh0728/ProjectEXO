@@ -30,22 +30,41 @@ namespace ProjectEXO.EditorTools
             public int ToB;
         }
 
+        private struct Limb
+        {
+            public HumanBodyBones Upper;
+            public HumanBodyBones Lower;
+            public HumanBodyBones End;
+            public int Root;
+            public int Mid;
+            public int Tip;
+            public string BendMuscle;
+        }
+
         // MediaPipe landmark indices: 11/12 shoulders, 13/14 elbows, 15/16 wrists, 17/18 pinky, 19/20 index, 23/24 hips, 25/26 knees, 27/28 ankles, 31/32 toes.
+        private static readonly Limb[] Limbs =
+        {
+            new Limb { Upper = HumanBodyBones.LeftUpperArm, Lower = HumanBodyBones.LeftLowerArm, End = HumanBodyBones.LeftHand, Root = 11, Mid = 13, Tip = 15, BendMuscle = "Left Forearm Stretch" },
+            new Limb { Upper = HumanBodyBones.RightUpperArm, Lower = HumanBodyBones.RightLowerArm, End = HumanBodyBones.RightHand, Root = 12, Mid = 14, Tip = 16, BendMuscle = "Right Forearm Stretch" },
+            new Limb { Upper = HumanBodyBones.LeftUpperLeg, Lower = HumanBodyBones.LeftLowerLeg, End = HumanBodyBones.LeftFoot, Root = 23, Mid = 25, Tip = 27, BendMuscle = "Left Lower Leg Stretch" },
+            new Limb { Upper = HumanBodyBones.RightUpperLeg, Lower = HumanBodyBones.RightLowerLeg, End = HumanBodyBones.RightFoot, Root = 24, Mid = 26, Tip = 28, BendMuscle = "Right Lower Leg Stretch" },
+        };
+
         private static readonly Segment[] Segments =
         {
-            new Segment { Bone = HumanBodyBones.LeftUpperArm, Child = HumanBodyBones.LeftLowerArm, From = 11, To = 13, ToB = -1 },
-            new Segment { Bone = HumanBodyBones.LeftLowerArm, Child = HumanBodyBones.LeftHand, From = 13, To = 15, ToB = -1 },
             new Segment { Bone = HumanBodyBones.LeftHand, Child = HumanBodyBones.LeftMiddleProximal, From = 15, To = 17, ToB = 19 },
-            new Segment { Bone = HumanBodyBones.RightUpperArm, Child = HumanBodyBones.RightLowerArm, From = 12, To = 14, ToB = -1 },
-            new Segment { Bone = HumanBodyBones.RightLowerArm, Child = HumanBodyBones.RightHand, From = 14, To = 16, ToB = -1 },
             new Segment { Bone = HumanBodyBones.RightHand, Child = HumanBodyBones.RightMiddleProximal, From = 16, To = 18, ToB = 20 },
-            new Segment { Bone = HumanBodyBones.LeftUpperLeg, Child = HumanBodyBones.LeftLowerLeg, From = 23, To = 25, ToB = -1 },
-            new Segment { Bone = HumanBodyBones.LeftLowerLeg, Child = HumanBodyBones.LeftFoot, From = 25, To = 27, ToB = -1 },
             new Segment { Bone = HumanBodyBones.LeftFoot, Child = HumanBodyBones.LeftToes, From = 27, To = 31, ToB = -1 },
-            new Segment { Bone = HumanBodyBones.RightUpperLeg, Child = HumanBodyBones.RightLowerLeg, From = 24, To = 26, ToB = -1 },
-            new Segment { Bone = HumanBodyBones.RightLowerLeg, Child = HumanBodyBones.RightFoot, From = 26, To = 28, ToB = -1 },
             new Segment { Bone = HumanBodyBones.RightFoot, Child = HumanBodyBones.RightToes, From = 28, To = 32, ToB = -1 },
         };
+
+        // Below this sin(elbow/knee angle) the limb is too straight to tell which way it bends.
+        private const float MinBendSine = 0.15f;
+        private const float ClearBendSine = 0.5f;
+        private const float MaxMuscleStep = 1.5f; // more than this in one video frame is a tracking wrap, not motion
+
+        // Toe landmarks are too noisy to read foot twist from video.
+        private static readonly string[] ZeroedMuscles = { "Left Foot Twist In-Out", "Right Foot Twist In-Out" };
 
         private TextAsset PoseJson;
         private GameObject Model;
@@ -104,11 +123,42 @@ namespace ProjectEXO.EditorTools
 
                 var Handler = new HumanPoseHandler(Anim.avatar, Anim.transform);
                 var Pose = new HumanPose();
+
+                // Each limb's bend-plane normal in its upper bone's local space, measured by bending the elbow/knee muscle.
+                var LocalAim = new Vector3[Limbs.Length];
+                var LocalNormal = new Vector3[Limbs.Length];
+                var PrevNormal = new Vector3[Limbs.Length];
+                Handler.GetHumanPose(ref Pose);
+                HumanPose RestPose = Pose;
+                RestPose.muscles = (float[])Pose.muscles.Clone();
+                for (int i = 0; i < Limbs.Length; i++)
+                {
+                    int Muscle = Array.IndexOf(HumanTrait.MuscleName, Limbs[i].BendMuscle);
+                    float BestSine = -1f;
+                    foreach (float Value in new[] { -1f, 1f })
+                    {
+                        Pose.muscles = (float[])RestPose.muscles.Clone();
+                        Pose.muscles[Muscle] = Value;
+                        Handler.SetHumanPose(ref Pose);
+                        Transform U = Anim.GetBoneTransform(Limbs[i].Upper), L = Anim.GetBoneTransform(Limbs[i].Lower), E = Anim.GetBoneTransform(Limbs[i].End);
+                        Vector3 UpperDir = (L.position - U.position).normalized, LowerDir = (E.position - L.position).normalized;
+                        Vector3 Normal = Vector3.Cross(UpperDir, LowerDir);
+                        if (Normal.magnitude <= BestSine) continue;
+                        BestSine = Normal.magnitude;
+                        LocalAim[i] = Quaternion.Inverse(U.rotation) * UpperDir;
+                        LocalNormal[i] = Quaternion.Inverse(U.rotation) * Normal.normalized;
+                    }
+                }
+                foreach (KeyValuePair<Transform, Quaternion> Pair in Rest) Pair.Key.localRotation = Pair.Value;
+                Hips.localPosition = RestHipsLocal;
+                Instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 int BodyMuscles = Mathf.Min(HumanTrait.MuscleCount, 55); // finger muscles use different clip binding names; leave them at default
                 var Curves = new AnimationCurve[7 + BodyMuscles];
                 for (int i = 0; i < Curves.Length; i++) Curves[i] = new AnimationCurve();
                 Quaternion PrevRootQ = Quaternion.identity;
                 float Dt = 1f / (Data.fps > 0 ? Data.fps : 30f);
+                int FrameCount = Data.frames.Length;
+                var Muscles = new float[BodyMuscles, FrameCount];
 
                 for (int FrameIndex = 0; FrameIndex < Data.frames.Length; FrameIndex++)
                 {
@@ -119,6 +169,25 @@ namespace ProjectEXO.EditorTools
                     Vector3 TorsoUp = Torso(P(F, 11), P(F, 12), P(F, 23), P(F, 24));
                     Hips.rotation = Basis(P(F, 24) - P(F, 23), TorsoUp) * Quaternion.Inverse(RestHipsBasis) * RestHipsRot;
                     Chest.rotation = Basis(P(F, 12) - P(F, 11), TorsoUp) * Quaternion.Inverse(RestChestBasis) * RestChestRot;
+
+                    for (int i = 0; i < Limbs.Length; i++)
+                    {
+                        Limb L = Limbs[i];
+                        Transform Upper = Anim.GetBoneTransform(L.Upper), Lower = Anim.GetBoneTransform(L.Lower), End = Anim.GetBoneTransform(L.End);
+                        Vector3 UpperTarget = P(F, L.Mid) - P(F, L.Root), LowerTarget = P(F, L.Tip) - P(F, L.Mid);
+                        Vector3 Normal = Vector3.Cross(UpperTarget, LowerTarget);
+                        float Sine = Normal.magnitude / Mathf.Max(UpperTarget.magnitude * LowerTarget.magnitude, 1e-6f);
+                        if (PrevNormal[i] == Vector3.zero) PrevNormal[i] = Upper.rotation * LocalNormal[i];
+                        // Elbows and knees cannot bend backwards, so a flipped normal on a near-straight limb is noise.
+                        bool bFlipped = Vector3.Dot(Normal, PrevNormal[i]) < 0f;
+                        if (Sine > MinBendSine && (!bFlipped || Sine > ClearBendSine))
+                        {
+                            float Trust = Mathf.Clamp01((Sine - MinBendSine) / (ClearBendSine - MinBendSine));
+                            PrevNormal[i] = Vector3.Slerp(PrevNormal[i], Normal.normalized, bFlipped ? 1f : Trust);
+                        }
+                        Upper.rotation = Quaternion.LookRotation(UpperTarget, PrevNormal[i]) * Quaternion.Inverse(Quaternion.LookRotation(LocalAim[i], LocalNormal[i]));
+                        Lower.rotation = Quaternion.FromToRotation(End.position - Lower.position, LowerTarget) * Lower.rotation;
+                    }
 
                     foreach (Segment S in Segments)
                     {
@@ -138,6 +207,7 @@ namespace ProjectEXO.EditorTools
                     Hips.position += Shift;
 
                     Handler.GetHumanPose(ref Pose);
+                    foreach (string Name in ZeroedMuscles) Pose.muscles[Array.IndexOf(HumanTrait.MuscleName, Name)] = 0f;
                     Quaternion RootQ = Pose.bodyRotation;
                     if (Quaternion.Dot(RootQ, PrevRootQ) < 0f) RootQ = new Quaternion(-RootQ.x, -RootQ.y, -RootQ.z, -RootQ.w);
                     PrevRootQ = RootQ;
@@ -150,26 +220,54 @@ namespace ProjectEXO.EditorTools
                     Curves[4].AddKey(Time, RootQ.y);
                     Curves[5].AddKey(Time, RootQ.z);
                     Curves[6].AddKey(Time, RootQ.w);
-                    for (int m = 0; m < BodyMuscles; m++) Curves[7 + m].AddKey(Time, Pose.muscles[m]);
+                    for (int m = 0; m < BodyMuscles; m++) Muscles[m, FrameIndex] = Pose.muscles[m];
                 }
                 Handler.Dispose();
 
+                // A twist pushed past its limit wraps to the other end in one frame; undo the wrap, then hold at the joint limit.
+                for (int m = 0; m < BodyMuscles; m++)
+                {
+                    float HalfRange = (HumanTrait.GetMuscleDefaultMax(m) - HumanTrait.GetMuscleDefaultMin(m)) * 0.5f;
+                    float Period = HalfRange > 1f ? 360f / HalfRange : 0f;
+                    float Offset = 0f;
+                    for (int f = 1; f < FrameCount; f++)
+                    {
+                        float Value = Muscles[m, f] + Offset, Jump = Value - Muscles[m, f - 1];
+                        if (Period > 0f && Mathf.Abs(Jump) > MaxMuscleStep)
+                        {
+                            float Turns = Mathf.Round(Jump / Period);
+                            if (Turns != 0f && Mathf.Abs(Jump - Turns * Period) < Mathf.Abs(Jump))
+                            {
+                                Offset -= Turns * Period;
+                                Value -= Turns * Period;
+                            }
+                        }
+                        Muscles[m, f] = Value;
+                    }
+                    for (int f = 0; f < FrameCount; f++) Muscles[m, f] = Mathf.Clamp(Muscles[m, f], -1f, 1f);
+                }
+
+                // Spins confuse the tracker for a frame or two; a 5-frame median drops those pops but keeps real accents.
+                var Window = new float[5];
+                for (int m = 0; m < BodyMuscles; m++)
+                {
+                    for (int f = 0; f < FrameCount; f++)
+                    {
+                        for (int k = 0; k < Window.Length; k++) Window[k] = Muscles[m, Mathf.Clamp(f + k - 2, 0, FrameCount - 1)];
+                        Array.Sort(Window);
+                        Curves[7 + m].AddKey(f * Dt, Window[2]);
+                    }
+                }
+
                 var Clip = new AnimationClip { frameRate = Data.fps > 0 ? Data.fps : 30f };
-                string[] RootNames = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
+                string[] RootNames = HumanoidClipAsset.RootCurveNames;
                 for (int i = 0; i < Curves.Length; i++)
                 {
                     string Name = i < 7 ? RootNames[i] : HumanTrait.MuscleName[i - 7];
                     AnimationUtility.SetEditorCurve(Clip, EditorCurveBinding.FloatCurve("", typeof(Animator), Name), Curves[i]);
                 }
 
-                // Same root setup as the other boss clips: turn and height live in the pose, the transform stays put.
-                AnimationClipSettings Settings = AnimationUtility.GetAnimationClipSettings(Clip);
-                Settings.loopBlendOrientation = true;
-                Settings.keepOriginalOrientation = true;
-                Settings.loopBlendPositionY = true;
-                Settings.keepOriginalPositionY = true;
-                Settings.keepOriginalPositionXZ = true;
-                AnimationUtility.SetAnimationClipSettings(Clip, Settings);
+                HumanoidClipAsset.BakeRootIntoPose(Clip);
 
                 // Playback height differs from bake space by a constant, so match the lowest ankle to a standing clip the model already uses.
                 if (StandingClip != null)
@@ -182,19 +280,7 @@ namespace ProjectEXO.EditorTools
                     AnimationUtility.SetEditorCurve(Clip, EditorCurveBinding.FloatCurve("", typeof(Animator), RootNames[1]), RootY);
                 }
 
-                AnimationClip Existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath);
-                if (Existing != null)
-                {
-                    Clip.name = Existing.name;
-                    EditorUtility.CopySerialized(Clip, Existing); // keeps the GUID so controller references survive a re-bake
-                    UnityEngine.Object.DestroyImmediate(Clip);
-                    Clip = Existing;
-                }
-                else
-                {
-                    AssetDatabase.CreateAsset(Clip, ClipPath);
-                }
-                AssetDatabase.SaveAssets();
+                Clip = HumanoidClipAsset.Save(Clip, ClipPath);
                 Debug.Log($"[{nameof(MocapJsonToHumanoidClip)}] {Data.frames.Length} frames → {ClipPath} ({Clip.length:F2}s)", Clip);
                 return Clip;
             }

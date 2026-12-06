@@ -480,7 +480,8 @@ namespace ProjectEXO.Gameplay
             }
 
             Effect.Instance.SetActive(false);
-            Effect.Instance.transform.SetParent(GetEffectsRoot(), false);
+            if (EffectsRoot == null) return; // 씬을 닫는 중 루트가 먼저 지워졌다 — 다시 만들면 씬 밖에 남는다
+            Effect.Instance.transform.SetParent(EffectsRoot, false);
             if (!Pools.TryGetValue(Effect.Prefab, out Stack<GameObject> Stack))
             {
                 Stack = new Stack<GameObject>(4);

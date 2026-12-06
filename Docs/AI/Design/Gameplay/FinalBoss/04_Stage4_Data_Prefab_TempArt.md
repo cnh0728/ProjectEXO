@@ -20,7 +20,7 @@
 | `Assets/Data/UI/DA_BossHealthBar_FinalBoss.asset` | 미니보스 1 체력바 복사, 이름 "국무" |
 | `Assets/Art/Characters/FinalBoss/Materials/M_FinalBoss_*` | 임시 재질 (흰 #E9E4DE, 홍 #A8172B, 금 #C9A24A, 분홍, 부채, 넋 반투명, 투사체) |
 | `Assets/Art/VFX/FinalBoss/FX_FB_*` | 임시 파티클 8종 + `M_FX_FinalBoss_Particle` |
-| `Assets/Audio/Enemy/FinalBoss/SFX_FB_*.wav` | 방울 길게 2.6초, 방울 짧게 0.25초, 짧게 ×3(0.4초 간격 — 원거리 2 발사와 맞춤), 쇠붙이 1.05초 |
+| `Assets/Audio/Enemy/FinalBoss/SFX_FB_*.wav` | 방울 길게 2.6초, 방울 짧게 0.25초, 짧게 ×3(~~0.4초~~ → 0.6초 간격, 2026-12-04 [13단계](13_Stage13_RangedB_FanTriple.md) — 원거리 2 발사와 맞춤), 쇠붙이 1.05초 |
 
 ## 행동 표 (`DA_Enemy_FinalBoss.Attacks`)
 피해 = 공격력 33 × 기획 배율 (페이즈 2 ×1.3은 호스트가 곱함). 가드 가능 근거리는 `StaminaDamage` 101 = 가드 즉시 풀림 (미니보스 1과 같은 방식, DEC-084).
@@ -39,7 +39,7 @@
 | 9 | P08a 돌진 | 4~10: 50 | FB_Dash → Attack_Sliding | 0.6 / 0.8 / 0.1 | 직사각형 1.5 × 1.4m, 돌진 8m | 33 | X/X | 첫 공격 제외, → 10 연결, 넉백 2 |
 | 10 | P08b 휘두르기 | – | FB_DashSweep → Combo_01_3 | 0.2 / 0.25 / 1.0 | 부채꼴 3m 150° | 33 | O/O | 넉백 1 |
 | 11 | P05 원거리1 관통 | 4~10: 25, 10~: 30 | FB_BellLong → Archer_Skill01 | 1.2 / 0.1 / 1.1 | 투사체 반지름 0.6, 20m/s × 1초, 관통 | 42.9 | ~~X/X~~ O/O (DEC-132) | 예고 = 방울 길게 |
-| 12 | P06 원거리2 세 갈래 | 4~10: 25, 10~: 30 | FB_BellTriple → Archer_Combo01_All | 0.5 / 0.1×3(간격 0.3) / 0.6 | 투사체 반지름 0.4, 발마다 조준 | 23.1 | ~~X/X~~ O/O (DEC-132) | 판정 = 방울 짧게 ×3 |
+| 12 | P06 원거리2 세 갈래 | 4~10: 25, 10~: 30 | FB_BellTriple → Archer_Combo01_All | ~~0.5 / 0.1×3(간격 0.3) / 0.6~~ → 0.9 / 0.1×3(간격 0.5, 발사 0.9·1.5·2.1) / 0.6 ([13](13_Stage13_RangedB_FanTriple.md), DEC-144) | 투사체 반지름 0.4, 발마다 조준 | 23.1 | ~~X/X~~ O/O (DEC-132) | 판정 = 방울 짧게 ×3 |
 | 13 | 추적 | 10~: 40 | – | – | – | – | – | 10m까지 추적 |
 | 14 | P09 꽃비 | – (페이즈 2 고정 첫 공격) | FB_FlowerRain → MiniBoss01_IntroTwist (2026-11-30, 전 Archer_Skill03) | 0.3 / 0.2×3(간격 0.3) / 0.9 | 원 60m (경기장 전체) | 26.4 | **O/O** | 배율 ×1.3 제외 |
 | 15~17 | S01 여령 넋 (MB1_P05·P06·P08 사본) | – | Attack0 (미니보스 1 AC) | 미니보스 1과 같음 | 무기 | 40.76 / 40.76 / 44.19 | O/O | 배율 제외, 넋 프리팹이 재생. 가드 = 뚫림 + 경직 0.8초·피해 0 (2026-11-30 DEC-110에 맞춤, `GuardBreakStun` 0.8·`StaminaDamage` 0) |

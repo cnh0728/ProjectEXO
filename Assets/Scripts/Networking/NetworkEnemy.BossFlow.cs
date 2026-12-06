@@ -91,8 +91,7 @@ namespace ProjectEXO.Networking
             if (Intro != null && Intro.Config != null && BossIntroRules.TryBegin(IntroState, Intro.Config, Time.time))
             {
                 ClearIntroSkipVotes();
-                IntroTurnFrom = transform.rotation;
-                IntroTurnTo = TriggerDirection.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(TriggerDirection.normalized, Vector3.up) : transform.rotation;
+                BeginIntroTurn(TriggerDirection);
                 StateValue.Value = (byte)EEnemyState.Intro;
                 return;
             }
@@ -108,19 +107,56 @@ namespace ProjectEXO.Networking
         private readonly List<ulong> IntroSkipVoters = new List<ulong>(2);
         private int SentSkipVotes = -1;
         private int SentSkipNeeded = -1;
-        private Quaternion IntroTurnFrom = Quaternion.identity;
-        private Quaternion IntroTurnTo = Quaternion.identity;
+        private float IntroTurnFromYaw;
+        private float IntroTurnDeltaYaw;
+        private float IntroTurnDelay;
+        private float IntroTurnSeconds;
+        private bool bIntroFaceAwayPending;
+        private float IntroFaceAwayDelay;
+
+        private void BeginIntroTurn(Vector3 TriggerDirection)
+        {
+            FBossIntroPresentation P = Intro != null && Intro.IntroData != null ? Intro.IntroData.Presentation : null;
+            float TargetYaw = TriggerDirection.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(TriggerDirection.normalized, Vector3.up).eulerAngles.y : transform.eulerAngles.y;
+            bool bOpening = P != null && P.bOpeningFaceAway && IntroState.StartOffset <= 0f; // 재도전은 오프닝을 건너뛰므로 기존처럼 바로 돈다
+            bIntroFaceAwayPending = bOpening;
+            if (bOpening)
+            {
+                IntroTurnFromYaw = TargetYaw + 180f;
+                IntroFaceAwayDelay = P.OpeningFaceAwayDelay;
+                IntroTurnDeltaYaw = P.bOpeningTurnRight ? 180f : -180f;
+                IntroTurnDelay = P.OpeningTurnDelay;
+                IntroTurnSeconds = P.OpeningTurnSeconds;
+                ServerTickIntroTurn();
+            }
+            else
+            {
+                IntroTurnFromYaw = transform.eulerAngles.y;
+                IntroTurnDeltaYaw = Mathf.DeltaAngle(IntroTurnFromYaw, TargetYaw);
+                IntroTurnDelay = 0f;
+                IntroTurnSeconds = P != null ? P.BossTurnSeconds : 0f;
+            }
+        }
 
         private void ServerTickIntroTurn()
         {
-            float TurnSeconds = Intro != null && Intro.IntroData != null && Intro.IntroData.Presentation != null ? Intro.IntroData.Presentation.BossTurnSeconds : 0f;
-            float Since = BossIntroRules.GetSinceBegin(IntroState, Time.time);
-            if (TurnSeconds <= 0f || Since > TurnSeconds + Time.deltaTime)
+            if (bIntroFaceAwayPending && BossIntroRules.GetSinceBegin(IntroState, Time.time) >= IntroFaceAwayDelay)
+            {
+                bIntroFaceAwayPending = false;
+                // 순간이동으로 보내야 클라이언트가 180°를 보간하며 도는 모습이 보이지 않는다
+                Quaternion AwayRotation = Quaternion.Euler(0f, IntroTurnFromYaw, 0f);
+                if (TryGetComponent(out NetworkTransform NetTransform)) NetTransform.Teleport(transform.position, AwayRotation, transform.localScale);
+                else transform.rotation = AwayRotation;
+            }
+
+            float Since = BossIntroRules.GetSinceBegin(IntroState, Time.time) - IntroTurnDelay;
+            if (IntroTurnSeconds <= 0f || Since < 0f || Since > IntroTurnSeconds + Time.deltaTime)
             {
                 return;
             }
 
-            transform.rotation = Quaternion.Slerp(IntroTurnFrom, IntroTurnTo, BossIntroShotRules.EaseInOut(Since / TurnSeconds));
+            float Ratio = BossIntroShotRules.EaseInOut(Since / IntroTurnSeconds);
+            transform.rotation = Quaternion.Euler(0f, IntroTurnFromYaw + IntroTurnDeltaYaw * Ratio, 0f);
         }
 
         private void OnIntroSkipRequestedLocally()

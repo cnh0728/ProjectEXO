@@ -59,6 +59,7 @@ Combat.Core          Combat.Data                      Gameplay (네트워크 모
 - **전파 규칙:** 소유자가 코드로 일으킨 큐만 RPC로 복제한다. 애니메이션 이벤트는 NetworkAnimator가 같은 클립을 모든 피어에서 재생하므로 각 피어가 스스로 재생하고 전파하지 않는다(중복 방지). 물약은 NetworkVariable 변화로 모두가 본다.
 - **판정과 무관:** 연출은 표시용이다. 호스트의 피해·표식 처리(`NetworkEnemy`)와 분리돼 있고, RPC가 늦거나 빠져도 게임 규칙에 영향이 없다.
 - **할당:** 이펙트는 프리팹별 풀(Stack)에서 꺼내 수명 뒤 돌려보낸다. 사운드는 AudioSource 3개를 순환(피치를 바꾸므로 PlayOneShot 공유 안 함). [2026-11-21 변경] 쉬고 있는 소스를 먼저 쓰고, 셋 다 재생 중일 때만 순서대로 덮어쓴다 — 긴 소리(부활)가 발소리에 빼앗기지 않게. 핫패스 문자열 없음(애니메이션 이벤트의 문자열 파싱은 이벤트 때 1회).
+- **씬 닫을 때 (2026-12-04):** 풀 루트(`<이름>_FX`, 씬 맨 위)가 주인보다 먼저 지워지면 `ReturnEffect`가 루트를 다시 만들지 않고 끝낸다 — 다시 만들면 "Some objects were not cleaned up when closing the scene" 경고가 났다(최종보스 Play 종료 때 발견). 플레이어 `PlayerFeedbackPlayer.ReturnEffect`·적 `EnemyFeedbackPlayer.ReturnEffect` 둘 다.
 
 ## 4. 에셋 (임시, "적당히")
 | 큐 | 사운드 (`Assets/Audio/Player`, VARCO Sound 프로젝트 → 테이크 3개, 트림 길이) | 이펙트 (`Assets/VFX/Player`) | 위치 |

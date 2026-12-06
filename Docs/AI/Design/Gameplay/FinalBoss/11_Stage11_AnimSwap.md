@@ -26,7 +26,7 @@
 | FB_DashSweep | `A_FinalBoss_DashSweep` | 한손검 `Wave_05_02`: 0.2←0.2 |
 | FB_Dash | `A_FinalBoss_Dash` | 한손검 `Run_Attack_01`: 0.7←0.3 |
 | FB_BellLong (P05) | `A_FinalBoss_FanSweepLong` **(새로 만듦, 2026-12-02 2차)** | 아래 "원거리 부채 휘두르기" |
-| FB_BellTriple (P06) | `A_FinalBoss_FanSweepTriple` **(새로 만듦, 2026-12-02 2차)** | 아래 "원거리 부채 휘두르기" |
+| FB_BellTriple (P06) | `A_FinalBoss_FanSweepTriple` **(2026-12-04 13단계에서 영상 부채 3연타로 교체, 2.8초)** | [13단계](13_Stage13_RangedB_FanTriple.md) — 아래 "원거리 부채 휘두르기"의 P06 내용은 이전 판 |
 | FB_FanSummon (넋 소환) | `A_FinalBoss_FanSummon` **(새로 만듦)** | 아래 |
 | 그대로 둔 것 | FB_Burst `Wave_05_03`, FB_Retreat 쌍검 `Step_Back2`, FB_FlowerRain 미니보스 1 `IntroTwist`, FB_IntroGut 미니보스 1 춤 | 더 맞는 클립이 없음 |
 

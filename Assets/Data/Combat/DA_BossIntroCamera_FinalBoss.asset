@@ -36,6 +36,7 @@ MonoBehaviour:
       bScan: 0
       ScanFromBone: 5
       ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
     - Note: "1 \uB113\uC740 \uCEF7 \u2014 \uC785\uAD6C \uCABD \uB192\uC740 \uACF3\uC5D0\uC11C
         \uC5B4\uC88C, \uC870\uBA85\uC774 \uBD89\uAC8C \uBC14\uB01C"
       Timing:
@@ -58,28 +59,53 @@ MonoBehaviour:
       bScan: 0
       ScanFromBone: 5
       ScanFromOffset: {x: 0, y: 0, z: 0}
-    - Note: "2 \uB4F1\uC7A5 \u2014 \uC5B4\uC88C \uC55E \uC804\uC2E0, \uCC9C\uCC9C\uD788
-        \uB2E4\uAC00\uAC10"
+      bPlayerSideBasis: 0
+    - Note: "2 \uB4F1\uC7A5 \u2014 \uB4B7\uBAA8\uC2B5, \uBC1C\uB05D\uBD80\uD130 \uC0C1\uBC18\uC2E0\uAE4C\uC9C0
+        \uCC9C\uCC9C\uD788 \uC62C\uB77C\uAC10"
       Timing:
         StepIndex: 2
         Delay: 0
         BlendSeconds: 0
       bReturnToPlayer: 0
       Bone: 8
-      LookOffset: {x: 0, y: 0, z: 0}
-      TrackSharpness: 1
-      YawDegrees: 15
-      PitchDegrees: 3
-      StartDistance: 5
-      EndDistance: 4
-      StartFieldOfView: 40
-      EndFieldOfView: 40
+      LookOffset: {x: 0, y: 0.3, z: 0}
+      TrackSharpness: 2
+      YawDegrees: 0
+      PitchDegrees: 2
+      StartDistance: 3.2
+      EndDistance: 2.7
+      StartFieldOfView: 38
+      EndFieldOfView: 38
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 1
+      ScanFromBone: 0
+      ScanFromOffset: {x: 0, y: -0.95, z: 0}
+      bPlayerSideBasis: 1
+    - Note: "2 \uC0C1\uBC18\uC2E0 \u2014 \uCDA4\uCD94\uBA70 \uB3CC\uC544\uC12C (\uCE74\uBA54\uB77C\uB294
+        \uB530\uB77C \uB3CC\uC9C0 \uC54A\uC74C)"
+      Timing:
+        StepIndex: 2
+        Delay: 3
+        BlendSeconds: 0.3
+      bReturnToPlayer: 0
+      Bone: 8
+      LookOffset: {x: 0, y: 0.3, z: 0}
+      TrackSharpness: 2
+      YawDegrees: 0
+      PitchDegrees: 2
+      StartDistance: 2.7
+      EndDistance: 2.4
+      StartFieldOfView: 38
+      EndFieldOfView: 38
       bPlayerShoulder: 0
       ShoulderSide: 0.55
       ShoulderHeight: 1.5
       bScan: 0
       ScanFromBone: 5
       ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 1
     - Note: "3 \uC5BC\uAD74 \u2014 \uACF5\uC2DD \uAD7F\uC758 \uADF8 \uAD6D\uBB34
         (\uC815\uC801)"
       Timing:
@@ -102,9 +128,78 @@ MonoBehaviour:
       bScan: 0
       ScanFromBone: 5
       ScanFromOffset: {x: 0, y: 0, z: 0}
-    - Note: "4 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uBCF5\uADC0"
+      bPlayerSideBasis: 0
+    - Note: "4-1 \uCDA4 \u2014 \uC606 \uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBCF8
+        \uC804\uC2E0 (\uC18C\uB9E4 \uD718\uB0A0\uB9BC)"
       Timing:
         StepIndex: 4
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 0
+      LookOffset: {x: 0, y: 0.2, z: 0}
+      TrackSharpness: 1.5
+      YawDegrees: 60
+      PitchDegrees: -10
+      StartDistance: 4.6
+      EndDistance: 3.7
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "4-2 \uCDA4 \u2014 \uB192\uC740 \uACF3\uC5D0\uC11C \uC5B4\uC88C\xB7\uBD89\uC740
+        \uC870\uBA85\uACFC \uD568\uAED8 \uB113\uAC8C"
+      Timing:
+        StepIndex: 4
+        Delay: 4
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 0
+      LookOffset: {x: 0, y: 0.2, z: 0}
+      TrackSharpness: 0.5
+      YawDegrees: -30
+      PitchDegrees: 22
+      StartDistance: 7.5
+      EndDistance: 6
+      StartFieldOfView: 45
+      EndFieldOfView: 45
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "5 \uB9C8\uBB34\uB9AC \u2014 \uAD6D\uBB34\uC758 \uC815\uBA74 \uC5BC\uAD74"
+      Timing:
+        StepIndex: 5
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      Bone: 10
+      LookOffset: {x: 0, y: 0.05, z: 0.05}
+      TrackSharpness: 3
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 1.8
+      EndDistance: 1.4
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "4 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C \uBCF5\uADC0"
+      Timing:
+        StepIndex: 6
         Delay: 0
         BlendSeconds: 1.5
       bReturnToPlayer: 1
@@ -123,6 +218,7 @@ MonoBehaviour:
       bScan: 0
       ScanFromBone: 5
       ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
     ReleaseSeconds: 0.35
     FarCutDistance: 20
     FarStartDistance: 9

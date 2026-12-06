@@ -67,6 +67,18 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("컷씬이 시작될 때 보스가 발동시킨 플레이어 쪽으로 몸을 돌리는 시간(초, 호스트가 돌리고 동기화). 0 = 돌지 않음.")]
         [Min(0f)] public float BossTurnSeconds = 0.6f;
 
+        [Header("오프닝 — 뒷모습에서 돌아섬 (처음 볼 때만, 재도전은 위 돌아보기)")]
+        [Tooltip("켜면 컷씬이 시작될 때 보스가 발동시킨 플레이어에게 등을 보이고 서 있다가, 아래 시각에 플레이어 쪽으로 돌아선다.")]
+        public bool bOpeningFaceAway;
+        [Tooltip("컷씬 시작 뒤 숨은 보스를 순간적으로 등 돌려 두는 시각(초). 보스 방향 기준 컷(문·넓은 컷)이 끝난 뒤, 등장 전으로 둔다. 0 = 시작하자마자.")]
+        [Min(0f)] public float OpeningFaceAwayDelay;
+        [Tooltip("켜면 오른쪽(위에서 볼 때 시계 방향)으로 돈다 — 춤이 몸을 트는 쪽에 맞춘다.")]
+        public bool bOpeningTurnRight = true;
+        [Tooltip("컷씬 시작 뒤 돌기 시작하는 시각(초).")]
+        [Min(0f)] public float OpeningTurnDelay = 5f;
+        [Tooltip("180° 도는 시간(초). 느리게 출발해 멈춘다.")]
+        [Min(0f)] public float OpeningTurnSeconds = 4f;
+
         [Header("보스 등장 (전투 전에 숨는 보스)")]
         [Tooltip("숨어 있던 보스가 컷씬 중 나타나는 단계 번호. -1 = 컷씬 처음부터 보임.")]
         public int RevealStep = -1;

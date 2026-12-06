@@ -45,11 +45,23 @@
 2. Blender: `blender -b -P process_weapons.py -- - <longbow.glb> <out> <blend>` → FBX·텍스처를 `Assets/Art/Weapons/Bow/`로 복사
 3. Unity: `build_longbow_unity.cs.txt` 본문을 MCP `execute_code`로 실행 → 스킨 메시·베리언트 갱신
 
-## 쓰는 곳 (2026-12-04 장궁으로 교체, 개발자 지시 "장궁으로 교체")
-- `PF_Player` `PlayerEquipment.Slots[1].Prefab` → `PF_Weapon_Bow_Longbow` (이 필드만 바꿈)
-- `PF_Item_Bow` 안의 활 인스턴스를 `ReplacePrefabAssetOfPrefabInstance`로 장궁 베리언트로 교체(이름 `PF_Weapon_Bow_Longbow`, 기울기 25° 오버라이드 유지)
+## 무사 활 (2026-12-04, 개발자 지시 "플레이어 활을 무사활로 교체")
+| 항목 | 내용 |
+|---|---|
+| 프리팹 | `Assets/Prefabs/Weapons/PF_Weapon_Bow_Musa.prefab` = `PF_Weapon_Bow_Archer` **베리언트** |
+| 메시 | `Assets/Art/Weapons/Bow/Models/SK_Bow_Musa.fbx` 안의 `Bow_Musa` (기획 제작, 2,212 tri, 1,483 정점). FBX에 스킨이 들어 있다: 본 7개 이름·위치·휴지 회전이 아처 활과 같고, 바인드포즈 = FBX 휴지 자세(`Bow_Root` 크기 1) |
+| 덮은 값 | `SK_Bow` 메시·본 7개·재질 `M_Bow_Musa`, `StringTop`·`StringBottom` 로컬 위치(FBX 값). 날개 휴지 회전은 아처 활과 같아 덮지 않았다. 경계 상자는 아처 활 값(1.5m 정육면체) 유지 — 당길 때 날개가 휘어도 잘리지 않게 |
+| 크기 | 끝-끝 1.59m (프리팹 `Bow_Root` 크기 0.6 적용 뒤) |
+| 시위 | 마커는 활 끝보다 약 2cm 안쪽의 시위 홈에 있다(메시와 4.5mm·7.4mm) |
+| 재질 | `M_Bow_Musa.mat` = `M_Bow_Longbow` 복사 + 텍스처 3장 교체. `T_Bow_Musa_N` 가져오기를 노멀맵으로, `T_Bow_Musa_MASK`를 sRGB 끔으로 고침(장궁 텍스처와 같은 설정) |
+
+시작 때 지급되는 활은 `PF_Player`의 활 칸 프리팹이 손에 붙는다(줍기 없음). 그래서 그 칸 하나만 바꿨다. `DA_Item_Bow.DropPrefab`(`PF_Item_Bow`, 안은 장궁)은 그대로다.
+
+## 쓰는 곳 (2026-12-04 무사 활로 교체 — 그 전에 같은 날 장궁으로 교체, 개발자 지시 "장궁으로 교체")
+- `PF_Player` `PlayerEquipment.Slots[1].Prefab` → `PF_Weapon_Bow_Musa` (이 필드만 바꿈. 그 전 값 `PF_Weapon_Bow_Longbow`)
+- (장궁 교체 때, 지금도 유지) `PF_Item_Bow` 안의 활 인스턴스를 `ReplacePrefabAssetOfPrefabInstance`로 장궁 베리언트로 교체(이름 `PF_Weapon_Bow_Longbow`, 기울기 25° 오버라이드 유지)
 - `PF_Weapon_Bow_Archer`는 남겨 둔다(장궁 베리언트의 원본). 되돌리려면 위 두 참조만 아처 활로 바꾼다.
-- `WeaponTrailTests.PlayerBowArrow_HasRegisteredTrailsWeakerThanSword`가 읽는 활을 장궁으로 바꿈(화살은 아처 활에서 물려받은 같은 것)
+- `WeaponTrailTests.PlayerBowArrow_HasRegisteredTrailsWeakerThanSword`가 읽는 활을 무사 활로 바꿈(화살은 아처 활에서 물려받은 같은 것)
 
 ## 변경 파일
 | 파일 | 내용 |
@@ -60,7 +72,11 @@
 | `Assets/Prefabs/PF_Enemy_Mob01.prefab` | `RightHand/Prop_Hwando` 추가 (MC2 캐시 유지 확인) |
 | `Assets/Tests/EditMode/WeaponArtTests.cs` | 신규 2개 |
 | `Assets/Prefabs/PF_Player.prefab`, `Assets/Prefabs/Items/PF_Item_Bow.prefab` | 활을 장궁으로 교체 |
-| `Assets/Tests/EditMode/WeaponTrailTests.cs:40` | 읽는 활 경로를 장궁으로 |
+| `Assets/Tests/EditMode/WeaponTrailTests.cs:40` | 읽는 활 경로를 장궁으로, 다시 무사 활로 |
+| `Assets/Prefabs/Weapons/PF_Weapon_Bow_Musa.prefab`, `Assets/Art/Weapons/Bow/Materials/M_Bow_Musa.mat` | 신규 (무사 활) |
+| `Assets/Art/Weapons/Bow/Textures/T_Bow_Musa_N.png.meta`, `T_Bow_Musa_MASK.png.meta` | 가져오기 설정: 노멀맵 / sRGB 끔 |
+| `Assets/Prefabs/PF_Player.prefab:428` | 활 칸을 무사 활로 |
+| `Assets/Tests/EditMode/WeaponArtTests.cs` | `MusaBow_PlayerBowSlot_UsesSkinnedMusaMeshReachingStringAnchors` 추가 |
 
 ## 검증 (2026-12-04)
 | 항목 | 결과 |
@@ -76,6 +92,12 @@
 | 손에 쥔 모양·휘두름·활 당김 화면 | NOT RUN (Play 필요) |
 | 장궁 교체 뒤 깨진 참조 (`PF_Player`, `PF_Item_Bow`) | PASS 0, 아처 활 참조 0 |
 | 장궁 교체 뒤 EditMode | 942/943 (첫 시도는 에디터가 Play Mode여서 BLOCKED, 끝난 뒤 다시 실행). 실패 1건은 위와 같은 미니보스 1 가면 검사. `WeaponTrailTests`·`WeaponArtTests` PASS |
+
+| 무사 활 휴지 자세 스킨 | PASS 프리팹에서 구운 메시 = FBX 스킨(같은 루트 크기) 차이 0.01mm |
+| 무사 활 날개당 40° 굽힘 | PASS 시위 마커가 메시를 따라감(끝 정점과 2.5~2.7cm, 휴지 3.7~3.8cm — 마커가 시위 홈이라 생기는 일정한 거리) |
+| 무사 활 깨진 참조 | PASS 0 |
+| 무사 활 `WeaponArtTests`·`WeaponTrailTests` | PASS 5/5 (첫 시도는 에디터가 Play Mode여서 BLOCKED). EditMode 전체 962/963, 실패 1건은 이전부터 있던 미니보스 1 가면 검사 |
+| 무사 활 손에 쥔 모양·당김 화면 | NOT RUN (Play 필요) |
 
 ### Play 체크리스트
 1. 금군 대기·정찰·공격에서 환도가 손에 붙어 있고 날이 몸을 뚫지 않는다. 어긋나면 `Prop_Hwando` 로컬 회전만 고친다.
@@ -94,4 +116,5 @@
 | 항목 | 지금 | 정식본 |
 |---|---|---|
 | 환도 | `SM_Sword_Hwando` (정식 후보) | Play 확인 후 확정 |
-| 장궁 | `SK_Bow_Longbow` (정식 후보, 플레이어·줍기 활에 적용) | Play 확인 후 확정 |
+| 장궁 | `SK_Bow_Longbow` (정식 후보, 줍기·버리기 활에 적용) | Play 확인 후 확정 |
+| 무사 활 | `SK_Bow_Musa` (기획 제작, 플레이어 활에 적용) | Play 확인 후 확정 |

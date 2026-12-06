@@ -61,5 +61,59 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Less(Vector3.Distance(Top, TopAnchor), 0.04f, "top tip");
             Assert.Less(Vector3.Distance(Bottom, BottomAnchor), 0.04f, "bottom tip");
         }
+
+        [Test]
+        public void MusaBow_PlayerBowSlot_UsesSkinnedMusaMeshReachingStringAnchors()
+        {
+            GameObject Player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Player.prefab");
+            SerializedProperty Slots = new SerializedObject(Player.GetComponentInChildren<PlayerEquipment>(true)).FindProperty("Slots");
+            GameObject Bow = null;
+            for (int I = 0; I < Slots.arraySize; I++)
+            {
+                if (Slots.GetArrayElementAtIndex(I).FindPropertyRelative("Name").stringValue == "Bow")
+                {
+                    Bow = (GameObject)Slots.GetArrayElementAtIndex(I).FindPropertyRelative("Prefab").objectReferenceValue;
+                }
+            }
+            Assert.IsNotNull(Bow, "player bow slot");
+            Assert.AreEqual("PF_Weapon_Bow_Musa", Bow.name);
+            Assert.AreEqual("PF_Weapon_Bow_Archer", PrefabUtility.GetCorrespondingObjectFromSource(Bow).name, "variant of the archer bow");
+
+            GameObject Instance = Object.Instantiate(Bow);
+            try
+            {
+                SkinnedMeshRenderer Skin = Instance.GetComponentInChildren<SkinnedMeshRenderer>();
+                Assert.AreEqual("Bow_Musa", Skin.sharedMesh.name);
+                Assert.AreEqual("M_Bow_Musa", Skin.sharedMaterial.name);
+                Assert.AreEqual(Skin.bones.Length, Skin.sharedMesh.bindposes.Length);
+                foreach (Transform Bone in Skin.bones)
+                {
+                    Assert.IsTrue(Bone != null && Bone.IsChildOf(Instance.transform), "bones belong to the bow rig");
+                }
+
+                // FBX 메시는 Bow_Root 크기 1에서 바인딩돼 원본 정점이 프리팹 좌표가 아니다: 구운 자세로 잰다.
+                // 무사 활 시위 홈은 활 끝보다 약 2cm 안쪽이라 끝 정점이 아니라 마커에 가장 가까운 정점을 본다.
+                Mesh Baked = new Mesh();
+                Skin.BakeMesh(Baked, true);
+                Vector3[] Vertices = Baked.vertices;
+                Object.DestroyImmediate(Baked);
+
+                SerializedObject Rig = new SerializedObject(Instance.GetComponent<BowRig>());
+                foreach (string Anchor in new[] { "TopAnchor", "BottomAnchor" })
+                {
+                    Vector3 Marker = ((Transform)Rig.FindProperty(Anchor).objectReferenceValue).position;
+                    float Nearest = float.MaxValue;
+                    foreach (Vector3 V in Vertices)
+                    {
+                        Nearest = Mathf.Min(Nearest, Vector3.Distance(Skin.transform.TransformPoint(V), Marker));
+                    }
+                    Assert.Less(Nearest, 0.01f, Anchor + " on the bow mesh");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(Instance);
+            }
+        }
     }
 }

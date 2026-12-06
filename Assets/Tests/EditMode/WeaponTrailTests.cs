@@ -37,7 +37,7 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void PlayerBowArrow_HasRegisteredTrailsWeakerThanSword()
         {
-            GameObject Bow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Weapons/PF_Weapon_Bow_Longbow.prefab");
+            GameObject Bow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Weapons/PF_Weapon_Bow_Musa.prefab");
             Assert.IsNotNull(Bow);
             RangedWeaponDefinition Def = Bow.GetComponentInChildren<RangedWeaponDefinition>(true);
             Projectile Arrow = (Projectile)new SerializedObject(Def).FindProperty("ProjectilePrefab").objectReferenceValue;

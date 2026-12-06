@@ -110,5 +110,6 @@ Assets/Art/
 | 2026-11-06 | 실제와 맞춤: 씬 이름 예시 `LV_ART_Gyeongbokgung`, 아직 없는 `Shared/`·`Environment/Shared/` 표시 | 레벨 아트 |
 | 2026-11-20 | `VFX/Blood/` 추가: 피 이펙트를 `VFX/Combat/`에서 분리 (다른 이펙트와 공유 파일 없음, GUID 유지) | 아트 |
 | 2026-12-04 | 플레이어(무사) 모델 추가: `Characters/Hero/Models/SK_Hero_Musa.fbx`(몸, 옷, 끈, 방울, 리그 73본), `Weapons/Sword/Models/SM_Sword_Musa.fbx`, `Weapons/Bow/Models/SK_Bow_Musa.fbx`(Archer 활과 같은 본 7개), `Weapons/Bow/Models/SM_Quiver_Musa.fbx`. 텍스처는 각 폴더 `Textures/`. 재질(.mat)은 아직 만들지 않음 | 기획 (AI 작업) |
+| 2026-12-04 | 무사 활 재질 `Weapons/Bow/Materials/M_Bow_Musa.mat` 추가, `T_Bow_Musa_N`을 노멀맵·`T_Bow_Musa_MASK`를 sRGB 끔으로 가져오기 수정. 프리팹 `PF_Weapon_Bow_Musa`(아처 활 베리언트)로 플레이어 활 교체 (`Docs/AI/Design/Gameplay/Weapon_Hwando_Longbow.md`) | 개발 (AI 작업) |
 | 2026-12-04 | 플레이어(무사) 옷 색 변형 텍스처 9장 추가: `Characters/Hero/Textures/T_Hero_Musa_Clothes_{Red, Yellow, Brown, Green, BlueDark, RedDark, YellowDark, BrownDark, GreenDark}_BC.png`. 기본(파랑)은 `T_Hero_Musa_Clothes_BC.png`. 겉옷 색 영역만 바뀌고 UV 배치는 같음 | 기획 (AI 작업) |
 | 2026-12-04 | 금군(잡몹) 모델 추가: `Characters/Mob_01/Models/SK_Mob01_Geumgun.fbx`(몸, 옷, 모자, 허리끈 실 2개, 리그 79본, 무기 소켓 본 `Weapon_R` 포함, 애니메이션 없음), `Weapons/Sword/Models/SM_Sword_Geumgun.fbx`(칼 + 자식 오브젝트 술). 텍스처는 각 폴더 `Textures/`의 `T_Mob01_Geumgun_*`, `T_Sword_Geumgun_*`, `T_SwordTassel_Geumgun_*`. 기존 `SK_Mob01.fbx`는 그대로 둠. 재질(.mat)은 아직 만들지 않음 | 기획 (AI 작업) |
