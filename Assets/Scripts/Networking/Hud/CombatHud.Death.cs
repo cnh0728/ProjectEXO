@@ -35,6 +35,8 @@ namespace ProjectEXO.Networking.Hud
         {
             NetworkEnemy.ClientDied -= OnEnemyDied;
             SetDeathModal(false);
+            // The flow screen outlives this HUD, so a cover left mid-restart must be lifted here.
+            if (ProjectEXO.Networking.Flow.GameFlowController.Instance != null) ProjectEXO.Networking.Flow.GameFlowController.Instance.SetRestartCover(0f);
         }
 
         private void BuildDeathScreens()
@@ -121,6 +123,9 @@ namespace ProjectEXO.Networking.Hud
             bool bRestarting = Party != null && Party.bRestarting;
             float LoadingSeconds = bRestarting ? (Party != null ? Party.Config.RestartFadeSeconds : 0f) : D.LoadingRevealSeconds;
             LoadingAlpha = ScreenFade.Toward(LoadingAlpha, bRestarting ? 1f : 0f, Delta, LoadingSeconds);
+            // The start-flow loading screen (UI 명세서 7장) covers the restart when the game came through the main menu.
+            bool bFlowCover = ProjectEXO.Networking.Flow.GameFlowController.Instance != null
+                && ProjectEXO.Networking.Flow.GameFlowController.Instance.SetRestartCover(LoadingAlpha);
 
             byte Mask = Party != null ? Party.WipeReadyMask.Value : (byte)0;
             FDeathScreenFrame Frame = new FDeathScreenFrame
@@ -131,7 +136,7 @@ namespace ProjectEXO.Networking.Hud
                 bMineReady = bReadySent || (Local != null && PartyDeathRules.IsReady(Mask, Local.Slot)),
                 bPartnerReady = Partner != null && PartyDeathRules.IsReady(Mask, Partner.Slot),
                 DefeatAlpha = ScreenFade.Alpha(Now - DefeatStartedAt, D.DefeatSeconds, D.DefeatFadeSeconds),
-                LoadingAlpha = LoadingAlpha,
+                LoadingAlpha = bFlowCover ? 0f : LoadingAlpha,
             };
             DeathView.Apply(in Frame);
         }

@@ -17,7 +17,7 @@ MonoBehaviour:
   ViewPrefab: {fileID: 5884201503811677657, guid: 909354cee73da064f8b2108dfc53b182, type: 3}
   Style:
     Frame: {fileID: 0}
-    BarFrame: {fileID: 21300000, guid: ea6cb853df8bb2749a864e8cbb1eb177, type: 3}
+    BarFrame: {fileID: 0}
     BarFramePadding: 3
     Back: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
     Fill: {fileID: 21300000, guid: 3f417310b9b9c304b83f78f75de30728, type: 3}
@@ -26,15 +26,15 @@ MonoBehaviour:
     GaugeRect:
       serializedVersion: 2
       x: 0
-      y: 0.55
+      y: 0.5555556
       width: 1
-      height: 0.45
+      height: 0.44444445
     BackColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
     FillColor: {r: 1, g: 1, b: 1, a: 1}
-    DelayColor: {r: 0.9098039, g: 0.65882355, b: 0.627451, a: 1}
+    DelayColor: {r: 0.9098039, g: 0.74666667, b: 0.72627455, a: 1}
     NameColor: {r: 0.9019608, g: 0.8627451, b: 0.7647059, a: 1}
-    FrameColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.9019608}
-    FrameFlashColor: {r: 0.9490196, g: 0.9254902, b: 0.8627451, a: 1}
+    FrameColor: {r: 1, g: 1, b: 1, a: 1}
+    FrameFlashColor: {r: 1, g: 0.72, b: 0.62, a: 1}
     InkColor: {r: 0.039215688, g: 0.03529412, b: 0.03137255, a: 1}
     PostureFill: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
     PostureBroken: {fileID: 0}
@@ -43,18 +43,18 @@ MonoBehaviour:
       x: 0
       y: 0
       width: 1
-      height: 0.25
+      height: 0.25925925
     PostureBackColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
-    PostureFillColor: {r: 0.9098039, g: 0.72156864, b: 0.22745098, a: 1}
-    PostureDelayColor: {r: 0.95686275, g: 0.87058824, b: 0.6509804, a: 1}
-    PostureGroggyColor: {r: 0.8784314, g: 0.47843137, b: 0.18039216, a: 1}
+    PostureFillColor: {r: 0.9098039, g: 0.787451, b: 0.46627453, a: 1}
+    PostureDelayColor: {r: 0.95686275, g: 0.9007843, b: 0.75803924, a: 1}
+    PostureGroggyColor: {r: 0.8784314, g: 0.6184314, b: 0.42470592, a: 1}
     PostureRecoverSeconds: 0.5
-    PostureBrokenColor: {r: 0.9490196, g: 0.7882353, b: 0.29803923, a: 1}
+    PostureBrokenColor: {r: 0.9490196, g: 0.84450984, b: 0.52588236, a: 1}
   Layout:
     Width: 1200
-    Height: 80
-    BottomMargin: 125
-    NameGap: 12
+    Height: 54
+    BottomMargin: 55
+    NameGap: 8
     NameLeftInset: 0
     NameFontSize: 26
     NameHeight: 29

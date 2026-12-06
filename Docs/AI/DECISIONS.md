@@ -26,6 +26,7 @@
 - [DEC-022](Decisions/Network/DEC-022.md) 2026-11-02 닉네임·플레이어 슬롯 자동 지정·동기화
 - [DEC-049](Decisions/Network/DEC-049.md) 2026-11-07 레벨 = 시스템 씬 + 아트 씬 Additive
 - [DEC-057](Decisions/Network/DEC-057.md) 2026-11-08 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩)
+- [DEC-165](Decisions/Network/DEC-165.md) 2026-12-07 바닥(아트 씬) 준비 뒤에 플레이어 생성·플레이어/적 중력 시작 (메뉴 시작 시 맵 아래 낙하 수정)
 - [DEC-065](Decisions/Network/DEC-065.md) 2026-11-14 LV_DEV 부트스트랩 + LV_Game 단일 출처
 - [DEC-069](Decisions/Network/DEC-069.md) 2026-11-17 거리별 볼륨 보이스챗 (Vivox)
 - [DEC-133](Decisions/Network/DEC-133.md) 2026-12-02 적 투사체는 호스트가 쏘고 위치 동기화 (운반 프리팹, 맞는 판정은 맞는 사람 화면) — DEC-134로 대부분 대체
@@ -222,6 +223,9 @@
 - [DEC-159](Decisions/UI/DEC-159.md) 2026-12-06 UI 명세서 1단계: Button01·확인 팝업·키 안내·창 규칙(Esc 순서·사망 시 닫기·0.15초), 시작 화면·ESC 메뉴 적용, 메뉴 인벤토리 버튼 복구
 - [DEC-160](Decisions/UI/DEC-160.md) 2026-12-06 UI 명세서 2단계 HUD: 게이지 줄어든 구간, 보스 바 명세 배치(옛 프레임 제거), 전투 중 몹 HP, 보스 연계 표식, 알림 3개, 줍기 안내 1m, 퀵슬롯
 - [DEC-161](Decisions/UI/DEC-161.md) 2026-12-06 UI 명세서 3단계: 사망(잠식)·관전·전멸(둘 다 부활하기)·퇴마 성공, 동료 부활 제거·보스 처치 때 체크포인트 복귀
+- [DEC-162](Decisions/UI/DEC-162.md) 2026-12-06 UI 명세서 4A: 시작 화면(요무 로고)·로딩 화면(실제 진행률)·16:9 해상도·재시작 로딩, 보스·플레이어 통합 테두리
+- [DEC-163](Decisions/UI/DEC-163.md) 2026-12-06 게이지 두께 24/14·통합 테두리 제거·보스 바 70px 내림·보스 바 채도 35% 낮춤 (DEC-162 ⑦ 대체)
+- [DEC-164](Decisions/UI/DEC-164.md) 2026-12-06 연계 표식 모양을 DEC-083 초안(남은 시간 원·마름모·글자·소유자 색)으로, 위치(보스에 붙음)·보스만은 명세대로 (DEC-160 ⑤ 모양 대체)
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

@@ -1,3 +1,4 @@
+using System;
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Networking.Hud;
 using TMPro;
@@ -22,6 +23,8 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private TMP_FontAsset ButtonFont;
         [Tooltip("게임 종료 버튼 확인 팝업 문구 (TTL_E05).")]
         [SerializeField] private string QuitConfirmText = "게임을 종료하시겠습니까?";
+        [Tooltip("시작·로딩 화면 배치와 아트 (DA_StartFlowUi). 비우면 예전 세로 배치·로딩 패널을 쓴다.")]
+        [SerializeField] private StartFlowUiData StartFlowUi;
 
         [Header("설정 패널 (메인 화면 위 오버레이)")]
         [SerializeField] private GameObject SettingsPanel;
@@ -79,6 +82,10 @@ namespace ProjectEXO.Networking.Flow
         public SajuSetupView Saju => SajuSetup;
         public UiConfirmPopup QuitPopup { get; private set; }
         public string QuitConfirmMessage => QuitConfirmText;
+        public StartFlowUiData StartFlow => StartFlowUi;
+
+        private TitleScreenView TitleScreen;
+        private LoadingScreenView LoadingScreen;
 
         private void Awake()
         {
@@ -92,11 +99,61 @@ namespace ProjectEXO.Networking.Flow
             UiWidgets.StyleButton01(SettingsButton, UiCommon, ButtonFont);
             UiWidgets.StyleButton01(QuitButton, UiCommon, ButtonFont);
             QuitPopup = UiConfirmPopup.Create(MainMenuPanel.transform, UiCommon, ButtonFont);
+            BuildStartFlow();
+        }
+
+        private void BuildStartFlow()
+        {
+            if (StartFlowUi == null)
+            {
+                Debug.LogError($"{nameof(GameFlowView)}: {nameof(StartFlowUi)}(DA_StartFlowUi) is not assigned; the old title column and loading panel stay.", this);
+                return;
+            }
+
+            float Now = Time.unscaledTime;
+            Transform OldColumn = PlayButton.transform.parent;
+            Transform OldTitle = OldColumn != null ? OldColumn.Find("Title") : null;
+            // 명세 4장 시작 화면에는 닉네임 칸이 없어 방을 만들기 전 로비로 옮긴다.
+            Transform LobbyColumn = HostButton.transform.parent;
+            if (NicknameInput != null && LobbyColumn != null)
+            {
+                NicknameInput.transform.SetParent(LobbyColumn, false);
+                NicknameInput.transform.SetSiblingIndex(1);
+            }
+
+            TitleScreen = new TitleScreenView((RectTransform)MainMenuPanel.transform, StartFlowUi, UiCommon,
+                new[] { PlayButton, SettingsButton, QuitButton }, (RectTransform)MainStatusText.transform,
+                OldTitle != null ? OldTitle.gameObject : null, Now);
+            LoadingScreen = new LoadingScreenView(transform, StartFlowUi, ButtonFont);
+            if (LoadingPanel != null) LoadingPanel.SetActive(false);
+        }
+
+        private void Update()
+        {
+            float Now = Time.unscaledTime;
+            TitleScreen?.Tick(Now);
+            LoadingScreen?.Tick(Now);
+        }
+
+        // Plays the title fade-out first when the start-flow screen is built; otherwise proceeds at once.
+        public void LeaveTitle(Action Proceed)
+        {
+            if (TitleScreen == null) { Proceed?.Invoke(); return; }
+            TitleScreen.BeginPlay(Time.unscaledTime, Proceed);
+        }
+
+        public bool bLeavingTitle => TitleScreen != null && TitleScreen.bFadingOut;
+
+        public void RestoreTitle()
+        {
+            TitleScreen?.Restart(Time.unscaledTime);
         }
 
         public void ShowPanel(EGameFlowState State)
         {
+            bool bWasMain = MainMenuPanel.activeSelf;
             MainMenuPanel.SetActive(State == EGameFlowState.MainMenu);
+            if (State == EGameFlowState.MainMenu && !bWasMain) RestoreTitle();
             SettingsPanel.SetActive(false);
             if (QuitPopup != null && State != EGameFlowState.MainMenu) QuitPopup.Cancel();
             LobbyPanel.SetActive(State == EGameFlowState.Lobby);
@@ -135,6 +192,15 @@ namespace ProjectEXO.Networking.Flow
 
         public void SetLoading(bool bVisible, string Tip)
         {
+            if (LoadingScreen != null)
+            {
+                bool bWasVisible = LoadingScreen.bShowsProgress;
+                if (bVisible) LoadingScreen.ShowFlow(Time.unscaledTime, Tip);
+                else LoadingScreen.HideFlow();
+                if (bWasVisible != bVisible) ToggleCinematic(LoadingCinematic, bVisible);
+                return;
+            }
+
             if (bVisible && LoadingTipText != null)
             {
                 LoadingTipText.text = Tip ?? string.Empty;
@@ -149,9 +215,23 @@ namespace ProjectEXO.Networking.Flow
             ToggleCinematic(LoadingCinematic, bVisible);
         }
 
+        public void SetLoadingProgress(float Target)
+        {
+            LoadingScreen?.SetProgress(Target, Time.unscaledTime);
+        }
+
+        // False when there is no start-flow loading screen, so the caller keeps its own black cover.
+        public bool SetRestartCover(float Alpha)
+        {
+            if (LoadingScreen == null) return false;
+            LoadingScreen.SetCover(Alpha);
+            return true;
+        }
+
         public void SetLobby(bool bInSession, bool bIsHost, string JoinCodeValue, string Status, bool bCanStart, bool bInteractable)
         {
             HostButton.gameObject.SetActive(!bInSession);
+            if (TitleScreen != null && NicknameInput != null) NicknameInput.gameObject.SetActive(!bInSession);
             JoinCodeInput.gameObject.SetActive(!bInSession);
             JoinButton.gameObject.SetActive(!bInSession);
             JoinCodeText.gameObject.SetActive(bInSession);

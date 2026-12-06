@@ -101,7 +101,6 @@ namespace ProjectEXO.Tests.EditMode
             BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(DataPath);
             Assert.IsNotNull(Data, DataPath);
             Assert.IsFalse(string.IsNullOrWhiteSpace(Data.DisplayName), "보스 이름");
-            Assert.IsNotNull(Data.Style.BarFrame, "막대 테두리");
             Assert.IsNotNull(Data.Style.Back, "바 배경");
             Assert.IsNotNull(Data.Style.Fill, "채움");
             Assert.IsNotNull(Data.Style.Ink, "먹물");
@@ -134,18 +133,22 @@ namespace ProjectEXO.Tests.EditMode
             FBossHealthBarLayout L = Data.Layout;
             Rect Hp = Data.Style.GaugeRect;
             Rect P = Data.Style.PostureRect;
-            // UI 명세서 8-4: 이름 (360,834) 높이 29, HP (360,875) 1200×36, 태세 (360,935) 1200×20. 1080 높이 기준 아래쪽 여백으로 환산.
-            Assert.AreEqual(1200f, L.Width, 1e-3f, "막대 폭");
-            Assert.AreEqual(36f, Hp.height * L.Height, 1e-3f, "HP 높이");
-            Assert.AreEqual(20f, P.height * L.Height, 1e-3f, "태세 높이");
-            Assert.AreEqual(1080f - 911f, L.BottomMargin + Hp.yMin * L.Height, 1e-3f, "HP 아래 끝 y 911");
-            Assert.AreEqual(1080f - 955f, L.BottomMargin + P.yMin * L.Height, 1e-3f, "태세 아래 끝 y 955");
+            // UI 명세서 8-4 폭·x는 그대로, 두께·높이는 개발자 조정(DEC-163): HP 1200×24, 태세 1200×14, 테두리 없음, 명세보다 70px 아래.
+            float FrameLeft = 960f - L.Width * 0.5f;
+            Assert.AreEqual(1200f, Hp.width * L.Width, 1e-2f, "HP 폭");
+            Assert.AreEqual(360f, FrameLeft + Hp.xMin * L.Width, 1e-2f, "HP 왼쪽 x 360");
+            Assert.AreEqual(1200f, P.width * L.Width, 1e-2f, "태세 폭");
+            Assert.AreEqual(360f, FrameLeft + P.xMin * L.Width, 1e-2f, "태세 왼쪽 x 360");
+            Assert.AreEqual(24f, Hp.height * L.Height, 1e-3f, "HP 높이");
+            Assert.AreEqual(14f, P.height * L.Height, 1e-3f, "태세 높이");
+            Assert.AreEqual(1080f - 995f, L.BottomMargin + Hp.yMin * L.Height, 1e-3f, "HP 아래 끝 y 995");
+            Assert.AreEqual(1080f - 1025f, L.BottomMargin + P.yMin * L.Height, 1e-3f, "태세 아래 끝 y 1025");
+            Assert.IsNull(Data.Style.Frame, "테두리 그림 없음");
+            Assert.IsNull(Data.Style.BarFrame, "막대 테두리 없음");
             Assert.LessOrEqual(P.yMax, Hp.yMin, "태세는 HP 아래");
-            Assert.AreEqual(0f, Hp.xMin, 1e-5f);
-            Assert.AreEqual(1f, Hp.xMax, 1e-5f);
             Assert.AreEqual(29f, L.NameHeight, 1e-3f, "이름 높이");
-            Assert.AreEqual(875f - 863f, L.NameGap, 1e-3f, "이름 아래 끝 y 863");
-            Assert.AreEqual(0f, L.NameLeftInset, 1e-5f, "이름은 막대 왼쪽 끝 (x 360)");
+            Assert.GreaterOrEqual(L.NameGap, 0f, "이름이 HP 막대와 겹치지 않음");
+            Assert.AreEqual(360f, FrameLeft + L.NameLeftInset * L.Width, 1e-2f, "이름은 막대 왼쪽 끝 (x 360)");
             Assert.AreEqual(0.5f, Data.Timing.DelayHoldSeconds, 1e-4f, "줄어든 구간 0.5초");
             Assert.AreEqual(0.3f, Data.Timing.DelayDrainSeconds, 1e-4f, "줄어드는 시간 0.3초");
             Assert.IsNotNull(Data.Style.Delay, "줄어든 구간 스프라이트");

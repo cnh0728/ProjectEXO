@@ -334,7 +334,8 @@ namespace ProjectEXO.Gameplay
 
         public void Tick(float Time, float DeltaTime, Transform Target)
         {
-            if (Controller == null || !Controller.enabled || DeltaTime <= 0f)
+            // The host may tick before its art scene (the floor) finishes loading; gravity then drops every enemy through the world.
+            if (Controller == null || !Controller.enabled || DeltaTime <= 0f || !LevelSceneLoader.bAllReady)
             {
                 return;
             }

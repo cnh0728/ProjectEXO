@@ -4,6 +4,7 @@ using ProjectEXO.Gameplay;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Hud
 {
@@ -47,7 +48,7 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField, Min(1f)] private float LockOnPopScale = 1.4f;
         [SerializeField, Min(0f)] private float LockOnPopSeconds = 0.12f;
 
-        [Tooltip("건너뛰기 표시 글꼴. 한글이 들어 있는 TMP 폰트(KR_Sans SDF).")]
+        [Tooltip("연계 표식·건너뛰기 표시 글꼴. 한글이 들어 있는 TMP 폰트(KR_Sans SDF).")]
         [SerializeField] private TMP_FontAsset MarkFont;
 
         [Header("컷씬 레터박스")]
@@ -73,6 +74,7 @@ namespace ProjectEXO.Networking.Hud
         private CoopMarkIndicator MarkIndicator;
         private UiGauge HealthGauge;
         private UiGauge StaminaGauge;
+        private Image PlayerFrame;
         private EnemyHealthBarLayer EnemyLayer;
         private WorldNameplate PartnerNameplate;
         private HudToastStack Toasts;
@@ -156,8 +158,17 @@ namespace ProjectEXO.Networking.Hud
             RectTransform CanvasRect = (RectTransform)RootCanvas.transform;
 
             Vector2 TopLeft = new Vector2(0f, 1f);
-            HealthGauge = new UiGauge(CanvasRect, "HealthGauge", TopLeft, TopLeft, FigmaTopLeft(Data.HealthPosition), Data.HealthSize, Data.HealthColor, Data, true);
-            StaminaGauge = new UiGauge(CanvasRect, "StaminaGauge", TopLeft, TopLeft, FigmaTopLeft(Data.StaminaPosition), Data.StaminaSize, Data.StaminaColor, Data, true);
+            bool bSharedFrame = Data.PlayerFrameSprite != null;
+            HealthGauge = new UiGauge(CanvasRect, "HealthGauge", TopLeft, TopLeft, FigmaTopLeft(Data.HealthPosition), Data.HealthSize, Data.HealthColor, Data, !bSharedFrame);
+            StaminaGauge = new UiGauge(CanvasRect, "StaminaGauge", TopLeft, TopLeft, FigmaTopLeft(Data.StaminaPosition), Data.StaminaSize, Data.StaminaColor, Data, !bSharedFrame);
+            PlayerFrame = null;
+            if (bSharedFrame)
+            {
+                RectTransform FrameRect = HudWidgets.CreateRect(CanvasRect, "PlayerFrame", TopLeft, TopLeft, TopLeft, FigmaTopLeft(Data.PlayerFramePosition), Data.PlayerFrameSize);
+                PlayerFrame = HudWidgets.AddImage(FrameRect, Color.white);
+                PlayerFrame.sprite = Data.PlayerFrameSprite;
+                HealthGauge.UseFrame(PlayerFrame);
+            }
 
             RectTransform WorldMarkerRect = HudWidgets.CreateStretchRect(CanvasRect, "WorldMarkers");
             WorldMarkerCanvas = WorldMarkerRect.gameObject.AddComponent<Canvas>();
@@ -165,7 +176,7 @@ namespace ProjectEXO.Networking.Hud
             PartnerNameplate = new WorldNameplate(WorldMarkerRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
             LockOnIndicator = new LockOnMarker(WorldMarkerRect, AimCrosshair.GetRingSprite(CrosshairRingThickness, CrosshairRingDiameter),
                 LockOnDotSize, LockOnDotColor, LockOnRingDiameter, LockOnRingColor, LockOnPopScale, LockOnPopSeconds);
-            MarkIndicator = new CoopMarkIndicator(WorldMarkerRect, Data);
+            MarkIndicator = new CoopMarkIndicator(WorldMarkerRect, Data, AimCrosshair.GetRingSprite(CrosshairRingThickness, CrosshairRingDiameter), MarkFont);
             PickupPrompt = new HudPickupPrompt(WorldMarkerRect, Data, UiCommon, TextFont);
             Crosshair = new AimCrosshair(CanvasRect, CrosshairDotSize, CrosshairColor, CrosshairRingDiameter, CrosshairRingThickness, CrosshairRingColor, CrosshairChargeColor);
             Toasts = new HudToastStack(CanvasRect, Data, TextFont);
@@ -273,6 +284,7 @@ namespace ProjectEXO.Networking.Hud
             bool bHasOwner = Owner != null && Owner.CombatController != null;
             HealthGauge.SetActive(bHasOwner);
             StaminaGauge.SetActive(bHasOwner);
+            if (PlayerFrame != null && PlayerFrame.gameObject.activeSelf != bHasOwner) PlayerFrame.gameObject.SetActive(bHasOwner);
             if (!bHasOwner)
             {
                 return;

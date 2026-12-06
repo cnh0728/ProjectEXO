@@ -60,7 +60,8 @@ namespace ProjectEXO.Gameplay
 
         public void Tick(in FMotorInput Input, float DeltaTime)
         {
-            if (!Controller.enabled || DeltaTime <= 0f)
+            // Each peer loads the floor (art scene) on its own; gravity before that drops the character through the world.
+            if (!Controller.enabled || DeltaTime <= 0f || !LevelSceneLoader.bAllReady)
             {
                 return;
             }

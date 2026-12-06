@@ -1,11 +1,12 @@
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Hud
 {
-    // UI 명세서 8-4 연계 표시 [HUD_E07]: 보스 가슴(락온 지점)에 붙는 88×88 원. 테두리가 남은 시간만큼 시계 방향으로 줄어든다.
+    // UI 명세서 8-4 [HUD_E07] 위치(보스 가슴에 붙어 따라감) + DEC-083 초안 모양(남은 시간 원·마름모·글자, 소유자 색) — DEC-164.
     internal sealed class CoopMarkIndicator
     {
         private enum EPhase { Hidden, Holding, Burst, Fading }
@@ -13,8 +14,10 @@ namespace ProjectEXO.Networking.Hud
         private readonly RectTransform CanvasRect;
         private readonly RectTransform Root;
         private readonly CanvasGroup Group;
-        private readonly Image Ring;
+        private readonly Image Timer;
         private readonly Image Highlight;
+        private readonly Image Icon;
+        private readonly TextMeshProUGUI Label;
         private readonly HudData Data;
 
         private EPhase Phase = EPhase.Hidden;
@@ -25,12 +28,14 @@ namespace ProjectEXO.Networking.Hud
         private float LastRemaining;
         private float PhaseStart;
         private bool bVisible = true;
+        private bool bMine;
 
         public bool bIsShowing => Phase != EPhase.Hidden;
+        public bool bIsMine => bMine;
         public bool bIsHighlighted => Highlight.enabled;
-        public float RingFill => Ring.fillAmount;
+        public float RingFill => Timer.fillAmount;
 
-        public CoopMarkIndicator(RectTransform InCanvasRect, HudData InData)
+        public CoopMarkIndicator(RectTransform InCanvasRect, HudData InData, Sprite RingSprite, TMP_FontAsset Font)
         {
             CanvasRect = InCanvasRect;
             Data = InData;
@@ -43,23 +48,36 @@ namespace ProjectEXO.Networking.Hud
 
             RectTransform HighlightRect = HudWidgets.CreateRect(Root, "Highlight", Center, Center, Center, Vector2.zero, Size * Data.LinkHighlightScale);
             Highlight = HudWidgets.AddImage(HighlightRect, Data.LinkHighlightColor);
-            Highlight.sprite = Data.LinkRingSprite;
+            Highlight.sprite = RingSprite;
             Highlight.preserveAspect = true;
 
-            RectTransform RingRect = HudWidgets.CreateRect(Root, "Ring", Center, Center, Center, Vector2.zero, Size);
-            Ring = HudWidgets.AddImage(RingRect, Data.LinkColor);
-            Ring.sprite = Data.LinkRingSprite;
-            Ring.preserveAspect = true;
-            Ring.type = Image.Type.Filled;
-            Ring.fillMethod = Image.FillMethod.Radial360;
-            Ring.fillOrigin = (int)Image.Origin360.Top;
-            // Counter-clockwise fill from the top: the emptied part sweeps clockwise as time runs out.
-            Ring.fillClockwise = false;
+            RectTransform TrackRect = HudWidgets.CreateRect(Root, "Track", Center, Center, Center, Vector2.zero, Size);
+            Image Track = HudWidgets.AddImage(TrackRect, Data.LinkTrackColor);
+            Track.sprite = RingSprite;
+            Track.preserveAspect = true;
 
-            RectTransform DotRect = HudWidgets.CreateRect(Root, "Dot", Center, Center, Center, Vector2.zero, new Vector2(Data.LinkDotSize, Data.LinkDotSize));
-            Image Dot = HudWidgets.AddImage(DotRect, Data.LinkColor);
-            Dot.sprite = Data.LinkDotSprite;
-            Dot.preserveAspect = true;
+            RectTransform TimerRect = HudWidgets.CreateRect(Root, "Timer", Center, Center, Center, Vector2.zero, Size);
+            Timer = HudWidgets.AddImage(TimerRect, Data.LinkMineColor);
+            Timer.sprite = RingSprite;
+            Timer.preserveAspect = true;
+            Timer.type = Image.Type.Filled;
+            Timer.fillMethod = Image.FillMethod.Radial360;
+            Timer.fillOrigin = (int)Image.Origin360.Top;
+            // Counter-clockwise fill from the top: the emptied part sweeps clockwise as time runs out.
+            Timer.fillClockwise = false;
+
+            RectTransform IconRect = HudWidgets.CreateRect(Root, "Icon", Center, Center, Center, Vector2.zero, new Vector2(Data.LinkIconSize, Data.LinkIconSize));
+            IconRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Icon = HudWidgets.AddImage(IconRect, Data.LinkMineColor);
+
+            Vector2 BottomCenter = new Vector2(0.5f, 0f);
+            RectTransform LabelRect = HudWidgets.CreateRect(Root, "Label", BottomCenter, BottomCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f),
+                new Vector2(Data.LinkMarkSize * 3f, Data.LinkFontSize + 6f));
+            Label = HudWidgets.AddText(LabelRect, Data.LinkFontSize, Data.LinkMineColor, TextAlignmentOptions.Top, 0f);
+            if (Label != null && Font != null)
+            {
+                Label.font = Font;
+            }
 
             SetVisible(false);
         }
@@ -95,7 +113,7 @@ namespace ProjectEXO.Networking.Hud
             {
                 case EPhase.Holding:
                     LastRemaining = Enemy.MarkRemainingSeconds;
-                    Ring.fillAmount = Total > 0f ? Mathf.Clamp01(LastRemaining / Total) : 0f;
+                    Timer.fillAmount = Total > 0f ? Mathf.Clamp01(LastRemaining / Total) : 0f;
                     float T = Data.LinkAppearSeconds > 0f ? Mathf.Clamp01((Now - PhaseStart) / Data.LinkAppearSeconds) : 1f;
                     SetScale(Mathf.Lerp(Data.LinkAppearScale, 1f, 1f - (1f - T) * (1f - T)));
                     Group.alpha = 1f;
@@ -133,7 +151,17 @@ namespace ProjectEXO.Networking.Hud
             Total = Mathf.Max(Target.MarkDuration, LastRemaining);
             Phase = EPhase.Holding;
             PhaseStart = Now;
-            Highlight.enabled = Owner != (long)LocalClientId;
+
+            bMine = Owner == (long)LocalClientId;
+            Highlight.enabled = !bMine;
+            Color Tint = bMine ? Data.LinkMineColor : Data.LinkPartnerColor;
+            Timer.color = Tint;
+            Icon.color = Tint;
+            if (Label != null)
+            {
+                Label.color = Tint;
+                Label.SetText(bMine ? Data.LinkMineText : Data.LinkPartnerText);
+            }
         }
 
         private bool Place(Camera ViewCamera)

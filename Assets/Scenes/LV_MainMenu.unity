@@ -2729,6 +2729,7 @@ MonoBehaviour:
   UiCommon: {fileID: 11400000, guid: 2c737d09bc25bfc4388dab8b4688011d, type: 2}
   ButtonFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
   QuitConfirmText: "\uAC8C\uC784\uC744 \uC885\uB8CC\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+  StartFlowUi: {fileID: 11400000, guid: df52dd1ca6109f34caa86af7ea0c5151, type: 2}
   SettingsPanel: {fileID: 1136769564}
   VolumeSlider: {fileID: 1085769878}
   FullscreenToggle: {fileID: 485235594}

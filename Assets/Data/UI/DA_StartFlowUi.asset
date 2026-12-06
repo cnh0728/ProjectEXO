@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e421f280657b4e642b6f33706ffe65b9, type: 3}
+  m_Name: DA_StartFlowUi
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.StartFlowUiData
+  TitleBackground: {fileID: 21300000, guid: 0b52be8c0e4218245a54610ab6c1664b, type: 3}
+  Logo: {fileID: 21300000, guid: 752270735e06e514e94029d72fd7136d, type: 3}
+  LogoRect:
+    serializedVersion: 2
+    x: 636
+    y: 148
+    width: 648
+    height: 300
+  LogoFadeInSeconds: 1
+  ButtonPositions:
+  - {x: 821, y: 639}
+  - {x: 821, y: 725}
+  - {x: 821, y: 811}
+  PlayFadeOutSeconds: 0.3
+  StatusRect:
+    serializedVersion: 2
+    x: 560
+    y: 893
+    width: 800
+    height: 40
+  LoadingBackground: {fileID: 21300000, guid: 42165ad26c54546499641652b214643d, type: 3}
+  LoadingText: "\uBD88\uB7EC\uC624\uB294 \uC911"
+  LoadingTextRect:
+    serializedVersion: 2
+    x: 560
+    y: 755
+    width: 800
+    height: 21
+  LoadingFontSize: 21
+  LoadingTextColor: {r: 0.9254902, g: 0.8901961, b: 0.8117647, a: 1}
+  DotCount: 3
+  DotStepSeconds: 0.4
+  ProgressRect:
+    serializedVersion: 2
+    x: 560
+    y: 788
+    width: 800
+    height: 11
+  ProgressTrackColor: {r: 0, g: 0, b: 0, a: 0.54901963}
+  ProgressFillColor: {r: 0.9254902, g: 0.8901961, b: 0.8117647, a: 1}
+  ProgressFillSeconds: 0.2
+  MinLoadingSeconds: 0.5
+  LevelWeight: 0.5
+  ArtWeight: 0.4
+  SpawnWeight: 0.1
+  bShowTips: 0
+  TipRect:
+    serializedVersion: 2
+    x: 360
+    y: 840
+    width: 1200
+    height: 40
+  SpawnWaitSeconds: 5
+  LoadingSortingOrder: 160

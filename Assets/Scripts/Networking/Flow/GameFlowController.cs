@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using ProjectEXO.Combat.Core;
 using ProjectEXO.Gameplay;
 using ProjectEXO.Session;
 using Unity.Netcode;
@@ -33,7 +34,7 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField, Min(1)] private int MinPlayersToStart = 2;
 
         [Header("로딩 화면")]
-        [Tooltip("글귀를 읽을 수 있게 로딩 화면을 최소한 이만큼은 보여 준다(초).")]
+        [Tooltip("DA_StartFlowUi가 없을 때만 쓴다. 글귀를 읽을 수 있게 로딩 화면을 최소한 이만큼은 보여 준다(초).")]
         [SerializeField, Min(0f)] private float MinLoadingSeconds = 1.5f;
 
         private const string PrefNickname = "Settings.Nickname";
@@ -51,7 +52,6 @@ namespace ProjectEXO.Networking.Flow
         private bool bBusy;
         private bool bReturning;
         private bool bLevelLoadCompleted;
-        private float LoadingShownAt;
         private LevelSceneLoader LevelLoader;
 
         private void Awake()
@@ -122,14 +122,7 @@ namespace ProjectEXO.Networking.Flow
 
         private void Update()
         {
-            if (StateValue == EGameFlowState.Loading && bLevelLoadCompleted
-                && (LevelLoader == null || LevelLoader.bIsReady)
-                && Time.unscaledTime - LoadingShownAt >= MinLoadingSeconds)
-            {
-                HideLoading();
-                SetState(EGameFlowState.InGame);
-                SetCursorLocked(true);
-            }
+            TickLoading();
 
             if (StateValue == EGameFlowState.InGame)
             {
@@ -147,6 +140,7 @@ namespace ProjectEXO.Networking.Flow
             if (View.Saju != null)
             {
                 View.Saju.Confirmed += () => SetState(EGameFlowState.Lobby);
+                View.Saju.Cancelled += View.RestoreTitle;
             }
 
             View.Quit.onClick.AddListener(OnQuitClicked);
@@ -166,6 +160,16 @@ namespace ProjectEXO.Networking.Flow
         }
 
         private void OnPlayClicked()
+        {
+            if (StateValue != EGameFlowState.MainMenu || View.bLeavingTitle || (View.Saju != null && View.Saju.bIsOpen))
+            {
+                return;
+            }
+
+            View.LeaveTitle(ProceedFromTitle);
+        }
+
+        private void ProceedFromTitle()
         {
             if (StateValue != EGameFlowState.MainMenu)
             {
@@ -202,8 +206,15 @@ namespace ProjectEXO.Networking.Flow
             var Unique = new List<Resolution>();
             var Labels = new List<string>();
             int Selected = -1;
-            foreach (Resolution R in Screen.resolutions)
+            Resolution[] All = Screen.resolutions;
+            bool bAnyWide = Array.Exists(All, R => DisplayRules.IsSixteenByNine(R.width, R.height));
+            foreach (Resolution R in All)
             {
+                if (bAnyWide && !DisplayRules.IsSixteenByNine(R.width, R.height))
+                {
+                    continue;
+                }
+
                 if (Unique.Exists(U => U.width == R.width && U.height == R.height))
                 {
                     continue;
@@ -411,7 +422,7 @@ namespace ProjectEXO.Networking.Flow
                 }
                 else if (Manager.IsServer)
                 {
-                    ServerSpawnMissingPlayers();
+                    RequestServerSpawn();
                 }
 
                 return;
@@ -427,6 +438,7 @@ namespace ProjectEXO.Networking.Flow
                 bLevelLoadCompleted = false;
                 LevelLoader = null;
                 ShowLoading();
+                LevelLoadOp = Event.AsyncOperation;
                 SetState(EGameFlowState.Loading);
             }
             else if (Event.SceneEventType == SceneEventType.LoadEventCompleted)
@@ -435,7 +447,7 @@ namespace ProjectEXO.Networking.Flow
                 LevelLoader = FindFirstObjectByType<LevelSceneLoader>();
                 if (Manager.IsServer)
                 {
-                    ServerSpawnMissingPlayers();
+                    RequestServerSpawn();
                 }
             }
         }
@@ -504,6 +516,7 @@ namespace ProjectEXO.Networking.Flow
                 if (bNeedSceneLoad)
                 {
                     AsyncOperation Op = SceneManager.LoadSceneAsync(MainMenuScene.ScenePath, LoadSceneMode.Single);
+                    LevelLoadOp = Op;
                     while (Op != null && !Op.isDone)
                     {
                         await Task.Yield();
@@ -524,17 +537,6 @@ namespace ProjectEXO.Networking.Flow
                     EnterMainMenu(Message);
                 }
             }
-        }
-
-        public void ShowLoading()
-        {
-            LoadingShownAt = Time.unscaledTime;
-            View.SetLoading(true, LoadingTips != null ? LoadingTips.PickRandom() : string.Empty);
-        }
-
-        public void HideLoading()
-        {
-            View.SetLoading(false, null);
         }
 
         private static void TickCursor()

@@ -22,9 +22,12 @@ MonoBehaviour:
   HealthColor: {r: 0.72156864, g: 0.2901961, b: 0.2901961, a: 1}
   StaminaColor: {r: 0.29411766, g: 0.5529412, b: 0.7411765, a: 1}
   HealthPosition: {x: 35, y: 60}
-  HealthSize: {x: 620, y: 36}
-  StaminaPosition: {x: 35, y: 120}
-  StaminaSize: {x: 620, y: 20}
+  HealthSize: {x: 620, y: 24}
+  StaminaPosition: {x: 35, y: 100}
+  StaminaSize: {x: 620, y: 14}
+  PlayerFrameSprite: {fileID: 0}
+  PlayerFramePosition: {x: 0, y: 46.5}
+  PlayerFrameSize: {x: 673, y: 183.5}
   DangerRatio: 0.3
   DangerFrameColor: {r: 0.8784314, g: 0.22745098, b: 0.18039216, a: 1}
   DangerBlinkPeriod: 0.8
@@ -35,11 +38,14 @@ MonoBehaviour:
   MobHeadOffset: 2.1
   MobMaxDistance: 40
   MobBarInitialPool: 8
-  LinkRingSprite: {fileID: 21300000, guid: 60ef20ac044ecfd4fad2137faf27ce19, type: 3}
-  LinkDotSprite: {fileID: 21300000, guid: 363970b0a54bd4240a8c2e166dbe4ba5, type: 3}
-  LinkMarkSize: 88
-  LinkDotSize: 30
-  LinkColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.9490196}
+  LinkMarkSize: 56
+  LinkIconSize: 18
+  LinkFontSize: 14
+  LinkTrackColor: {r: 1, g: 1, b: 1, a: 0.18}
+  LinkMineColor: {r: 1, g: 0.72, b: 0.8, a: 1}
+  LinkPartnerColor: {r: 0.55, g: 0.86, b: 0.95, a: 1}
+  LinkMineText: "내 표식"
+  LinkPartnerText: "동료 표식"
   LinkHighlightColor: {r: 0.95686275, g: 0.91764706, b: 0.8156863, a: 0.9019608}
   LinkHighlightScale: 1.22
   LinkAppearScale: 1.35

@@ -28,6 +28,11 @@ namespace ProjectEXO.Combat.Data
         public Vector2 HealthSize = new Vector2(620f, 36f);
         public Vector2 StaminaPosition = new Vector2(35f, 120f);
         public Vector2 StaminaSize = new Vector2(620f, 20f);
+        [Tooltip("HP·기력을 한 판에 담는 테두리 (칸 자리는 투명, 색 그대로). 비우면 막대마다 GaugeFrameSprite를 쓴다.")]
+        public Sprite PlayerFrameSprite;
+        [Tooltip("통합 테두리의 왼쪽 위(px). 칸이 HealthPosition·StaminaPosition에 오도록 맞춘다.")]
+        public Vector2 PlayerFramePosition;
+        public Vector2 PlayerFrameSize;
         [Tooltip("이 비율 이하면 HP 테두리가 깜빡인다 (위험 상태).")]
         [Range(0f, 1f)] public float DangerRatio = 0.3f;
         public Color DangerFrameColor = new Color32(0xE0, 0x3A, 0x2E, 0xFF);
@@ -48,17 +53,21 @@ namespace ProjectEXO.Combat.Data
         [Min(0)] public int MobBarInitialPool = 8;
 
         [Header("연계 표시 (E07)")]
-        [Tooltip("바깥 원 테두리 (흰색). 남은 시간만큼 시계 방향으로 줄어든다.")]
-        public Sprite LinkRingSprite;
-        [Tooltip("가운데 점 (흰색 원).")]
-        public Sprite LinkDotSprite;
-        [Min(1f)] public float LinkMarkSize = 88f;
-        [Min(1f)] public float LinkDotSize = 30f;
-        [Tooltip("표시 색 (명세: 검은 원).")]
-        public Color LinkColor = new Color32(0x14, 0x12, 0x11, 0xF2);
-        [Tooltip("완성할 수 있는 쪽(시작자가 아닌 플레이어) 화면에서만 켜지는 바깥 빛.")]
+        [Tooltip("원 지름(px). 초안 모양(DEC-164): 남은 시간 원 + 가운데 마름모 + 아래 글자.")]
+        [Min(1f)] public float LinkMarkSize = 56f;
+        [Min(1f)] public float LinkIconSize = 18f;
+        [Min(1f)] public float LinkFontSize = 14f;
+        [Tooltip("원 바탕(줄어든 자리) 색.")]
+        public Color LinkTrackColor = new Color(1f, 1f, 1f, 0.18f);
+        [Tooltip("내가 건 표식 색 (벚꽃색).")]
+        public Color LinkMineColor = new Color(1f, 0.72f, 0.8f, 1f);
+        [Tooltip("동료가 건 표식 색 (하늘색) — 내가 완성할 수 있는 표식.")]
+        public Color LinkPartnerColor = new Color(0.55f, 0.86f, 0.95f, 1f);
+        public string LinkMineText = "내 표식";
+        public string LinkPartnerText = "동료 표식";
+        [Tooltip("완성할 수 있는 쪽(동료가 건 표식) 화면에서만 켜지는 바깥 고리 색 (명세 E07).")]
         public Color LinkHighlightColor = new Color32(0xF4, 0xEA, 0xD0, 0xE6);
-        [Tooltip("바깥 빛 크기 = 표시 크기 × 이 값.")]
+        [Tooltip("바깥 고리 크기 = 원 지름 × 이 값.")]
         [Min(1f)] public float LinkHighlightScale = 1.22f;
         [Min(1f)] public float LinkAppearScale = 1.35f;
         [Min(0f)] public float LinkAppearSeconds = 0.15f;

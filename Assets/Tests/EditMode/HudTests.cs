@@ -96,14 +96,20 @@ namespace ProjectEXO.Tests.EditMode
         {
             HudData Data = LoadData();
             Assert.AreEqual(new Vector2(35f, 60f), Data.HealthPosition, "E01 위치");
-            Assert.AreEqual(new Vector2(620f, 36f), Data.HealthSize, "E01 크기");
-            Assert.AreEqual(new Vector2(35f, 120f), Data.StaminaPosition, "E02 위치");
-            Assert.AreEqual(new Vector2(620f, 20f), Data.StaminaSize, "E02 크기");
+            // 두께는 개발자 조정(DEC-163): 명세 36·20 → 24·14, 간격도 같은 비율로 24 → 16.
+            Assert.AreEqual(new Vector2(620f, 24f), Data.HealthSize, "E01 크기");
+            Assert.AreEqual(new Vector2(35f, 100f), Data.StaminaPosition, "E02 위치");
+            Assert.AreEqual(new Vector2(620f, 14f), Data.StaminaSize, "E02 크기");
             Assert.AreEqual(0.3f, Data.DangerRatio, 1e-5f, "HP 30% 이하 위험");
             Assert.AreEqual(0.5f, Data.LostHoldSeconds, 1e-5f);
             Assert.AreEqual(0.3f, Data.LostDrainSeconds, 1e-5f);
             Assert.AreEqual(new Vector2(280f, 16f), Data.MobBarSize, "E08");
-            Assert.AreEqual(88f, Data.LinkMarkSize, 1e-5f, "E07");
+            // E07 모양은 개발자 지시로 DEC-083 초안(지름 56, 소유자 색, 글자)으로 되돌림(DEC-164). 위치는 명세대로 보스에 붙는다.
+            Assert.AreEqual(56f, Data.LinkMarkSize, 1e-5f, "E07 초안 지름");
+            Assert.IsFalse(string.IsNullOrEmpty(Data.LinkMineText), nameof(Data.LinkMineText));
+            Assert.IsFalse(string.IsNullOrEmpty(Data.LinkPartnerText), nameof(Data.LinkPartnerText));
+            Assert.AreNotEqual(Data.LinkMineColor, Data.LinkPartnerColor, "내 표식·동료 표식 색 구분");
+            Assert.Greater(Data.LinkHighlightScale, 1f, "동료 표식 강조 고리는 원 바깥");
             Assert.AreEqual(new Vector2(1406f, 595f), Data.ToastPosition, "E09 첫 상자");
             Assert.AreEqual(430f, Data.ToastWidth, 1e-5f);
             Assert.AreEqual(68f, Data.ToastMinHeight, 1e-5f);
@@ -128,8 +134,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotNull(Data.GaugeSprite, nameof(Data.GaugeSprite));
             Assert.IsNotNull(Data.GaugeFrameSprite, nameof(Data.GaugeFrameSprite));
             Assert.Greater(Data.GaugeFrameSprite.border.sqrMagnitude, 0f, "게이지 테두리 9분할");
-            Assert.IsNotNull(Data.LinkRingSprite, nameof(Data.LinkRingSprite));
-            Assert.IsNotNull(Data.LinkDotSprite, nameof(Data.LinkDotSprite));
             Assert.IsNotNull(Data.ToastSprite, nameof(Data.ToastSprite));
             Assert.Greater(Data.ToastSprite.border.x, 0f, "알림 상자는 양 끝 붓 자국을 9분할로 지킨다");
         }

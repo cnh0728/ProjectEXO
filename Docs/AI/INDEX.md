@@ -47,6 +47,7 @@
 | `Design/UI/UI_Common.md` | UI 명세서 공통 부품(Button01·확인 팝업·키 안내)·창 규칙(Esc·Tab 순서 `UiKeyRouting`, 사망 시 전체 닫기, 0.15초)·`DA_UiCommon`, 시작 화면·ESC 메뉴 적용 (DEC-159) | implemented, EditMode 1081/1081 PASS, Play NOT RUN (2026-12-06) | 버튼·팝업·키 안내 모양을 바꾸거나 새 화면에 붙일 때, Esc·Tab 순서나 창 열림 규칙을 바꿀 때 |
 | `Design/UI/HUD_Spec.md` | UI 명세서 2단계 HUD: 내 HP·기력, 보스 바·태세, 일반몹 HP, 연계 표식, 알림, 줍기 안내, 퀵슬롯 배치, `DA_Hud` (DEC-160) | implemented, EditMode 1097/1097 PASS, Play NOT RUN (2026-12-06) | HUD 위치·크기·색·문구·시간을 바꾸거나 알림·게이지를 추가할 때 |
 | `Design/UI/Death_Wipe_Defeat.md` | UI 명세서 3단계: 사망(잠식)·관전·전멸·보스 격파(퇴마 성공) 화면, 호스트 사망·재도전 규칙, 적 표시 이름, `DA_DeathScreen` (DEC-161) | implemented, EditMode PASS(무관 1건 순서 의존), Play·2인 NOT RUN (2026-12-06) | 사망·전멸·격파 화면이나 체크포인트 복귀·재도전 규칙을 바꿀 때, 새 적에 표시 이름을 넣을 때 |
+| `Design/UI/Start_Loading.md` | UI 명세서 4A: 시작 화면(요무 로고·배경·버튼 배치)·로딩 화면(실제 진행률 막대·점)·16:9 해상도·전멸 재시작 로딩, `DA_StartFlowUi` (DEC-162) | implemented, EditMode PASS, Play·2인 NOT RUN (2026-12-06) | 시작·로딩 화면 배치·아트·시간을 바꾸거나 로딩 진행률 단계를 늘릴 때, 해상도 목록을 바꿀 때 |
 | `Design/UI/QuickSlot.md` | 회복약 퀵슬롯 1칸 `PF_UI_QuickSlot`·`QuickSlotView` (DEC-094) | implemented, EditMode 716/716 PASS, Play NOT RUN (2026-11-23) | 퀵슬롯 위치·아이템·키 표시를 바꾸거나 칸을 늘릴 때 |
 | `Design/Gameplay/CoopDemoMode_Cheat.md` | 발표용 협동공격 모드 치트 F3 `BossAttackPauseCheat` (DEC-095·096 화면 정지) | implemented, EditMode 717/717 PASS, Play·2인 NOT RUN (2026-11-23) | 보스 공격 정지 치트 키·범위를 바꾸거나 다른 보스에 붙일 때 |
 | `Design/UI/Boss_Gauge_Handoff.md` | 보스 게이지 UI 팀원 인수인계 원문: 읽을 값(`NetworkEnemy` HP·태세·상태·표식), 화면 위치, 지킬 규칙 | HP 바·태세 게이지 구현됨 → `Boss_HealthBar.md` | 태세 게이지를 붙일 때 |

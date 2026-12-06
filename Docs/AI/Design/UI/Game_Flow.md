@@ -27,6 +27,8 @@ read_when:
 
 # 게임 흐름: 메인 → 로비(릴레이) → 로딩 → 게임 → 엔딩 → 메인
 
+> 시작 화면 배치·로딩 화면(진행률)·16:9 해상도는 `Start_Loading.md`(DEC-162)에 있다. 이 문서의 시작 화면 세로 배치·로딩 패널 설명은 `DA_StartFlowUi`가 없을 때의 대비 동작이다.
+
 ## 1. 목적
 개발자 지시(2026-11-08): "UI에서 매칭, 플레이, 엔딩 후 메인까지 전체 플로우. 메인에는 간단한 설정과 게임 시작. 호스트가 세션을 열어 참가 코드를 발급하고 친구가 코드로 들어오면 호스트가 시작. 에셋 로딩 때 글귀(스토리·팁 랜덤)를 띄우는 로딩 화면, 시네마틱 자리만 세팅. 정식 게임은 새 씬에."
 기존 `LV_DEV_Gyeongbokgung`은 IMGUI 부트스트랩(`NetworkSpikeBootstrap`)으로 같은 씬 안에서 Host/Join 하는 개발용이라 그대로 두고, 정식 흐름은 새 씬 두 개로 만들었다.
@@ -50,7 +52,7 @@ LV_MainMenu (빌드 0, 부팅 씬)                         LV_Game_Gyeongbokgung
 | 로비 | 참가자 | 코드 입력 → `JoinAsync` → "호스트가 시작하길 기다리는 중" | `RunSession` |
 | 시작 | 호스트 | `NetworkSceneManager.LoadScene("LV_Game_Gyeongbokgung", Single)` → 모든 피어가 같이 로드 | `StartGame` |
 | 로딩 | 모두 | `SceneEventType.Load`에 로딩 패널 + 무작위 글귀(`DA_LoadingTips`). `LoadEventCompleted`(모든 피어 완료) + `LevelSceneLoader.bIsReady`(아트 씬) + 최소 표시 시간(`MinLoadingSeconds` 1.5s) 뒤에 내리고 InGame | `HandleSceneEvent`, `Update` |
-| 스폰 | 호스트 | `LoadEventCompleted`에서 접속자마다 `PlayerPrefab.SpawnAsPlayerObject` (NetworkManager 자동 스폰은 끔 — 로비에서 스폰되는 것 방지). 위치는 기존대로 `NetworkPlayer`가 활성 체크포인트로 | `ServerSpawnMissingPlayers` |
+| 스폰 | 호스트 | `LoadEventCompleted`에서 스폰을 요청하고, **호스트의 아트 씬(바닥)이 준비된 뒤(`LevelSceneLoader.bAllReady`)** 접속자마다 `PlayerPrefab.SpawnAsPlayerObject` (DEC-165 — 먼저 생성하면 바닥이 없어 맵 아래로 떨어짐. 플레이어·적 중력도 각자 바닥 준비 뒤 시작) (NetworkManager 자동 스폰은 끔 — 로비에서 스폰되는 것 방지). 위치는 기존대로 `NetworkPlayer`가 활성 체크포인트로 | `ServerSpawnMissingPlayers` |
 | 게임 | 모두 | 기존 전투·HUD·인벤토리 그대로. 커서 정책(클릭 잠금·Esc 해제·인벤토리 예외)은 부트스트랩에서 옮김 | `TickCursor` |
 | 엔딩 | 호스트 판정 | `LevelEndTrigger`: `FinalBoss.State == Dead` 또는 트리거 콜라이더에 플레이어 진입 → NetworkVariable → 모든 피어 `Ended` → 엔딩 패널 | `LevelEndTrigger`, `HandleGameEnded` |
 | 메인으로 | 로컬 | "메인으로" / 로비 "뒤로" → `LeaveAsync` → (게임 중이면) `SceneManager.LoadSceneAsync(LV_MainMenu)` → 메인. 되돌아온 메인 씬의 NetworkManager·GameFlow 사본은 `Awake`에서 지운다(NGO는 두 번째 NetworkManager를 스스로 지우지 않음) | `ReturnToMainMenu`, `Awake` |

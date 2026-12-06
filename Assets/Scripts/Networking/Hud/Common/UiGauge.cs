@@ -13,7 +13,8 @@ namespace ProjectEXO.Networking.Hud
         private readonly RectTransform LostRect;
         private readonly Image FillImage;
         private readonly Image LostImage;
-        private readonly Image FrameImage;
+        private Image FrameImage;
+        private Color FrameBaseColor;
         private readonly BossGaugeDelayTracker Tracker = new BossGaugeDelayTracker();
         private readonly HudData Data;
 
@@ -34,6 +35,7 @@ namespace ProjectEXO.Networking.Hud
         {
             Data = InData;
             FillColor = InFillColor;
+            FrameBaseColor = Data.FrameColor;
             Tracker.Configure(Data.LostHoldSeconds, Data.LostDrainSeconds);
 
             Root = HudWidgets.CreateRect(Parent, Name, Anchor, Anchor, Pivot, Position, Size);
@@ -52,6 +54,13 @@ namespace ProjectEXO.Networking.Hud
             }
 
             ResetRatio(1f);
+        }
+
+        // The shared player frame sits outside this gauge, so only the danger tint is borrowed.
+        public void UseFrame(Image SharedFrame)
+        {
+            FrameImage = SharedFrame;
+            FrameBaseColor = SharedFrame != null ? SharedFrame.color : Data.FrameColor;
         }
 
         public void SetActive(bool bInActive)
@@ -111,12 +120,12 @@ namespace ProjectEXO.Networking.Hud
             if (bDanger)
             {
                 float Wave = 0.5f + 0.5f * Mathf.Sin(Now * (2f * Mathf.PI / Data.DangerBlinkPeriod));
-                FrameImage.color = Color.Lerp(Data.FrameColor, Data.DangerFrameColor, Wave);
+                FrameImage.color = Color.Lerp(FrameBaseColor, Data.DangerFrameColor, Wave);
                 bFrameTinted = true;
             }
             else if (bFrameTinted)
             {
-                FrameImage.color = Data.FrameColor;
+                FrameImage.color = FrameBaseColor;
                 bFrameTinted = false;
             }
         }
