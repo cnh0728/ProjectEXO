@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc782b6ec51f2934eb83355ab67bd505, type: 3}
+  m_Name: DA_StageMood_MiniBoss01_PhaseTwo
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.StageMoodData
+  LightRadius: 25
+  LightIntensityScale: 1
+  AmbientScale: 0.6
+  AmbientTint: {r: 0.82, g: 0.92, b: 1, a: 1}
+  bOverrideFog: 1
+  FogStartDistance: 0
+  FogEndDistance: 110
+  FogColor: {r: 0.28, g: 0.29, b: 0.32, a: 1}
+  bUseExponentialFog: 0
+  FogDensity: 0.009
+  FadeStartDistance: 60
+  FadeFullDistance: 30
+  bUseHoldArea: 1
+  HoldAreaOffset: {x: 0.3, y: -3, z: -31.8}
+  HoldAreaSize: {x: 97.8, y: 0, z: 108.2}
+  HoldAreaStrength: 0.55
+  HoldAreaEdge: 4
+  FadeInSeconds: 1.5
+  FadeOutSeconds: 0

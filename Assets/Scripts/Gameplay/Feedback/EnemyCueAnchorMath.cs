@@ -10,5 +10,10 @@ namespace ProjectEXO.Gameplay
             Position = BonePosition + Delta * WorldOffset;
             Rotation = Delta * RootRotation;
         }
+
+        public static Vector3 ResolveAtHome(Vector3 HomePosition, Quaternion HomeRotation, Vector3 HomeScale, Vector3 Offset)
+        {
+            return HomePosition + HomeRotation * Vector3.Scale(HomeScale, Offset);
+        }
     }
 }

@@ -333,6 +333,7 @@ namespace ProjectEXO.Networking
                 }
             }
 
+            ApplyScriptedRun(ref Input);
             Combat.Tick(Time.time, Time.deltaTime, in Input);
         }
 

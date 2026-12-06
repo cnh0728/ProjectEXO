@@ -78,6 +78,12 @@
 | 5.36 | [36_HitTrace_ArmsHansam.md](MiniBoss01/36_HitTrace_ArmsHansam.md) | 공격 판정 — 양팔·한삼 소매 따라가기, 프레임 사이 쓸기 (DEC-130) |
 | 5.37 | [37_HitTrace_P01Legs.md](MiniBoss01/37_HitTrace_P01Legs.md) | P01 회전 발차기 — 다리 판정, 판정 시각을 발차기에 맞춤 (DEC-131) |
 | 5.38 | [38_Telegraph_GroundRing.md](MiniBoss01/38_Telegraph_GroundRing.md) | 돌진 P03·P04·P07 예고 — 발밑 붉은 고리 |
+| 5.39 | [39_Phase2_PondArena.md](MiniBoss01/39_Phase2_PondArena.md) | 페이즈 2 연못 전장 — 전장 이동·전환 컷 1단계 (DEC-149) |
+| 5.40 | [40_Phase2_RunLeap.md](MiniBoss01/40_Phase2_RunLeap.md) | 페이즈 2 전환 2단계 — 플레이어 달려 나가기·보스 뛰어들기·컷 샷 형식 확장 (DEC-150) |
+| 5.41 | [41_Phase2_Collapse.md](MiniBoss01/41_Phase2_Collapse.md) | 페이즈 2 전환 3단계 — 정자 붕괴 연출·전환 10초·샷 흔들림·이동 전 구역 지점 (DEC-151) |
+| 5.42 | [42_Phase2_PavilionRuin.md](MiniBoss01/42_Phase2_PavilionRuin.md) | 페이즈 2 — 무너진 경회루로 바꿔치기·잔해·꺼진 초롱 (DEC-152) |
+| 5.43 | [43_CharacterReadLights.md](MiniBoss01/43_CharacterReadLights.md) | 피아식별 캐릭터 조명 — 전투 중 보스·플레이어의 카메라 쪽만 (렌더링 레이어 Characters·Boss 분리, 12-06 전신 비추기) |
+| 5.44 | [44_Phase2_CutLookAndTone.md](MiniBoss01/44_Phase2_CutLookAndTone.md) | 페이즈 전환 컷 — 진입 컷씬 얼굴 조명·얼굴 구도·색보정 톤 |
 | 6 | [90_Verification.md](MiniBoss01/90_Verification.md) | 검증 |
 | 6.9 (전투·배치·모델 (1~21번)) | [91_TempValues_Combat.md](MiniBoss01/91_TempValues_Combat.md) | 임시값 — 전투·배치·모델 (1~21번) |
 | 6.9 (연출·컷씬 (22~56번)) | [92_TempValues_Presentation.md](MiniBoss01/92_TempValues_Presentation.md) | 임시값 — 연출·컷씬 (22~56번) |

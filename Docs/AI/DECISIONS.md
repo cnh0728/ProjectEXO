@@ -150,6 +150,10 @@
 - [DEC-129](Decisions/EnemyMiniBoss01/DEC-129.md) 2026-12-03 여령 치마·한삼을 렌더러로 나눠 천 2개로 따로 조정
 - [DEC-130](Decisions/EnemyMiniBoss01/DEC-130.md) 2026-12-04 공격 판정을 양팔·한삼 소매를 따라가게 (DEC-086 5항 대체)
 - [DEC-131](Decisions/EnemyMiniBoss01/DEC-131.md) 2026-12-04 P01 회전 발차기를 다리로 판정, 판정 시각을 발차기에 맞춤
+- [DEC-149](Decisions/EnemyMiniBoss01/DEC-149.md) 2026-12-05 페이즈 2 연못 전장 — 전장 이동·전환 8초·건너뛰기·재도전 단축 (1단계)
+- [DEC-150](Decisions/EnemyMiniBoss01/DEC-150.md) 2026-12-05 페이즈 2 전환 2단계 — 소유자 달리기 지시 RPC·보스 뛰어들기·컷 샷 형식 확장
+- [DEC-151](Decisions/EnemyMiniBoss01/DEC-151.md) 2026-12-05 페이즈 2 전환 3단계 — 정자 붕괴 무대 연출·전환 10초·샷 흔들림·이동 전 구역 지점
+- [DEC-152](Decisions/EnemyMiniBoss01/DEC-152.md) 2026-12-05 페이즈 2 — 무너진 경회루로 바꿔치기 (화이트아웃 순간, 아트 씬 수정 없음)
 - 관련: [DEC-083](Decisions/CombatRules/DEC-083.md) 강공격 = 백어택, 원거리 = 약점 부위 표식 조건, [DEC-067](Decisions/CombatRules/DEC-067.md) 태세: 보스별 감소 표·단독 적중 축적 끄기
 
 ### 미니보스 2 — `Decisions/EnemyMiniBoss02/`
@@ -160,10 +164,10 @@
 - [DEC-123](Decisions/EnemyMiniBoss02/DEC-123.md) 2026-12-01 데이터·프리팹: 생성 도구 + 전투 전 신호는 애니메이터 드라이버로
 - [DEC-147](Decisions/EnemyMiniBoss02/DEC-147.md) 2026-12-05 v6 모델: 징·팔 분리, P2 감은 눈+피눈물 + 들썩임 셰이프 키(기획 변경), 옷자락 MeshCloth
 - [DEC-148](Decisions/EnemyMiniBoss02/DEC-148.md) 2026-12-05 페이즈 2 컷(기획 추가)·전환 4초(수치 변경)·텍스처 번짐 셰이더·손 UV/손목 수리
-- [DEC-142](Decisions/EnemyMiniBoss02/DEC-142.md) 2026-12-05 공격 판정 정확도: 소고 보조 막대 끔·쓸기·판정 시각, 상모 끈 바깥 구간 쓸기
-- [DEC-143](Decisions/EnemyMiniBoss02/DEC-143.md) 2026-12-05 상모 끈 4.5m(기획 3m와 다름)·P01~P03 내림 각
-- [DEC-144](Decisions/EnemyMiniBoss02/DEC-144.md) 2026-12-05 P04 판정을 착지로(1.95/.4/.25), 반격 불가 경고 미적용
-- [DEC-145](Decisions/EnemyMiniBoss02/DEC-145.md) 2026-12-05 P03 피해 쿨타임 0.45초·타당 피해 16 (기획 1초·24와 다름)
+- [DEC-153](Decisions/EnemyMiniBoss02/DEC-153.md) 2026-12-05 공격 판정 정확도: 소고 보조 막대 끔·쓸기·판정 시각, 상모 끈 바깥 구간 쓸기
+- [DEC-154](Decisions/EnemyMiniBoss02/DEC-154.md) 2026-12-05 상모 끈 4.5m(기획 3m와 다름)·P01~P03 내림 각
+- [DEC-155](Decisions/EnemyMiniBoss02/DEC-155.md) 2026-12-05 P04 판정을 착지로(1.95/.4/.25), 반격 불가 경고 미적용
+- [DEC-156](Decisions/EnemyMiniBoss02/DEC-156.md) 2026-12-05 P03 피해 쿨타임 0.45초·타당 피해 16 (기획 1초·24와 다름)
 
 ### 보스 공통 — `Decisions/EnemyBoss/`
 
@@ -232,7 +236,7 @@
 
 ## 기록 절차
 1. **기능 폴더 고르기**: 위 목록에서 주 기능 하나를 정한다. 맞는 폴더가 없으면 기능 단위가 분명할 때만 새 폴더와 섹션을 만들고, 애매하면 개발자에게 묻는다.
-2. **번호 정하기**: ID는 폴더와 상관없이 전체에서 하나인 일련번호 `DEC-NNN`이다. 기록 직전에 **서버 최신** 색인의 마지막 번호를 확인한다 (`cm cat "serverpath:/Docs/AI/DECISIONS.md#br:/main"`, 새 구조 체크인 전이면 서버의 옛 색인 표). 다른 사람이 같은 번호를 먼저 체크인했으면 나중에 체크인하는 쪽이 재번호하고 문서 참조를 함께 고친다.
+2. **번호 정하기**: ID는 폴더와 상관없이 전체에서 하나인 일련번호 `DEC-NNN`이다. 기록 직전에 **서버 최신** 색인의 마지막 번호를 확인한다 (`cm cat "serverpath:/Docs/AI/DECISIONS.md#br:/main"`, 새 구조 체크인 전이면 서버의 옛 색인 표). 다른 사람이 같은 번호를 먼저 체크인했으면 나중에 체크인하는 쪽이 재번호하고 문서 참조를 함께 고친다. 체크인 직전에도 다시 확인한다 (`UVCS_WORKFLOW.md` "체크인 직전 — 결정 번호 확인").
 3. **두 곳에 기록**: `Decisions/<기능>/DEC-NNN.md` 파일을 만들고(제목 → 기능·관련 → 날짜·영역 → 결정·근거·상태·영향 문서/코드), 이 색인의 해당 섹션에 **한 줄**(링크·날짜·짧은 제목)만 추가한다. 긴 설명·상태는 색인에 쓰지 않는다. 관련 기능 섹션의 "관련" 줄에도 링크를 추가한다.
 4. **변경·대체**: 결정이 바뀌면 기존 파일을 지우지 말고 새 결정 파일에 "DEC-NNN 대체/일부 대체"를 적고, 옛 파일 상태에 대체 관계를 한 줄 남긴다.
 5. 결정 전에는 대안과 위험을 개발자에게 제시한다 (CLAUDE.md §3).

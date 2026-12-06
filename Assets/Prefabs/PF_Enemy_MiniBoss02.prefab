@@ -2947,6 +2947,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5221039508311722358}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7127172884009473611}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!1 &394399610855171595 stripped
 GameObject:
@@ -2983,6 +2986,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.BossHealthBarSource
   ShowTopMostFoldoutHeaderGroup: 1
   Data: {fileID: 11400000, guid: 8a6b324dde7debd438f0421a9ac07ec4, type: 2}
+  Enemy: {fileID: 5802890135028061900}
+--- !u!114 &7127172884009473611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394399610855171595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e32477d9d4685b94480f339349f13256, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.BossFinisherDebugKeys
+  BannerKey: 95
+  KillKey: 103
+  DamageKey: 94
+  DamageFraction: 0.1
+  Finisher: {fileID: 0}
   Enemy: {fileID: 5802890135028061900}
 --- !u!114 &3116793103481608892 stripped
 MonoBehaviour:

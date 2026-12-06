@@ -905,7 +905,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1, C.Boss.Phases.Length);
             FBossPhaseConfig Phase = C.Boss.Phases[0];
             Assert.AreEqual(0.6f, Phase.HealthRatioThreshold);
-            Assert.AreEqual(2f, Phase.TransitionDuration);
+            // 연못 이동 컷(39)·붕괴 연출(41)이 들어가 2초 → 10초
+            Assert.AreEqual(10f, Phase.TransitionDuration);
             Assert.AreEqual(1.3f, Phase.AttackPowerMultiplier);
 
             Assert.That(Phase.FirstAttackIndex, Is.InRange(0, C.Attacks.Length - 1), "전환 후 첫 공격 번호가 공격 목록 안이어야 합니다.");
@@ -1436,8 +1437,8 @@ namespace ProjectEXO.Tests.EditMode
 
             string ArenaGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Gameplay/Enemy/BossArena.cs");
             Assert.IsNotEmpty(ArenaGuid);
-            // 보스마다 전투 구역 하나: 미니보스 1 + 미니보스 2 + 최종보스 (DEC-107)
-            Assert.AreEqual(3, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
+            // 보스마다 전투 구역 하나 (DEC-107) + 미니보스 1 페이즈 2 연못 구역
+            Assert.AreEqual(4, System.Text.RegularExpressions.Regex.Matches(Scene, "m_Script: \\{fileID: \\d+, guid: " + ArenaGuid).Count, "전투 구역(BossArena) 수");
             StringAssert.Contains("m_Name: FinalBoss_Arena", Scene);
             StringAssert.Contains("m_Name: MiniBoss01_Arena", Scene);
             StringAssert.DoesNotContain(ArenaGuid, DevScene, "전투 구역도 LV_Game에만 둔다");

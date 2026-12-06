@@ -178,7 +178,32 @@ mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f)
 
 - 이용 조건: 자료 출처 표시는 반드시 **"국가유산청"** 으로 표기합니다.
 - 게임 크레딧, 트레일러·스크린샷 등 외부 공개물에 표기가 들어가야 합니다 (`Docs/AI/RISKS.md` R-002).
-- 해당 에셋: `_Blockout/SM_BO_Z01`(광화문 `SM_GHM_*`), `SM_BO_Z02`(협생문), `SM_BO_Z03`(경회루), `Textures/Gwanghwamun/`, `Materials/Gwanghwamun/`. 2026-11-11 (cs:36)에 들어간 흥례문·행각·근정문·근정전·수정전(`SM_BO_Z02`, `SM_BO_Z04`, `SM_BO_Z05`)도 같은 출처입니다.
+- 해당 에셋: `_Blockout/SM_BO_Z01`(광화문 `SM_GHM_*`), `SM_BO_Z02`(협생문), `SM_BO_Z03`(경회루), `Textures/Gwanghwamun/`, `Materials/Gwanghwamun/`. 2026-11-11 (cs:36)에 들어간 흥례문·행각·근정문·근정전·수정전(`SM_BO_Z02`, `SM_BO_Z04`, `SM_BO_Z05`)도 같은 출처입니다. 무너진 경회루 `Ruin/SM_ENV_Z03_PavilionRuin.fbx`(2026-12-05, DEC-152)는 `SM_BO_Z03` 경회루를 나눠 변형한 것이라 같은 출처 표시가 필요합니다. 섬 앞 경계 잔해 `Ruin/SM_ENV_Z03_BoundaryRubble.asset`(2026-12-06)도 정자 잔해(`RuinRubble`)와 같은 붕괴 조각 메시·`MI_KHL_*` 재질을 써서 같은 취급입니다.
+
+외부 무료 에셋:
+
+| 에셋 | 출처 | 라이선스 |
+|---|---|---|
+| `Models/Foliage/SM_LV_Z03_CherryTree.fbx`, `Textures/Z03/T_LV_Z03_Cherry*`, `Prefabs/Foliage/PF_LV_Z03_CherryTree.prefab` | tevy.dev "Cherry Blossom Tree" v1 (https://tevy.dev/models/cherry-blossom-tree) | CC0 1.0 (표기 의무 없음, 기록용) |
+| `Models/Foliage/SM_LV_Z03_HillTree.fbx`, `Textures/Z03/T_LV_Z03_HillTree*`, `Prefabs/Foliage/PF_LV_Z03_HillTree.prefab` | Sketchfab "Hill Top Tree" by **Kadota** (https://sketchfab.com/3d-models/hill-top-tree-25f7a45343724eab93520a966f8c7843) | **CC BY 4.0 — 표기 필수.** 게임 크레딧에 "Hill Top Tree by Kadota (CC BY 4.0)"를 넣는다. 원본을 합치고 크기를 줄여 수정했음을 함께 적는다 |
+
+### 경회루 벚꽃나무 (2026-12-05)
+
+- 임시 벚꽃나무 `SM_BO_Z03/Z03_Cherry_01~17`(줄기+꽃, 텍스처 없음)을 `PF_LV_Z03_CherryTree` 17그루로 바꿨습니다. FBX는 그대로이고 `LV_ART_Gyeongbokgung` 씬에서 기존 렌더러 34개와 줄기 메시 콜라이더 17개를 끈 오버라이드입니다. 새 나무는 씬 루트 `LV_Z03_CherryTrees` 아래, 기존 줄기 밑동 자리·높이에 놓았습니다(회전은 그루마다 137.5°씩).
+- 원본 GLB(meshopt·KTX2 압축)를 Blender에서 FBX로 바꿨습니다. 작업 파일: `ProjectEXO_BlenderWork/CherryTree/SM_LV_Z03_CherryTree.blend`.
+- LOD: 삼각형 25,036 / 6,780 / 1,920, 전환 높이 0.6 / 0.25 / 0.015 (`LODBias` 2 기준 약 35 m / 83 m에서 바뀜). 머티리얼 `M_LV_Z03_CherryBlossom`(Alpha Clip 0.5, 양면), `M_LV_Z03_CherryTreeBark`, `M_LV_Z03_CherryTwig`(나무껍질 텍스처 + 색 0.8/0.72/0.7)를 세 LOD가 같이 씁니다. 텍스처 꽃 1024, 나무껍질 512.
+- 충돌: 프리팹 루트 캡슐(반지름 0.35 m, 높이 3.6 m). 원본의 바람 데이터(`_WIND`)는 쓰는 셰이더가 없어 뺐습니다.
+- 기획은 수양벚나무인데 이 모델은 가지가 늘어지지 않는 벚나무입니다.
+- 공중에 고정된 꽃잎 메시 `SM_BO_Z03/Z03_Petals_Air`(꽃잎 약 1,190장, 구역 전체)도 같은 씬에서 렌더러를 껐습니다(콜라이더는 원래 꺼져 있음). 블록아웃 원본 `EXO_BLOCKOUT.blend`가 없어 FBX에서는 지우지 않았습니다. 원본을 찾아 다시 내보낼 때 `Z03_Cherry_*`·`Z03_Petals_Air`를 원본에서 지우면 씬 오버라이드는 필요 없어집니다.
+
+### 경회루 연못 섬 나무 (2026-12-06)
+
+- 동·서 섬의 블록아웃 소나무 `SM_BO_Z03/Z03_Pine_E_01`·`Z03_Pine_W_01`(줄기+수관, 각 140 삼각형)을 `PF_LV_Z03_HillTree` 2그루로 바꿨습니다. 개발자가 고른 활엽수 모델이라 소나무가 아닙니다. 벚꽃과 같은 방식으로 FBX는 그대로이고 `LV_ART_Gyeongbokgung` 씬에서 렌더러 4개와 줄기 메시 콜라이더 2개를 끈 오버라이드입니다.
+- 새 나무는 씬 루트 `LV_Z03_IslandTrees` 아래 원래 밑동 자리에 있습니다. 동 (−114.05, 0.6, 56.4) 회전 135°·크기 1.0, 서 (−130.25, 0.6, 56.4) 회전 45°·크기 0.95 — 두 나무가 가운데 길에서 바깥(북동·북서)으로 기울어 길을 액자처럼 감쌉니다. 높이 0.6은 섬 흙 윗면입니다.
+- 원본 FBX(메시 38개, 2,920 삼각형, 높이 11.1 m)를 Blender에서 메시 1개로 합치고 8.4 m(블록아웃 소나무 높이)로 줄였습니다. 피벗은 줄기 밑동 바닥 중앙입니다. 작업 파일과 재생성 스크립트: `ProjectEXO_BlenderWork/HillTopTree/SM_LV_Z03_HillTree.blend`, `build_hilltree.py`(원본 zip은 `source/`).
+- 머티리얼 `M_LV_Z03_HillTreeLeaf`(Alpha Clip 0.5, 양면, 스무스니스 0.2), `M_LV_Z03_HillTreeBark`(0.15). 잎 컬러에 원본 불투명도 맵을 알파로 합쳤고, 노멀맵 두 장은 DirectX 방식이라 G를 뒤집었습니다. 텍스처 잎 1024, 줄기 512. 원본 스펙큘러 맵은 `_MASK` 규칙과 달라 쓰지 않고, `Twig_Lighting`은 조명이 구워진 맵이라 뺐습니다.
+- LOD: 2,920 삼각형이라 줄이지 않고 1단계, 화면 높이 1.5% 아래에서 컬링(벚꽃 마지막 단계와 같음). 충돌: 프리팹 루트 캡슐(반지름 0.3 m, 높이 2.5 m).
+- 검증: `Assets/Tests/EditMode/Z03IslandTreeTests.cs`(프리팹 참조·삼각형·텍스처 크기·LOD·콜라이더, 씬 배치 2그루·블록아웃 소나무 렌더러 꺼짐).
 
 ---
 
@@ -216,3 +241,6 @@ mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f)
 | 2026-11-06 | 씬 위치 정정(`Assets/Scenes/LV_ART_Gyeongbokgung`), 구역 표·좌표·Z01 라이팅·전용 셰이더·성능 메모·원본 파일 추가, 광화문 텍스처 1024로 축소 | 레벨 아트 |
 | 2026-11-06 | 8번에 출처 표시(국가유산청) 추가 | 레벨 아트 |
 | 2026-11-11 | cs:36 기준으로 갱신: 구역 상태(건물 포함, 전 구역 라이팅), 임시 통로(문 충돌 제거), 나무 미배치, 씬 구성·라이팅·포그 값, GlowNoFog 셰이더, 걷기 확인 도구(10번). `SM_BO_Z01_Mood`·임시 담장 삭제 반영 | 레벨 아트 |
+| 2026-12-05 | 경회루 임시 벚꽃나무 17그루를 tevy CC0 모델(LOD 3단계)로 교체, 외부 에셋 출처 표 추가 | AI (개발자 승인) |
+| 2026-12-06 | 연못 섬 블록아웃 소나무 2그루를 "Hill Top Tree"(Kadota, CC BY 4.0, 크레딧 표기 필수)로 교체 | AI (개발자 승인) |
+| 2026-12-06 | 미니보스 1 페이즈 2 섬 앞 경계 잔해 `Ruin/SM_ENV_Z03_BoundaryRubble`(임시, 절차 생성)를 무너진 경회루 프리팹에 추가 | AI (개발자 승인) |

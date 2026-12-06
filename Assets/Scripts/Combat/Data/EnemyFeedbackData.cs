@@ -16,6 +16,8 @@ namespace ProjectEXO.Combat.Data
         public bool bFollow;
         [Tooltip("켜면 몸 크기(FEnemyCombatConfig.BodyHeight)를 바꿀 때 메뉴 ProjectEXO/Enemy/몸 크기 맞추기가 이 오프셋을 키 비율대로 늘린다. 몸에 붙는 연출(머리 위·가슴 높이)만 켠다. 바닥·무대 분위기 연출은 끈다. 실행 중에는 읽지 않는다.")]
         public bool bScaleWithBody;
+        [Tooltip("켜면 적이 처음 놓인 자리·방향(전투 전 대기 자리)을 기준으로 한다. 뼈·따라가기는 무시한다. 전투 전과 같은 자리에 다시 놓아야 하는 무대 분위기 연출(물안개 등)에 쓴다.")]
+        public bool bAtHome;
     }
 
     [Serializable]

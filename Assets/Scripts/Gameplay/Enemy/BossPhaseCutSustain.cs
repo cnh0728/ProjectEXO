@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using UnityEngine;
@@ -7,13 +8,19 @@ namespace ProjectEXO.Gameplay
     // 페이즈 전환 유지 연출(EEnemySustain.PhaseChange)로 켜지는 짧은 컷. 동기화되는 상태 값으로만 켜지므로 네트워크 메시지가 없다.
     // 연출 프리팹 루트에 붙이고, 피드백 데이터의 앵커는 뼈 없이 따라가기(bFollow)로 둬야 적 아래에 붙어 몸을 찾는다.
     [DefaultExecutionOrder(-50)]
-    public sealed class BossPhaseCutSustain : MonoBehaviour, ISustainedCueVisual
+    public sealed partial class BossPhaseCutSustain : MonoBehaviour, ISustainedCueVisual
     {
         [SerializeField] private BossPhaseCutData Data;
 
         private ThirdPersonFollowCamera FollowCamera;
+        private HitFeedback ShakeOption;
         private Animator Body;
         private Transform BossRoot;
+        private EnemyBrain Brain;
+        private readonly List<PlayerCombatController> Players = new List<PlayerCombatController>(2);
+        private Transform FocusPoint;
+        private Transform CameraPoint;
+        private Quaternion FrozenBasis = Quaternion.identity;
         private float[] StartTimes = System.Array.Empty<float>();
         private Transform[] ShotBones = System.Array.Empty<Transform>();
         private float BeganAt;
@@ -43,9 +50,15 @@ namespace ProjectEXO.Gameplay
             if (bRunning) return;
             BossRoot = Driver.transform;
             Body = Driver.Animator;
+            Brain = Driver.GetComponentInParent<EnemyBrain>();
+            Players.Clear();
+            // 컷 시작 때 한 번만 찾는다 — 전환 중에는 접속 인원이 바뀌지 않는다
+            Players.AddRange(FindObjectsByType<PlayerCombatController>(FindObjectsSortMode.None));
+            CollectPlayerRenderers();
             PrepareShots(Cfg);
 
             if (FollowCamera == null) FollowCamera = FindFirstObjectByType<ThirdPersonFollowCamera>();
+            if (ShakeOption == null) ShakeOption = FindFirstObjectByType<HitFeedback>();
             bFar = FollowCamera != null && Vector3.Distance(FollowCamera.FollowPosition, BossRoot.position) > Cfg.FarCutDistance;
 
             BeganAt = Time.time;
@@ -73,6 +86,7 @@ namespace ProjectEXO.Gameplay
         {
             if (!bRunning) return;
             bRunning = false;
+            SetPlayersHidden(false);
             if (bLocked)
             {
                 bLocked = false;
@@ -134,7 +148,6 @@ namespace ProjectEXO.Gameplay
             }
 
             FBossPhaseCutShot Shot = Cfg.Shots[Index];
-            Quaternion Basis = BossIntroCameraDirector.GetBasis(BossRoot);
             FCameraPose Follow = new FCameraPose
             {
                 Position = FollowCamera.FollowPosition,
@@ -146,26 +159,152 @@ namespace ProjectEXO.Gameplay
             {
                 bool bFirst = ActiveShot < 0;
                 ActiveShot = Index;
-                if (!Shot.bReturnToPlayer) Anchor = ShotBones[Index].position + Basis * Shot.LookOffset;
-                FromPose = !bFirst ? LastPose : bFar ? ComputeShotPose(Shot, Anchor, Basis, 0f) : Follow;
+                SetPlayersHidden(Shot.bHidePlayers && !Shot.bReturnToPlayer);
+                if (!Shot.bReturnToPlayer)
+                {
+                    BossArena Arena = ResolvePointArena(Shot.PointArena);
+                    FocusPoint = Shot.Focus == EBossCutFocus.ArenaPoint && Arena != null ? Arena.GetCutPoint(Shot.FocusPointIndex) : null;
+                    CameraPoint = Shot.Placement == EBossCutPlacement.ArenaPoint && Arena != null ? Arena.GetCutPoint(Shot.CameraPointIndex) : null;
+                    FrozenBasis = ComputeBasis(Shot.Focus);
+                    Anchor = ComputeAnchor(Shot, ShotBones[Index], GetBasis(Shot));
+                }
+
+                FromPose = !bFirst ? LastPose : bFar ? ComputeTargetPose(Shot, Anchor, GetBasis(Shot), 0f) : Follow;
+            }
+
+            Quaternion Basis = GetBasis(Shot);
+            if (!Shot.bReturnToPlayer && Shot.bTrackFocus)
+            {
+                Anchor = ComputeAnchor(Shot, ShotBones[Index], Basis);
             }
 
             float Start = StartTimes[Index];
             float BlendRatio = Shot.BlendSeconds > 0f ? BossIntroShotRules.EaseInOut((Elapsed - Start) / Shot.BlendSeconds) : 1f;
             FCameraPose Pose;
+            float Progress = BossIntroShotRules.GetProgress(Start, BossIntroShotRules.GetShotEndTime(StartTimes, Cfg.Shots.Length, Index, Cfg.TotalSeconds), Elapsed);
             if (Shot.bReturnToPlayer)
             {
                 Pose = bFar ? LastPose : BossIntroCameraDirector.BlendPose(FromPose, Follow, Anchor, BlendRatio);
             }
             else
             {
-                float End = BossIntroShotRules.GetShotEndTime(StartTimes, Cfg.Shots.Length, Index, Cfg.TotalSeconds);
-                FCameraPose Target = ComputeShotPose(Shot, Anchor, Basis, BossIntroShotRules.GetProgress(Start, End, Elapsed));
+                FCameraPose Target = ComputeTargetPose(Shot, Anchor, Basis, Progress);
                 Pose = BlendRatio >= 1f ? Target : BossIntroCameraDirector.BlendPose(FromPose, Target, Anchor, BlendRatio);
             }
 
-            LastPose = Pose;
+            LastPose = Pose; // 다음 샷은 흔들림 없는 자세에서 이어 간다
+            float Strength = Mathf.Lerp(Shot.ShakeStrength, Shot.ShakeEndStrength, Progress) * (ShakeOption != null ? ShakeOption.ShakeIntensityScale : 1f);
+            Pose = ApplyShake(Pose, Cfg, Strength, Elapsed * Cfg.ShakeFrequencyHz);
             FollowCamera.SetCinematicPose(Pose.Position, Pose.Rotation, Pose.FieldOfView);
+        }
+
+        private BossArena ResolvePointArena(EBossCutArena Which)
+        {
+            if (Brain == null) return null;
+            switch (Which)
+            {
+                case EBossCutArena.Entering: return Brain.PhaseCutEnteringArena;
+                case EBossCutArena.Leaving: return Brain.PhaseCutLeavingArena;
+                default: return Brain.BossArena;
+            }
+        }
+
+        // 따라가기 카메라의 SetShakeOffset은 컷 자세에 섞이지 않아 컷이 직접 더한다
+        public static FCameraPose ApplyShake(FCameraPose Pose, FBossPhaseCutConfig Cfg, float Strength, float NoisePhase)
+        {
+            if (Strength <= 0f || Cfg == null)
+            {
+                return Pose;
+            }
+
+            Vector3 Offset = new Vector3(Noise(NoisePhase, 0.13f), Noise(0.29f, NoisePhase), 0f) * (Cfg.ShakePositionMeters * Strength);
+            Vector3 Euler = new Vector3(Noise(NoisePhase, 0.61f), Noise(0.83f, NoisePhase), Noise(NoisePhase, 0.97f)) * (Cfg.ShakeRotationDegrees * Strength);
+            Pose.Position += Pose.Rotation * Offset;
+            Pose.Rotation *= Quaternion.Euler(Euler);
+            return Pose;
+        }
+
+        private static float Noise(float X, float Y)
+        {
+            return (Mathf.PerlinNoise(X, Y) - 0.5f) * 2f;
+        }
+
+        // 보스는 지금처럼 매 프레임 보스 정면을 쓰고, 나머지는 샷 시작 때 고정한다 — 달리며 꺾는 플레이어를 따라 카메라가 흔들리지 않게
+        private Quaternion GetBasis(FBossPhaseCutShot Shot)
+        {
+            return Shot.Focus == EBossCutFocus.Boss ? BossIntroCameraDirector.GetBasis(BossRoot) : FrozenBasis;
+        }
+
+        private Quaternion ComputeBasis(EBossCutFocus Focus)
+        {
+            Transform Reference = Focus == EBossCutFocus.Boss ? BossRoot
+                : Focus == EBossCutFocus.ArenaPoint ? FocusPoint
+                : FollowCamera != null && FollowCamera.FollowTarget != null ? FollowCamera.FollowTarget : BossRoot;
+            return BossIntroCameraDirector.GetBasis(Reference != null ? Reference : BossRoot);
+        }
+
+        private Vector3 ComputeAnchor(FBossPhaseCutShot Shot, Transform Bone, Quaternion Basis)
+        {
+            Vector3 Point;
+            switch (Shot.Focus)
+            {
+                case EBossCutFocus.LocalPlayer:
+                    Point = FollowCamera != null && FollowCamera.FollowTarget != null ? FollowCamera.FollowTarget.position : BossRoot.position;
+                    break;
+                case EBossCutFocus.PlayerCenter:
+                    Point = ComputePlayerCenter();
+                    break;
+                case EBossCutFocus.ArenaPoint:
+                    Point = FocusPoint != null ? FocusPoint.position : BossRoot.position;
+                    break;
+                default:
+                    Point = Bone.position;
+                    break;
+            }
+
+            return Point + Basis * Shot.LookOffset;
+        }
+
+        private Vector3 ComputePlayerCenter()
+        {
+            Vector3 Sum = Vector3.zero;
+            int Count = 0;
+            Vector3 AnySum = Vector3.zero;
+            int AnyCount = 0;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                PlayerCombatController Player = Players[I];
+                if (Player == null) continue;
+                AnySum += Player.transform.position;
+                AnyCount++;
+                if (Player.bIsDead) continue;
+                Sum += Player.transform.position;
+                Count++;
+            }
+
+            if (Count > 0) return Sum / Count;
+            return AnyCount > 0 ? AnySum / AnyCount : BossRoot.position;
+        }
+
+        private FCameraPose ComputeTargetPose(FBossPhaseCutShot Shot, Vector3 AnchorPoint, Quaternion Basis, float Progress)
+        {
+            if (Shot.Placement == EBossCutPlacement.ArenaPoint && CameraPoint != null)
+            {
+                return ComputeFixedPose(Shot, CameraPoint.position, AnchorPoint, Progress);
+            }
+
+            return ComputeShotPose(Shot, AnchorPoint, Basis, Progress);
+        }
+
+        public static FCameraPose ComputeFixedPose(FBossPhaseCutShot Shot, Vector3 CameraPosition, Vector3 AnchorPoint, float Progress)
+        {
+            Vector3 Look = AnchorPoint - CameraPosition;
+            return new FCameraPose
+            {
+                Position = CameraPosition,
+                Rotation = Look.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(Look, Vector3.up) : Quaternion.identity,
+                FieldOfView = Mathf.Lerp(Shot.StartFieldOfView, Shot.EndFieldOfView, Progress),
+            };
         }
 
         public static FCameraPose ComputeShotPose(FBossPhaseCutShot Shot, Vector3 AnchorPoint, Quaternion Basis, float Progress)

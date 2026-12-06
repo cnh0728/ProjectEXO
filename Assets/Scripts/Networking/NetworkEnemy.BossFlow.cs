@@ -14,10 +14,12 @@ namespace ProjectEXO.Networking
         {
             if (PhaseEvent == EBossPhaseEvent.TransitionStarted)
             {
+                ServerBeginPhaseStage(Time.time);
                 StateValue.Value = (byte)EEnemyState.PhaseChange;
             }
             else if (PhaseEvent == EBossPhaseEvent.TransitionEnded && State == EEnemyState.PhaseChange)
             {
+                ServerEndPhaseStage();
                 StateValue.Value = (byte)EEnemyState.Normal;
             }
         }

@@ -116,6 +116,7 @@ namespace ProjectEXO.Networking
                 Intro.SkipRequested += OnIntroSkipRequestedLocally;
                 Intro.Revealed += OnIntroRevealed;
             }
+            HookPhaseSkip(Config.bUsesBossRules);
             if (TryGetComponent(out WeakPointView))
             {
                 WeakPointView.Configure(Config.WeakPoint, transform);
@@ -164,6 +165,7 @@ namespace ProjectEXO.Networking
                 Intro.Revealed -= OnIntroRevealed;
                 Intro.SetRunning(false);
             }
+            HookPhaseSkip(false);
             ApplyArenaLock(EEnemyState.Dead);
             if (IsServer && Brain != null)
             {
@@ -228,6 +230,11 @@ namespace ProjectEXO.Networking
                 if (Config.bUsesBossRules && BossRules.IsWaitingForEngage(Brain.Boss, Config.Boss))
                 {
                     ServerTickBossPreFight(bCanAct);
+                }
+
+                if (Config.bUsesBossRules)
+                {
+                    ServerTickPhaseStage(Now);
                 }
 
                 bool bAttacksPaused = AttackPause != null && AttackPause.bAttacksPaused;

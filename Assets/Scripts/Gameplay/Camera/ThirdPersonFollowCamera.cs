@@ -107,6 +107,12 @@ namespace ProjectEXO.Gameplay
             CinematicFieldOfView = FieldOfView;
         }
 
+        // 컷 중 몸을 옮긴 뒤, 돌아올 시점이 몸이 보는 쪽을 향하게
+        public void SnapYaw(float Degrees)
+        {
+            Yaw = Degrees;
+        }
+
         public void ReleaseCinematic(float BlendSeconds)
         {
             bCinematicHeld = false;

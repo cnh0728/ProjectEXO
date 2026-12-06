@@ -66,7 +66,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(3, Results.Count, "소고 공격 3개");
             foreach (FMiniBoss02HitResult Result in Results)
             {
-                // 기준은 DEC-142 측정값에 여유를 둔 값 — 클립·소켓·판정 시각을 바꾸면 다시 잰다 (MiniBoss02HitMatchBenchmarkTests)
+                // 기준은 DEC-153 측정값에 여유를 둔 값 — 클립·소켓·판정 시각을 바꾸면 다시 잰다 (MiniBoss02HitMatchBenchmarkTests)
                 Assert.Greater(Result.Both, 0, Result.Name + ": 판정 창 동안 소고·채가 닿아 보이는 칸이 없다 — 판정 시각이 휘두름과 어긋났다.");
                 Assert.LessOrEqual(Result.HitNotLooks, 8, Result.Name + ": 안 닿아 보이는데 맞는 칸이 많다 — 판정 반지름·보조 막대를 확인한다.");
                 Assert.LessOrEqual(Result.SwingLooksNotHit, 9, Result.Name + ": 휘두르며 닿아 보이는데 안 맞는 칸이 많다 — 판정 시각을 휘두름에 맞춘다.");
@@ -94,7 +94,7 @@ namespace ProjectEXO.Tests.EditMode
                 }
             }
 
-            Assert.Greater(ChainLength, 3f, "키 4.5m 모델에서 기획 3m 끈은 서 있는 플레이어에 닿지 않는다 (DEC-143).");
+            Assert.Greater(ChainLength, 3f, "키 4.5m 모델에서 기획 3m 끈은 서 있는 플레이어에 닿지 않는다 (DEC-154).");
             Assert.AreEqual(ChainLength, Ribbon.sharedMesh.bounds.max.z, 0.05f, "보이는 띠 길이와 판정 끈 길이가 같아야 한다.");
         }
 
@@ -118,7 +118,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(4, Results.Count);
             foreach (FMiniBoss02HitResult Result in Results)
             {
-                // 기준은 DEC-143·144 측정값(P01 101칸·P02 232·P03 230·P04 84)에 여유를 둔 값
+                // 기준은 DEC-154·155 측정값(P01 101칸·P02 232·P03 230·P04 84)에 여유를 둔 값
                 Assert.Greater(Result.Both, 50, Result.Name + ": 판정 창 동안 끈이 서 있는 플레이어에 닿는 칸이 너무 적다.");
                 Assert.LessOrEqual(Result.HitNotLooks, 35, Result.Name + ": 끈이 안 닿아 보이는데 맞는 칸이 많다.");
             }

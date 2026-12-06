@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5519f7c5c970a446a747fd7a3ead5ba, type: 3}
+  m_Name: DA_BossPhaseSetPiece_MB1
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossPhaseSetPieceData
+  Config:
+    Events:
+    - Note: "\uADE0\uC5F4 \u2014 \uBCF4\uC2A4 \uBC1C\uBC11 \uADE0\uC5F4\xB7\uCC9C\uC7A5
+        \uBA3C\uC9C0\xB7\uB3CC \uBD80\uC2A4\uB7EC\uAE30, \uB0AE\uC740 \uC6B8\uB9BC"
+      StartSeconds: 0.6
+      Prefab: {fileID: 8018435464657174708, guid: dbc4a55606f07d14681222a9d74b4bc7, type: 3}
+      Anchor: 0
+      Offset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      Clip: {fileID: 8300000, guid: 688a4dd83c3429745a1718c0322739fa, type: 3}
+      Volume: 0.8
+      SpatialBlend: 0
+      MaxDistance: 80
+    - Note: "\uD3EC\uD6A8 \u2014 \uBCF4\uC2A4 \uB458\uB808 3~9m\uC5D0 \uAE30\uC640\xB7\uB3CC\uD310\xB7\uB4E4\uBCF4
+        \uB099\uD558, \uB098\uBB34 \uCA4D"
+      StartSeconds: 1.2
+      Prefab: {fileID: 7394078608904783189, guid: 89182bccd67aa4c4ea50a78e17e7dbf4, type: 3}
+      Anchor: 0
+      Offset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      Clip: {fileID: 8300000, guid: ad3c2a291e6fd4745bc4b4af6b06cae1, type: 3}
+      Volume: 0.9
+      SpatialBlend: 0.3
+      MaxDistance: 80
+    - Note: "\uD3EC\uD6A8 \uC794\uD574 \uCC29\uC9C0 \uC18C\uB9AC"
+      StartSeconds: 1.7
+      Prefab: {fileID: 0}
+      Anchor: 0
+      Offset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      Clip: {fileID: 8300000, guid: 856b309db32090349868924958317d50, type: 3}
+      Volume: 0.9
+      SpatialBlend: 0.5
+      MaxDistance: 80
+    - Note: "\uBD95\uAD34 \uD480\uC0F7 \u2014 \uC815\uC790 \uC548 \uC3DF\uC544\uC9D0\xB7\uCC98\uB9C8
+        \uAE30\uC640\xB7\uBA3C\uC9C0 \uBC00\uB824\uB098\uC634, \uD070 \uBD95\uAD34"
+      StartSeconds: 3.5
+      Prefab: {fileID: 5042942956968774303, guid: 6a671fb9dee2e8948bf85312f647a598, type: 3}
+      Anchor: 1
+      Offset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      Clip: {fileID: 8300000, guid: e97cde3ee5a98d943827aa37fa4eba8f, type: 3}
+      Volume: 1
+      SpatialBlend: 0
+      MaxDistance: 80
+    - Note: "\uB3C4\uB9DD B \u2014 \uC815\uC790 \uB0A8\uCABD \uB05D \uB4A4\uB85C
+        \uC794\uD574\xB7\uBA3C\uC9C0 \uBCBD"
+      StartSeconds: 4.4
+      Prefab: {fileID: 7925494626545013060, guid: 5b6a61af11d2fc8499b726a6ab2f38d1, type: 3}
+      Anchor: 1
+      Offset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      Clip: {fileID: 8300000, guid: 446c3ffcdb2be234cada4f5fdc43b255, type: 3}
+      Volume: 0.9
+      SpatialBlend: 0.5
+      MaxDistance: 80
+    Wash:
+      StartSeconds: 5
+      InSeconds: 0.6
+      HoldSeconds: 0.2
+      OutSeconds: 0.5
+      Color: {r: 0.92, g: 0.89, b: 0.84, a: 1}
+    MaxVoices: 4

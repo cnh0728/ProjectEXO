@@ -12,6 +12,7 @@ namespace ProjectEXO.Networking
     {
         private void OnStateChanged(byte Previous, byte Current)
         {
+            ClientTrackArenaStage((EEnemyState)Previous, (EEnemyState)Current);
             ApplyStateVisuals((EEnemyState)Current);
             ApplyArenaLock((EEnemyState)Current);
             ApplyStatePresentation((EEnemyState)Current);
@@ -136,12 +137,20 @@ namespace ProjectEXO.Networking
         private void ApplyArenaLock(EEnemyState NewState)
         {
             FEnemyCombatConfig Cfg = Config;
-            if (Cfg == null || !Cfg.bUsesBossRules || !Cfg.Boss.bLocksPlayersInArena || Brain.BossArena == null)
+            if (Cfg == null || !Cfg.bUsesBossRules || !Cfg.Boss.bLocksPlayersInArena)
             {
                 return;
             }
 
-            Brain.BossArena.SetPlayersLocked(NewState != EEnemyState.PreFight && NewState != EEnemyState.Dead);
+            // 전장을 옮기는 전환 동안에는 어느 구역도 잠그지 않는다 — 플레이어가 옛 구역에서 새 구역으로 옮겨 가는 중이다
+            bool bMovingArena = NewState == EEnemyState.PhaseChange && Brain.bHasPhaseArenas;
+            bool bLocked = NewState != EEnemyState.PreFight && NewState != EEnemyState.Dead && !bMovingArena;
+            BossArena Current = Brain.BossArena;
+            for (int I = 0; I < Brain.BossArenaCount; I++)
+            {
+                BossArena Each = Brain.GetBossArenaAt(I);
+                if (Each != null) Each.SetPlayersLocked(bLocked && Each == Current);
+            }
         }
     }
 }

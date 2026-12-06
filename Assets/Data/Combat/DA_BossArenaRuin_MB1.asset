@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ce413185f3b48448b5a76327fa07960, type: 3}
+  m_Name: DA_BossArenaRuin_MB1
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossArenaRuinData
+  Config:
+    RuinStage: 1
+    HideMeshes:
+    - {fileID: 4272762822321251226, guid: e5aed20cd85aee64bbd6f13b6eb149ec, type: 3}
+    HideMaterials:
+    - {fileID: 2100000, guid: a6820f98c4b44854e9592e5159e267f5, type: 2}
+    - {fileID: 2100000, guid: 19ddf5662d356ef4d984371fe7c534e7, type: 2}
+    - {fileID: 2100000, guid: 2ce49045f4121924ead15e5cc3a01b78, type: 2}
+    - {fileID: 2100000, guid: 276ff13b5b644ca4fa0cc64c761bcb19, type: 2}
+    AreaCenter: {x: -119.9, y: 14, z: 114.2}
+    AreaSize: {x: 46, y: 26, z: 52}
+    LightMinHeight: 3.5

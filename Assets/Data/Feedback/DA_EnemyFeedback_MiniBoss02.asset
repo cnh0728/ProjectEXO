@@ -27,6 +27,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Cue: 9
     Entry:
@@ -42,6 +43,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 4.6731625, z: 0}
         bFollow: 0
         bScaleWithBody: 1
+        bAtHome: 0
       MinInterval: 0.05
   Sustains:
   - Sustain: 4
@@ -52,6 +54,7 @@ MonoBehaviour:
       Offset: {x: 0, y: 4.6731625, z: 0}
       bFollow: 1
       bScaleWithBody: 1
+      bAtHome: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -66,6 +69,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Sustain: 5
     Prefab: {fileID: 6188694524662456960, guid: 073674e3b3fe93449a89ed63ebf7dd8f, type: 3}
@@ -75,6 +79,7 @@ MonoBehaviour:
       Offset: {x: 0, y: 0.05, z: 0}
       bFollow: 1
       bScaleWithBody: 0
+      bAtHome: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -89,6 +94,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Sustain: 8
     Prefab: {fileID: 5254741692078500218, guid: 96e48b06a21cd3e4688b7a46b94938dd, type: 3}
@@ -98,6 +104,7 @@ MonoBehaviour:
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 1
       bScaleWithBody: 0
+      bAtHome: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -112,6 +119,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Sustain: 4
     Prefab: {fileID: 3245837502974904584, guid: 83529543b476ea549820da1f04c06a28, type: 3}
@@ -121,6 +129,7 @@ MonoBehaviour:
       Offset: {x: 0, y: 0, z: 0}
       bFollow: 1
       bScaleWithBody: 0
+      bAtHome: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -135,6 +144,32 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+  - Sustain: 2
+    Prefab: {fileID: 148925793567281943, guid: c0bda0dff8678e949b85427be179f843, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 1
+      bScaleWithBody: 0
+      bAtHome: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   AttackCues:
   - Note: 
@@ -151,6 +186,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -165,6 +201,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -179,6 +216,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -194,6 +232,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -208,6 +247,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -222,6 +262,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -237,6 +278,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -251,6 +293,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -265,6 +308,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -280,6 +324,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -294,6 +339,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -308,6 +354,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -323,6 +370,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -337,6 +385,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -351,6 +400,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -366,6 +416,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -380,6 +431,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -394,6 +446,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -409,6 +462,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -423,6 +477,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -437,6 +492,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -452,6 +508,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -466,6 +523,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -480,6 +538,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -495,6 +554,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -509,6 +569,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -523,6 +584,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   - Note: 
     Windup:
@@ -538,6 +600,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Active:
       Clips: []
@@ -552,6 +615,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
     Recovery:
       Clips: []
@@ -566,6 +630,7 @@ MonoBehaviour:
         Offset: {x: 0, y: 0, z: 0}
         bFollow: 0
         bScaleWithBody: 0
+        bAtHome: 0
       MinInterval: 0.05
   PlayerHitMaxDistance: 2.5
   bRangedHitsPlayHitPoint: 0

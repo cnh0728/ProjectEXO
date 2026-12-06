@@ -200,6 +200,7 @@ namespace ProjectEXO.Networking
             BossHitReactions.Reset();
             BossIntroRules.Cancel(IntroState);
             ClearIntroSkipVotes();
+            ServerResetPhaseStage();
             BossTarget = null;
             ProcessedMeleeHits.Clear();
             ProcessedIncoming.Clear();
@@ -217,6 +218,12 @@ namespace ProjectEXO.Networking
             }
 
             ApplyStateVisuals(EEnemyState.Normal);
+            if (!IsServer && Config.bUsesBossRules)
+            {
+                ClientEnteredPhases = 0;
+                Brain.SetArenaStage(0);
+            }
+            ApplyArenaLock(State);
             AnimatorDriver.PlayHit();
             if (Feedback != null) Feedback.NotifyReset();
         }

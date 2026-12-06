@@ -350,9 +350,10 @@ namespace ProjectEXO.Gameplay
                 {
                     // 보스는 전투 이탈이 없다 (기획안 3-2)
                     Motion = Time >= StunnedUntil ? TickBoss(Time, DeltaTime, Target) : BossStaggerMotion(Time);
-                    if (Arena != null)
+                    BossArena CurrentArena = BossArena;
+                    if (CurrentArena != null)
                     {
-                        Motion = Arena.ClampMotion(transform.position, Motion);
+                        Motion = CurrentArena.ClampMotion(transform.position, Motion);
                     }
                 }
             }

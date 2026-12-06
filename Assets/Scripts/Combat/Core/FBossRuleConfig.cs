@@ -76,6 +76,25 @@ namespace ProjectEXO.Combat.Core
         // Max가 0 이하면 FBossRuleConfig의 공격 사이 간격을 그대로 쓴다.
         public float AttackIntervalMin = 0f;
         public float AttackIntervalMax = 0f;
+        // 전환 시작 뒤 플레이어·보스를 이 페이즈의 전장(EnemyBrain.PhaseArenas)으로 옮기는 시각(초). 음수면 옮기지 않는다.
+        public float RelocateSeconds = -1f;
+        // 음수면 전환 연출을 건너뛸 수 없다.
+        public float SkipAllowedAfter = -1f;
+        // 같은 세션에서 이 전환을 이미 본 뒤(재도전)의 전환 길이(초). 음수면 매번 TransitionDuration 전체.
+        public float RetryTransitionDuration = -1f;
+        // 첫 회 전환에서 플레이어가 옮겨 갈 전장의 RunOut 지점으로 달려 나가기 시작하는 시각(초). 음수면 달리지 않고 도착 지점으로 바로 옮긴다.
+        public float PlayerRunOutSeconds = -1f;
+        public float PlayerRunArriveRadius = 0.5f;
+        // 도착한 뒤 도착 지점이 보는 쪽으로 도는 속도
+        public float PlayerRunTurnDegreesPerSecond = 540f;
+        // 전환이 끝날 때 도착 지점에서 이보다 멀면 호스트가 옮긴다 (소유자 이동이 막혔을 때)
+        public float PlayerRunSnapDistance = 1.5f;
+        // 첫 회 전환에서 보스가 뛰어내릴 지점에서 도착 지점으로 뛰어드는 시각(초). 음수면 이동 시각에 도착 지점으로 바로 옮긴다.
+        public float BossLeapSeconds = -1f;
+        public float BossLeapDuration = 1.6f;
+        public float BossLeapHeight = 1.5f;
+        // 뛰어드는 동안 켜는 애니메이터 bool. 컨트롤러 상태의 재생 속도는 BossLeapDuration에 맞춘다(EditMode 테스트가 확인).
+        public string BossLeapAnimatorBool = "bPhaseLeap";
     }
 
     // 넋 소환처럼 보스 공격과 따로 노는 보조 행동. Chance 0이고 bForceOnPhaseEntry가 꺼져 있으면 쓰지 않는다.

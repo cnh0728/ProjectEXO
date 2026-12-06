@@ -24,6 +24,8 @@ namespace ProjectEXO.Gameplay
         private AudioSource[] Voices;
         private int NextVoice;
         private Transform EffectsRoot;
+        private Vector3 HomePosition;
+        private Quaternion HomeRotation = Quaternion.identity;
         private readonly Dictionary<GameObject, Stack<GameObject>> Pools = new Dictionary<GameObject, Stack<GameObject>>();
         private readonly List<FActiveEffect> ActiveEffects = new List<FActiveEffect>(8);
         private readonly List<ISustainedCueVisual> SustainScratch = new List<ISustainedCueVisual>(2);
@@ -41,6 +43,7 @@ namespace ProjectEXO.Gameplay
         private bool bHasCoopHitCue;
 
         public EnemyFeedbackData FeedbackData => Data;
+        public EEnemyState PresentedState => CurrentState;
 
         private void Reset()
         {
@@ -51,6 +54,9 @@ namespace ProjectEXO.Gameplay
 
         private void Awake()
         {
+            // 씬에 놓인 자리가 전투 전 대기 자리다 — 재도전 리셋도 이 자리로 돌아온다
+            HomePosition = transform.position;
+            HomeRotation = transform.rotation;
             if (Playback == null) Playback = GetComponent<EnemyAttackPlayback>();
             if (Brain == null) Brain = GetComponent<EnemyBrain>();
             if (AnimatorDriver == null) AnimatorDriver = GetComponent<EnemyAnimatorDriver>();
@@ -290,6 +296,14 @@ namespace ProjectEXO.Gameplay
 
         private void ResolveAnchor(in FEnemyCueAnchor Anchor, out Transform Parent, out Vector3 Position, out Quaternion Rotation)
         {
+            if (Anchor.bAtHome)
+            {
+                Parent = null;
+                Position = EnemyCueAnchorMath.ResolveAtHome(HomePosition, HomeRotation, transform.lossyScale, Anchor.Offset);
+                Rotation = HomeRotation;
+                return;
+            }
+
             Transform Bone = null;
             if (Anchor.bUseBone)
             {

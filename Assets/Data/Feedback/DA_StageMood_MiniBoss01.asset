@@ -24,5 +24,10 @@ MonoBehaviour:
   FogDensity: 0.009
   FadeStartDistance: 60
   FadeFullDistance: 30
+  bUseHoldArea: 1
+  HoldAreaOffset: {x: 0.3, y: -3, z: -31.8}
+  HoldAreaSize: {x: 97.8, y: 0, z: 108.2}
+  HoldAreaStrength: 0.55
+  HoldAreaEdge: 4
   FadeInSeconds: 1.5
   FadeOutSeconds: 1.5

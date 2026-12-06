@@ -460,6 +460,8 @@ namespace ProjectEXO.Tests.EditMode
             StageMoodOverride Mood = null;
             foreach (FEnemySustainCue Sustain in Feedback.Sustains)
             {
+                // 전환·페이즈 2 분위기 줄은 CharacterReadLightTests가 따로 검사한다
+                if (Sustain.Sustain == EEnemySustain.PhaseTwoLook) continue;
                 if (Sustain.Prefab != null && Sustain.Prefab.TryGetComponent(out StageMoodOverride Found))
                 {
                     Mood = Found;
@@ -518,7 +520,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01PondMist_IsPreFightOnly_Capped_AndClearsQuicklyWhenFightStarts()
+        public void MiniBoss01PondMist_OffInPavilionFight_Capped_AndClearsQuicklyWhenFightStarts()
         {
             EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
             GameObject Mist = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Enemy/PF_FX_Temp_PondMist.prefab");
@@ -530,7 +532,9 @@ namespace ProjectEXO.Tests.EditMode
                 if (Sustain.Prefab == Mist)
                 {
                     bFound = true;
-                    Assert.AreEqual(EEnemySustain.PreFight, Sustain.Sustain, "전투 전(컷씬 포함)에만 켠다 — 전투 중에는 그리지 않는다");
+                    // 2026-12-06 개발자 승인: 페이즈 2 연못 전투에서도 전투 전과 같은 연못 분위기를 유지한다
+                    Assert.That(Sustain.Sustain, Is.EqualTo(EEnemySustain.PreFight).Or.EqualTo(EEnemySustain.PhaseTwoLook));
+                    Assert.IsFalse(EnemyCueRules.IsSustainActive(Sustain.Sustain, EEnemyState.Normal, false), "페이즈 1(정자) 전투 중에는 그리지 않는다");
                     Assert.IsFalse(Sustain.Anchor.bFollow, "연못에 고정이다 (보스를 따라다니지 않는다)");
                 }
             }

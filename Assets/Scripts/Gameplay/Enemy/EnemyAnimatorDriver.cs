@@ -90,6 +90,28 @@ namespace ProjectEXO.Gameplay
             }
         }
 
+        // 이름은 보스 데이터가 정한다. 파라미터가 없는 컨트롤러는 건너뛴다
+        public void SetOptionalBool(string ParameterName, bool bValue)
+        {
+            if (TargetAnimator == null || string.IsNullOrEmpty(ParameterName))
+            {
+                return;
+            }
+
+            int Hash = Animator.StringToHash(ParameterName);
+            AnimatorControllerParameter[] Parameters = TargetAnimator.parameters;
+            for (int I = 0; I < Parameters.Length; I++)
+            {
+                if (Parameters[I].nameHash == Hash && Parameters[I].type == AnimatorControllerParameterType.Bool)
+                {
+                    TargetAnimator.SetBool(Hash, bValue);
+                    return;
+                }
+            }
+
+            Debug.LogError($"[{nameof(EnemyAnimatorDriver)}] {name}: 애니메이터에 bool 파라미터 {ParameterName}가 없습니다.", this);
+        }
+
         public void SetInvestigatePose(int Pose)
         {
             if (Pose != InvestigatePose && HasOptionalParameters() && bHasInvestigatePoseParameter)

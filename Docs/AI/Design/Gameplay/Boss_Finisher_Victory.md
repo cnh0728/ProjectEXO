@@ -84,6 +84,7 @@ read_when:
 - 글씨 굵기: `FaceDilate` -0.25(얇게), 글로우 `GlowDilate` 0·`GlowSoftness` 1·알파 0.22 — 글로우 두께를 양수로 두면 글자가 두꺼워 보인다.
 - 컷씬 슬로모션·북: `Assets/Data/Combat/DA_BossFinisher_MiniBoss01` `SlowMotionSeconds`(0.8), 북 소리는 `DA_EnemyFeedback_MiniBoss01`의 `FinisherImpact` 큐 Clips.
 - 디버그: 에디터·개발 빌드에서 **F2** = 사망 연출만 즉시(보스 프리팹 `BossFinisherDebugKeys.BannerKey`), F10 = 막타 처치(컷씬 → 연출).
+- 붙은 프리팹 (2026-12-05): `PF_Enemy_MiniBoss01`, `PF_Enemy_MiniBoss02`. 미니보스 2는 `BossFinisherPlayer`가 없어 F2는 동작하지 않고 F1(HP 10%↓, 4번이면 60% → 페이즈 2 전환)·F10만 쓴다. 전투 시작 전(PreFight·Intro)엔 보스 무적이라 안 깎인다.
 - 전체를 한 번에 늘리고 줄이려면 코드에서 `FVictoryBannerOptions.DurationScale`.
 
 ### 재사용 (미니보스 2·3)

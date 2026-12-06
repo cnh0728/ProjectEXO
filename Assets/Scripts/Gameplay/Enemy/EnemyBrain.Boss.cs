@@ -18,11 +18,49 @@ namespace ProjectEXO.Gameplay
             BossLogic.Reset();
             BossDetour.Reset();
             bBossStaggerPushing = false;
+            SetArenaStage(0);
+            SetPhaseCutStage(0);
         }
 
         [Tooltip("보스 전투 구역 (씬의 BossArena). 전투 전 대기를 쓰는 보스는 반드시 연결한다.")]
         [SerializeField] private BossArena Arena;
-        public BossArena BossArena => Arena;
+        [Tooltip("페이즈 2부터 순서대로 옮겨 갈 전투 구역 (미니보스 1: 연못). 칸이 비면 앞 구역을 그대로 쓴다. 옮기는 시각은 보스 데이터의 페이즈 RelocateSeconds.")]
+        [SerializeField] private BossArena[] PhaseArenas = Array.Empty<BossArena>();
+
+        private int ArenaStage;
+        public int BossArenaStage => ArenaStage;
+        public BossArena BossArena => GetArenaForStage(ArenaStage);
+        public bool bHasPhaseArenas => PhaseArenas != null && PhaseArenas.Length > 0;
+        public int BossArenaCount => 1 + (PhaseArenas != null ? PhaseArenas.Length : 0);
+
+        public BossArena GetBossArenaAt(int Index) => Index == 0 ? Arena : PhaseArenas[Index - 1];
+
+        // 단계 = 들어선 페이즈 번호 (0 = 처음 구역)
+        public BossArena GetArenaForStage(int Stage)
+        {
+            for (int I = Mathf.Min(Stage, PhaseArenas != null ? PhaseArenas.Length : 0); I > 0; I--)
+            {
+                if (PhaseArenas[I - 1] != null) return PhaseArenas[I - 1];
+            }
+
+            return Arena;
+        }
+
+        public void SetArenaStage(int Stage)
+        {
+            ArenaStage = Mathf.Max(0, Stage);
+        }
+
+        // 호스트는 전장 이동 시각에야 ArenaStage를 올리므로, 전환 컷은 전환 시작 때 모든 피어가 같은 값으로 넣는 이 단계를 쓴다
+        private int PhaseCutStage;
+        public int BossPhaseCutStage => PhaseCutStage;
+        public BossArena PhaseCutEnteringArena => GetArenaForStage(PhaseCutStage);
+        public BossArena PhaseCutLeavingArena => GetArenaForStage(PhaseCutStage - 1);
+
+        public void SetPhaseCutStage(int Stage)
+        {
+            PhaseCutStage = Mathf.Max(0, Stage);
+        }
 
         // HP는 호스트(Networking)가 소유하므로 비율만 받는다. 호출자가 매 틱 Tick 전에 넣는다.
         public float BossHealthRatio { get; set; } = 1f;

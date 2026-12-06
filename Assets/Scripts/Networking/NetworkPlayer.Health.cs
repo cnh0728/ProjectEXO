@@ -77,6 +77,22 @@ namespace ProjectEXO.Networking
             TeleportLocal(Position);
         }
 
+        // 체력은 그대로 둔다 — 쓰러진 플레이어도 쓰러진 채 옮겨 동료가 살릴 수 있게
+        public void ServerTeleportKeepState(Vector3 Position, Quaternion Rotation)
+        {
+            if (!IsServer) return;
+            RespawnPosition.Value = Position;
+            TeleportFacingOwnerRpc(Position, Rotation);
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void TeleportFacingOwnerRpc(Vector3 Position, Quaternion Rotation)
+        {
+            transform.rotation = Rotation;
+            TeleportLocal(Position);
+            SnapCameraYaw(Rotation);
+        }
+
         private void TeleportLocal(Vector3 Position)
         {
             Motor.Teleport(Position);

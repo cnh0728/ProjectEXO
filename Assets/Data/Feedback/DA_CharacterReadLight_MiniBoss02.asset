@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f510ea140fab9b846b5d3fe3d4f6f698, type: 3}
+  m_Name: DA_CharacterReadLight_MiniBoss02
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.CharacterReadLightData
+  Config:
+    PlayerRenderingLayer: 1
+    BossRenderingLayer: 2
+    PlayerColor: {r: 0.55, g: 0.7, b: 0.95, a: 1}
+    BossColor: {r: 0.55, g: 0.7, b: 0.95, a: 1}
+    PlayerIntensity: 2.5
+    BossIntensity: 18
+    PlayerRange: 5
+    BossRange: 8.5
+    PlayerHeight: 0.9
+    BossHeight: 2.4
+    PlayerTowardCamera: 2.5
+    BossTowardCamera: 4.2
+    RescanSeconds: 2

@@ -3,21 +3,13 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>
-    /// [2026-11-16 추가] DEC-066 6-A단계: 보스 전투 구역 (몬스터 기획안 5-1 "보이지 않는 벽 안으로 첫 플레이어 진입 = 전투 시작", 3-2 "보스는 전투 이탈 없음").
-    /// 이 오브젝트 위치를 중심으로 한 상자 영역(로컬 축 기준)이다. 씬 배치 데이터이며 네트워크를 모른다 —
-    /// 호스트가 플레이어 위치로 <see cref="Contains"/>를 물어 전투를 시작하고, 보스 이동은 <see cref="ClampMotion"/>으로 구역 안에 가둔다.
-    /// [2026-11-16 변경] 6-B단계: 플레이어를 가두는 벽(들어오기만 가능)과 보스의 우선 영역(미니보스 1: 꽃자리)을 더했다.
-    /// 벽은 물리 콜라이더가 아니라 이동량 제한이다 — 잠긴 구역 안에 있는 플레이어의 이동만 자르므로 밖에서는 자유롭게 들어온다.
-    /// 잠금 여부는 보스 상태를 아는 쪽(Networking)이 모든 피어에서 <see cref="SetPlayersLocked"/>로 알려 준다.
-    /// </summary>
+    // 씬 배치 데이터라 네트워크를 모른다. 벽은 콜라이더가 아니라 이동량 제한이라 밖에서는 자유롭게 들어온다
     public sealed class BossArena : MonoBehaviour
     {
         [Tooltip("구역 크기(m, 이 오브젝트의 로컬 축 기준). 중심은 이 오브젝트 위치. Y는 층을 구분할 높이 범위.")]
         [SerializeField] private Vector3 Size = new Vector3(10f, 6f, 10f);
         [Tooltip("보스가 구역 가장자리에서 떨어져 있어야 하는 거리(m). 보스 몸 반지름만큼 준다.")]
         [SerializeField] private float BossEdgeMargin = 0.5f;
-        // [2026-11-16 추가] 6-B단계
         [Tooltip("전투 중 플레이어가 구역 가장자리에서 떨어져 있어야 하는 거리(m). 플레이어 몸 반지름만큼 준다.")]
         [SerializeField] private float PlayerEdgeMargin = 0.3f;
         [Tooltip("보스의 우선 영역(미니보스 1: 꽃자리) 중심. 구역 중심 기준 로컬 수평 위치(x, z).")]
@@ -25,27 +17,57 @@ namespace ProjectEXO.Gameplay
         [Tooltip("우선 영역 크기(m, 로컬 x·z). 0이면 우선 영역 없음. 높이 범위는 구역과 같다.")]
         [SerializeField] private Vector2 StageSize = Vector2.zero;
 
-        /// <summary>[2026-11-16 추가] 6-B단계: 지금 플레이어를 가두고 있는 구역들. 플레이어 이동(매 프레임)이 순회하므로 목록으로 둔다 (할당 없음).</summary>
+        [Header("페이즈 전환으로 옮겨 올 때 (EnemyBrain.PhaseArenas에 넣은 구역만)")]
+        [Tooltip("플레이어 도착 지점. 접속 순서대로 하나씩, 모자라면 처음부터 다시 쓴다. 지점의 앞 방향을 바라본다.")]
+        [SerializeField] private Transform[] PlayerEntryPoints = System.Array.Empty<Transform>();
+        [Tooltip("보스 도착 지점. 지점의 앞 방향을 바라본다.")]
+        [SerializeField] private Transform BossEntryPoint;
+
+        [Header("첫 회 전환 연출 (보스 페이즈 PlayerRunOutSeconds·BossLeapSeconds)")]
+        [Tooltip("옮겨 오기 전 전장에서 플레이어가 달려 나갈 목표. 접속 순서대로, 모자라면 반복.")]
+        [SerializeField] private Transform[] PlayerRunOutPoints = System.Array.Empty<Transform>();
+        [Tooltip("이동 시각에 플레이어가 나타나 도착 지점까지 달리기 시작하는 곳. 비면 도착 지점으로 바로 옮긴다.")]
+        [SerializeField] private Transform[] PlayerRunStartPoints = System.Array.Empty<Transform>();
+        [Tooltip("이동 시각에 보스가 옮겨져 도착 지점으로 뛰어드는 곳. 비면 도착 지점으로 바로 옮긴다.")]
+        [SerializeField] private Transform BossLeapStartPoint;
+        [Tooltip("페이즈 전환 컷의 구역 지점 샷이 번호로 가리키는 카메라·바라볼 지점.")]
+        [SerializeField] private Transform[] CutPoints = System.Array.Empty<Transform>();
+
+        // 플레이어 이동이 매 프레임 순회하므로 목록으로 둔다 (할당 없음)
         private static readonly List<BossArena> LockedArenas = new List<BossArena>(2);
 
         public Vector3 AreaSize => Size;
         public bool bHasStage => StageSize.x > 0f && StageSize.y > 0f;
-        // [2026-11-18 추가] DEC-070 연출 2: 꽃자리 표시(BossStageVisual)가 판정 영역과 같은 값으로 모양을 만들도록 읽기 전용으로 내보낸다
-        /// <summary>우선 영역 중심 (구역 중심 기준 로컬 x, z).</summary>
         public Vector2 StageCenterLocal => StageCenter;
-        /// <summary>우선 영역 크기 (로컬 x, z, m).</summary>
         public Vector2 StageArea => StageSize;
-        /// <summary>[2026-11-16 추가] 6-B단계: 전투 중이라 구역 안 플레이어가 나가지 못하는 상태인지.</summary>
         public bool bPlayersLocked { get; private set; }
+        public int PlayerEntryCount => PlayerEntryPoints != null ? PlayerEntryPoints.Length : 0;
+        public Transform BossEntry => BossEntryPoint;
 
-        /// <summary>월드 좌표가 구역 안인지 (가장자리 포함).</summary>
+        public Transform BossLeapStart => BossLeapStartPoint;
+        public int CutPointCount => CutPoints != null ? CutPoints.Length : 0;
+
+        public Transform GetPlayerEntry(int Index) => PickRepeating(PlayerEntryPoints, Index);
+        public Transform GetPlayerRunOut(int Index) => PickRepeating(PlayerRunOutPoints, Index);
+        public Transform GetPlayerRunStart(int Index) => PickRepeating(PlayerRunStartPoints, Index);
+
+        public Transform GetCutPoint(int Index)
+        {
+            return CutPoints != null && Index >= 0 && Index < CutPoints.Length ? CutPoints[Index] : null;
+        }
+
+        private static Transform PickRepeating(Transform[] Points, int Index)
+        {
+            int Count = Points != null ? Points.Length : 0;
+            return Count > 0 && Index >= 0 ? Points[Index % Count] : null;
+        }
+
         public bool Contains(Vector3 WorldPosition)
         {
             Vector3 Local = transform.InverseTransformPoint(WorldPosition);
             return Mathf.Abs(Local.x) <= Size.x * 0.5f && Mathf.Abs(Local.y) <= Size.y * 0.5f && Mathf.Abs(Local.z) <= Size.z * 0.5f;
         }
 
-        /// <summary>[2026-11-16 추가] 6-B단계: 월드 좌표가 우선 영역(꽃자리) 안인지 (가장자리 포함, 높이는 구역 범위). 우선 영역이 없으면 항상 false.</summary>
         public bool ContainsStage(Vector3 WorldPosition)
         {
             if (!bHasStage)
@@ -59,10 +81,7 @@ namespace ProjectEXO.Gameplay
                 && Mathf.Abs(Local.z - StageCenter.y) <= StageSize.y * 0.5f;
         }
 
-        /// <summary>
-        /// 보스의 이번 틱 이동량을 구역 안으로 제한한다 (수평만, 높이 이동은 그대로). 이동 뒤 위치가 가장자리 여유 안쪽이 되게 자른다.
-        /// 이미 구역 밖에 있으면 안쪽으로 끌어오는 이동만 남는다.
-        /// </summary>
+        // 이미 구역 밖이면 안쪽으로 끌어오는 이동만 남는다
         public Vector3 ClampMotion(Vector3 WorldPosition, Vector3 Motion)
         {
             Vector3 Target = transform.InverseTransformPoint(WorldPosition + Motion);
@@ -76,9 +95,6 @@ namespace ProjectEXO.Gameplay
             return Clamped;
         }
 
-        /// <summary>
-        /// [2026-11-16 추가] 6-B단계: 전투 중 벽을 켜고 끈다 (모든 피어에서 보스 상태가 바뀔 때 호출). 같은 값으로 여러 번 불러도 된다.
-        /// </summary>
         public void SetPlayersLocked(bool bLocked)
         {
             if (bPlayersLocked == bLocked)
@@ -97,10 +113,7 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        /// <summary>
-        /// [2026-11-16 추가] 6-B단계: 플레이어의 이번 프레임 이동량을 잠긴 전투 구역에 맞춰 자른다 (수평만). 잠긴 구역이 없거나 플레이어가 구역 밖이면 그대로 돌려준다 —
-        /// 밖에서 안으로 들어오는 이동은 막지 않는다(들어오기만 가능). 안에 있으면 가장자리 여유 바깥으로 나가는 이동만 자르고, 안쪽으로 끌어오지는 않는다.
-        /// </summary>
+        // 밖에서 안으로 들어오는 이동은 막지 않는다(들어오기만 가능)
         public static Vector3 ClampPlayerMotion(Vector3 WorldPosition, Vector3 Motion)
         {
             for (int I = LockedArenas.Count - 1; I >= 0; I--)
@@ -150,6 +163,19 @@ namespace ProjectEXO.Gameplay
             {
                 Gizmos.color = new Color(1f, 0.3f, 0.7f, 0.9f);
                 Gizmos.DrawWireCube(new Vector3(StageCenter.x, 0f, StageCenter.y), new Vector3(StageSize.x, Size.y, StageSize.y));
+            }
+
+            Gizmos.matrix = Matrix4x4.identity;
+            Gizmos.color = new Color(0.2f, 0.8f, 1f, 0.9f);
+            for (int I = 0; I < PlayerEntryCount; I++)
+            {
+                if (PlayerEntryPoints[I] != null) Gizmos.DrawRay(PlayerEntryPoints[I].position, PlayerEntryPoints[I].forward);
+            }
+
+            if (BossEntryPoint != null)
+            {
+                Gizmos.color = new Color(1f, 0.1f, 0.1f, 0.9f);
+                Gizmos.DrawRay(BossEntryPoint.position, BossEntryPoint.forward * 2f);
             }
         }
     }

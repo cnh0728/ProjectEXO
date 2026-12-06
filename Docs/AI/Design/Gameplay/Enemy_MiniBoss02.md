@@ -18,7 +18,7 @@
 | 3 | MiniBoss02 두뇌 (M01 물러나기 막힘, P03·P04·P07 곡선 이동, 페이즈 2 첫 공격 P04는 데이터) | **implemented** ([03](MiniBoss02/03_Stage3_Brain.md)) |
 | 4 | `DA_Enemy_MiniBoss02`·`PF_Enemy_MiniBoss02`·임시 모델/클립·페이즈 VFX·체력바 이름 | **implemented** ([04](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md)) |
 | 5 | 근정전 앞마당 배치 (구역·G04 닫힘·재도전·CP03, G05 열림은 보류) | **implemented** ([05](MiniBoss02/05_Stage5_Placement.md)) |
-| 6 | 연출·사운드 | 범위 미정 |
+| 6 | 연출·사운드 | 진행 중 — 피아식별 조명 implemented ([08](MiniBoss02/08_CharacterReadLights.md)). 엽전 이펙트 에셋은 만들어 둠, 연결 안 함 ([07](MiniBoss02/07_FX_CoinRain.md)). 등장 컷씬·분위기 조명·무대 프롭은 계획 단계 |
 | 7 | (선택) 최종보스 넋 소환에 재인 추가 | 대기 |
 
 ## 문서 지도
@@ -29,5 +29,7 @@
 | 3 | [03_Stage3_Brain.md](MiniBoss02/03_Stage3_Brain.md) | 3단계 — 두뇌, 기획 → 구현 표 |
 | 4 | [04_Stage4_Data_Prefab_TempArt.md](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 생성 도구, 임시값 표, 프리팹 구조, 임시 아트, Play 체크리스트 |
 | 5 | [05_Stage5_Placement.md](MiniBoss02/05_Stage5_Placement.md) | 5단계 — 근정전 앞마당 배치·문·체크포인트 |
-| 6 | [06_HitTrace_Accuracy.md](MiniBoss02/06_HitTrace_Accuracy.md) | 공격 판정 정확도 — 측정 방법·전후 표, 상모 끈 4.5m·내림 각, P04 착지 판정, P03 쿨타임 (DEC-142~145) |
+| 6 | [06_HitTrace_Accuracy.md](MiniBoss02/06_HitTrace_Accuracy.md) | 공격 판정 정확도 — 측정 방법·전후 표, 상모 끈 4.5m·내림 각, P04 착지 판정, P03 쿨타임 (DEC-153~156) |
+| 7 | [07_FX_CoinRain.md](MiniBoss02/07_FX_CoinRain.md) | 엽전 이펙트(비·터짐) 에셋 — 임시 텍스처, 연결 방법, 측정 |
+| 8 | [08_CharacterReadLights.md](MiniBoss02/08_CharacterReadLights.md) | 피아식별 조명 — MB1 구조 재사용, 보스 값·측정 전후 표 |
 | A1 | [A1_FormalModel_Rig.md](MiniBoss02/A1_FormalModel_Rig.md) | 정식 모델(연희 원혼) — 리깅·얼굴 셰이프 키·페이즈 2 텍스처·프리팹 교체 |
