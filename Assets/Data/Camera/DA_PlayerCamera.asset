@@ -35,7 +35,10 @@ MonoBehaviour:
     AimMaxDistance: 80
     OcclusionFade:
       bEnabled: 1
-      FadeAlpha: 0.1
+      HoleShader: {fileID: 4800000, guid: ef425e9df4fcd7a4ea44910fe2676cb6, type: 3}
+      HoleRadius: 4.5
+      HoleEdge: 0.8
+      HoleOpacity: 0.1
       FadeSpeed: 4
       ProbeRadius: 0.25
       MaxUpNormal: 0.7

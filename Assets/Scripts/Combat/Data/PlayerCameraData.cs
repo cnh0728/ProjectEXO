@@ -21,9 +21,15 @@ namespace ProjectEXO.Combat.Data
     public sealed class FCameraOcclusionFadeConfig
     {
         public bool bEnabled = true;
-        [Tooltip("가리는 벽의 불투명도 (0 = 완전히 투명, 1 = 그대로).")]
-        [Range(0f, 1f)] public float FadeAlpha = 0.25f;
-        [Tooltip("초당 불투명도 변화량. 클수록 빨리 흐려지고 빨리 돌아온다.")]
+        [Tooltip("가리는 벽에 끼울 구멍 셰이더 (SH_LitOcclusionHole, URP Lit 복사본).")]
+        public Shader HoleShader;
+        [Tooltip("캐릭터 주변에 뚫는 구멍의 반지름(m, 캐릭터 깊이 기준). 캐릭터보다 카메라 쪽에 있는 벽만 뚫린다.")]
+        public float HoleRadius = 4.5f;
+        [Tooltip("구멍 가장자리를 디더링으로 흐리는 폭(m).")]
+        public float HoleEdge = 0.8f;
+        [Tooltip("구멍 자리에 다시 그리는 벽의 불투명도 (0 = 완전히 뚫림, 0.1 = 90% 투명). 렌더러의 Render Objects(ExoHoleGhost)가 그린다.")]
+        [Range(0f, 1f)] public float HoleOpacity = 0.1f;
+        [Tooltip("초당 구멍 세기 변화량 (0 = 없음, 1 = 다 뚫림). 클수록 빨리 열리고 빨리 닫힌다.")]
         public float FadeSpeed = 4f;
         [Tooltip("캐릭터 머리 → 카메라 사이를 훑는 구의 반지름(m).")]
         public float ProbeRadius = 0.25f;
@@ -60,7 +66,7 @@ namespace ProjectEXO.Combat.Data
     public sealed class PlayerCameraData : ScriptableObject
     {
         [SerializeField] private FPlayerCameraConfig Values = new FPlayerCameraConfig();
-        // 빌드가 투명 URP Lit 변형을 지우지 않게 붙잡아 두는 머티리얼 (실행 중에 쓰지 않음). PlayerCameraFadeVariantTests가 빠진 조합을 잡는다
+        // 빌드가 구멍 셰이더 변형을 지우지 않게 붙잡아 두는 머티리얼 (실행 중에 쓰지 않음). CameraOcclusionFadeTests가 빠진 조합을 잡는다
         [SerializeField] private Material[] FadeVariantKeepers = Array.Empty<Material>();
 
         public FPlayerCameraConfig Config => Values;
