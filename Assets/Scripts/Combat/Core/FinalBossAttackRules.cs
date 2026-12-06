@@ -16,6 +16,7 @@ namespace ProjectEXO.Combat.Core
         private int SeenPhase;
         private bool bGesturePending;
         private float GestureRestUntil;
+        private bool bLastWasApproach;
 
         public override void Reset()
         {
@@ -25,6 +26,7 @@ namespace ProjectEXO.Combat.Core
             SeenPhase = 0;
             bGesturePending = false;
             GestureRestUntil = 0f;
+            bLastWasApproach = false;
         }
 
         public bool ConsumeSummonRequest()
@@ -36,7 +38,14 @@ namespace ProjectEXO.Combat.Core
 
         protected override bool IsBlocked(IBossAttackOption Option)
         {
-            return bRetreatBlocked && Option.Kind == EBossActionKind.Retreat;
+            return (bRetreatBlocked || bLastWasApproach) && Option.Kind == EBossActionKind.Retreat;
+        }
+
+        // 다가가기는 끝나자마자 간격 없이 다시 고르므로, 막지 않으면 뛰어와서 곧바로 튕겨 물러나는 왕복이 된다
+        protected override int PreSelect(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<IBossAttackOption> Attacks, float Distance, float Now)
+        {
+            bLastWasApproach = Attacks != null && BossRules.IsKind(Attacks, S.LastAttackIndex, EBossActionKind.Approach);
+            return -1;
         }
 
         protected override bool SkipsThisRound(BossRuleState S, FBossRuleConfig Cfg, float RandomInterval, float Now)

@@ -106,6 +106,30 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void FinalTickAttack_RightAfterApproach_DoesNotRetreat()
+        {
+            FBossRuleConfig Cfg = MakeConfig();
+            Option[] Attacks =
+            {
+                new Option { Kind = EBossActionKind.Approach, MinRange = 2.5f, MaxRange = 4f, ApproachRange = 2.5f },
+                new Option { Kind = EBossActionKind.Retreat, MinRange = 0f, MaxRange = 2.5f },
+                new Option { MinRange = 0f, MaxRange = 2.5f },
+            };
+            BossRuleState S = new BossRuleState();
+            FinalBossAttackRules R = new FinalBossAttackRules();
+
+            Assert.AreEqual(-1, R.TickAttack(S, Cfg, Attacks, 3f, false, 0f, 0f, 0f));
+            Assert.IsTrue(S.bApproaching);
+            // 난수 0은 가중치가 있으면 물러나기(1번)를 고른다
+            Assert.AreEqual(2, R.TickAttack(S, Cfg, Attacks, 2.4f, false, 0f, 0f, 0.5f));
+
+            // 공격 다음 회차에는 다시 물러날 수 있다
+            R.TickAttack(S, Cfg, Attacks, 2.4f, true, 0f, 0f, 0.6f);
+            R.TickAttack(S, Cfg, Attacks, 2.4f, false, 0.99f, 0f, 1.6f);
+            Assert.AreEqual(1, R.TickAttack(S, Cfg, Attacks, 2.4f, false, 0f, 0f, 2.6f));
+        }
+
+        [Test]
         public void TickAttack_Retreat_DoesNotCountAsFirstAttack()
         {
             FBossRuleConfig Cfg = MakeConfig();
