@@ -12,6 +12,7 @@ namespace ProjectEXO.Networking
 
         public static event System.Action<int> LocalItemPickedUp;
         public static event System.Action LocalItemUsed;
+        public static event System.Action LocalInventoryFull;
 
         public void ServerNotifyPickup(int ItemId)
         {
@@ -25,6 +26,20 @@ namespace ProjectEXO.Networking
         private void NotifyPickupRpc(ushort ItemId)
         {
             LocalItemPickedUp?.Invoke(ItemId);
+        }
+
+        public void ServerNotifyInventoryFull()
+        {
+            if (IsServer)
+            {
+                NotifyInventoryFullRpc();
+            }
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void NotifyInventoryFullRpc()
+        {
+            LocalInventoryFull?.Invoke();
         }
 
         public int GetOwnedCount(int ItemId)

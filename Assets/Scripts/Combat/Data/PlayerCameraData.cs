@@ -58,6 +58,10 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("조준선 레이 최대 거리(m). 아무것도 안 맞으면 이 거리 앞 지점을 겨눈다.")]
         public float AimMaxDistance = 80f;
 
+        [Header("관전 (UI 명세서 12-5)")]
+        [Tooltip("관전 카메라가 동료가 보는 쪽(등 뒤)으로 돌아가는 빠르기. 클수록 바로 따라간다.")]
+        [Min(0f)] public float SpectateYawSharpness = 4f;
+
         [Header("벽 투명화")]
         public FCameraOcclusionFadeConfig OcclusionFade = new FCameraOcclusionFadeConfig();
     }

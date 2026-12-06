@@ -71,7 +71,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.WorldItem
   ItemAsset: {fileID: 11400000, guid: 9277244fb1daaf743bfac0cd0ea3bff9, type: 2}
   Amount: 1
-  PickupRadius: 2
+  PickupRadius: 1
   AbsorbRadius: 1.5
   BobAmplitude: 0.08
   SpinDegreesPerSecond: 60

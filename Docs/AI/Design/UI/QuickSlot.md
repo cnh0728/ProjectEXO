@@ -1,5 +1,7 @@
 # 퀵슬롯 (회복약 1칸) — `PF_UI_QuickSlot`
 
+> [2026-12-06, DEC-160] UI 명세서 2단계로 배치·게이지 규칙이 바뀌었다. 현재 사실은 `HUD_Spec.md`가 우선한다.
+
 - 상태: implemented (2026-11-23, DEC-094). 컴파일 Error 0, EditMode 717/717 PASS, 개발자 직접 Play + AI 2인 Play(호스트 관찰) PASS, 참가자 화면 NOT RUN
 - 관련: DEC-011(R = 사용), DEC-023(공유 인벤토리), DEC-058(UI 배칭), `Inventory_Shared.md`, `UI_Batching.md` §11
 

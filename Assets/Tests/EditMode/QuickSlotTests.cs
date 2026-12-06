@@ -180,5 +180,30 @@ namespace ProjectEXO.Tests.EditMode
             string Guid = AssetDatabase.AssetPathToGUID(QuickSlotPath);
             Assert.That(System.IO.File.ReadAllText(GameScenePath), Does.Contain(Guid), "LV_Game_Gyeongbokgung에 PF_UI_QuickSlot 인스턴스가 없다");
         }
+
+        [Test]
+        public void Prefab_MatchesHudSpecLayout()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(QuickSlotPath);
+            RectTransform Slot = (RectTransform)Prefab.transform.Find("Slot");
+            Assert.IsNotNull(Slot);
+            Assert.AreEqual(new Vector2(136f, 136f), Slot.sizeDelta, "E03 크기");
+            Vector2 TopLeft = new Vector2(1920f + Slot.anchoredPosition.x - 136f, 1080f - Slot.anchoredPosition.y - 136f);
+            Assert.AreEqual(new Vector2(1702f, 873f), TopLeft, "E03 위치 (Figma 왼쪽 위 기준)");
+
+            RectTransform Key = null, Count = null;
+            foreach (RectTransform Rect in Slot.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (Rect.name == "KeyBadge") Key = Rect;
+                if (Rect.name == "CountLabel") Count = Rect;
+            }
+
+            Assert.IsNotNull(Key);
+            Assert.AreEqual(new Vector2(40f, 40f), Key.sizeDelta, "R 키 40×40");
+            Assert.AreEqual(Vector2.one, Key.anchorMin, "R 키는 오른쪽 위");
+            Assert.IsNotNull(Count);
+            Assert.AreEqual(new Vector2(40f, 40f), Count.sizeDelta, "개수 40×40");
+            Assert.AreEqual(new Vector2(1f, 0f), Count.anchorMin, "개수는 오른쪽 아래");
+        }
     }
 }

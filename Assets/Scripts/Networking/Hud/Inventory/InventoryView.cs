@@ -120,7 +120,6 @@ namespace ProjectEXO.Networking
         private readonly List<FInventorySlotInfo> LootInfos = new List<FInventorySlotInfo>(16);
         private InventoryAccess Access;
         private AccessorySlotsView AccessorySlots;
-        private ItemNoticeToast Notice;
         private EDetailTab DetailTab = EDetailTab.Item;
         private bool bSajuTabEnabled;
         private int SelectedItemId;
@@ -152,11 +151,6 @@ namespace ProjectEXO.Networking
             }
 
             CreateSajuPreview(Font);
-
-            if (transform is RectTransform Root)
-            {
-                Notice = ItemNoticeToast.Create(Root, Font, Strings, Theme);
-            }
         }
 
         private void OnEnable()

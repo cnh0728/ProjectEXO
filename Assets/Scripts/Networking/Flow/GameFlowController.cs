@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 namespace ProjectEXO.Networking.Flow
 {
     [DefaultExecutionOrder(-500)]
-    public sealed class GameFlowController : MonoBehaviour
+    public sealed partial class GameFlowController : MonoBehaviour
     {
         public static GameFlowController Instance { get; private set; }
         public ISessionService SessionService => Service;
@@ -135,6 +135,10 @@ namespace ProjectEXO.Networking.Flow
             {
                 TickCursor();
             }
+            else if (StateValue == EGameFlowState.MainMenu)
+            {
+                TickQuitPopupKeys();
+            }
         }
 
         private void BindView()
@@ -145,7 +149,7 @@ namespace ProjectEXO.Networking.Flow
                 View.Saju.Confirmed += () => SetState(EGameFlowState.Lobby);
             }
 
-            View.Quit.onClick.AddListener(() => Application.Quit());
+            View.Quit.onClick.AddListener(OnQuitClicked);
             View.Host.onClick.AddListener(() => RunSession(() => Service.CreateAsync()));
             View.Join.onClick.AddListener(() => RunSession(() => Service.JoinAsync(View.JoinCode.text)));
             View.Start.onClick.AddListener(StartGame);

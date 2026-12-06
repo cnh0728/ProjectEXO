@@ -29,7 +29,7 @@ namespace ProjectEXO.Gameplay
 
                 TurnDuringWindup(Time, DeltaTime, Target, ToTarget, Distance);
                 // 연속 마지막 돌진은 타겟을 지나 끝까지 간다 (기획 5-3 N16)
-                return Brain.LungeMotion(Brain.Boss.bComboFinisher ? float.MaxValue : Distance, DeltaTime);
+                return Brain.LungeMotion(Time, Brain.Boss.bComboFinisher ? float.MaxValue : Distance, DeltaTime);
             }
 
             private void TurnDuringWindup(float Time, float DeltaTime, Transform Target, Vector3 ToTarget, float Distance)

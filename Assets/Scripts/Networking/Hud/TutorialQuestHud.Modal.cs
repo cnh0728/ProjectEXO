@@ -37,15 +37,18 @@ namespace ProjectEXO.Networking.Hud
             if (bModalDone) return;
             if (!bModalPending && InArea(Data.CancelArea, Slot, Position)) bModalPending = true;
 
+            // Spectating has no death-screen flag, so the local down state is checked directly.
+            bool bLocalDown = BoundPlayer != null && BoundPlayer.bIsDead;
             if (!LocalUiFocus.bModalOpen)
             {
                 // Waits for the inventory or menu to close and for any cutscene to end.
-                if (!bModalPending || LocalUiFocus.bAnyPanelOpen || GameplayInputLock.bLocked) return;
+                if (!bModalPending || bLocalDown || LocalUiFocus.bAnyPanelOpen || GameplayInputLock.bLocked) return;
                 LocalUiFocus.SetModalOpen(true);
                 ModalConfirmAction.Enable();
             }
 
-            ModalCanvas.enabled = !GameplayInputLock.bLocked;
+            // Hidden, not closed, while down so the guide comes back after the restart.
+            ModalCanvas.enabled = !GameplayInputLock.bLocked && !bLocalDown;
             if (ModalCanvas.enabled && ModalConfirmAction.WasPressedThisFrame()) CloseModal();
         }
 

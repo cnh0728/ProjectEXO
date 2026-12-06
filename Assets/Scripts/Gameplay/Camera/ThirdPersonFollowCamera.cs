@@ -31,6 +31,7 @@ namespace ProjectEXO.Gameplay
         private Vector3 SmoothedPosition;
         // 컷씬 중에도 추적 계산은 계속 돌아 복귀할 자리가 항상 최신이다 (DEC-073)
         private bool bCinematicHeld;
+        private bool bFollowTargetYaw;
         private float CinematicWeight;
         private float CinematicReleaseSeconds;
         private Vector3 CinematicPosition;
@@ -84,6 +85,7 @@ namespace ProjectEXO.Gameplay
         {
             Target = InTarget;
             InputReader = InInputReader;
+            bFollowTargetYaw = false;
             if (Target != null)
             {
                 Yaw = Target.eulerAngles.y;
@@ -95,6 +97,13 @@ namespace ProjectEXO.Gameplay
                 LastFollowRotation = transform.rotation;
                 if (ViewCamera != null) LastFollowFieldOfView = ViewCamera.fieldOfView;
             }
+        }
+
+        // 쓰러진 플레이어가 동료를 등 뒤에서 본다. 마우스 입력은 받지 않는다.
+        public void SetSpectateTarget(Transform InTarget)
+        {
+            SetTarget(InTarget, null);
+            bFollowTargetYaw = InTarget != null;
         }
 
         // 컷씬 쪽이 이 카메라의 LateUpdate보다 먼저 매 프레임 부르고, 끝나면 반드시 ReleaseCinematic을 부른다
@@ -127,6 +136,7 @@ namespace ProjectEXO.Gameplay
         {
             Target = null;
             InputReader = null;
+            bFollowTargetYaw = false;
             bAiming = false;
             ShakePositionOffset = Vector3.zero;
             ShakeRotationOffset = Vector3.zero;
@@ -209,6 +219,11 @@ namespace ProjectEXO.Gameplay
                 Vector2 Look = InputReader.Look;
                 Yaw += Look.x * Sensitivity;
                 Pitch -= Look.y * Sensitivity;
+            }
+
+            if (bFollowTargetYaw)
+            {
+                Yaw = Mathf.LerpAngle(Yaw, Target.eulerAngles.y, 1f - Mathf.Exp(-Cfg.SpectateYawSharpness * Time.deltaTime));
             }
 
             Pitch = Mathf.Clamp(Pitch, MinPitch, MaxPitch);

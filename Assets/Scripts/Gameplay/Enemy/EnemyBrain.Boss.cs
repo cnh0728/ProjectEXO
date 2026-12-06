@@ -195,7 +195,7 @@ namespace ProjectEXO.Gameplay
 
             public virtual Vector3 PlayingMotion(float Time, float DeltaTime, Transform Target, Vector3 ToTarget, float Distance)
             {
-                return Brain.LungeMotion(Distance, DeltaTime);
+                return Brain.LungeMotion(Time, Distance, DeltaTime);
             }
         }
     }

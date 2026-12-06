@@ -71,8 +71,6 @@ namespace ProjectEXO.Networking
             "활 최대 배율", "반격 창", "반격 배율", "정밀 회피 창", "회피공격 배율", "표시 재사용", "표시 유지", "그로기 시간", "그로기 중 내 피해 배율",
             "0명 연계 태세 감소", "가드·패링 기력", "회피 기력", "최대 HP", "최대 기력", "기력 회복 대기", "초당 기력 회복", "물약 회복량"
         };
-        [Tooltip("{0} = 아이템 이름, {1} = 한 줄 효과")] public string PickupNoticeFormat = "획득  <b>{0}</b>   {1}";
-        [Tooltip("{0} = 새 칸 수")] public string SlotIncreasedFormat = "장착 칸 +1  (이제 {0}칸)";
 
         [Header("우리 사주 탭")]
         public string SajuNicknameLabel = "닉네임";

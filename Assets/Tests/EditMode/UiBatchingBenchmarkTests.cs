@@ -131,6 +131,11 @@ namespace ProjectEXO.Tests.EditMode
             try
             {
                 CombatHud Hud = HudObject.AddComponent<CombatHud>();
+                SerializedObject HudFields = new SerializedObject(Hud);
+                HudFields.FindProperty("Data").objectReferenceValue = Load<HudData>("Assets/Data/UI/DA_Hud.asset");
+                HudFields.FindProperty("UiCommon").objectReferenceValue = Load<UiCommonData>("Assets/Data/UI/DA_UiCommon.asset");
+                HudFields.FindProperty("TextFont").objectReferenceValue = Load<ScriptableObject>("Assets/Art/UI/Fonts/KR_Serif SDF.asset");
+                HudFields.ApplyModifiedPropertiesWithoutUndo();
                 MethodInfo Build = typeof(CombatHud).GetMethod("Build", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(Build, Is.Not.Null, "CombatHud.Build를 찾지 못했다");
                 Build.Invoke(Hud, null);
@@ -350,6 +355,7 @@ namespace ProjectEXO.Tests.EditMode
                 typeof(BossHealthBar).GetField("AppearStart", Private).SetValue(Bar, float.NegativeInfinity);
                 typeof(BossHealthBar).GetField("HitTime", Private).SetValue(Bar, float.NegativeInfinity);
                 ((ProjectEXO.Combat.Core.BossGaugeDelayTracker)typeof(BossHealthBar).GetField("Tracker", Private).GetValue(Bar)).Reset(0.7f);
+                ((ProjectEXO.Combat.Core.BossGaugeDelayTracker)typeof(BossHealthBar).GetField("PostureTracker", Private).GetValue(Bar)).Reset(0.6f);
 
                 int TickFrames = 0;
                 for (int I = 0; I < SettleFrames; I++)
@@ -397,6 +403,62 @@ namespace ProjectEXO.Tests.EditMode
                 EndProfiler(Saved);
                 DestroyProbeCamera(ProbeCamera);
                 Object.DestroyImmediate(Instance);
+            }
+        }
+
+        private const string DeathProbeName = "__UiBatchProbe_DeathScreen";
+
+        // DEC-161 사망·전멸 화면 (전: 없음 — 디버그 IMGUI 글자만 있었다).
+        [UnityTest]
+        public IEnumerator DeathScreens_DeathWipeDefeat_ReportsBatchCount()
+        {
+            DeathScreenData Data = Load<DeathScreenData>("Assets/Data/UI/DA_DeathScreen.asset");
+            UiCommonData Common = Load<UiCommonData>("Assets/Data/UI/DA_UiCommon.asset");
+            // 테스트 어셈블리는 TMP를 참조하지 않아 글꼴은 ScriptableObject로 읽어 생성자에 넘긴다.
+            ScriptableObject Title = Load<ScriptableObject>("Assets/Art/UI/Fonts/KR_Deogon SDF.asset");
+            ScriptableObject Text = Load<ScriptableObject>("Assets/Art/UI/Fonts/KR_Serif SDF.asset");
+            GameObject Root = new GameObject("__DeathProbeRoot");
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                DeathScreenView View = (DeathScreenView)typeof(DeathScreenView).GetConstructors()[0].Invoke(new object[] { Root.transform, new Vector2(1920f, 1080f), Data, Common, Title, Text, null });
+                View.SetKillerName("꽃자리 여령");
+                Canvas Target = Root.GetComponentInChildren<Canvas>(true);
+                Target.gameObject.name = DeathProbeName;
+                AttachToCamera(Target, ProbeCamera);
+
+                string[] Labels = { "DeathScreen", "WipeScreen", "BossDefeat" };
+                FDeathScreenFrame[] Frames =
+                {
+                    new FDeathScreenFrame { Screen = ProjectEXO.Combat.Core.EDeathScreen.Death, OverlayAlpha = 1f, bButtonVisible = true },
+                    new FDeathScreenFrame { Screen = ProjectEXO.Combat.Core.EDeathScreen.Wipe, OverlayAlpha = 1f, bButtonVisible = true, bPartnerReady = true },
+                    new FDeathScreenFrame { DefeatAlpha = 1f },
+                };
+                StringBuilder Summary = new StringBuilder();
+                for (int F = 0; F < Frames.Length; F++)
+                {
+                    View.Apply(in Frames[F]);
+                    for (int I = 0; I < SettleFrames; I++)
+                    {
+                        RenderOnce(ProbeCamera);
+                        yield return null;
+                    }
+
+                    FBatchReport Report = ReadBatchReport(DeathProbeName);
+                    SavePng(ProbeCamera, Labels[F]);
+                    if (!Report.bFound) Assert.Inconclusive("Profiler UI 데이터에서 사망 화면 Canvas를 찾지 못했다 (측정 불가)");
+                    Summary.Append($"{Labels[F]}: batches={Report.TotalBatches} verts={Report.Vertices} | ");
+                    Assert.That(Report.TotalBatches, Is.GreaterThan(0));
+                }
+
+                Debug.Log($"[UiBatchingBenchmark] {Summary}");
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                Object.DestroyImmediate(Root);
             }
         }
 

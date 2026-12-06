@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DA_Enemy_Mob01
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyCombatData
   Values:
+    DisplayName: "\uAE08\uAD70"
     MaxHealth: 100
     MaxPosture: 0
     bUsesPosture: 0
@@ -21,6 +22,11 @@ MonoBehaviour:
       MarkCooldown: 8
       BasePostureDamage: 25
       PrimarySkillPostureBonus: 0.25
+      bUsePostureTable: 0
+      PostureDamageNoPrimary: 10
+      PostureDamageOnePrimary: 20
+      PostureDamageTwoPrimary: 50
+      bSoloHitsBuildGroggy: 1
       GroggyDuration: 8
       StateMultiplierNormal: 1
       StateMultiplierGroggy: 1.5
@@ -66,11 +72,95 @@ MonoBehaviour:
       InvestigateSpeed: 2
       InvestigateLookSeconds: 4
       InvestigateSpacing: 2
+    SightBlockerMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    EyeHeight: 1.6
+    PathRefreshSeconds: 0.3
+    bUsesBossRules: 0
+    Boss:
+      AttackIntervalMin: 0.7
+      AttackIntervalMax: 1.2
+      RepeatWeightScale: 0.5
+      TargetSwitchActionCount: 3
+      BackHitArcDegrees: 120
+      WalkWithinRange: 5
+      WalkSpeed: 2
+      EntryLungeRange: 5
+      EntryLungeChance: 0.7
+      DetourBlockedSpeedRatio: 0
+      DetourBlockedSeconds: 0
+      DetourDuration: 0
+      DetourForwardWeight: 0.35
+      bWaitsForEngage: 0
+      EngageRadius: 0
+      bEngageRequiresAllPlayers: 0
+      EngageGraceSeconds: 0
+      bLocksPlayersInArena: 0
+      bNoRespawnAfterKill: 0
+      EndingDelaySeconds: 0
+      Phases: []
+      Summon:
+        MinPhase: 1
+        Chance: 0
+        Cooldown: 15
+        bForceOnPhaseEntry: 0
+        AloneRestSeconds: 0
+        GestureIndex: -1
+      Combo:
+        bEnabled: 0
+        ComboRange: 1.5
+        MidRangeMax: 3
+        MinCountByPhase: 0100000002000000
+        MaxCountByPhase: 0200000003000000
+        RestMin: 1
+        RestMax: 1.5
+        FinisherStage: 2
+        FinisherMinPhase: 1
+        FinisherChance: 0.4
+        SingleUseStage: 0
+        MidLungeShare: 0.33333334
+        MidApproachShare: 0.33333334
+        MidLeapShare: 0.33333334
+        ApproachTimeout: 0
+        LeapIndex: -1
+        RetreatIndex: -1
+      RuleSet: 0
+    bHiddenBeforeFight: 0
+    RetreatBlockerMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    Spirit:
+      AppearSeconds: 0.8
+      SpawnDistance: 2
+      Kinds: []
+    BossHitReaction:
+      bEnabled: 0
+      HeavySkills: 02
+      NoReactionSkills: 05
+      HeavyStaggerSeconds: 0.6
+      StaggerResistSeconds: 5
+      HeavyClip: {fileID: 0}
+      PushCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      PushDistance: 0
+      LightClip: {fileID: 0}
+      RetreatHitCount: 0
+      RetreatHitResetSeconds: 2
+      RetreatSkills: 01
+    ChainMotionPreFight: {fileID: 0}
+    ChainMotionDefault: {fileID: 0}
     MoveSpeed: 3.5
     RotationSpeedDegrees: 360
     AggroRange: 10
     StopDistance: 1.3
+    BodyHeight: 0
     KnockbackDuration: 0.2
+    bKnockbackImmune: 0
     AttackCooldown: 0
     ParriedStaggerDuration: 0
     UnparryableWarningSprite: {fileID: 0}
@@ -78,13 +168,44 @@ MonoBehaviour:
     UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
+    WeakPoint:
+      Bones: 
+      HitRadius: 0.3
+      HostTolerance: 0.25
+      GlowRadius: 0.3
+      CycleSeconds: 30
+      ActiveSeconds: 10
+      DamageMultiplier: 1.5
     Attacks:
-    - MinRange: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
+      MinPhase: 0
+      MinRange: 0
       Weight: 40
+      Kind: 0
+      bChainsToNext: 0
+      ApproachRange: 0
+      ApproachTimeout: 0
+      BandWeights: []
+      HitShape: 0
+      ShapeRadius: 0
+      ShapeAngle: 90
+      ShapeLength: 0
+      ShapeWidth: 0
+      bPierce: 0
+      bTurnsToTarget: 0
+      bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: Mob01_A01
       AnimatorTrigger: Attack0
       Clip: {fileID: 0}
-      ClipName:
+      ClipName: 
       bParryable: 1
       Windup: 0.5
       Active: 0.2
@@ -92,23 +213,70 @@ MonoBehaviour:
       Damage: 15
       Range: 2.5
       Knockback: 0
-      bGuardable: 1
-      StaminaDamage: 10
-      HitCount: 1
-      HitInterval: 0.4
-      LungeDistance: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
-    - MinRange: 0
+      bGuardable: 1
+      StaminaDamage: 10
+      GuardBreakStun: 0
+      HitStunOverride: 0
+      HitCount: 1
+      HitInterval: 0.4
+      HitStartTimes: []
+      LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
+      MinPhase: 0
+      MinRange: 0
       Weight: 20
+      Kind: 0
+      bChainsToNext: 0
+      ApproachRange: 0
+      ApproachTimeout: 0
+      BandWeights: []
+      HitShape: 0
+      ShapeRadius: 0
+      ShapeAngle: 90
+      ShapeLength: 0
+      ShapeWidth: 0
+      bPierce: 0
+      bTurnsToTarget: 0
+      bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: Mob01_A02
       AnimatorTrigger: Attack0
       Clip: {fileID: 0}
-      ClipName:
+      ClipName: 
       bParryable: 1
       Windup: 0.5
       Active: 0.2
@@ -116,23 +284,70 @@ MonoBehaviour:
       Damage: 10.5
       Range: 2.5
       Knockback: 1
-      bGuardable: 1
-      StaminaDamage: 8
-      HitCount: 3
-      HitInterval: 0.4
-      LungeDistance: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
-    - MinRange: 0
+      bGuardable: 1
+      StaminaDamage: 8
+      GuardBreakStun: 0
+      HitStunOverride: 0
+      HitCount: 3
+      HitInterval: 0.4
+      HitStartTimes: []
+      LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
+      MinPhase: 0
+      MinRange: 0
       Weight: 20
+      Kind: 0
+      bChainsToNext: 0
+      ApproachRange: 0
+      ApproachTimeout: 0
+      BandWeights: []
+      HitShape: 0
+      ShapeRadius: 0
+      ShapeAngle: 90
+      ShapeLength: 0
+      ShapeWidth: 0
+      bPierce: 0
+      bTurnsToTarget: 0
+      bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: Mob01_A03
       AnimatorTrigger: Attack0
       Clip: {fileID: 0}
-      ClipName:
+      ClipName: 
       bParryable: 1
       Windup: 0.5
       Active: 0.2
@@ -140,23 +355,70 @@ MonoBehaviour:
       Damage: 12
       Range: 2.5
       Knockback: 1
-      bGuardable: 1
-      StaminaDamage: 8
-      HitCount: 3
-      HitInterval: 0.3
-      LungeDistance: 0
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
-    - MinRange: 4
+      bGuardable: 1
+      StaminaDamage: 8
+      GuardBreakStun: 0
+      HitStunOverride: 0
+      HitCount: 3
+      HitInterval: 0.3
+      HitStartTimes: []
+      LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
+      MinPhase: 0
+      MinRange: 4
       Weight: 10
+      Kind: 0
+      bChainsToNext: 0
+      ApproachRange: 0
+      ApproachTimeout: 0
+      BandWeights: []
+      HitShape: 0
+      ShapeRadius: 0
+      ShapeAngle: 90
+      ShapeLength: 0
+      ShapeWidth: 0
+      bPierce: 0
+      bTurnsToTarget: 0
+      bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: Mob01_A04
       AnimatorTrigger: Attack1
       Clip: {fileID: 0}
-      ClipName:
+      ClipName: 
       bParryable: 1
       Windup: 0.6
       Active: 0.6
@@ -164,23 +426,70 @@ MonoBehaviour:
       Damage: 18
       Range: 8
       Knockback: 1.5
-      bGuardable: 0
-      StaminaDamage: 15
-      HitCount: 1
-      HitInterval: 0.4
-      LungeDistance: 6
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
-    - MinRange: 4
+      bGuardable: 0
+      StaminaDamage: 15
+      GuardBreakStun: 0
+      HitStunOverride: 0
+      HitCount: 1
+      HitInterval: 0.4
+      HitStartTimes: []
+      LungeDistance: 6
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0
+    - ComboStage: -1
+      bTurnsDuringWindup: 0
+      bExcludedFromFirstAttack: 0
+      MinPhase: 0
+      MinRange: 4
       Weight: 10
+      Kind: 0
+      bChainsToNext: 0
+      ApproachRange: 0
+      ApproachTimeout: 0
+      BandWeights: []
+      HitShape: 0
+      ShapeRadius: 0
+      ShapeAngle: 90
+      ShapeLength: 0
+      ShapeWidth: 0
+      bPierce: 0
+      bTurnsToTarget: 0
+      bIgnoresPhasePower: 0
+      ChainParts: []
+      ContactCooldown: 0
+      HitParryable: 
+      bGuardBlocksFirstContact: 0
+      BlocksNext: 
+      ChainMotion: {fileID: 0}
       Name: Mob01_A05
       AnimatorTrigger: Attack1
       Clip: {fileID: 0}
-      ClipName:
+      ClipName: 
       bParryable: 1
       Windup: 0.8
       Active: 0.6
@@ -188,14 +497,38 @@ MonoBehaviour:
       Damage: 22.5
       Range: 8
       Knockback: 2
-      bGuardable: 0
-      StaminaDamage: 20
-      HitCount: 1
-      HitInterval: 0.4
-      LungeDistance: 6
       ProjectilePrefab: {fileID: 0}
       ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
+      bGuardable: 0
+      StaminaDamage: 20
+      GuardBreakStun: 0
+      HitStunOverride: 0
+      HitCount: 1
+      HitInterval: 0.4
+      HitStartTimes: []
+      LungeDistance: 6
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      TraceLength: 0
+      bIsMove: 0
+      Cooldown: 0
+      Chance: 1
+      MoveCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      MoveDistance: 0
+      bMoveToTarget: 0
+      MoveTargetGap: 1
+      bMoveAway: 0

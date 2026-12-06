@@ -51,4 +51,4 @@ MonoBehaviour:
     EndFieldOfView: 48
   ReleaseSeconds: 0.6
   FarCutDistance: 20
-  Banner: {fileID: 11400000, guid: f591df21c6056514a9168ccd7b3a0457, type: 2}
+  Banner: {fileID: 0}

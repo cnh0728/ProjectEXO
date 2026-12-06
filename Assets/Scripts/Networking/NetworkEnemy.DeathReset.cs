@@ -10,15 +10,21 @@ namespace ProjectEXO.Networking
 {
     public sealed partial class NetworkEnemy
     {
+        // 보스 격파 화면(UI 명세서 14장)이 듣는다. bool = 처치 컷신이 재생됐는지 (컷신이 끝난 뒤 띄운다).
+        public static event System.Action<NetworkEnemy, bool> ClientDied;
+
         [Rpc(SendTo.ClientsAndHost)]
         private void DeathRpc(bool bHasKiller, NetworkObjectReference KillerRef)
         {
             Playback.Cancel();
             NetworkPlayer Killer = bHasKiller && KillerRef.TryGet(out NetworkObject KillerObject) ? KillerObject.GetComponent<NetworkPlayer>() : null;
-            if (!TryPlayKillFinisher(Killer))
+            bool bFinisher = TryPlayKillFinisher(Killer);
+            if (!bFinisher)
             {
                 AnimatorDriver.PlayDeath();
             }
+
+            ClientDied?.Invoke(this, bFinisher);
         }
 
         private bool TryPlayKillFinisher(NetworkPlayer Killer)

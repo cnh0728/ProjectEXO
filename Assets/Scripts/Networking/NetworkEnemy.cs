@@ -376,13 +376,13 @@ namespace ProjectEXO.Networking
             switch (Result)
             {
                 case EIncomingAttackResult.Hit:
-                    Victim.ServerApplyDamage(ParryRules.ResolveIncomingDamage(Result, AttackDamage));
+                    Victim.ServerApplyDamage(ParryRules.ResolveIncomingDamage(Result, AttackDamage), this);
                     break;
                 case EIncomingAttackResult.Guarded:
                     FPlayerCombatConfig VictimConfig = Victim.CombatController != null ? Victim.CombatController.CombatConfig : null;
                     if (VictimConfig != null)
                     {
-                        Victim.ServerApplyDamage(GuardReleaseRules.ResolveGuardedDamage(Attack.GuardBreakStun, AttackDamage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _));
+                        Victim.ServerApplyDamage(GuardReleaseRules.ResolveGuardedDamage(Attack.GuardBreakStun, AttackDamage, Attack.StaminaDamage, Msg.GuardStamina, VictimConfig.GuardStaminaPerDamage, out _), this);
                     }
                     break;
                 case EIncomingAttackResult.Parried:

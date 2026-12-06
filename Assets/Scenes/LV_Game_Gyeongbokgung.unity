@@ -2862,7 +2862,7 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7048432420589589498, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
-      propertyPath: PhaseArenas.Array.data[0]
+      propertyPath: 'PhaseArenas.Array.data[0]'
       value: 
       objectReference: {fileID: 986770197}
     - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
@@ -4945,6 +4945,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bf92dbe237d1241b3dd6d6a561e26a, type: 3}
+--- !u!1 &478812013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 478812014}
+  m_Layer: 0
+  m_Name: Cut_CollapseWide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &478812014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478812013}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.13608083, z: -0, w: 0.99069774}
+  m_LocalPosition: {x: -14, y: 8.5, z: -15.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 986770198}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &490493187
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5014,37 +5045,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 037056870012eab469947038f685914a, type: 3}
---- !u!1 &478812013
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 478812014}
-  m_Layer: 0
-  m_Name: Cut_CollapseWide
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &478812014
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 478812013}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.13608083, z: -0, w: 0.99069774}
-  m_LocalPosition: {x: -14, y: 8.5, z: -15.75}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 986770198}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &536077198
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5603,6 +5603,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3201547109937164637, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
   m_PrefabInstance: {fileID: 1520087046}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &586543897
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 586543898}
+  m_Layer: 0
+  m_Name: RunStart_Player2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &586543898
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 586543897}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 2.5, y: -1.45, z: 3.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 986770198}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &587726351
 GameObject:
   m_ObjectHideFlags: 0
@@ -5698,37 +5729,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6641594671706208356, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
   m_PrefabInstance: {fileID: 1520087046}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &586543897
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 586543898}
-  m_Layer: 0
-  m_Name: RunStart_Player2
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &586543898
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 586543897}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
-  m_LocalPosition: {x: 2.5, y: -1.45, z: 3.25}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 986770198}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &600934993
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7999,6 +7999,8 @@ MonoBehaviour:
   Data: {fileID: 11400000, guid: 4318048ad9e68f54a975d8808f634411, type: 2}
   SajuUi: {fileID: 11400000, guid: bbbcc2eefa6bad848b4ac1cbae90e0b6, type: 2}
   Font: {fileID: 11400000, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}
+  UiCommon: {fileID: 11400000, guid: 2c737d09bc25bfc4388dab8b4688011d, type: 2}
+  ButtonFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
 --- !u!4 &910106701
 Transform:
   m_ObjectHideFlags: 0
@@ -10201,11 +10203,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &1269422372 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6994280044258186712, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-  m_PrefabInstance: {fileID: 1520087046}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1182639845
 GameObject:
   m_ObjectHideFlags: 0
@@ -10284,6 +10281,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1269422372 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6994280044258186712, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
+  m_PrefabInstance: {fileID: 1520087046}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1275319891
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14672,10 +14674,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothTransformRecord.transform
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
       propertyPath: serializeData2.selectionData.positions.Array.data[0].y
       value: 4.1515927
       objectReference: {fileID: 0}
@@ -14766,10 +14764,6 @@ PrefabInstance:
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
       propertyPath: serializeData2.initData.normalAdjustmentTransformRecord.scale.z
       value: 1.0000002
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.normalAdjustmentTransformRecord.transform
-      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
       propertyPath: serializeData2.initData.normalAdjustmentTransformRecord.transform
@@ -15092,43 +15086,23 @@ PrefabInstance:
       value: -59.99996
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -15272,19 +15246,19 @@ PrefabInstance:
       value: 241.2
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]'
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]'
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]'
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]'
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -15844,23 +15818,23 @@ PrefabInstance:
       value: -59.99996
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]'
       value: 
       objectReference: {fileID: 1269422372}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]'
       value: 
       objectReference: {fileID: 1115581545}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]'
       value: 
       objectReference: {fileID: 593292758}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]'
       value: 
       objectReference: {fileID: 1382154605}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]'
       value: 
       objectReference: {fileID: 572153573}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -16004,19 +15978,19 @@ PrefabInstance:
       value: 241.2
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]'
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]'
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]'
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]'
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -20817,31 +20791,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37387a3a6c624d0c9b9e7b98bf648893, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.CombatHud
+  TitleFont: {fileID: 11400000, guid: 74640d718067ddb44afa5258d0038005, type: 2}
+  Data: {fileID: 11400000, guid: 13c6f54064d8e814a9733c6f91b6a8e1, type: 2}
+  UiCommon: {fileID: 11400000, guid: 2c737d09bc25bfc4388dab8b4688011d, type: 2}
+  TextFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
   ReferenceResolution: {x: 1920, y: 1080}
-  TopLeftMargin: {x: 24, y: 24}
-  PlayerBarWidth: 360
-  NicknameHeight: 22
-  HealthBarHeight: 22
-  StaminaBarHeight: 12
-  BarSpacing: 6
-  PartnerSpacing: 14
-  PartnerBarWidth: 300
-  PartnerNicknameHeight: 18
-  PartnerBarHeight: 14
-  NicknameFontSize: 16
-  PlayerFontSize: 14
-  SmallFontSize: 11
-  HealthColor: {r: 0.72156864, g: 0.2901961, b: 0.2901961, a: 1}
-  StaminaColor: {r: 0.29411766, g: 0.5529412, b: 0.7411765, a: 1}
-  PartnerHealthColor: {r: 0.72156864, g: 0.2901961, b: 0.2901961, a: 0.8509804}
-  BackgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
-  DeadColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   TextColor: {r: 0.95, g: 0.95, b: 0.95, a: 1}
-  EnemyBarSize: {x: 110, y: 8}
-  EnemyHealthColor: {r: 0.76862746, g: 0.26666668, b: 0.22745098, a: 1}
-  EnemyHeadOffset: 2.1
-  EnemyMaxDistance: 40
-  EnemyBarInitialPool: 8
   NameplateSize: {x: 140, y: 22}
   NameplateFontSize: 14
   PartnerHeadOffset: 2.05
@@ -20859,19 +20814,7 @@ MonoBehaviour:
   LockOnRingColor: {r: 1, g: 1, b: 1, a: 0.6}
   LockOnPopScale: 1.4
   LockOnPopSeconds: 0.12
-  MarkBottomOffset: 170
-  MarkDiameter: 56
-  MarkIconSize: 18
-  MarkFontSize: 14
   MarkFont: {fileID: 11400000, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}
-  MarkMaxDistance: 30
-  MarkTrackColor: {r: 1, g: 1, b: 1, a: 0.18}
-  MarkMineColor: {r: 1, g: 0.72, b: 0.8, a: 1}
-  MarkPartnerColor: {r: 0.55, g: 0.86, b: 0.95, a: 1}
-  MarkMineText: "\uB0B4 \uD45C\uC2DD"
-  MarkPartnerText: "\uB3D9\uB8CC \uD45C\uC2DD"
-  MarkPopScale: 1.35
-  MarkPopSeconds: 0.15
   LetterboxSortingOrder: 100
   SkipVoteSortingOrder: 101
   SkipVoteText: "\uAC74\uB108\uB6F0\uAE30"

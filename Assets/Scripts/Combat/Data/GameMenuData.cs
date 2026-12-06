@@ -15,29 +15,22 @@ namespace ProjectEXO.Combat.Data
         [Min(1f)] public float OverlayWidth = 881f;
         public Color OverlayLeftColor = new Color32(0x0E, 0x0D, 0x0C, 0xF0);
         public Color OverlayRightColor = new Color32(0x0E, 0x0D, 0x0C, 0x00);
-        [Tooltip("첫 버튼의 왼쪽 위 (화면 왼쪽 위 기준, 아래로 +).")]
+        [Tooltip("첫 버튼의 왼쪽 위 (화면 왼쪽 위 기준, 아래로 +). 버튼 모양·크기는 DA_UiCommon.")]
         public Vector2 FirstButtonPosition = new Vector2(162f, 248f);
-        public Vector2 ButtonSize = new Vector2(278f, 62f);
-        [Tooltip("버튼 윗변 사이 간격.")]
+        [Tooltip("버튼 윗변 사이 간격 (버튼 높이 62 + 명세 간격 112).")]
         [Min(0f)] public float ButtonSpacing = 174f;
-        [Min(1f)] public float ButtonFontSize = 32f;
-        public Color ButtonColor = new Color32(0x2A, 0x27, 0x23, 0xE6);
-        public Color ButtonHoverColor = new Color32(0x4A, 0x44, 0x3B, 0xF2);
-        public Color ButtonTextColor = new Color32(0xD8, 0xD0, 0xC0, 0xFF);
-        public Color ButtonDisabledTextColor = new Color32(0x6A, 0x64, 0x5B, 0xFF);
+        public string InventoryLabel = "인벤토리";
         public string StatusLabel = "스테이터스";
         public string SettingsLabel = "설정";
         public string QuitLabel = "게임 종료";
+        [Tooltip("게임 종료를 눌렀을 때 확인 팝업 문구 (ESC_E07).")]
+        public string QuitConfirmText = "시작 화면으로 돌아가시겠습니까?";
 
-        [Header("ESC 돌아가기")]
+        [Header("ESC 돌아가기 (키 모양·글자 크기는 DA_UiCommon)")]
         public string BackKey = "ESC";
         public string BackLabel = "돌아가기";
         [Tooltip("메뉴: 왼쪽 아래 기준 여백. 스테이터스: 오른쪽 아래 기준 여백.")]
         public Vector2 BackMargin = new Vector2(43f, 34f);
-        [Min(1f)] public float BackKeySize = 64f;
-        [Min(1f)] public float BackFontSize = 30f;
-        public Color BackKeyColor = new Color32(0xE4, 0xE0, 0xD6, 0xFF);
-        public Color BackKeyTextColor = new Color32(0x1B, 0x1A, 0x18, 0xFF);
 
         [Header("스테이터스 (UI 명세서 11장: 내 사주 / 상대 사주 나란히)")]
         public Color StatusBackColor = new Color32(0x1B, 0x1A, 0x18, 0xF5);

@@ -39,6 +39,11 @@ namespace ProjectEXO.Gameplay
             bool bCharging = State == EPlayerActionState.Charging;
             bool bLock = State != EPlayerActionState.Idle && !(bCharging && Strategy != null && Strategy.bCanMoveWhileCharging);
             bool bHasPending = Strategy != null && Strategy.bHasPendingInput;
+            if (Input.bJump && State == EPlayerActionState.Idle && !bHasPending && Stamina < Config.JumpStaminaCost)
+            {
+                StaminaShort?.Invoke();
+            }
+
             FMotorInput MotorInput = new FMotorInput
             {
                 Move = (bCharging && Strategy != null ? Input.Move * Strategy.ChargeMoveSpeedScale : Input.Move) * (bIsCrouching ? Config.CrouchMoveSpeedScale : 1f),

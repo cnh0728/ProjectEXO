@@ -12,7 +12,8 @@ namespace ProjectEXO.Networking
 {
     public sealed partial class NetworkPlayer
     {
-        public void ServerApplyDamage(float Damage)
+        // Source = 피해를 준 적. 사망 화면 "[적 이름]에게"에 쓴다 (12-4).
+        public void ServerApplyDamage(float Damage, NetworkBehaviour Source = null)
         {
             if (!IsServer || Damage <= 0f)
             {
@@ -24,42 +25,18 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            Health.Value = Mathf.Max(0f, Health.Value - Damage);
-        }
-
-        public void RequestRespawn()
-        {
-            if (IsOwner)
+            float Next = Mathf.Max(0f, Health.Value - Damage);
+            if (Next <= 0f && Health.Value > 0f)
             {
-                RequestRespawnRpc();
-            }
-        }
-
-        [Rpc(SendTo.Server)]
-        private void RequestRespawnRpc()
-        {
-            if (PartyRespawnManager.Instance != null)
-            {
-                PartyRespawnManager.Instance.ServerRespawnPlayerAtCheckpoint(this);
-                return;
+                LastAttacker.Value = Source != null && Source.IsSpawned ? new NetworkObjectReference(Source.NetworkObject) : default;
             }
 
-            RespawnPosition.Value = GetSpawnPosition(OwnerClientId);
-            Health.Value = Combat.CombatConfig.MaxHealth;
-        }
-
-        public void ServerReviveInPlace(float NewHealth)
-        {
-            if (!IsServer || Health.Value > 0f) return;
-            ReviveProgress.Value = 0f;
-            RespawnPosition.Value = transform.position;
-            Health.Value = Mathf.Max(1f, NewHealth);
+            Health.Value = Next;
         }
 
         public void ServerRespawnAt(Vector3 Position)
         {
             if (!IsServer) return;
-            ReviveProgress.Value = 0f;
             RespawnPosition.Value = Position;
             if (Health.Value > 0f)
             {
@@ -77,7 +54,7 @@ namespace ProjectEXO.Networking
             TeleportLocal(Position);
         }
 
-        // 체력은 그대로 둔다 — 쓰러진 플레이어도 쓰러진 채 옮겨 동료가 살릴 수 있게
+        // 체력은 그대로 둔다: 쓰러진 플레이어는 쓰러진 채 옮긴다.
         public void ServerTeleportKeepState(Vector3 Position, Quaternion Rotation)
         {
             if (!IsServer) return;
@@ -119,10 +96,16 @@ namespace ProjectEXO.Networking
                 HitFeedback.SetHealthRatio(ComputeHealthRatio(Current));
             }
 
+            if (Previous > 0f && Current <= 0f)
+            {
+                LocalDownTime = Time.unscaledTime;
+            }
+
             if (Previous <= 0f && Current > 0f && Combat.bIsDead)
             {
                 Combat.ResetForRespawn(Time.time);
                 TeleportLocal(RespawnPosition.Value);
+                RestoreCameraToSelf();
                 Feedback?.Play(EFeedbackCue.Revive);
             }
 

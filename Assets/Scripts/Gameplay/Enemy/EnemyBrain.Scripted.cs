@@ -15,7 +15,7 @@ namespace ProjectEXO.Gameplay
             AnimatorDriver?.SetInvestigatePose(EnemyAnimatorDriver.InvestigatePoseNone);
             if (Playback != null && Playback.bIsPlaying)
             {
-                return LungeMotion(Order.TargetDistance, DeltaTime);
+                return LungeMotion(Time, Order.TargetDistance, DeltaTime);
             }
 
             if (Order.bMove && PlanarLength(Order.MoveGoal - transform.position) > Order.ArriveDistance)

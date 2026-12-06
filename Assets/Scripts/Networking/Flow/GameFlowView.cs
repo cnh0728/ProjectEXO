@@ -1,3 +1,5 @@
+using ProjectEXO.Combat.Data;
+using ProjectEXO.Networking.Hud;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -5,11 +7,7 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Flow
 {
-    /// <summary>
-    /// [2026-11-08 추가] 게임 흐름 UI의 참조 묶음 (메인·로비·로딩·엔딩 패널). 로직은 없다 — <see cref="GameFlowController"/>가 값을 넣고 버튼 이벤트를 받는다.
-    /// 계층은 에디터 메뉴 ProjectEXO/Flow/Build Game Flow Scenes 가 만든다. 이후 아트는 이 참조만 유지하면 모양을 자유롭게 바꿔도 된다.
-    /// 로딩·엔딩의 PlayableDirector는 선택 사항: 타임라인을 연결하면 패널이 열릴 때 재생하고 닫힐 때 멈춘다 (시네마틱 자리, DEC-057).
-    /// </summary>
+    // Reference bag for the flow screens; GameFlowController owns the logic. Art may restyle freely as long as these references stay.
     public sealed class GameFlowView : MonoBehaviour
     {
         [Header("메인 화면")]
@@ -19,25 +17,27 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private Button SettingsButton;
         [SerializeField] private Button QuitButton;
         [SerializeField] private TMP_Text MainStatusText;
+        [SerializeField] private UiCommonData UiCommon;
+        [Tooltip("시작 화면 버튼·종료 확인 팝업 글꼴.")]
+        [SerializeField] private TMP_FontAsset ButtonFont;
+        [Tooltip("게임 종료 버튼 확인 팝업 문구 (TTL_E05).")]
+        [SerializeField] private string QuitConfirmText = "게임을 종료하시겠습니까?";
 
-        // [2026-11-08 변경] 게임 설정을 메인 화면 위에 뜨는 별도 패널로 (개발자 지시). 해상도 드롭다운 추가
         [Header("설정 패널 (메인 화면 위 오버레이)")]
         [SerializeField] private GameObject SettingsPanel;
         [SerializeField] private Slider VolumeSlider;
         [SerializeField] private Toggle FullscreenToggle;
         [SerializeField] private TMP_Dropdown ResolutionDropdown;
-        [Tooltip("[2026-11-11 추가] 물결 수면 테셀레이션 켜기 (기본 켬)")]
+        [Tooltip("물결 수면 테셀레이션 켜기 (기본 켬)")]
         [SerializeField] private Toggle WaterTessellationToggle;
-        [Tooltip("[2026-11-17 추가] 보이스챗 누르고 말하기 (기본 끔 = 항상 켜짐)")]
+        [Tooltip("보이스챗 누르고 말하기 (기본 끔 = 항상 켜짐)")]
         [SerializeField] private Toggle PushToTalkToggle;
         [SerializeField] private Button SettingsCloseButton;
 
-        // [2026-11-11 추가] 명식 입력·결과 창 (DEC-059). 메인 화면 "게임 시작"과 로비 사이에 뜨는 오버레이. 로직은 SajuSetupView가 가진다.
         [Header("명식 입력·결과 (메인 화면 위 오버레이)")]
         [SerializeField] private SajuSetupView SajuSetup;
 
         [Header("로비")]
-        // [2026-11-11 변경] 로비의 "나의 일주 …" 줄(LobbySajuText) 제거 (개발자 지시 — 로비에 일주·오행을 표시하지 않는다).
         [SerializeField] private GameObject LobbyPanel;
         [SerializeField] private Button HostButton;
         [SerializeField] private TMP_InputField JoinCodeInput;
@@ -63,7 +63,8 @@ namespace ProjectEXO.Networking.Flow
         public Toggle Fullscreen => FullscreenToggle;
         public TMP_Dropdown Resolution => ResolutionDropdown;
         public Toggle WaterTessellation => WaterTessellationToggle;
-        public Toggle PushToTalk => PushToTalkToggle; // [2026-11-17 추가] 씬에 없으면 null — 그때는 항상 켜짐
+        // Null when the scene predates push-to-talk; voice then stays always on.
+        public Toggle PushToTalk => PushToTalkToggle;
         public Button Settings => SettingsButton;
         public Button SettingsClose => SettingsCloseButton;
         public Button Play => PlayButton;
@@ -74,22 +75,38 @@ namespace ProjectEXO.Networking.Flow
         public Button Start => StartButton;
         public Button Leave => LeaveButton;
         public Button Return => ReturnButton;
-        /// <summary>[2026-11-11 추가] 명식 입력·결과 창. 씬에 아직 없으면 null (그때는 바로 로비로 간다).</summary>
+        // Null when the scene has no chart screen; Play then goes straight to the lobby.
         public SajuSetupView Saju => SajuSetup;
+        public UiConfirmPopup QuitPopup { get; private set; }
+        public string QuitConfirmMessage => QuitConfirmText;
 
-        /// <summary>메인·로비·엔딩 중 하나만 켠다. 로딩은 오버레이라 별도(<see cref="SetLoading"/>).</summary>
+        private void Awake()
+        {
+            if (UiCommon == null)
+            {
+                Debug.LogError($"{nameof(GameFlowView)}: {nameof(UiCommon)}(DA_UiCommon) is not assigned; title buttons keep their old look and Quit exits without asking.", this);
+                return;
+            }
+
+            UiWidgets.StyleButton01(PlayButton, UiCommon, ButtonFont);
+            UiWidgets.StyleButton01(SettingsButton, UiCommon, ButtonFont);
+            UiWidgets.StyleButton01(QuitButton, UiCommon, ButtonFont);
+            QuitPopup = UiConfirmPopup.Create(MainMenuPanel.transform, UiCommon, ButtonFont);
+        }
+
         public void ShowPanel(EGameFlowState State)
         {
             MainMenuPanel.SetActive(State == EGameFlowState.MainMenu);
-            SettingsPanel.SetActive(false); // 화면이 바뀌면 설정 패널은 닫힌 상태로
+            SettingsPanel.SetActive(false);
+            if (QuitPopup != null && State != EGameFlowState.MainMenu) QuitPopup.Cancel();
             LobbyPanel.SetActive(State == EGameFlowState.Lobby);
-            // [2026-11-11 추가] 명식 창은 로비로 넘어갈 때만 스스로 사라지게 두고(확인 연출), 그 밖의 전환에서는 바로 닫는다
+            // The chart screen fades itself out on the way to the lobby; any other transition closes it at once.
             if (SajuSetup != null && State != EGameFlowState.Lobby)
             {
                 SajuSetup.Close(true);
             }
 
-            // [2026-11-14 변경] DEC-064 ②: 호스트 끊김 알림은 엔딩 패널(문구 + "메인으로" 버튼)을 재사용한다. 엔딩 시네마틱은 진짜 엔딩에서만 재생
+            // DEC-064: the host-lost notice reuses the ending panel; the ending cinematic plays only for a real ending.
             bool bEnding = State == EGameFlowState.Ending || State == EGameFlowState.Disconnected;
             if (EndingPanel.activeSelf != bEnding)
             {
@@ -100,7 +117,6 @@ namespace ProjectEXO.Networking.Flow
 
         private string DefaultEndingText;
 
-        /// <summary>[2026-11-14 추가] 엔딩 패널 문구를 바꾼다 (호스트 끊김 알림). null이면 씬에 적힌 원래 엔딩 문구로 되돌린다.</summary>
         public void SetEndingMessage(string Message)
         {
             DefaultEndingText ??= EndingText.text;
@@ -133,7 +149,6 @@ namespace ProjectEXO.Networking.Flow
             ToggleCinematic(LoadingCinematic, bVisible);
         }
 
-        /// <summary>세션 전: Host/코드 입력/Join. 세션 중: 참가 코드 + (호스트만) 시작 버튼.</summary>
         public void SetLobby(bool bInSession, bool bIsHost, string JoinCodeValue, string Status, bool bCanStart, bool bInteractable)
         {
             HostButton.gameObject.SetActive(!bInSession);

@@ -436,7 +436,7 @@ namespace ProjectEXO.Gameplay
 
             if (bAttackPlaying)
             {
-                return LungeMotion(Nearest, DeltaTime);
+                return LungeMotion(Time, Nearest, DeltaTime);
             }
 
             if (Mob.State == EEnemyState.Bowing)
@@ -514,10 +514,21 @@ namespace ProjectEXO.Gameplay
             }
         }
 
-        private Vector3 LungeMotion(float TargetDistance, float DeltaTime)
+        private Vector3 LungeMotion(float Time, float TargetDistance, float DeltaTime)
         {
             FEnemyAttackDefinition Attack = Playback.CurrentAttack;
-            if (Attack == null || Attack.LungeDistance <= 0f || Attack.StrikeDuration <= 0f || Playback.Phase != EEnemyAttackPhase.Active || TargetDistance <= Config.StopDistance)
+            if (Attack == null || Attack.LungeDistance <= 0f || TargetDistance <= Config.StopDistance)
+            {
+                return Vector3.zero;
+            }
+
+            // 곡선이 있으면 클립의 몸 이동과 같은 때에 나가 예비 동작·빈틈에서 제자리 미끄러짐이 없다
+            if (Attack.bHasLungeCurve)
+            {
+                return transform.forward * Attack.GetLungeStep(Playback.GetElapsed(Time), DeltaTime);
+            }
+
+            if (Attack.StrikeDuration <= 0f || Playback.Phase != EEnemyAttackPhase.Active)
             {
                 return Vector3.zero;
             }

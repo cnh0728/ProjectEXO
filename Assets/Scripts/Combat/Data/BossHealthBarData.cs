@@ -7,8 +7,12 @@ namespace ProjectEXO.Combat.Data
     [Serializable]
     public sealed class FBossHealthBarStyle
     {
-        [Tooltip("프레임 + 장식 한 장. 게이지 자리는 투명해야 한다.")]
+        [Tooltip("프레임 + 장식 한 장 (게이지 자리는 투명). 비우면 쓰지 않는다 — UI 명세서 8장은 막대별 테두리(BarFrame).")]
         public Sprite Frame;
+        [Tooltip("HP·태세 막대를 각각 감싸는 테두리 (흰색, 9분할). 색은 FrameColor. 비우면 없음.")]
+        public Sprite BarFrame;
+        [Tooltip("막대 테두리가 막대 바깥으로 나오는 두께(px).")]
+        [Min(0f)] public float BarFramePadding = 4f;
         public Sprite Back;
         [Tooltip("체력 채움. Filled(가로, 왼쪽 기준)로 그려져 오른쪽부터 줄어든다.")]
         public Sprite Fill;
@@ -35,15 +39,23 @@ namespace ProjectEXO.Combat.Data
         public Rect PostureRect = new Rect(0.150f, 0.705f, 0.745f, 0.085f);
         public Color PostureBackColor = new Color32(0x14, 0x12, 0x10, 0xFF);
         public Color PostureFillColor = new Color32(0xE8, 0xB8, 0x3A, 0xFF);
+        [Tooltip("태세 줄어든 구간 (옅은 같은 색). 스프라이트는 Delay를 쓴다.")]
+        public Color PostureDelayColor = new Color32(0xB4, 0xD2, 0xE8, 0xFF);
+        [Tooltip("그로기 중 게이지 색. 남은 그로기 시간만큼 다시 차오른다 (UI 명세서 8-4).")]
+        public Color PostureGroggyColor = new Color32(0xE8, 0xB8, 0x3A, 0xFF);
+        [Tooltip("그로기가 끝나 태세가 완전히 돌아올 때 차오르는 시간(초).")]
+        [Min(0f)] public float PostureRecoverSeconds = 0.5f;
         public Color PostureBrokenColor = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
     }
 
     [Serializable]
     public sealed class FBossHealthBarLayout
     {
-        [Tooltip("1920×1080 기준 프레임 폭(px). 높이는 프레임 스프라이트 비율로 정해진다.")]
+        [Tooltip("1920×1080 기준 프레임 폭(px).")]
         [Min(1f)] public float Width = 1100f;
-        [Tooltip("화면 아래에서 프레임 아래 끝까지(px). 연계 표식(CombatHud.MarkBottomOffset)과 겹치지 않게 둔다.")]
+        [Tooltip("프레임 높이(px). 0이면 프레임 스프라이트 비율로 정한다.")]
+        [Min(0f)] public float Height;
+        [Tooltip("화면 아래에서 프레임 아래 끝까지(px).")]
         public float BottomMargin = 18f;
         public float NameGap = -14f;
         [Tooltip("이름이 시작하는 가로 위치 (프레임 폭 기준 0~1). 정렬 방향은 뷰 프리팹의 글자 정렬을 따른다.")]

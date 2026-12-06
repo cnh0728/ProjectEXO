@@ -207,7 +207,7 @@
 ### 사망·부활·저장 — `Decisions/Progression/`
 
 - [DEC-007](Decisions/Progression/DEC-007.md) 2026-10-30 표식 쿨타임 개인 적용 외 (전투·저장·진행)
-- [DEC-018](Decisions/Progression/DEC-018.md) 2026-11-01 사망·부활·체크포인트 규칙
+- [DEC-018](Decisions/Progression/DEC-018.md) 2026-11-01 사망·부활·체크포인트 규칙 (①③ 동료 부활·리필 → DEC-161로 대체)
 - [DEC-019](Decisions/Progression/DEC-019.md) 2026-11-01 체크포인트 스냅샷 JSON
 - 관련: [DEC-006](Decisions/CombatRules/DEC-006.md) 표식 쿨타임·패링 불가 공격·체크포인트
 
@@ -219,6 +219,9 @@
 - [DEC-094](Decisions/UI/DEC-094.md) 2026-11-23 퀵슬롯 1칸: 회복약·R 키 표시·SA_UI_Inventory 재사용
 - [DEC-143](Decisions/UI/DEC-143.md) 2026-12-04 스폰 구역 튜토리얼 퀘스트: 오른쪽 카드·각자 진행·실전 금군·시작 지점 이동 — 카드·Z01 단계·연습 금군은 DEC-145로 대체
 - [DEC-145](Decisions/UI/DEC-145.md) 2026-12-04 튜토리얼 기획안 적용: Z02 남쪽 TUT01~06·왼쪽 튜토리얼 창·인벤토리 Tab·ESC 메뉴·스테이터스와 TUT05·TUT06 보스 전 모달
+- [DEC-159](Decisions/UI/DEC-159.md) 2026-12-06 UI 명세서 1단계: Button01·확인 팝업·키 안내·창 규칙(Esc 순서·사망 시 닫기·0.15초), 시작 화면·ESC 메뉴 적용, 메뉴 인벤토리 버튼 복구
+- [DEC-160](Decisions/UI/DEC-160.md) 2026-12-06 UI 명세서 2단계 HUD: 게이지 줄어든 구간, 보스 바 명세 배치(옛 프레임 제거), 전투 중 몹 HP, 보스 연계 표식, 알림 3개, 줍기 안내 1m, 퀵슬롯
+- [DEC-161](Decisions/UI/DEC-161.md) 2026-12-06 UI 명세서 3단계: 사망(잠식)·관전·전멸(둘 다 부활하기)·퇴마 성공, 동료 부활 제거·보스 처치 때 체크포인트 복귀
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

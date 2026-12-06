@@ -75,11 +75,11 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01_FinisherData_PrefabAndBanner_AreWired()
+        public void MiniBoss01_FinisherData_PrefabWired_NoOldBanner()
         {
             BossFinisherData Data = Finisher;
             Assert.IsNotNull(Data, FinisherPath);
-            Assert.IsNotNull(Data.Banner, "컷씬 뒤 배너");
+            Assert.IsNull(Data.Banner, "컷씬 뒤에는 옛 배너 대신 퇴마 성공 화면이 뜬다 (UI 명세서 14장, DEC-161)");
             Assert.IsNotNull(Data.Screen);
             Assert.Greater(Data.Shots.Length, 0);
             Assert.That(Data.SlowMotionScale, Is.EqualTo(0.4f).Within(1e-4f));

@@ -36,6 +36,7 @@ namespace ProjectEXO.Networking
         [Header("사주")]
         [SerializeField] private SajuStatData SajuStat;
         private bool bLoggedMissingSajuStat;
+        private bool bWasDeadLocally;
 
         [Header("사주 [개발 씬 전용] — 확정 명식이 없을 때만 쓰는 일주 (DEC-059)")]
         [SerializeField] private int BirthYear = 2000;
@@ -44,7 +45,6 @@ namespace ProjectEXO.Networking
         [SerializeField] private bool bDebugVaryBirthDayByClient = true;
 
         public readonly NetworkVariable<Vector3> RespawnPosition = new NetworkVariable<Vector3>(Vector3.zero, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        public readonly NetworkVariable<float> ReviveProgress = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> Health = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<ulong> SajuChartValue = new NetworkVariable<ulong>(0UL, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<byte> EquippedSlot = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -270,34 +270,25 @@ namespace ProjectEXO.Networking
 
             NetworkSessionGate Gate = NetworkSessionGate.Instance;
 
-            if (Gate != null && Gate.bIsStarted)
+            // 12-1: 쓰러진 동안에는 ESC 메뉴를 열지 않는다. Tab 인벤토리(확인 전용)는 5단계.
+            if (Gate != null && Gate.bIsStarted && !Combat.bIsDead)
             {
-                if (LocalUiFocus.bInventoryOpen && InputReader.bInventoryClosePressed)
+                if (InputReader.bMenuPressed || InputReader.bInventoryClosePressed)
                 {
-                    if (LocalUiFocus.bItemDragging)
-                    {
-                        LocalUiFocus.RequestCancelItemDrag();
-                    }
-                    else
-                    {
-                        LocalUiFocus.SetInventoryOpen(false);
-                    }
+                    Hud.UiKeyRouter.Apply(Hud.UiKeyRouter.ResolveEsc());
                 }
-                // The tutorial modal closes only from its own button so a habitual Esc does not skip it.
-                else if (LocalUiFocus.bModalOpen)
+                else if (InputReader.bInventoryPressed)
                 {
-                }
-                else if (InputReader.bMenuPressed && !LocalUiFocus.bInventoryOpen && !LocalUiFocus.bInventoryClosedThisFrame)
-                {
-                    Hud.GameMenuView.HandleMenuKey();
-                }
-                else if (InputReader.bInventoryPressed && !LocalUiFocus.bMenuOpen)
-                {
-                    LocalUiFocus.ToggleInventory();
+                    Hud.UiKeyRouter.Apply(Hud.UiKeyRouter.ResolveTab());
                 }
             }
 
-            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bAnyPanelOpen && !LocalUiFocus.bModalClosedThisFrame;
+            // UI 명세서 3-6: dying closes every window and popup.
+            if (Combat.bIsDead && !bWasDeadLocally) LocalUiFocus.CloseAll();
+            bWasDeadLocally = Combat.bIsDead;
+            OwnerTickStaminaSync();
+
+            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bAnyPanelOpen && !LocalUiFocus.bModalClosedThisFrame && !LocalUiFocus.bPopupClosedThisFrame;
             float CameraYaw = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.YawDegrees : transform.eulerAngles.y;
             Vector3 AimDirection = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.Forward : transform.forward;
 

@@ -98,27 +98,11 @@ namespace ProjectEXO.Networking
                 PartyRespawnManager Party = PartyRespawnManager.Instance;
                 if (Party != null)
                 {
-                    FReviveRuleConfig Rules = Party.Config;
-                    if (Combat.bIsDead)
+                    if (Party.bWipeDeclared)
                     {
-                        if (Party.bIsWipeCountdownRunning)
-                        {
-                            GUILayout.Label($"전멸 — {Party.WipeCountdownRemaining:0.0}초 뒤 체크포인트 {Party.ActiveCheckpointIndex.Value}에서 재시작");
-                        }
-                        else
-                        {
-                            DrawBar($"쓰러짐 — 동료가 {Rules.ReviveRadius:0}m 안에 있으면 부활", Local.ReviveProgress.Value, Rules.ReviveDuration, new Color(0.4f, 0.8f, 1f));
-                        }
+                        GUILayout.Label($"전멸 — 준비 {Party.WipeReadyMask.Value:X2}{(Party.bRestarting ? " · 재시작 중" : string.Empty)}");
                     }
-                    else
-                    {
-                        foreach (NetworkClient Client in Manager.ConnectedClients.Values)
-                        {
-                            NetworkObject Po = Client.PlayerObject;
-                            if (Po == null || Po == LocalObject || !Po.TryGetComponent(out NetworkPlayer Other) || !Other.bIsDead) continue;
-                            DrawBar($"동료 부활 중 (근처에 머무르세요)", Other.ReviveProgress.Value, Rules.ReviveDuration, new Color(0.4f, 0.8f, 1f));
-                        }
-                    }
+
                     GUILayout.Label($"체크포인트: {Party.ActiveCheckpointIndex.Value}");
                     CheckpointSaveService Save = CheckpointSaveService.Instance;
                     if (Save != null)
@@ -129,11 +113,6 @@ namespace ProjectEXO.Networking
                             Save.ServerSaveSnapshot("디버그 버튼");
                         }
                     }
-                }
-
-                if (Combat.bIsDead && GUILayout.Button("부활 (디버그: 체크포인트)"))
-                {
-                    Local.RequestRespawn();
                 }
             }
             else

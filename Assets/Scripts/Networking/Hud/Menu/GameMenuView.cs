@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
 using ProjectEXO.Networking.Flow;
@@ -15,35 +16,39 @@ namespace ProjectEXO.Networking.Hud
 
         [SerializeField] private GameMenuData Data;
         [SerializeField] private SajuUiData SajuUi;
+        [Tooltip("스테이터스 화면 글꼴.")]
         [SerializeField] private TMP_FontAsset Font;
+        [SerializeField] private UiCommonData UiCommon;
+        [Tooltip("메뉴 버튼·돌아가기 안내·확인 팝업 글꼴.")]
+        [SerializeField] private TMP_FontAsset ButtonFont;
 
         private Canvas MenuCanvas;
         private RectTransform MenuPage;
         private StatusView Status;
         private Button QuitButton;
-        private TextMeshProUGUI QuitText;
+        private UiConfirmPopup QuitPopup;
         private Texture2D GradientTexture;
         private float NextStatusRefresh;
+        private float SlideStartTime = float.NegativeInfinity;
 
         public static GameMenuView Current { get; private set; }
         public bool bStatusOpen => Status != null && Status.bOpen;
         public RectTransform StatusButtonRect { get; private set; }
         public RectTransform PartnerColumnRect => Status != null ? Status.PartnerColumn : null;
 
-        // Esc: open the menu, step back from 스테이터스, or close the menu. Scenes without a menu ignore the key.
+        // The back hint click acts like Esc.
         public static void HandleMenuKey()
         {
-            if (Current == null || Current.MenuCanvas == null) return;
-            if (!LocalUiFocus.bMenuOpen) LocalUiFocus.SetMenuOpen(true);
-            else if (Current.bStatusOpen) Current.SetStatusOpen(false);
-            else LocalUiFocus.SetMenuOpen(false);
+            UiKeyRouter.Apply(UiKeyRouter.ResolveEsc());
         }
+
+        public static bool bExists => Current != null && Current.MenuCanvas != null;
 
         private void Awake()
         {
-            if (Data == null)
+            if (Data == null || UiCommon == null)
             {
-                Debug.LogError($"{nameof(GameMenuView)}: {nameof(Data)}(DA_GameMenu) is not assigned; the Esc menu is disabled.", this);
+                Debug.LogError($"{nameof(GameMenuView)}: {nameof(Data)}(DA_GameMenu) or {nameof(UiCommon)}(DA_UiCommon) is not assigned; the Esc menu is disabled.", this);
                 return;
             }
 
@@ -72,14 +77,25 @@ namespace ProjectEXO.Networking.Hud
 
         private void Update()
         {
-            if (!LocalUiFocus.bMenuOpen || MenuCanvas == null) return;
-            if (GameplayInputLock.bLocked)
+            if (MenuCanvas == null) return;
+            if (GameplayInputLock.bLocked && (LocalUiFocus.bMenuOpen || QuitPopup.bIsOpen))
             {
+                QuitPopup.Cancel();
                 LocalUiFocus.SetMenuOpen(false);
                 return;
             }
 
+            if (!LocalUiFocus.bMenuOpen) return;
+            TickSlide();
             if (bStatusOpen && Time.unscaledTime >= NextStatusRefresh) RefreshStatus();
+        }
+
+        private void TickSlide()
+        {
+            float Duration = UiCommon.WindowFadeSeconds;
+            float T = Duration > 0f ? Mathf.Clamp01((Time.unscaledTime - SlideStartTime) / Duration) : 1f;
+            float Eased = 1f - (1f - T) * (1f - T);
+            MenuPage.anchoredPosition = new Vector2(-Data.OverlayWidth * (1f - Eased), 0f);
         }
 
         private void ApplyOpen(bool bOpen)
@@ -87,15 +103,20 @@ namespace ProjectEXO.Networking.Hud
             if (MenuCanvas == null) return;
             MenuCanvas.enabled = bOpen;
             SetStatusOpen(false);
-            if (!bOpen) return;
+            if (!bOpen)
+            {
+                QuitPopup.Cancel();
+                return;
+            }
 
-            bool bCanQuit = GameFlowController.Instance != null;
-            QuitButton.interactable = bCanQuit;
-            if (QuitText != null) QuitText.color = bCanQuit ? Data.ButtonTextColor : Data.ButtonDisabledTextColor;
+            SlideStartTime = Time.unscaledTime;
+            TickSlide();
+            UiWidgets.SetButtonInteractable(QuitButton, GameFlowController.Instance != null, UiCommon);
         }
 
-        private void SetStatusOpen(bool bOpen)
+        public void SetStatusOpen(bool bOpen)
         {
+            if (Status == null) return;
             Status.SetOpen(bOpen);
             MenuPage.gameObject.SetActive(!bOpen);
             if (bOpen) RefreshStatus();
@@ -108,7 +129,18 @@ namespace ProjectEXO.Networking.Hud
             Status.Refresh(Local, InventoryAccess.FindPartner(Local));
         }
 
+        private void OnInventoryClicked()
+        {
+            UiKeyRouter.Apply(EUiKeyAction.MenuToInventory);
+        }
+
         private void OnQuitClicked()
+        {
+            if (GameFlowController.Instance == null) return;
+            QuitPopup.Open(Data.QuitConfirmText, ConfirmQuit);
+        }
+
+        private static void ConfirmQuit()
         {
             GameFlowController Flow = GameFlowController.Instance;
             if (Flow == null) return;
@@ -133,72 +165,40 @@ namespace ProjectEXO.Networking.Hud
             Gradient.uvRect = new Rect(0.25f, 0f, 0.5f, 1f);
 
             Vector2 Position = Data.FirstButtonPosition;
-            Button StatusButton = CreateButton("Status", Data.StatusLabel, Position, out _);
+            CreateMenuButton("Inventory", Data.InventoryLabel, ref Position).onClick.AddListener(OnInventoryClicked);
+            Button StatusButton = CreateMenuButton("Status", Data.StatusLabel, ref Position);
             StatusButton.onClick.AddListener(() => SetStatusOpen(true));
             StatusButtonRect = (RectTransform)StatusButton.transform;
-            Position.y += Data.ButtonSpacing;
-            Button Settings = CreateButton("Settings", Data.SettingsLabel, Position, out TextMeshProUGUI SettingsText);
-            // shortcut: 설정 is disabled in game until the in-game settings screen exists (2026-12-06 decision).
-            Settings.interactable = false;
-            if (SettingsText != null) SettingsText.color = Data.ButtonDisabledTextColor;
-            Position.y += Data.ButtonSpacing;
-            QuitButton = CreateButton("Quit", Data.QuitLabel, Position, out QuitText);
+            // UI 명세서 9장 ESC_E04: shown but disabled until an in-game settings screen exists (확장 범위).
+            UiWidgets.SetButtonInteractable(CreateMenuButton("Settings", Data.SettingsLabel, ref Position), false, UiCommon);
+            QuitButton = CreateMenuButton("Quit", Data.QuitLabel, ref Position);
             QuitButton.onClick.AddListener(OnQuitClicked);
             CreateBackHint(MenuPage, false);
 
             Status = new StatusView(CanvasRect, Data, SajuUi, Font);
             CreateBackHint(Status.Root, true);
+
+            QuitPopup = UiConfirmPopup.Create(CanvasRect, UiCommon, ButtonFont);
         }
 
-        private Button CreateButton(string Name, string Label, Vector2 TopLeft, out TextMeshProUGUI Text)
+        private Button CreateMenuButton(string Name, string Label, ref Vector2 TopLeft)
         {
-            RectTransform Rect = HudWidgets.CreateTopLeftRect(MenuPage, Name, new Vector2(TopLeft.x, -TopLeft.y), Data.ButtonSize);
-            Image Back = HudWidgets.AddImage(Rect, Color.white);
-            Back.raycastTarget = true;
-            Button Result = Rect.gameObject.AddComponent<Button>();
-            Result.targetGraphic = Back;
-            ColorBlock Colors = Result.colors;
-            Colors.normalColor = Data.ButtonColor;
-            Colors.highlightedColor = Data.ButtonHoverColor;
-            Colors.pressedColor = Data.ButtonHoverColor;
-            Colors.selectedColor = Data.ButtonColor;
-            Colors.disabledColor = Data.ButtonColor;
-            Colors.colorMultiplier = 1f;
-            Result.colors = Colors;
-
-            Text = HudWidgets.CreateLabel(Rect, "Label", Data.ButtonFontSize, Data.ButtonTextColor, TextAlignmentOptions.Center, 0f);
-            if (Text != null)
-            {
-                Text.text = Label;
-                if (Font != null) Text.font = Font;
-            }
-
+            Button Result = UiWidgets.CreateButton01(MenuPage, Name, Label, UiCommon, ButtonFont);
+            RectTransform Rect = (RectTransform)Result.transform;
+            Rect.anchorMin = Rect.anchorMax = Rect.pivot = new Vector2(0f, 1f);
+            Rect.anchoredPosition = new Vector2(TopLeft.x, -TopLeft.y);
+            TopLeft.y += Data.ButtonSpacing;
             return Result;
         }
 
         private void CreateBackHint(RectTransform Parent, bool bRight)
         {
             Vector2 Anchor = bRight ? new Vector2(1f, 0f) : Vector2.zero;
-            Vector2 Margin = bRight ? new Vector2(-Data.BackMargin.x, Data.BackMargin.y) : Data.BackMargin;
-            RectTransform Root = HudWidgets.CreateRect(Parent, "Back", Anchor, Anchor, Anchor, Margin, new Vector2(Data.BackKeySize * 4f, Data.BackKeySize));
+            Vector2 Offset = bRight ? new Vector2(-Data.BackMargin.x, Data.BackMargin.y) : Data.BackMargin;
+            RectTransform Root = UiWidgets.CreateKeyHint(Parent, "Back", Data.BackKey, Data.BackLabel, Anchor, Offset, bRight, UiCommon, ButtonFont);
             Image HitArea = HudWidgets.AddImage(Root, Color.clear);
             HitArea.raycastTarget = true;
             Root.gameObject.AddComponent<Button>().onClick.AddListener(HandleMenuKey);
-
-            Vector2 KeyAnchor = bRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
-            RectTransform Key = HudWidgets.CreateRect(Root, "Key", KeyAnchor, KeyAnchor, KeyAnchor, Vector2.zero, new Vector2(Data.BackKeySize, Data.BackKeySize));
-            HudWidgets.AddImage(Key, Data.BackKeyColor);
-            TextMeshProUGUI KeyText = HudWidgets.CreateLabel(Key, "Text", Data.BackFontSize * 0.8f, Data.BackKeyTextColor, TextAlignmentOptions.Center, 0f);
-            RectTransform LabelRect = HudWidgets.CreateRect(Root, "Label", KeyAnchor, KeyAnchor, KeyAnchor,
-                new Vector2(bRight ? -Data.BackKeySize - 12f : Data.BackKeySize + 12f, 0f), new Vector2(Data.BackKeySize * 3f - 12f, Data.BackKeySize));
-            TextMeshProUGUI Label = HudWidgets.AddText(LabelRect, Data.BackFontSize, Data.ButtonTextColor, bRight ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft, 0f);
-            if (KeyText != null) KeyText.text = Data.BackKey;
-            if (Label != null) Label.text = Data.BackLabel;
-            if (Font != null)
-            {
-                if (KeyText != null) KeyText.font = Font;
-                if (Label != null) Label.font = Font;
-            }
         }
     }
 }

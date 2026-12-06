@@ -16,7 +16,6 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private NetworkEnemy Enemy;
 
         private BossHealthBar View;
-        private PartyRespawnManager SubscribedRespawn;
         private bool bPendingSync;
 
         public BossHealthBarData BarData => Data;
@@ -100,7 +99,9 @@ namespace ProjectEXO.Networking.Hud
         {
             FEnemyCombatConfig Config = Enemy.Config;
             float Max = Config != null && Config.bUsesPosture ? Config.MaxPosture : 0f;
-            Bar.SetPosture(Enemy.Posture.Value, Max, Enemy.State == EEnemyState.Groggy);
+            // shortcut: base groggy length from config; item bonuses that stretch it are not synced, so the refill can end a little early.
+            float GroggySeconds = Config != null ? Config.Rules.GroggyDuration : 0f;
+            Bar.SetPosture(Enemy.Posture.Value, Max, Enemy.State == EEnemyState.Groggy, GroggySeconds);
         }
 
         private void OnStateChanged(byte Previous, byte Current)
@@ -149,12 +150,6 @@ namespace ProjectEXO.Networking.Hud
                 return;
             }
 
-            SubscribeRespawn();
-            if (SubscribedRespawn != null && SubscribedRespawn.bIsWipeCountdownRunning)
-            {
-                return;
-            }
-
             Bar = GetOrCreateView(Data.ViewPrefab);
             if (Bar == null)
             {
@@ -169,31 +164,6 @@ namespace ProjectEXO.Networking.Hud
             Bar.ShowAppear(Enemy.Health.Value);
         }
 
-        private void SubscribeRespawn()
-        {
-            PartyRespawnManager Manager = PartyRespawnManager.Instance;
-            if (Manager == SubscribedRespawn)
-            {
-                return;
-            }
-
-            UnsubscribeRespawn();
-            SubscribedRespawn = Manager;
-            if (SubscribedRespawn != null)
-            {
-                SubscribedRespawn.WipeRespawnAtServerTime.OnValueChanged += OnWipeCountdownChanged;
-            }
-        }
-
-        private void OnWipeCountdownChanged(double Previous, double Current)
-        {
-            BossHealthBar Bar = ActiveView;
-            if (Current >= 0.0 && Bar != null && !Bar.bIsDying)
-            {
-                Bar.Release(this);
-            }
-        }
-
         private void Unsubscribe()
         {
             if (Enemy != null)
@@ -203,20 +173,10 @@ namespace ProjectEXO.Networking.Hud
                 Enemy.Posture.OnValueChanged -= OnPostureChanged;
             }
 
-            UnsubscribeRespawn();
             bPendingSync = false;
             if (View != null)
             {
                 View.Release(this);
-            }
-        }
-
-        private void UnsubscribeRespawn()
-        {
-            if (SubscribedRespawn != null)
-            {
-                SubscribedRespawn.WipeRespawnAtServerTime.OnValueChanged -= OnWipeCountdownChanged;
-                SubscribedRespawn = null;
             }
         }
 

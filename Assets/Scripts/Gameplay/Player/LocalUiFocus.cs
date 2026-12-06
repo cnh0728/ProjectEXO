@@ -10,11 +10,15 @@ namespace ProjectEXO.Gameplay
         private static bool bPreviousCursorVisible = true;
         private static int MenuClosedFrame = -1;
         private static int ModalClosedFrame = -1;
+        private static int PopupClosedFrame = -1;
 
         public static bool bInventoryOpen { get; private set; }
         public static bool bMenuOpen { get; private set; }
         public static bool bModalOpen { get; private set; }
-        public static bool bAnyPanelOpen => bInventoryOpen || bMenuOpen || bModalOpen;
+        public static bool bPopupOpen { get; private set; }
+        // Separate from the tutorial modal so closing one never clears the other's flag.
+        public static bool bDeathScreenOpen { get; private set; }
+        public static bool bAnyPanelOpen => bInventoryOpen || bMenuOpen || bModalOpen || bPopupOpen || bDeathScreenOpen;
 
         // Lets the bootstrap's own Esc cursor release skip the frame a panel consumed the key.
         public static int InventoryClosedFrame { get; private set; } = -1;
@@ -23,10 +27,13 @@ namespace ProjectEXO.Gameplay
         public static bool bMenuClosedThisFrame => MenuClosedFrame == Time.frameCount;
         // The key or click that closed the modal must not also reach combat input on the same frame.
         public static bool bModalClosedThisFrame => ModalClosedFrame == Time.frameCount;
-        public static bool bPanelOpenOrClosedThisFrame => bAnyPanelOpen || bInventoryClosedThisFrame || bMenuClosedThisFrame || bModalClosedThisFrame;
+        public static bool bPopupClosedThisFrame => PopupClosedFrame == Time.frameCount;
+        public static bool bPanelOpenOrClosedThisFrame => bAnyPanelOpen || bInventoryClosedThisFrame || bMenuClosedThisFrame || bModalClosedThisFrame || bPopupClosedThisFrame;
 
         public static event Action<bool> InventoryOpenChanged;
         public static event Action<bool> MenuOpenChanged;
+        // Popups listen to this to close themselves; the tutorial modal is left alone so its step is not lost.
+        public static event Action CloseAllRequested;
 
         // While dragging, Esc cancels the drag instead of closing the inventory.
         public static bool bItemDragging { get; private set; }
@@ -52,11 +59,24 @@ namespace ProjectEXO.Gameplay
             bInventoryOpen = false;
             bMenuOpen = false;
             bModalOpen = false;
+            bPopupOpen = false;
+            bDeathScreenOpen = false;
             InventoryClosedFrame = -1;
+            PopupClosedFrame = -1;
             MenuClosedFrame = -1;
             ModalClosedFrame = -1;
             InventoryOpenChanged = null;
             MenuOpenChanged = null;
+            CloseAllRequested = null;
+        }
+
+        // UI 명세서 3-6: the local player's death closes every window and popup.
+        public static void CloseAll()
+        {
+            CloseAllRequested?.Invoke();
+            SetPopupOpen(false);
+            SetInventoryOpen(false);
+            SetMenuOpen(false);
         }
 
         public static void ToggleInventory()
@@ -102,6 +122,31 @@ namespace ProjectEXO.Gameplay
             bool bWasAnyOpen = bAnyPanelOpen;
             bModalOpen = bOpen;
             if (!bOpen) ModalClosedFrame = Time.frameCount;
+            UpdateCursor(bWasAnyOpen, false);
+        }
+
+        public static void SetDeathScreenOpen(bool bOpen)
+        {
+            if (bDeathScreenOpen == bOpen)
+            {
+                return;
+            }
+
+            bool bWasAnyOpen = bAnyPanelOpen;
+            bDeathScreenOpen = bOpen;
+            UpdateCursor(bWasAnyOpen, false);
+        }
+
+        public static void SetPopupOpen(bool bOpen)
+        {
+            if (bPopupOpen == bOpen)
+            {
+                return;
+            }
+
+            bool bWasAnyOpen = bAnyPanelOpen;
+            bPopupOpen = bOpen;
+            if (!bOpen) PopupClosedFrame = Time.frameCount;
             UpdateCursor(bWasAnyOpen, false);
         }
 

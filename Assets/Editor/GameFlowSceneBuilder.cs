@@ -230,7 +230,9 @@ namespace ProjectEXO.EditorTools
             So.FindProperty("NicknameInput").objectReferenceValue = Input(MainColumn, Res, "NicknameInput", "닉네임 (비우면 자동)");
             So.FindProperty("PlayButton").objectReferenceValue = Button(MainColumn, Res, "PlayButton", "게임 시작");
             So.FindProperty("SettingsButton").objectReferenceValue = Button(MainColumn, Res, "SettingsButton", "설정");
-            So.FindProperty("QuitButton").objectReferenceValue = Button(MainColumn, Res, "QuitButton", "종료");
+            So.FindProperty("QuitButton").objectReferenceValue = Button(MainColumn, Res, "QuitButton", "게임 종료");
+            So.FindProperty("UiCommon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ProjectEXO.Combat.Data.UiCommonData>(UiCommonPath);
+            So.FindProperty("ButtonFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SerifFontPath);
             So.FindProperty("MainStatusText").objectReferenceValue = Text(MainColumn, Res, "MainStatusText", string.Empty, 22f, 40f);
             So.FindProperty("MainMenuPanel").objectReferenceValue = Main;
 
@@ -311,6 +313,7 @@ namespace ProjectEXO.EditorTools
         // 글꼴은 KR_Serif 하나만 쓴다 → 텍스처 1장 + 폰트 머티리얼 1개. 외부 에셋 추가 없음. 색은 DA_SajuUi의 토큰에서 읽는다.
 
         private const string SerifFontPath = "Assets/Art/UI/Fonts/KR_Serif SDF.asset";
+        private const string UiCommonPath = "Assets/Data/UI/DA_UiCommon.asset";
         private const string UiSpriteFolder = "Assets/Art/UI/Sprites/";
         // 아래 스프라이트는 모두 SA_UI_Inventory에 패킹돼 있다 (UI_Batching.md). 다른 텍스처를 섞으면 배치가 끊긴다.
         private const string PanelSpriteName = "T_UI_PanelMain";   // 금박 모서리의 먹빛 판 (화면 바탕·일주 기둥)

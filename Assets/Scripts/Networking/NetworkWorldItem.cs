@@ -84,8 +84,15 @@ namespace ProjectEXO.Networking
             }
 
             PartyInventory Inventory = PartyInventory.Instance;
-            if (Inventory == null || Player == null || !Inventory.ServerTryAdd(Player.InventorySlot, Item.Item, Item.PickupAmount))
+            if (Inventory == null || Player == null)
             {
+                return;
+            }
+
+            if (!Inventory.ServerTryAdd(Player.InventorySlot, Item.Item, Item.PickupAmount))
+            {
+                // Capacity and stack limits are the only refusals a player can cause; catalog misses already log on the host.
+                if (!Item.bAutoAbsorb) Player.ServerNotifyInventoryFull();
                 return;
             }
 

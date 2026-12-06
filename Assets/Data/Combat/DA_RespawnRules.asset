@@ -13,12 +13,7 @@ MonoBehaviour:
   m_Name: DA_RespawnRules
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.RespawnRuleData
   Values:
-    ReviveRadius: 3
-    ReviveDuration: 4
-    bResetProgressWhenOutOfRange: 1
-    ProgressDrainMultiplier: 1
-    RevivedHealthRatio: 0.5
-    PartyWipeRespawnDelay: 3
+    FallSeconds: 2
+    RestartFadeSeconds: 0.5
     bRefillConsumablesOnRevive: 1
-    DefaultConsumableHeal: 50
     bResetEnemiesOnCheckpointRespawn: 1

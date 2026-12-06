@@ -139,6 +139,8 @@ namespace ProjectEXO.Combat.Data
         public float[] HitStartTimes = Array.Empty<float>();
         [Tooltip("판정 구간(Active × 타수 + 간격) 동안 정면으로 달려드는 최대 거리(m). 타겟 앞·벽에서 멈춘다. 0 = 제자리.")]
         public float LungeDistance = 0f;
+        [Tooltip("공격 시작부터 경과 시간(초) → 돌진 진행도(0~1). 키가 있으면 예비 동작·빈틈까지 이 곡선대로 LungeDistance만큼 나간다 (클립 몸 이동에 맞춤). 비우면 판정 구간 동안 같은 속도.")]
+        public AnimationCurve LungeCurve = new AnimationCurve();
         [Tooltip("이 공격의 근접 판정 길이(m). 판정 기준점에서 정면으로 잰다. 0 = 프리팹 WeaponTrace의 BladeLength. 칼끝 마커가 있는 무기에는 쓰이지 않는다.")]
         public float TraceLength = 0f;
 
@@ -168,6 +170,20 @@ namespace ProjectEXO.Combat.Data
         public float GetMoveProgress(float Elapsed)
         {
             return MoveCurve != null && MoveCurve.length > 0 ? Mathf.Clamp01(MoveCurve.Evaluate(Elapsed)) : 0f;
+        }
+
+        public bool bHasLungeCurve => LungeCurve != null && LungeCurve.length > 0;
+
+        public float GetLungeStep(float Elapsed, float DeltaTime)
+        {
+            if (!bHasLungeCurve || LungeDistance <= 0f)
+            {
+                return 0f;
+            }
+
+            float Now = Mathf.Clamp01(LungeCurve.Evaluate(Elapsed));
+            float Before = Mathf.Clamp01(LungeCurve.Evaluate(Mathf.Max(0f, Elapsed - DeltaTime)));
+            return LungeDistance * Mathf.Max(0f, Now - Before);
         }
 
         public float ResolveMoveDistance(float TargetDistance)
@@ -239,6 +255,10 @@ namespace ProjectEXO.Combat.Data
     [Serializable]
     public sealed class FEnemyCombatConfig
     {
+        [Header("표시")]
+        [Tooltip("사망 화면 \"[적 이름]에게 정신이 잠식당했습니다.\"에 쓰는 이름. 보스는 보스 체력바 DisplayName과 같게 둔다 (EditMode 테스트가 확인).")]
+        public string DisplayName = "";
+
         [Header("게이지 [임시]")]
         public float MaxHealth = 300f;
         public float MaxPosture = 100f;

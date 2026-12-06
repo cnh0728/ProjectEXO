@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8074fcc5541fb34bb83df1285d7f50f, type: 3}
+  m_Name: DA_DeathScreen
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.DeathScreenData
+  OverlayColor: {r: 0, g: 0, b: 0, a: 0.6}
+  OverlayFadeSeconds: 1
+  SortingOrder: 150
+  DeathTitle: "\uC7A0\uC2DD"
+  DeathTitlePosition: {x: 849, y: 351}
+  WipeTitle: "\uC804\uBA78"
+  WipeTitlePosition: {x: 850, y: 351}
+  TitleSize: {x: 221, y: 145}
+  TitleFontSize: 120
+  TitleColor: {r: 0.78431374, g: 0.19607843, b: 0.16470589, a: 1}
+  KillerFormat: "{0}\uC5D0\uAC8C \uC815\uC2E0\uC774 \uC7A0\uC2DD\uB2F9\uD588\uC2B5\uB2C8\uB2E4."
+  UnknownKillerName: "\uC801"
+  KillerPosition: {x: 697, y: 529}
+  KillerSize: {x: 525, y: 44}
+  KillerFontSize: 32
+  ButtonPosition: {x: 821, y: 746}
+  ButtonDelaySeconds: 1
+  SpectateLabel: "\uB3D9\uB8CC \uC2DC\uC810 \uD655\uC778\uD558\uAE30"
+  ReviveLabel: "\uBD80\uD65C\uD558\uAE30"
+  WaitingLabel: "\uB3D9\uB8CC\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911"
+  PartnerReadyText: "\uB3D9\uB8CC\uAC00 \uC900\uBE44\uD588\uC2B5\uB2C8\uB2E4"
+  PartnerReadyPosition: {x: 760, y: 696}
+  PartnerReadySize: {x: 400, y: 40}
+  PartnerReadyFontSize: 26
+  PartnerReadyColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  SpectateText: "\uB3D9\uB8CC \uC2DC\uC810"
+  SpectatePosition: {x: 810, y: 24}
+  SpectateSize: {x: 300, y: 48}
+  SpectateFontSize: 30
+  SpectateColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  DefeatText: "\uD1F4\uB9C8 \uC131\uACF5"
+  DefeatPosition: {x: 724, y: 411}
+  DefeatSize: {x: 472, y: 145}
+  DefeatFontSize: 120
+  DefeatColor: {r: 1, g: 1, b: 1, a: 1}
+  DefeatSeconds: 3
+  DefeatFadeSeconds: 0.5
+  LoadingColor: {r: 0, g: 0, b: 0, a: 1}
+  LoadingRevealSeconds: 0.5

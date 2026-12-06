@@ -101,7 +101,7 @@ namespace ProjectEXO.Tests.EditMode
             BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(DataPath);
             Assert.IsNotNull(Data, DataPath);
             Assert.IsFalse(string.IsNullOrWhiteSpace(Data.DisplayName), "보스 이름");
-            Assert.IsNotNull(Data.Style.Frame, "프레임");
+            Assert.IsNotNull(Data.Style.BarFrame, "막대 테두리");
             Assert.IsNotNull(Data.Style.Back, "바 배경");
             Assert.IsNotNull(Data.Style.Fill, "채움");
             Assert.IsNotNull(Data.Style.Ink, "먹물");
@@ -123,28 +123,38 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotNull(Source.BarData, "BossHealthBarData 연결");
         }
 
-        [Test]
-        public void MiniBoss01Data_HasPostureGaugeAboveHp()
+        [TestCase("MiniBoss01")]
+        [TestCase("MiniBoss02")]
+        [TestCase("FinalBoss")]
+        public void BossData_MatchesHudSpecLayout(string Boss)
         {
-            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(DataPath);
-            Assert.IsNotNull(Data, DataPath);
-            Assert.IsNotNull(Data.Style.PostureFill, "태세 채움");
-            Assert.IsNotNull(Data.Style.PostureBroken, "태세 깨짐");
-            Rect P = Data.Style.PostureRect;
+            string Path = $"Assets/Data/UI/DA_BossHealthBar_{Boss}.asset";
+            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(Path);
+            Assert.IsNotNull(Data, Path);
+            FBossHealthBarLayout L = Data.Layout;
             Rect Hp = Data.Style.GaugeRect;
-            Assert.IsTrue(P.xMin >= 0f && P.yMin >= 0f && P.xMax <= 1f && P.yMax <= 1f && P.width > 0f && P.height > 0f, "태세 영역은 프레임 안 (0~1)");
-            Assert.GreaterOrEqual(P.yMin, Hp.yMax, "태세 게이지는 HP 위");
-            Assert.Less(P.height, Hp.height, "태세 게이지는 HP보다 얇다");
-
-            SerializedObject View = new SerializedObject(Data.ViewPrefab.GetComponent<BossHealthBar>());
-            foreach (string Field in new[] { "PostureGauge", "PostureBackImage", "PostureFillImage", "PostureBrokenImage" })
-            {
-                Assert.IsNotNull(View.FindProperty(Field).objectReferenceValue, Field);
-            }
+            Rect P = Data.Style.PostureRect;
+            // UI 명세서 8-4: 이름 (360,834) 높이 29, HP (360,875) 1200×36, 태세 (360,935) 1200×20. 1080 높이 기준 아래쪽 여백으로 환산.
+            Assert.AreEqual(1200f, L.Width, 1e-3f, "막대 폭");
+            Assert.AreEqual(36f, Hp.height * L.Height, 1e-3f, "HP 높이");
+            Assert.AreEqual(20f, P.height * L.Height, 1e-3f, "태세 높이");
+            Assert.AreEqual(1080f - 911f, L.BottomMargin + Hp.yMin * L.Height, 1e-3f, "HP 아래 끝 y 911");
+            Assert.AreEqual(1080f - 955f, L.BottomMargin + P.yMin * L.Height, 1e-3f, "태세 아래 끝 y 955");
+            Assert.LessOrEqual(P.yMax, Hp.yMin, "태세는 HP 아래");
+            Assert.AreEqual(0f, Hp.xMin, 1e-5f);
+            Assert.AreEqual(1f, Hp.xMax, 1e-5f);
+            Assert.AreEqual(29f, L.NameHeight, 1e-3f, "이름 높이");
+            Assert.AreEqual(875f - 863f, L.NameGap, 1e-3f, "이름 아래 끝 y 863");
+            Assert.AreEqual(0f, L.NameLeftInset, 1e-5f, "이름은 막대 왼쪽 끝 (x 360)");
+            Assert.AreEqual(0.5f, Data.Timing.DelayHoldSeconds, 1e-4f, "줄어든 구간 0.5초");
+            Assert.AreEqual(0.3f, Data.Timing.DelayDrainSeconds, 1e-4f, "줄어드는 시간 0.3초");
+            Assert.IsNotNull(Data.Style.Delay, "줄어든 구간 스프라이트");
+            Assert.AreEqual(0.5f, Data.Style.PostureRecoverSeconds, 1e-4f, "그로기 끝 복구 0.5초");
+            Assert.AreNotEqual(Data.Style.PostureFillColor, Data.Style.PostureGroggyColor, "그로기 중 색이 바뀐다");
         }
 
         [Test]
-        public void PostureGauge_FillsBreaksAndHidesWithoutPosture()
+        public void PostureGauge_DelaysDrop_RefillsDuringGroggy_HidesWithoutPosture()
         {
             BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(DataPath);
             GameObject Instance = Object.Instantiate(Data.ViewPrefab);
@@ -153,31 +163,35 @@ namespace ProjectEXO.Tests.EditMode
                 BossHealthBar Bar = Instance.GetComponent<BossHealthBar>();
                 SerializedObject View = new SerializedObject(Bar);
                 UnityEngine.UI.Image Fill = (UnityEngine.UI.Image)View.FindProperty("PostureFillImage").objectReferenceValue;
-                UnityEngine.UI.Image Broken = (UnityEngine.UI.Image)View.FindProperty("PostureBrokenImage").objectReferenceValue;
                 UnityEngine.UI.Image Back = (UnityEngine.UI.Image)View.FindProperty("PostureBackImage").objectReferenceValue;
                 Bar.Init(Data, 1000f);
 
-                Bar.SetPosture(40f, 100f, false);
-                Assert.AreEqual(0.4f, Bar.PostureFillRatio, 1e-4f);
-                Assert.AreEqual(0.4f, Fill.fillAmount, 1e-4f);
-                Assert.IsTrue(Fill.enabled && Back.enabled && !Broken.enabled, "평소: 채움만");
-
-                Bar.SetPosture(0f, 100f, true);
-                Assert.IsTrue(Bar.bPostureBroken);
-                Assert.IsTrue(Broken.enabled && Back.enabled && !Fill.enabled, "그로기: 깨짐만");
-
                 Bar.SetPosture(100f, 100f, false);
-                Assert.IsTrue(Fill.enabled && !Broken.enabled, "그로기 끝: 다시 채움");
-                Assert.AreEqual(1f, Fill.fillAmount, 1e-4f);
+                Bar.SetPosture(40f, 100f, false);
+                Assert.AreEqual(0.4f, Bar.PostureFillRatio, 1e-4f, "채움은 즉시");
+                Assert.AreEqual(1f, Bar.PostureDelayRatio, 1e-4f, "줄어든 구간은 남는다");
+                Assert.AreEqual(0.4f, Fill.fillAmount, 1e-4f);
+                Assert.IsTrue(Fill.enabled && Back.enabled);
+                Assert.AreEqual(Data.Style.PostureFillColor, Fill.color);
 
-                Bar.SetPosture(0f, 100f, true);
+                Bar.SetPosture(0f, 100f, true, 8f);
+                Assert.IsTrue(Bar.bPostureBroken);
+                Assert.IsTrue(Fill.enabled, "그로기 중에도 채움이 보인다 (색만 바뀜)");
+                Assert.AreEqual(Data.Style.PostureGroggyColor, Fill.color, "그로기 색");
+                Assert.AreEqual(0f, Bar.PostureFillRatio, 1e-4f, "그로기 시작은 비어 있고 남은 시간만큼 차오른다");
+
+                Bar.SetPosture(100f, 100f, false, 8f);
+                Assert.IsFalse(Bar.bPostureBroken);
+                Assert.AreEqual(Data.Style.PostureFillColor, Fill.color, "그로기 끝: 원래 색");
+
+                Bar.SetPosture(0f, 100f, true, 8f);
                 Bar.ResetToFull();
-                Assert.IsFalse(Bar.bPostureBroken, "리셋하면 깨짐 해제");
+                Assert.IsFalse(Bar.bPostureBroken, "리셋하면 그로기 해제");
                 Assert.AreEqual(1f, Bar.PostureFillRatio, 1e-4f);
 
                 Bar.SetPosture(50f, 0f, false);
                 Assert.IsFalse(Bar.bPostureVisible);
-                Assert.IsFalse(Fill.enabled || Broken.enabled || Back.enabled, "태세 없는 보스: 게이지 숨김");
+                Assert.IsFalse(Fill.enabled || Back.enabled, "태세 없는 보스: 게이지 숨김");
             }
             finally
             {

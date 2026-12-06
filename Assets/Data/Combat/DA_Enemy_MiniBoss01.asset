@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DA_Enemy_MiniBoss01
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyCombatData
   Values:
+    DisplayName: "\uAF43\uC790\uB9AC \uC5EC\uB839"
     MaxHealth: 10000
     MaxPosture: 100
     bUsesPosture: 1
@@ -342,6 +343,12 @@ MonoBehaviour:
       - 0.87
       - 1.4
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -410,6 +417,12 @@ MonoBehaviour:
       - 1.195
       - 3.345
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -475,6 +488,129 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 8
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.27775
+          value: 0
+          inSlope: -0
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.5555
+          value: 0
+          inSlope: -0
+          outSlope: 0.13265708
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.83325
+          value: 0.036845505
+          inSlope: 0.13265708
+          outSlope: 0.68238086
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.111
+          value: 0.22637676
+          inSlope: 0.68238086
+          outSlope: 0.7761297
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.38875
+          value: 0.4419468
+          inSlope: 0.7761297
+          outSlope: 0.8521507
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.6665
+          value: 0.67863166
+          inSlope: 0.8521507
+          outSlope: 0.7055973
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.94425
+          value: 0.8746113
+          inSlope: 0.7055973
+          outSlope: 0.26057893
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 2.222
+          value: 0.9469871
+          inSlope: 0.26057893
+          outSlope: 0.040173423
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 2.49975
+          value: 0.95814526
+          inSlope: 0.040173423
+          outSlope: 0.11829488
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 2.7775
+          value: 0.99100167
+          inSlope: 0.11829488
+          outSlope: 0.0073924777
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 3.05525
+          value: 0.9930549
+          inSlope: 0.0073924777
+          outSlope: 0.025004763
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 3.333
+          value: 1
+          inSlope: 0.025004763
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 1.3
       bIsMove: 0
       Cooldown: 0
@@ -540,6 +676,129 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 8
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0.45502827
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.11108333
+          value: 0.050546054
+          inSlope: 0.45502827
+          outSlope: 0.48986614
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.22216666
+          value: 0.10496201
+          inSlope: 0.48986614
+          outSlope: 0.5371264
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.33325
+          value: 0.1646278
+          inSlope: 0.5371264
+          outSlope: 0.6094026
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.4443333
+          value: 0.23232228
+          inSlope: 0.6094026
+          outSlope: 1.3853812
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.55541664
+          value: 0.38621503
+          inSlope: 1.3853812
+          outSlope: 1.1279068
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.6665
+          value: 0.5115067
+          inSlope: 1.1279068
+          outSlope: 1.162787
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.7775833
+          value: 0.6406729
+          inSlope: 1.162787
+          outSlope: 1.0592611
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.8886666
+          value: 0.75833917
+          inSlope: 1.0592611
+          outSlope: 0.80448514
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.99974996
+          value: 0.84770405
+          inSlope: 0.80448514
+          outSlope: 0.76646066
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.1108333
+          value: 0.93284506
+          inSlope: 0.76646066
+          outSlope: 0.5045539
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.2219167
+          value: 0.9888926
+          inSlope: 0.5045539
+          outSlope: 0.09999152
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.333
+          value: 1
+          inSlope: 0.09999152
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 1.3
       bIsMove: 0
       Cooldown: 0
@@ -605,6 +864,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -670,6 +935,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -735,6 +1006,129 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 8
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0.42998707
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.15275
+          value: 0.065680526
+          inSlope: 0.42998707
+          outSlope: 0.71319956
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.3055
+          value: 0.17462176
+          inSlope: 0.71319956
+          outSlope: 0.72952837
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.45825
+          value: 0.2860572
+          inSlope: 0.72952837
+          outSlope: 1.0516912
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.611
+          value: 0.44670305
+          inSlope: 1.0516912
+          outSlope: 0.75702035
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.76374996
+          value: 0.5623379
+          inSlope: 0.75702035
+          outSlope: 0.7327047
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.9165
+          value: 0.67425853
+          inSlope: 0.7327047
+          outSlope: 0.97744
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.06925
+          value: 0.8235625
+          inSlope: 0.97744
+          outSlope: 0.36815143
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.222
+          value: 0.87979764
+          inSlope: 0.36815143
+          outSlope: 0.62667525
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.3747499
+          value: 0.9755222
+          inSlope: 0.62667525
+          outSlope: 0.16024731
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.5274999
+          value: 1
+          inSlope: 0.16024731
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.6802499
+          value: 1
+          inSlope: -0
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.833
+          value: 1
+          inSlope: -0
+          outSlope: 0
+          tangentMode: 69
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -800,6 +1194,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -865,6 +1265,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 1
       Cooldown: 8
@@ -948,6 +1354,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 1
       Cooldown: 10

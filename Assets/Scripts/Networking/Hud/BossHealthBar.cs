@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace ProjectEXO.Networking.Hud
 {
     [DisallowMultipleComponent]
-    public sealed class BossHealthBar : MonoBehaviour
+    public sealed partial class BossHealthBar : MonoBehaviour
     {
         private enum EPhase : byte
         {
@@ -49,17 +49,12 @@ namespace ProjectEXO.Networking.Hud
         private float BottomMargin;
         private Vector2 ShakeOffset;
         private bool bListening;
-        private float PostureMax;
-        private float PostureRatio = 1f;
 
         public object Owner { get; private set; }
         public bool bIsShowing => Phase != EPhase.Hidden;
         public bool bIsDying => Phase == EPhase.DeathPending || Phase == EPhase.Dying;
         public float FillRatio => Tracker.Fill;
         public float DelayRatio => Tracker.Delay;
-        public float PostureFillRatio => PostureRatio;
-        public bool bPostureBroken { get; private set; }
-        public bool bPostureVisible => PostureMax > 0f;
 
         private static float Now => Time.unscaledTime;
 
@@ -106,6 +101,7 @@ namespace ProjectEXO.Networking.Hud
             Style = Data.Style;
             Timing = Data.Timing;
             Tracker.Configure(Timing.DelayHoldSeconds, Timing.DelayDrainSeconds);
+            PostureTracker.Configure(Timing.DelayHoldSeconds, Timing.DelayDrainSeconds);
             ApplyStyle();
             ApplyLayout(Data.Layout);
         }
@@ -163,21 +159,6 @@ namespace ProjectEXO.Networking.Hud
             Wake();
         }
 
-        public void SetPosture(float Current, float Max, bool bBroken)
-        {
-            bool bJustBroke = bBroken && !bPostureBroken;
-            PostureMax = Mathf.Max(0f, Max);
-            PostureRatio = PostureMax > 0f ? Mathf.Clamp01(Current / PostureMax) : 0f;
-            bPostureBroken = bBroken;
-            ApplyPosture();
-
-            if (bJustBroke && Phase == EPhase.Visible)
-            {
-                HitTime = Now;
-                Wake();
-            }
-        }
-
         public void PlayDeath()
         {
             if (Phase == EPhase.Hidden || bIsDying)
@@ -194,9 +175,7 @@ namespace ProjectEXO.Networking.Hud
         {
             Tracker.Reset(1f);
             ApplyGauge();
-            PostureRatio = 1f;
-            bPostureBroken = false;
-            ApplyPosture();
+            ResetPosture();
         }
 
         public void HideImmediate()
@@ -260,6 +239,7 @@ namespace ProjectEXO.Networking.Hud
 
             bool bDelayMoving = Tracker.Tick(T);
             ApplyGauge();
+            bool bPostureMoving = TickPosture(T);
 
             bool bAppearing = TickAppear(T);
             bool bShaking = TickHitFeedback(T);
@@ -270,7 +250,7 @@ namespace ProjectEXO.Networking.Hud
                 return;
             }
 
-            if (!bDelayMoving && !bAppearing && !bShaking && !bDeathRunning)
+            if (!bDelayMoving && !bPostureMoving && !bAppearing && !bShaking && !bDeathRunning)
             {
                 enabled = false;
             }
@@ -312,10 +292,10 @@ namespace ProjectEXO.Networking.Hud
             }
 
             bool bFlashing = Since < Timing.FrameFlashSeconds;
-            if (FrameImage != null && Style != null && Phase != EPhase.Dying)
+            if (Style != null && Phase != EPhase.Dying)
             {
                 float K = Timing.FrameFlashSeconds > 0f ? Mathf.Clamp01(Since / Timing.FrameFlashSeconds) : 1f;
-                FrameImage.color = Color.Lerp(Style.FrameFlashColor, Style.FrameColor, K);
+                SetFrameColor(Color.Lerp(Style.FrameFlashColor, Style.FrameColor, K));
             }
 
             return bShaking || bFlashing;
@@ -362,9 +342,9 @@ namespace ProjectEXO.Networking.Hud
                 InkImage.rectTransform.localScale = new Vector3(Mathf.Lerp(0.3f, 1.05f, InkK), Mathf.Lerp(0.6f, 1.1f, InkK), 1f);
             }
 
-            if (FrameImage != null && Style != null)
+            if (Style != null)
             {
-                FrameImage.color = Color.Lerp(Style.FrameColor, Style.InkColor, InkK * 0.7f);
+                SetFrameColor(Color.Lerp(Style.FrameColor, Style.InkColor, InkK * 0.7f));
             }
 
             if (NameLabel != null && Style != null)
@@ -392,19 +372,6 @@ namespace ProjectEXO.Networking.Hud
             if (DelayImage != null) DelayImage.fillAmount = Tracker.Delay;
         }
 
-        private void ApplyPosture()
-        {
-            bool bShow = PostureMax > 0f && Style != null;
-            if (PostureBackImage != null) PostureBackImage.enabled = bShow && Style.Back != null;
-            if (PostureFillImage != null)
-            {
-                PostureFillImage.enabled = bShow && !bPostureBroken && Style.PostureFill != null;
-                PostureFillImage.fillAmount = PostureRatio;
-            }
-
-            if (PostureBrokenImage != null) PostureBrokenImage.enabled = bShow && bPostureBroken && Style.PostureBroken != null;
-        }
-
         private void ApplyStyle()
         {
             SetImage(FrameImage, Style.Frame, Style.FrameColor);
@@ -419,6 +386,7 @@ namespace ProjectEXO.Networking.Hud
 
             FitToFrame(Gauge, Style.GaugeRect);
             FitToFrame(PostureGauge, Style.PostureRect);
+            ApplyPostureStyle();
             ApplyPosture();
             ResetVisuals();
         }
@@ -437,13 +405,19 @@ namespace ProjectEXO.Networking.Hud
             BottomMargin = Layout.BottomMargin;
             if (Anchor != null)
             {
-                float Aspect = 0.1f;
-                if (Style != null && Style.Frame != null && Style.Frame.rect.width > 0f)
+                float Height = Layout.Height;
+                if (Height <= 0f)
                 {
-                    Aspect = Style.Frame.rect.height / Style.Frame.rect.width;
+                    float Aspect = 0.1f;
+                    if (Style != null && Style.Frame != null && Style.Frame.rect.width > 0f)
+                    {
+                        Aspect = Style.Frame.rect.height / Style.Frame.rect.width;
+                    }
+
+                    Height = Layout.Width * Aspect;
                 }
 
-                Anchor.sizeDelta = new Vector2(Layout.Width, Layout.Width * Aspect);
+                Anchor.sizeDelta = new Vector2(Layout.Width, Height);
                 Anchor.anchoredPosition = new Vector2(0f, BottomMargin);
             }
 
@@ -464,7 +438,7 @@ namespace ProjectEXO.Networking.Hud
             ShakeOffset = Vector2.zero;
             if (Body != null) Body.anchoredPosition = Vector2.zero;
             if (Style == null) return;
-            if (FrameImage != null) FrameImage.color = Style.FrameColor;
+            SetFrameColor(Style.FrameColor);
             if (NameLabel != null) NameLabel.color = Style.NameColor;
             if (InkImage != null)
             {

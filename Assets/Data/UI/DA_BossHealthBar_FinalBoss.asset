@@ -16,48 +16,54 @@ MonoBehaviour:
   Subtitle: 
   ViewPrefab: {fileID: 5884201503811677657, guid: 909354cee73da064f8b2108dfc53b182, type: 3}
   Style:
-    Frame: {fileID: 21300000, guid: 511fc01b7d4068f439a8c15f7ca15400, type: 3}
+    Frame: {fileID: 0}
+    BarFrame: {fileID: 21300000, guid: ea6cb853df8bb2749a864e8cbb1eb177, type: 3}
+    BarFramePadding: 3
     Back: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
     Fill: {fileID: 21300000, guid: 3f417310b9b9c304b83f78f75de30728, type: 3}
-    Delay: {fileID: 0}
+    Delay: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
     Ink: {fileID: 21300000, guid: 9261410aaceed6c45a28f33e92e3899a, type: 3}
     GaugeRect:
       serializedVersion: 2
-      x: 0.14213
-      y: 0.32184
-      width: 0.78016
-      height: 0.24713
-    BackColor: {r: 0.078431375, g: 0.07058824, b: 0.0627451, a: 1}
+      x: 0
+      y: 0.55
+      width: 1
+      height: 0.45
+    BackColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
     FillColor: {r: 1, g: 1, b: 1, a: 1}
-    DelayColor: {r: 0.84705883, g: 0.7882353, b: 0.627451, a: 1}
+    DelayColor: {r: 0.9098039, g: 0.65882355, b: 0.627451, a: 1}
     NameColor: {r: 0.9019608, g: 0.8627451, b: 0.7647059, a: 1}
-    FrameColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    FrameFlashColor: {r: 1, g: 1, b: 1, a: 1}
+    FrameColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.9019608}
+    FrameFlashColor: {r: 0.9490196, g: 0.9254902, b: 0.8627451, a: 1}
     InkColor: {r: 0.039215688, g: 0.03529412, b: 0.03137255, a: 1}
     PostureFill: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
-    PostureBroken: {fileID: 21300000, guid: 3fff4ee7165d3cb47a67b5e1bcb3fff3, type: 3}
+    PostureBroken: {fileID: 0}
     PostureRect:
       serializedVersion: 2
-      x: 0.15
-      y: 0.705
-      width: 0.745
-      height: 0.085
-    PostureBackColor: {r: 0.078431375, g: 0.07058824, b: 0.0627451, a: 1}
+      x: 0
+      y: 0
+      width: 1
+      height: 0.25
+    PostureBackColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
     PostureFillColor: {r: 0.9098039, g: 0.72156864, b: 0.22745098, a: 1}
+    PostureDelayColor: {r: 0.95686275, g: 0.87058824, b: 0.6509804, a: 1}
+    PostureGroggyColor: {r: 0.8784314, g: 0.47843137, b: 0.18039216, a: 1}
+    PostureRecoverSeconds: 0.5
     PostureBrokenColor: {r: 0.9490196, g: 0.7882353, b: 0.29803923, a: 1}
   Layout:
-    Width: 1100
-    BottomMargin: 18
-    NameGap: -14
-    NameLeftInset: 0.14724
-    NameFontSize: 30
-    NameHeight: 36
+    Width: 1200
+    Height: 80
+    BottomMargin: 125
+    NameGap: 12
+    NameLeftInset: 0
+    NameFontSize: 26
+    NameHeight: 29
     SubtitleFontScale: 0.7
   Timing:
     AppearSeconds: 0.8
     AppearRisePixels: 24
-    DelayHoldSeconds: 0
-    DelayDrainSeconds: 0
+    DelayHoldSeconds: 0.5
+    DelayDrainSeconds: 0.3
     ShakeSeconds: 0.1
     ShakePixels: 2.5
     FrameFlashSeconds: 0.15

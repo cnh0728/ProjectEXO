@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking
 {
+    // 사망·전멸·체크포인트 (UI 명세서 12·13장, DEC-161). 동료가 살리는 부활은 없다: 쓰러진 사람은 다음 체크포인트가 열릴 때 복귀하고, 둘 다 쓰러지면 둘이 부활하기를 눌러 재도전한다.
     public sealed class PartyRespawnManager : NetworkBehaviour
     {
         public static PartyRespawnManager Instance { get; private set; }
@@ -15,7 +16,9 @@ namespace ProjectEXO.Networking
         [SerializeField] private RespawnRuleData Rules;
 
         public readonly NetworkVariable<int> ActiveCheckpointIndex = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        public readonly NetworkVariable<double> WipeRespawnAtServerTime = new NetworkVariable<double>(-1.0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<double> WipeShowAtServerTime = new NetworkVariable<double>(-1.0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> WipeReadyMask = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<double> RestartAtServerTime = new NetworkVariable<double>(-1.0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public event Action<int> CheckpointActivated;
 
         private static readonly FReviveRuleConfig FallbackConfig = new FReviveRuleConfig();
@@ -37,8 +40,10 @@ namespace ProjectEXO.Networking
             }
         }
 
-        public bool bIsWipeCountdownRunning => WipeRespawnAtServerTime.Value >= 0.0;
-        public float WipeCountdownRemaining => bIsWipeCountdownRunning ? Mathf.Max(0f, (float)(WipeRespawnAtServerTime.Value - NetworkManager.ServerTime.Time)) : 0f;
+        private double ServerNow => NetworkManager.ServerTime.Time;
+        public bool bWipeDeclared => WipeShowAtServerTime.Value >= 0.0;
+        public bool bWipeShown => bWipeDeclared && IsSpawned && ServerNow >= WipeShowAtServerTime.Value;
+        public bool bRestarting => RestartAtServerTime.Value >= 0.0;
 
         public override void OnNetworkSpawn()
         {
@@ -46,7 +51,7 @@ namespace ProjectEXO.Networking
             if (IsServer)
             {
                 ActiveCheckpointIndex.Value = 0;
-                WipeRespawnAtServerTime.Value = -1.0;
+                ServerClearWipe();
             }
         }
 
@@ -68,57 +73,53 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            FReviveRuleConfig Cfg = Config;
+            if (bRestarting)
+            {
+                if (ServerNow >= RestartAtServerTime.Value) ServerRespawnPartyAtCheckpoint();
+                return;
+            }
+
             int Alive = 0;
             for (int I = 0; I < Players.Count; I++)
             {
                 if (!Players[I].bIsDead) Alive++;
             }
 
-            bool bRevivePaused = GameplayInputLock.bLocked;
+            NetworkSessionGate Gate = NetworkSessionGate.Instance;
+            bool bWiped = Gate != null && Gate.bIsStarted && PartyDeathRules.IsPartyWiped(Alive, Players.Count);
+            if (bWiped && !bWipeDeclared)
+            {
+                // 두 번째 사람의 쓰러지는 동작이 끝난 뒤 두 화면에 같은 서버 시각으로 띄운다 (13-1).
+                WipeReadyMask.Value = 0;
+                WipeShowAtServerTime.Value = ServerNow + Mathf.Max(0f, Config.FallSeconds);
+            }
+            else if (!bWiped && bWipeDeclared)
+            {
+                // 보스 격파로 체크포인트 복귀가 먼저 일어나면 격파가 이긴다 (14-7).
+                ServerClearWipe();
+            }
+        }
+
+        public void ServerMarkReady(NetworkPlayer Player)
+        {
+            if (!IsServer || Player == null || bRestarting || !PartyDeathRules.CanAcceptReady(ServerNow, WipeShowAtServerTime.Value))
+            {
+                return;
+            }
+
+            byte Mask = PartyDeathRules.MarkReady(WipeReadyMask.Value, Player.Slot);
+            if (Mask != WipeReadyMask.Value) WipeReadyMask.Value = Mask;
+
+            CollectPlayers();
+            byte Required = 0;
             for (int I = 0; I < Players.Count; I++)
             {
-                NetworkPlayer Dead = Players[I];
-                if (!Dead.bIsDead || bRevivePaused) continue;
-
-                bool bInRange = false;
-                for (int J = 0; J < Players.Count && !bInRange; J++)
-                {
-                    NetworkPlayer Other = Players[J];
-                    if (Other == Dead || Other.bIsDead) continue;
-                    bInRange = ReviveRules.IsInReviveRange((Other.transform.position - Dead.transform.position).sqrMagnitude, Cfg);
-                }
-
-                float Next = ReviveRules.TickProgress(Dead.ReviveProgress.Value, bInRange, Time.deltaTime, Cfg);
-                if (!Mathf.Approximately(Next, Dead.ReviveProgress.Value))
-                {
-                    Dead.ReviveProgress.Value = Next;
-                }
-
-                if (ReviveRules.IsComplete(Next, Cfg))
-                {
-                    PartyInventory.Instance?.ServerRefillConsumables(Cfg);
-                    Dead.ServerReviveInPlace(ReviveRules.ComputeRevivedHealth(Dead.CombatController.CombatConfig.MaxHealth, Cfg));
-                }
+                Required |= PartyDeathRules.SlotBit(Players[I].Slot);
             }
 
-            NetworkSessionGate Gate = NetworkSessionGate.Instance;
-            bool bStarted = Gate != null && Gate.bIsStarted;
-            if (bStarted && PartyRules.IsPartyWiped(Alive, Players.Count))
+            if (PartyDeathRules.AreAllReady(Mask, Required))
             {
-                double Now = NetworkManager.ServerTime.Time;
-                if (!bIsWipeCountdownRunning)
-                {
-                    WipeRespawnAtServerTime.Value = PartyRules.ComputeRespawnTime(Now, Cfg);
-                }
-                else if (Now >= WipeRespawnAtServerTime.Value)
-                {
-                    ServerRespawnPartyAtCheckpoint();
-                }
-            }
-            else if (bIsWipeCountdownRunning)
-            {
-                WipeRespawnAtServerTime.Value = -1.0;
+                RestartAtServerTime.Value = ServerNow + Mathf.Max(0f, Config.RestartFadeSeconds);
             }
         }
 
@@ -135,9 +136,22 @@ namespace ProjectEXO.Networking
             {
                 ActiveCheckpointIndex.Value = Index;
                 CheckpointActivated?.Invoke(Index);
+                ServerReturnDownedPlayers();
             }
         }
 
+        // 12-5: 살아 있는 동료가 다음 체크포인트에 도착하면 쓰러진 사람이 그곳에서 최대 HP로 복귀한다. 물약은 채우지 않는다.
+        private void ServerReturnDownedPlayers()
+        {
+            if (bRestarting) return;
+            CollectPlayers();
+            for (int I = 0; I < Players.Count; I++)
+            {
+                if (Players[I].bIsDead) Players[I].ServerRespawnAt(GetCheckpointSpawnPosition(Players[I]));
+            }
+        }
+
+        // 이어하기로 들어온 플레이어를 저장된 체크포인트에 세운다 (CheckpointSaveService).
         public void ServerRespawnPlayerAtCheckpoint(NetworkPlayer Player)
         {
             if (!IsServer || Player == null) return;
@@ -174,7 +188,14 @@ namespace ProjectEXO.Networking
                 }
             }
 
-            WipeRespawnAtServerTime.Value = -1.0;
+            ServerClearWipe();
+        }
+
+        private void ServerClearWipe()
+        {
+            WipeShowAtServerTime.Value = -1.0;
+            WipeReadyMask.Value = 0;
+            RestartAtServerTime.Value = -1.0;
         }
 
         private int ResolveSlot(NetworkPlayer Player)

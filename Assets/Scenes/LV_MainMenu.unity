@@ -2726,6 +2726,9 @@ MonoBehaviour:
   SettingsButton: {fileID: 1487886631}
   QuitButton: {fileID: 1496607210}
   MainStatusText: {fileID: 2105950650}
+  UiCommon: {fileID: 11400000, guid: 2c737d09bc25bfc4388dab8b4688011d, type: 2}
+  ButtonFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
+  QuitConfirmText: "\uAC8C\uC784\uC744 \uC885\uB8CC\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
   SettingsPanel: {fileID: 1136769564}
   VolumeSlider: {fileID: 1085769878}
   FullscreenToggle: {fileID: 485235594}
@@ -5108,7 +5111,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC885\uB8CC"
+  m_text: "\uAC8C\uC784 \uC885\uB8CC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}
   m_sharedMaterial: {fileID: -4749009668981220535, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}

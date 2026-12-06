@@ -51,5 +51,37 @@ namespace ProjectEXO.Tests.EditMode
                 Assert.IsFalse(ClothRenderers.Contains(Glow.GetArrayElementAtIndex(I).objectReferenceValue as Renderer), "GlowTargets[" + I + "]");
             }
         }
+
+        // 프리셋 기본값(관성 1, 최대 거리 꺼짐)이면 걸을 때 치마가 뒤로 수평으로 날린다
+        [Test]
+        public void Skirt_FollowsBody_InertiaLimitedMaxDistanceAndCustomSkinning()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            Assert.IsNotNull(Prefab);
+            MagicaCloth2.MagicaCloth Skirt = null;
+            foreach (MagicaCloth2.MagicaCloth Cloth in Prefab.GetComponentsInChildren<MagicaCloth2.MagicaCloth>(true))
+            {
+                if (Cloth.SerializeData.sourceRenderers[0].name == "SK_MiniBoss01_Yeoryeong_Skirt")
+                {
+                    Skirt = Cloth;
+                }
+            }
+
+            Assert.IsNotNull(Skirt);
+            MagicaCloth2.ClothSerializeData Data = Skirt.SerializeData;
+            Assert.Less(Data.inertiaConstraint.worldInertia, 1f, "월드 관성");
+            Assert.IsTrue(Data.inertiaConstraint.movementSpeedLimit.use, "이동 속도 제한");
+            Assert.IsTrue(Data.inertiaConstraint.rotationSpeedLimit.use, "회전 속도 제한");
+            Assert.IsTrue(Data.motionConstraint.useMaxDistance, "최대 거리");
+            Assert.Greater(Data.motionConstraint.maxDistance.value, 0f, "최대 거리 값");
+            Assert.IsTrue(Data.customSkinningSetting.enable, "커스텀 스키닝");
+            Assert.AreEqual(3, Data.customSkinningSetting.skinningBones.Count, "골반·허벅지 L/R");
+            foreach (Transform Bone in Data.customSkinningSetting.skinningBones)
+            {
+                Assert.IsNotNull(Bone, "커스텀 스키닝 뼈");
+            }
+
+            Assert.IsTrue(Skirt.GetSerializeData2().initData.HasData(), "초기화 캐시가 프리팹에 없으면 씬 인스턴스에 덮어쓰기가 생긴다");
+        }
     }
 }

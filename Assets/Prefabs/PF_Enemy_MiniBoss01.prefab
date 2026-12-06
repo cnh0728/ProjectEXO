@@ -436,7 +436,7 @@ MonoBehaviour:
   serializeData2:
     initData:
       initVersion: 2
-      localHash: 63113
+      localHash: 64691
       globalHash: 6769759
       clothType: 0
       clothTransformRecord:
@@ -859,7 +859,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MagicaClothV2::MagicaCloth2.MagicaCapsuleCollider
   center: {x: 0, y: 0, z: 0}
-  size: {x: 0.065, y: 0.05, z: 0.4407652}
+  size: {x: 0.08, y: 0.065, z: 0.4407652}
   symmetryMode: 0
   symmetryTarget: {fileID: 0}
   direction: 1
@@ -918,6 +918,7 @@ MonoBehaviour:
   RootRadius: 0.2
   TipRadius: 0.15
   MaxSweepStep: 0.2
+  SweepFromSegment: 0
 --- !u!1 &3333513592165907824
 GameObject:
   m_ObjectHideFlags: 0
@@ -963,7 +964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MagicaClothV2::MagicaCloth2.MagicaCapsuleCollider
   center: {x: 0, y: 0, z: 0}
-  size: {x: 0.085, y: 0.07, z: 0.41030475}
+  size: {x: 0.105, y: 0.09, z: 0.41030475}
   symmetryMode: 0
   symmetryTarget: {fileID: 0}
   direction: 1
@@ -1065,8 +1066,11 @@ MonoBehaviour:
       simpleDistance: 0.03
       shapeDistance: 0.035
     customSkinningSetting:
-      enable: 0
-      skinningBones: []
+      enable: 1
+      skinningBones:
+      - {fileID: 2905090560902063451}
+      - {fileID: 5956590453671815322}
+      - {fileID: 2231513629127337306}
     normalAlignmentSetting:
       alignmentMode: 0
       adjustmentTransform: {fileID: 0}
@@ -1145,13 +1149,13 @@ MonoBehaviour:
     inertiaConstraint:
       anchor: {fileID: 0}
       anchorInertia: 0
-      worldInertia: 1
+      worldInertia: 0.5
       movementInertiaSmoothing: 0.5
       movementSpeedLimit:
-        value: 5
+        value: 3
         use: 1
       rotationSpeedLimit:
-        value: 720
+        value: 360
         use: 1
       localInertia: 1
       localMovementSpeedLimit:
@@ -1163,7 +1167,7 @@ MonoBehaviour:
       depthInertia: 0.2
       centrifualAcceleration: 0
       particleSpeedLimit:
-        value: 4
+        value: 6
         use: 1
       teleportMode: 0
       teleportDistance: 0.5
@@ -1212,15 +1216,15 @@ MonoBehaviour:
             time: 0
             value: 1
             inSlope: 0
-            outSlope: -0.85
+            outSlope: -0.6
             tangentMode: 0
             weightedMode: 0
             inWeight: 0
             outWeight: 0
           - serializedVersion: 3
             time: 1
-            value: 0.15
-            inSlope: -0.85
+            value: 0.4
+            inSlope: -0.6
             outSlope: 0
             tangentMode: 0
             weightedMode: 0
@@ -1262,9 +1266,9 @@ MonoBehaviour:
           m_RotationOrder: 4
       stiffness: 1
     motionConstraint:
-      useMaxDistance: 0
+      useMaxDistance: 1
       maxDistance:
-        value: 0.3
+        value: 0.45
         useCurve: 0
         curve:
           serializedVersion: 2
@@ -1406,8 +1410,8 @@ MonoBehaviour:
   serializeData2:
     initData:
       initVersion: 2
-      localHash: 70759
-      globalHash: 410763541
+      localHash: 73543
+      globalHash: -522916221
       clothType: 0
       clothTransformRecord:
         transform: {fileID: 1176819417486503740}
@@ -1491,7 +1495,127 @@ MonoBehaviour:
           e31: 0
           e32: 0
           e33: 1
-      customSkinningBoneRecords: []
+      customSkinningBoneRecords:
+      - transform: {fileID: 2905090560902063451}
+        localPosition: {x: 0.000000013113417, y: 0, z: -0.98}
+        localRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071067}
+        position: {x: -0.000000025357663, y: 1.8950444, z: 0.00000023051726}
+        rotation: {x: -1.7763568e-15, y: -0.99999994, z: -0.00000014901161, w: -0.00000004371139}
+        scale: {x: 1.9337184, y: 1.9337187, z: 1.9337182}
+        localToWorldMatrix:
+          e00: -1.9337189
+          e01: -2.0152459e-14
+          e02: 0.00000016905106
+          e03: -0.000000025357663
+          e10: 2.0152459e-14
+          e11: 1.9337187
+          e12: 0.0000004610345
+          e13: 1.8950444
+          e20: -0.00000016905106
+          e21: 0.0000004610345
+          e22: -1.9337187
+          e23: 0.00000022590692
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+        worldToLocalMatrix:
+          e00: -0.51713824
+          e01: 5.3894115e-15
+          e02: -0.000000045209656
+          e03: -0.000000013113417
+          e10: -5.3894115e-15
+          e11: 0.5171382
+          e12: 0.00000012329535
+          e13: -0.97999996
+          e20: 0.000000045209656
+          e21: 0.00000012329535
+          e22: -0.5171382
+          e23: -0.000000116825106
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - transform: {fileID: 5956590453671815322}
+        localPosition: {x: 0.09, y: -0.050000012, z: 0.00000000786805}
+        localRotation: {x: 0.999795, y: -0.006207564, z: 0.0062076943, w: -0.018244289}
+        position: {x: -0.17403474, y: 1.7983584, z: 0.00000023051726}
+        rotation: {x: -0.006207739, y: 0.018244117, z: 0.99979496, w: -0.006207562}
+        scale: {x: 1.9337183, y: 1.9337186, z: 1.9337193}
+        localToWorldMatrix:
+          e00: -1.9334208
+          e01: 0.023564434
+          e02: -0.024441125
+          e03: -0.17403474
+          e10: -0.02444044
+          e11: -1.9322826
+          e12: 0.0703947
+          e13: 1.7983584
+          e20: -0.023565125
+          e21: 0.07069274
+          e22: 1.932283
+          e23: 0.000000172426
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+        worldToLocalMatrix:
+          e00: -0.5170586
+          e01: -0.006536156
+          e02: -0.006302069
+          e03: -0.078231804
+          e10: 0.0063018827
+          e11: -0.5167541
+          e12: 0.018905498
+          e13: 0.930406
+          e20: -0.0065363334
+          e21: 0.018825782
+          e22: 0.51675385
+          e23: -0.034993153
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - transform: {fileID: 2231513629127337306}
+        localPosition: {x: -0.09, y: -0.050000012, z: -0.00000000786805}
+        localRotation: {x: 0.999795, y: 0.006207564, z: -0.0062076943, w: -0.018244289}
+        position: {x: 0.17403468, y: 1.7983584, z: 0.00000023051726}
+        rotation: {x: 0.0062076515, y: 0.018244117, z: 0.99979496, w: 0.0062075625}
+        scale: {x: 1.9337183, y: 1.9337186, z: 1.9337193}
+        localToWorldMatrix:
+          e00: -1.9334208
+          e01: -0.023564445
+          e02: 0.024440788
+          e03: 0.17403468
+          e10: 0.02444044
+          e11: -1.9322826
+          e12: 0.0703947
+          e13: 1.7983584
+          e20: 0.023564786
+          e21: 0.07069274
+          e22: 1.932283
+          e23: 0.00000023328437
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+        worldToLocalMatrix:
+          e00: -0.5170586
+          e01: 0.006536156
+          e02: 0.006301978
+          e03: 0.07823178
+          e10: -0.0063018855
+          e11: -0.5167541
+          e12: 0.018905498
+          e13: 0.930406
+          e20: 0.0065362426
+          e21: 0.018825782
+          e22: 0.51675385
+          e23: -0.034993168
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
       clothSetupDataList:
       - setupType: 0
         vertexCount: 17721
@@ -1888,6 +2012,7 @@ MonoBehaviour:
   RootRadius: 0.2
   TipRadius: 0.15
   MaxSweepStep: 0.2
+  SweepFromSegment: 0
 --- !u!1 &7221453335966379746
 GameObject:
   m_ObjectHideFlags: 0
@@ -1933,7 +2058,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MagicaClothV2::MagicaCloth2.MagicaCapsuleCollider
   center: {x: 0, y: 0, z: 0}
-  size: {x: 0.065, y: 0.05, z: 0.44076517}
+  size: {x: 0.08, y: 0.065, z: 0.44076517}
   symmetryMode: 0
   symmetryTarget: {fileID: 0}
   direction: 1
@@ -2016,7 +2141,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MagicaClothV2::MagicaCloth2.MagicaCapsuleCollider
   center: {x: 0, y: 0, z: 0}
-  size: {x: 0.085, y: 0.07, z: 0.41030467}
+  size: {x: 0.105, y: 0.09, z: 0.41030467}
   symmetryMode: 0
   symmetryTarget: {fileID: 0}
   direction: 1
@@ -2101,7 +2226,7 @@ PrefabInstance:
       objectReference: {fileID: 7978794016196597394}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.size
-      value: 19
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].name
@@ -2152,6 +2277,10 @@ PrefabInstance:
       value: HitLight
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[19].name
+      value: bPhaseLeap
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].NameHash
       value: 1680125592
       objectReference: {fileID: 0}
@@ -2198,6 +2327,10 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[18].NameHash
       value: 2101265470
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[19].NameHash
+      value: 89932756
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].Synchronize
@@ -2248,6 +2381,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[19].Synchronize
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].ParameterType
       value: 9
       objectReference: {fileID: 0}
@@ -2294,6 +2431,10 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[18].ParameterType
       value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[19].ParameterType
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 5220664560760075330, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: m_LocalPosition.x

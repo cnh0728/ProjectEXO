@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DA_Enemy_FinalBoss
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyCombatData
   Values:
+    DisplayName: "\uAD6D\uBB34"
     MaxHealth: 14000
     MaxPosture: 100
     bUsesPosture: 1
@@ -106,6 +107,17 @@ MonoBehaviour:
         FirstAttackMaxWait: 3
         AttackIntervalMin: 0.5
         AttackIntervalMax: 1
+        RelocateSeconds: -1
+        SkipAllowedAfter: -1
+        RetryTransitionDuration: -1
+        PlayerRunOutSeconds: -1
+        PlayerRunArriveRadius: 0.5
+        PlayerRunTurnDegreesPerSecond: 540
+        PlayerRunSnapDistance: 1.5
+        BossLeapSeconds: -1
+        BossLeapDuration: 1.6
+        BossLeapHeight: 1.5
+        BossLeapAnimatorBool: bPhaseLeap
       Summon:
         MinPhase: 1
         Chance: 0.4
@@ -240,6 +252,12 @@ MonoBehaviour:
       HitInterval: 0.35
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -305,6 +323,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -373,6 +397,12 @@ MonoBehaviour:
       HitInterval: 0.35
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -438,6 +468,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 1.5
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -509,6 +545,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -580,6 +622,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -651,6 +699,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 10
@@ -719,6 +773,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 3
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -787,6 +847,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -855,6 +921,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 8
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -920,6 +992,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -991,6 +1069,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1062,6 +1146,12 @@ MonoBehaviour:
       HitInterval: 0.25
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1130,6 +1220,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1195,6 +1291,12 @@ MonoBehaviour:
       HitInterval: 0.3
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1260,6 +1362,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1325,6 +1433,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1390,6 +1504,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0
@@ -1455,6 +1575,12 @@ MonoBehaviour:
       HitInterval: 0.4
       HitStartTimes: []
       LungeDistance: 0
+      LungeCurve:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
       TraceLength: 0
       bIsMove: 0
       Cooldown: 0

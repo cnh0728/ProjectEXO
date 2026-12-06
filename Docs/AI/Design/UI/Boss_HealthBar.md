@@ -1,5 +1,7 @@
 # 보스 체력바 (BossHealthBar)
 
+> [2026-12-06, DEC-160] UI 명세서 2단계로 배치·게이지 규칙이 바뀌었다. 현재 사실은 `HUD_Spec.md`가 우선한다.
+
 상태: implemented (2026-11-22, DEC-091) · 그로기(태세) 게이지 추가 (§10) · Play NOT RUN
 관련: `Boss_Gauge_Handoff.md`(인수인계 원문), `Combat_HUD.md`, `UI_Batching.md`, `Design/Gameplay/Enemy_MiniBoss01.md`, `Design/Gameplay/Boss_Finisher_Victory.md`
 

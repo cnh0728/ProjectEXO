@@ -1,46 +1,41 @@
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
+using ProjectEXO.Combat.Data;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Hud
 {
+    // UI 명세서 8-4 일반몹 HP [HUD_E08]: 머리 위 280×16, 전투 상태일 때만, 게이지 공통 규칙. 보스는 화면 보스 바가 맡는다.
     internal sealed class EnemyHealthBarLayer
     {
         private sealed class FBar
         {
             public NetworkEnemy Enemy;
-            public RectTransform Root;
-            public RectTransform Fill;
-            public float LastRatio = -1f;
+            public UiGauge Gauge;
             public bool bVisible = true;
             public bool bHasScreenBossBar;
         }
 
         private readonly RectTransform CanvasRect;
-        private readonly Vector2 BarSize;
-        private readonly Color FillColor;
-        private readonly Color BackgroundColor;
+        private readonly HudData Data;
         private readonly Stack<FBar> Pool = new Stack<FBar>(8);
         private readonly List<FBar> Active = new List<FBar>(8);
         private readonly Dictionary<NetworkEnemy, FBar> Bound = new Dictionary<NetworkEnemy, FBar>(8);
         private readonly Transform Layer;
 
-        public EnemyHealthBarLayer(RectTransform InCanvasRect, Vector2 InBarSize, Color InFillColor, Color InBackgroundColor, int InitialPool)
+        public EnemyHealthBarLayer(RectTransform InCanvasRect, HudData InData)
         {
             CanvasRect = InCanvasRect;
-            BarSize = InBarSize;
-            FillColor = InFillColor;
-            BackgroundColor = InBackgroundColor;
+            Data = InData;
             Layer = HudWidgets.CreateStretchRect(InCanvasRect, "EnemyBars");
 
-            for (int I = 0; I < InitialPool; I++)
+            for (int I = 0; I < Data.MobBarInitialPool; I++)
             {
                 Pool.Push(CreateBar());
             }
         }
 
-        public void Tick(Camera ViewCamera, float HeadOffset, float MaxDistance)
+        public void Tick(Camera ViewCamera, float Now)
         {
             for (int I = Active.Count - 1; I >= 0; I--)
             {
@@ -68,19 +63,15 @@ namespace ProjectEXO.Networking.Hud
             }
 
             Vector3 CameraPosition = ViewCamera.transform.position;
-            float MaxSqr = MaxDistance * MaxDistance;
+            float MaxSqr = Data.MobMaxDistance * Data.MobMaxDistance;
 
             for (int I = 0; I < Active.Count; I++)
             {
                 FBar Bar = Active[I];
                 NetworkEnemy Enemy = Bar.Enemy;
 
-                EEnemyState EnemyState = Enemy.State;
-                bool bShow = !Bar.bHasScreenBossBar && Enemy.Config != null && EnemyState != EEnemyState.Dead && EnemyState != EEnemyState.Patrol && EnemyState != EEnemyState.Bowing
-                    && EnemyState != EEnemyState.Investigate
-                    && EnemyState != EEnemyState.PreFight
-                    && EnemyState != EEnemyState.Intro;
-                Vector3 World = Enemy.transform.position + Vector3.up * HeadOffset;
+                bool bShow = !Bar.bHasScreenBossBar && Enemy.Config != null && HudVisibilityRules.IsMobBarVisible(Enemy.State);
+                Vector3 World = Enemy.transform.position + Vector3.up * Data.MobHeadOffset;
                 if (bShow)
                 {
                     bShow = (World - CameraPosition).sqrMagnitude <= MaxSqr;
@@ -93,23 +84,23 @@ namespace ProjectEXO.Networking.Hud
                     bShow = ScreenPoint.z > 0f;
                 }
 
-                SetVisible(Bar, bShow);
+                float Ratio = Enemy.Config != null && Enemy.Config.MaxHealth > 0f ? Mathf.Clamp01(Enemy.Health.Value / Enemy.Config.MaxHealth) : 0f;
                 if (!bShow)
                 {
+                    // Reappearing bars start from the current value instead of replaying an old loss.
+                    if (Bar.bVisible) SetVisible(Bar, false);
+                    Bar.Gauge.ResetRatio(Ratio);
                     continue;
                 }
 
+                SetVisible(Bar, true);
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(CanvasRect, ScreenPoint, null, out Vector2 LocalPoint))
                 {
-                    Bar.Root.anchoredPosition = LocalPoint;
+                    Bar.Gauge.Root.anchoredPosition = LocalPoint;
                 }
 
-                float Ratio = Mathf.Clamp01(Enemy.Health.Value / Enemy.Config.MaxHealth);
-                if (Ratio != Bar.LastRatio)
-                {
-                    Bar.LastRatio = Ratio;
-                    Bar.Fill.anchorMax = new Vector2(Ratio, 1f);
-                }
+                Bar.Gauge.SetRatio(Ratio, Now);
+                Bar.Gauge.Tick(Now);
             }
         }
 
@@ -123,15 +114,9 @@ namespace ProjectEXO.Networking.Hud
 
         private FBar CreateBar()
         {
-            RectTransform Root = HudWidgets.CreateRect(Layer, "EnemyBar", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), Vector2.zero, BarSize);
-            HudWidgets.AddImage(Root, BackgroundColor);
-
-            RectTransform Fill = HudWidgets.CreateRect(Root, "Fill", Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
-            Fill.offsetMin = Vector2.zero;
-            Fill.offsetMax = Vector2.zero;
-            HudWidgets.AddImage(Fill, FillColor);
-
-            FBar Bar = new FBar { Root = Root, Fill = Fill };
+            Vector2 Center = new Vector2(0.5f, 0.5f);
+            UiGauge Gauge = new UiGauge(Layer, "EnemyBar", Center, new Vector2(0.5f, 0f), Vector2.zero, Data.MobBarSize, Data.HealthColor, Data, false);
+            FBar Bar = new FBar { Gauge = Gauge };
             SetVisible(Bar, false);
             return Bar;
         }
@@ -140,7 +125,7 @@ namespace ProjectEXO.Networking.Hud
         {
             FBar Bar = Pool.Count > 0 ? Pool.Pop() : CreateBar();
             Bar.Enemy = Enemy;
-            Bar.LastRatio = -1f;
+            Bar.Gauge.ResetRatio(1f);
             Bar.bHasScreenBossBar = Enemy.TryGetComponent(out BossHealthBarSource _);
             Active.Add(Bar);
             Bound.Add(Enemy, Bar);
@@ -191,7 +176,7 @@ namespace ProjectEXO.Networking.Hud
             }
 
             Bar.bVisible = bVisible;
-            Bar.Root.gameObject.SetActive(bVisible);
+            Bar.Gauge.SetActive(bVisible);
         }
     }
 }

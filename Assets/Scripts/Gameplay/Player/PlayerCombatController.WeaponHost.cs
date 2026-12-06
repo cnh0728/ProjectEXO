@@ -37,10 +37,13 @@ namespace ProjectEXO.Gameplay
             ProjectileStuck?.Invoke(Point);
         }
 
+        public event Action StaminaShort;
+
         private bool TrySpendStamina(float Cost, float Time)
         {
             if (Stamina < Cost)
             {
+                StaminaShort?.Invoke();
                 return false;
             }
 

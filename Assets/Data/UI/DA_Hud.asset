@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43166999709f76b4cbaa2ff3a71366a8, type: 3}
+  m_Name: DA_Hud
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.HudData
+  GaugeSprite: {fileID: 21300000, guid: b3acf76c107c97d4383958e1da4c8ab8, type: 3}
+  GaugeFrameSprite: {fileID: 21300000, guid: e60670ee1a10af34b884602dbfa53539, type: 3}
+  LostHoldSeconds: 0.5
+  LostDrainSeconds: 0.3
+  LostLighten: 0.55
+  EmptyColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
+  FrameColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.9019608}
+  HealthColor: {r: 0.72156864, g: 0.2901961, b: 0.2901961, a: 1}
+  StaminaColor: {r: 0.29411766, g: 0.5529412, b: 0.7411765, a: 1}
+  HealthPosition: {x: 35, y: 60}
+  HealthSize: {x: 620, y: 36}
+  StaminaPosition: {x: 35, y: 120}
+  StaminaSize: {x: 620, y: 20}
+  DangerRatio: 0.3
+  DangerFrameColor: {r: 0.8784314, g: 0.22745098, b: 0.18039216, a: 1}
+  DangerBlinkPeriod: 0.8
+  ShortBlinkSeconds: 0.3
+  ShortBlinkCount: 2
+  ShortBlinkColor: {r: 0.9490196, g: 0.9254902, b: 0.8627451, a: 1}
+  MobBarSize: {x: 280, y: 16}
+  MobHeadOffset: 2.1
+  MobMaxDistance: 40
+  MobBarInitialPool: 8
+  LinkRingSprite: {fileID: 21300000, guid: 60ef20ac044ecfd4fad2137faf27ce19, type: 3}
+  LinkDotSprite: {fileID: 21300000, guid: 363970b0a54bd4240a8c2e166dbe4ba5, type: 3}
+  LinkMarkSize: 88
+  LinkDotSize: 30
+  LinkColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.9490196}
+  LinkHighlightColor: {r: 0.95686275, g: 0.91764706, b: 0.8156863, a: 0.9019608}
+  LinkHighlightScale: 1.22
+  LinkAppearScale: 1.35
+  LinkAppearSeconds: 0.15
+  LinkBurstScale: 1.8
+  LinkBurstSeconds: 0.25
+  LinkFadeSeconds: 0.25
+  LinkCompleteMinRemaining: 0.1
+  ToastSprite: {fileID: 21300000, guid: 1148ae9ba32475c4da8d7f8ffa4be2e4, type: 3}
+  ToastPosition: {x: 1406, y: 595}
+  ToastWidth: 430
+  ToastMinHeight: 68
+  ToastPadding: {x: 28, y: 16}
+  ToastGap: 15
+  ToastMaxCount: 3
+  ToastMaxLines: 2
+  ToastSeconds: 3
+  ToastFadeSeconds: 0.2
+  ToastFontSize: 24
+  ToastBackColor: {r: 0.047058824, g: 0.043137256, b: 0.039215688, a: 0.78431374}
+  ToastTextColor: {r: 1, g: 1, b: 1, a: 1}
+  ToastAlertColor: {r: 0.8784314, g: 0.2901961, b: 0.24313726, a: 1}
+  AllyDownText: "\uB3D9\uB8CC\uAC00 \uC4F0\uB7EC\uC84C\uC2B5\uB2C8\uB2E4."
+  ItemPickupFormat: "{0}{1} \uC5BB\uC5C8\uC2B5\uB2C8\uB2E4."
+  InventoryFullText: "\uC778\uBCA4\uD1A0\uB9AC \uC2AC\uB86F\uC774 \uAF49 \uCC3C\uC2B5\uB2C8\uB2E4."
+  SlotIncreasedFormat: "\uC7A5\uCC29 \uCE78 +1  (\uC774\uC81C {0}\uCE78)"
+  PickupKey: E
+  PickupLabel: "\uC90D\uAE30"
+  PickupSize: {x: 151, y: 80}
+  PickupBackColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.7058824}
+  PickupHeightOffset: 0.5
+  DeathScreen: {fileID: 11400000, guid: e034770b39359a44bb319be34d63be1a, type: 2}

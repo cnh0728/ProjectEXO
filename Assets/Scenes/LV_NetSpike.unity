@@ -1930,6 +1930,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37387a3a6c624d0c9b9e7b98bf648893, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.CombatHud
+  Data: {fileID: 11400000, guid: 13c6f54064d8e814a9733c6f91b6a8e1, type: 2}
+  UiCommon: {fileID: 11400000, guid: 2c737d09bc25bfc4388dab8b4688011d, type: 2}
+  TextFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
+  TitleFont: {fileID: 11400000, guid: 74640d718067ddb44afa5258d0038005, type: 2}
   ReferenceResolution: {x: 1920, y: 1080}
   TopLeftMargin: {x: 24, y: 24}
   PlayerBarWidth: 360
