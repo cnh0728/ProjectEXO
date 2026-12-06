@@ -99,6 +99,7 @@ Assets/Art/
 
 - 애니메이션: `Animation/README.md`
 - 경복궁 배경: `Environment/Gyeongbokgung/README.md`
+- 강녕전 배경: `Environment/Gangnyeongjeon/` (인트로 침전 세트. 구조는 아래 변경 기록 참고)
 
 ---
 
@@ -113,3 +114,7 @@ Assets/Art/
 | 2026-12-04 | 무사 활 재질 `Weapons/Bow/Materials/M_Bow_Musa.mat` 추가, `T_Bow_Musa_N`을 노멀맵·`T_Bow_Musa_MASK`를 sRGB 끔으로 가져오기 수정. 프리팹 `PF_Weapon_Bow_Musa`(아처 활 베리언트)로 플레이어 활 교체 (`Docs/AI/Design/Gameplay/Weapon_Hwando_Longbow.md`) | 개발 (AI 작업) |
 | 2026-12-04 | 플레이어(무사) 옷 색 변형 텍스처 9장 추가: `Characters/Hero/Textures/T_Hero_Musa_Clothes_{Red, Yellow, Brown, Green, BlueDark, RedDark, YellowDark, BrownDark, GreenDark}_BC.png`. 기본(파랑)은 `T_Hero_Musa_Clothes_BC.png`. 겉옷 색 영역만 바뀌고 UV 배치는 같음 | 기획 (AI 작업) |
 | 2026-12-04 | 금군(잡몹) 모델 추가: `Characters/Mob_01/Models/SK_Mob01_Geumgun.fbx`(몸, 옷, 모자, 허리끈 실 2개, 리그 79본, 무기 소켓 본 `Weapon_R` 포함, 애니메이션 없음), `Weapons/Sword/Models/SM_Sword_Geumgun.fbx`(칼 + 자식 오브젝트 술). 텍스처는 각 폴더 `Textures/`의 `T_Mob01_Geumgun_*`, `T_Sword_Geumgun_*`, `T_SwordTassel_Geumgun_*`. 기존 `SK_Mob01.fbx`는 그대로 둠. 재질(.mat)은 아직 만들지 않음 | 기획 (AI 작업) |
+| 2026-12-07 | 강녕전 에셋 정리: 임포트 폴더 `GangnyeongieonComplex`를 `Environment/Gangnyeongjeon/`으로 옮김. `Models/Architecture`(구 Mesh), `Models/Props`(구 GNJ_Prop), `Materials`, `Textures`, `Prefabs`, `Shaders`. 데모 씬은 `Assets/Scenes/LV_ART_Gangnyeongjeon.unity`로 옮기고 이름 변경. .meta를 함께 옮겨 GUID 유지. 재질(`MI_`), 프리팹(`SM_`) 이름은 원본 그대로 둠 | 기획 (AI 작업) |
+| 2026-12-07 | 인트로(왕의 침전) 세트 배치: 상궁 `Characters/Sanggung/`(`Models/SK_Sanggung.fbx` Generic 리그, 클립 `A_Sanggung_KneelSitIdle`, 치마 블렌드셰이프 `Seated`, 재질 `M_Sanggung_Body`, `M_Sanggung_Clothes`, 텍스처 `T_Sanggung_*`), 컨트롤러 `Animation/Sanggung/Controllers/AC_Sanggung.controller`. `LV_ART_Gangnyeongjeon` 씬에 `IntroSet` 루트(상궁, 조명 4개, 포스트 볼륨, 카메라 `CAM_Intro_C05`, 이불 임시 상자) 추가, 기존 촛대 2개, 소반, 좌등, 화로 위치 이동. 배치 값은 `Environment/Gangnyeongjeon/Settings/DA_IntroSetLayout.json`, 실행은 메뉴 `ProjectEXO/Intro/강녕전 인트로 세트 배치`(`Assets/Editor/IntroSetBuilder.cs`). 강녕전 셰이더 `MI_EJD_AngleRafter01.shader`에 `_CLUSTER_LIGHT_LOOP` 키워드 추가(Forward+에서 점광원을 받게 함) | 기획 (AI 작업) |
+| 2026-12-07 | 플레이어(무사) 인트로 무릎 꿇은 동작: `Characters/Hero/Models/SK_Hero_Musa.fbx`를 같은 모델에 클립 `A_Hero_Musa_KneelIdle`(4.76초 반복)과 블렌드셰이프 `Kneel`(옷, 허리끈, 고름)을 더해 덮어씀. 메시와 본 구성은 같음. 이전 파일은 `Claude outputs/SK_Hero_Musa_백업_2026-12-07.fbx.bak`. 재질 추가 `Characters/Hero/Materials/M_Hero_Musa_{Body, Clothes, Clothes_Red, Sash, Bell, BellHanger}.mat`, 컨트롤러 `Animation/Hero/Controllers/AC_Hero_Musa_IntroKneel.controller`. `_N` 4장을 노멀맵, `_MASK`를 sRGB 끔으로 설정. `LV_ART_Gangnyeongjeon` 씬 `IntroSet`에 `PC_Hyeong`(파랑), `PC_Au`(빨강) 배치 | 기획 (AI 작업) |
+| 2026-12-07 | 위 무사 항목 정정: `SK_Hero_Musa.fbx`는 다시 T 자세, 애니메이션 없음으로 되돌리고 블렌드셰이프 `Kneel`만 추가된 상태(기본값 0). 무릎 꿇은 동작은 본만 들어 있는 `Animation/Hero/Clips/Intro/A_Hero_Musa_KneelIdle.fbx`(Generic, 계층 유지)로 분리. `AC_Hero_Musa_IntroKneel`은 이 클립을 참조 | 기획 (AI 작업) |

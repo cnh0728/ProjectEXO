@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: fd5bef75d9153af4e820dbaa8e35a503
+ShaderIncludeImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271919
+  packageName: 'NHA - Gyeongbokgung Palace Vol.3: Gangnyeongjeon Hall'
+  packageVersion: 1.0
+  assetPath: Assets/GangnyeongieonComplex/Shaders/LargeWorldCoordinates.hlsl
+  uploadId: 645174

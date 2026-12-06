@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: c1d3614f2334a1345ba54f158525db93
+ShaderIncludeImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271919
+  packageName: 'NHA - Gyeongbokgung Palace Vol.3: Gangnyeongjeon Hall'
+  packageVersion: 1.0
+  assetPath: Assets/GangnyeongieonComplex/Shaders/UnrealCommon.cginc
+  uploadId: 645174

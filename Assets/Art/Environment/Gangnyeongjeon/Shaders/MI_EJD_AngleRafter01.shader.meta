@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: abc00000000009151539279905459830
+ShaderImporter:
+  defaultTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271919
+  packageName: 'NHA - Gyeongbokgung Palace Vol.3: Gangnyeongjeon Hall'
+  packageVersion: 1.0
+  assetPath: Assets/GangnyeongieonComplex/Shaders/MI_EJD_AngleRafter01.shader
+  uploadId: 645174

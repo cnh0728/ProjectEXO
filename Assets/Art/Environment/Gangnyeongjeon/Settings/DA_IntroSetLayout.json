@@ -1,0 +1,530 @@
+{
+ "scene": "Assets/Scenes/LV_ART_Gangnyeongjeon.unity",
+ "rootName": "IntroSet",
+ "props": [
+  {
+   "id": "Intro_Candle_L",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Prefabs/SM_GNJ_Candlestick01A.prefab",
+   "existing": true,
+   "fromX": -10.38,
+   "fromZ": -3.9,
+   "pos": {
+    "x": -11.75,
+    "y": 2.73,
+    "z": -5.77
+   },
+   "setRot": false,
+   "scale": 0.7,
+   "active": true
+  },
+  {
+   "id": "Intro_Candle_R",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Prefabs/SM_GNJ_Candlestick01A.prefab",
+   "existing": true,
+   "fromX": -10.8,
+   "fromZ": -8.17,
+   "pos": {
+    "x": -11.75,
+    "y": 2.73,
+    "z": -3.97
+   },
+   "setRot": false,
+   "scale": 0.7,
+   "active": true
+  },
+  {
+   "id": "Intro_Soban",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Prefabs/SM_GNJ_Soban01A.prefab",
+   "existing": true,
+   "fromX": -10.51,
+   "fromZ": -4.29,
+   "pos": {
+    "x": -10.05,
+    "y": 2.73,
+    "z": -6.0
+   },
+   "setRot": false,
+   "scale": 0,
+   "active": true
+  },
+  {
+   "id": "Intro_Lamp",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Models/Props/SM_GNJ_Light01A.fbx",
+   "existing": true,
+   "fromX": -7.87,
+   "fromZ": -2.34,
+   "pos": {
+    "x": -12.0,
+    "y": 2.73,
+    "z": -3.55
+   },
+   "setRot": false,
+   "scale": 0,
+   "active": true
+  },
+  {
+   "id": "Intro_Brazier",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Prefabs/SM_GNJ_Brazier01A.prefab",
+   "existing": true,
+   "fromX": -10.55,
+   "fromZ": -5.61,
+   "pos": {
+    "x": -11.6,
+    "y": 2.73,
+    "z": -7.5
+   },
+   "setRot": false,
+   "scale": 0,
+   "active": true
+  },
+  {
+   "id": "Intro_Candlestick02",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Prefabs/SM_GNJ_Candlestick02A.prefab",
+   "existing": true,
+   "fromX": -9.98,
+   "fromZ": -5.62,
+   "pos": {
+    "x": -10.2,
+    "y": 2.73,
+    "z": -8.3
+   },
+   "setRot": false,
+   "scale": 0,
+   "active": true
+  },
+  {
+   "id": "Intro_Screen",
+   "asset": "Assets/Art/Environment/Gangnyeongjeon/Prefabs/SM_GNJ_Foldingscreen01A.prefab",
+   "existing": true,
+   "fromX": -12.31,
+   "fromZ": -4.87,
+   "pos": {
+    "x": -12.31,
+    "y": 2.73,
+    "z": -4.87
+   },
+   "setRot": false,
+   "scale": 0,
+   "active": true
+  }
+ ],
+ "placeholders": [
+  {
+   "id": "PH_Bedding_Mattress",
+   "center": {
+    "x": -10.75,
+    "y": 2.79,
+    "z": -4.87
+   },
+   "size": {
+    "x": 2.2,
+    "y": 0.12,
+    "z": 1.15
+   },
+   "color": {
+    "r": 0.78,
+    "g": 0.74,
+    "b": 0.66,
+    "a": 1
+   },
+   "smoothness": 0.1,
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Mattress.mat"
+  },
+  {
+   "id": "PH_Bedding_Quilt",
+   "center": {
+    "x": -10.45,
+    "y": 2.88,
+    "z": -4.87
+   },
+   "size": {
+    "x": 1.6,
+    "y": 0.1,
+    "z": 1.1
+   },
+   "color": {
+    "r": 0.42,
+    "g": 0.05,
+    "b": 0.09,
+    "a": 1
+   },
+   "smoothness": 0.45,
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Quilt.mat"
+  },
+  {
+   "id": "PH_Bedding_Pillow",
+   "center": {
+    "x": -11.6,
+    "y": 2.91,
+    "z": -4.87
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.14,
+    "z": 0.5
+   },
+   "color": {
+    "r": 0.45,
+    "g": 0.06,
+    "b": 0.1,
+    "a": 1
+   },
+   "smoothness": 0.3,
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Pillow.mat"
+  },
+  {
+   "id": "PH_Flame_L",
+   "shape": "sphere",
+   "center": {
+    "x": -11.75,
+    "y": 3.24,
+    "z": -5.77
+   },
+   "size": {
+    "x": 0.022,
+    "y": 0.05,
+    "z": 0.022
+   },
+   "color": {
+    "r": 1,
+    "g": 0.55,
+    "b": 0.18,
+    "a": 1
+   },
+   "smoothness": 0,
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_CandleFlame.mat",
+   "emission": {
+    "r": 1,
+    "g": 0.55,
+    "b": 0.18,
+    "a": 1
+   },
+   "emissionIntensity": 12
+  },
+  {
+   "id": "PH_Flame_R",
+   "shape": "sphere",
+   "center": {
+    "x": -11.75,
+    "y": 3.24,
+    "z": -3.97
+   },
+   "size": {
+    "x": 0.022,
+    "y": 0.05,
+    "z": 0.022
+   },
+   "color": {
+    "r": 1,
+    "g": 0.55,
+    "b": 0.18,
+    "a": 1
+   },
+   "smoothness": 0,
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_CandleFlame.mat",
+   "emission": {
+    "r": 1,
+    "g": 0.55,
+    "b": 0.18,
+    "a": 1
+   },
+   "emissionIntensity": 12
+  }
+ ],
+ "sanggung": {
+  "id": "NPC_Sanggung",
+  "model": "Assets/Art/Characters/Sanggung/Models/SK_Sanggung.fbx",
+  "bodyMat": "Assets/Art/Characters/Sanggung/Materials/M_Sanggung_Body.mat",
+  "clothesMat": "Assets/Art/Characters/Sanggung/Materials/M_Sanggung_Clothes.mat",
+  "bodyBC": "Assets/Art/Characters/Sanggung/Textures/T_Sanggung_Body_BC.jpg",
+  "bodyN": "Assets/Art/Characters/Sanggung/Textures/T_Sanggung_Body_N.png",
+  "clothesBC": "Assets/Art/Characters/Sanggung/Textures/T_Sanggung_Clothes_BC.png",
+  "clothesN": "Assets/Art/Characters/Sanggung/Textures/T_Sanggung_Clothes_N.png",
+  "controller": "Assets/Art/Animation/Sanggung/Controllers/AC_Sanggung.controller",
+  "clipName": "A_Sanggung_KneelSitIdle",
+  "blendShape": "Seated",
+  "pos": {
+   "x": -10.95,
+   "y": 2.73,
+   "z": -6.0
+  },
+  "rotY": 0,
+  "smoothness": 0.05,
+  "scale": 0.84
+ },
+ "lights": [
+  {
+   "id": "LT_Intro_Candle_L",
+   "attachTo": "Intro_Candle_L",
+   "offsetY": 0.06,
+   "atCenter": false,
+   "color": {
+    "r": 1,
+    "g": 0.62,
+    "b": 0.3,
+    "a": 1
+   },
+   "intensity": 2.5,
+   "range": 6,
+   "shadows": true
+  },
+  {
+   "id": "LT_Intro_Candle_R",
+   "attachTo": "Intro_Candle_R",
+   "offsetY": 0.06,
+   "atCenter": false,
+   "color": {
+    "r": 1,
+    "g": 0.62,
+    "b": 0.3,
+    "a": 1
+   },
+   "intensity": 2.5,
+   "range": 6,
+   "shadows": true
+  },
+  {
+   "id": "LT_Intro_Lamp",
+   "attachTo": "Intro_Lamp",
+   "offsetY": 0.0,
+   "atCenter": true,
+   "color": {
+    "r": 1,
+    "g": 0.74,
+    "b": 0.42,
+    "a": 1
+   },
+   "intensity": 4,
+   "range": 7,
+   "shadows": false
+  },
+  {
+   "id": "LT_Intro_Fill",
+   "attachTo": "",
+   "pos": {
+    "x": -10.6,
+    "y": 4.5,
+    "z": -4.87
+   },
+   "color": {
+    "r": 1,
+    "g": 0.7,
+    "b": 0.45,
+    "a": 1
+   },
+   "intensity": 1.2,
+   "range": 9,
+   "shadows": false
+  }
+ ],
+ "env": {
+  "ambient": {
+   "r": 0.06,
+   "g": 0.045,
+   "b": 0.035,
+   "a": 1
+  },
+  "reflectionIntensity": 0.15,
+  "directionalIntensity": 0,
+  "directionalColor": {
+   "r": 0.5,
+   "g": 0.6,
+   "b": 0.9,
+   "a": 1
+  }
+ },
+ "volume": {
+  "profile": "Assets/Art/Environment/Gangnyeongjeon/Settings/VP_Intro_Chimjeon.asset",
+  "postExposure": 0.3,
+  "contrast": 10,
+  "saturation": 5,
+  "colorFilter": {
+   "r": 1,
+   "g": 0.96,
+   "b": 0.9,
+   "a": 1
+  },
+  "temperature": 12,
+  "bloomIntensity": 0.6,
+  "bloomThreshold": 0.9,
+  "vignette": 0.3
+ },
+ "sceneCamera": {
+  "id": "CAM_Intro_C05",
+  "pos": {
+   "x": -7.9,
+   "y": 4.8,
+   "z": -4.87
+  },
+  "lookAt": {
+   "x": -11.0,
+   "y": 3.0,
+   "z": -4.87
+  },
+  "up": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "fov": 50,
+  "ortho": false,
+  "orthoSize": 0,
+  "near": 0.1
+ },
+ "previews": [
+  {
+   "id": "c05",
+   "pos": {
+    "x": -7.9,
+    "y": 4.8,
+    "z": -4.87
+   },
+   "lookAt": {
+    "x": -11.0,
+    "y": 3.0,
+    "z": -4.87
+   },
+   "up": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "fov": 50,
+   "ortho": false,
+   "orthoSize": 0,
+   "near": 0.1,
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "id": "top",
+   "pos": {
+    "x": -10.6,
+    "y": 5.0,
+    "z": -4.87
+   },
+   "lookAt": {
+    "x": -10.6,
+    "y": 2.7,
+    "z": -4.87
+   },
+   "up": {
+    "x": -1,
+    "y": 0,
+    "z": 0
+   },
+   "fov": 50,
+   "ortho": true,
+   "orthoSize": 3.2,
+   "near": 0.1,
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "id": "sg_close",
+   "pos": {
+    "x": -9.6,
+    "y": 3.6,
+    "z": -4.6
+   },
+   "lookAt": {
+    "x": -10.95,
+    "y": 3.2,
+    "z": -6.0
+   },
+   "up": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "fov": 45,
+   "ortho": false,
+   "orthoSize": 0,
+   "near": 0.1,
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "id": "pc_close",
+   "pos": {
+    "x": -9.3,
+    "y": 3.7,
+    "z": -5.3
+   },
+   "lookAt": {
+    "x": -10.6,
+    "y": 3.2,
+    "z": -3.85
+   },
+   "up": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "fov": 45,
+   "ortho": false,
+   "orthoSize": 0,
+   "near": 0.05,
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "id": "pc_side",
+   "pos": {
+    "x": -8.6,
+    "y": 3.15,
+    "z": -4.3
+   },
+   "lookAt": {
+    "x": -10.6,
+    "y": 3.25,
+    "z": -3.9
+   },
+   "up": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "fov": 40,
+   "ortho": false,
+   "orthoSize": 0,
+   "near": 0.05,
+   "width": 1280,
+   "height": 720
+  }
+ ],
+ "heroes": {
+  "model": "Assets/Art/Characters/Hero/Models/SK_Hero_Musa.fbx",
+  "texDir": "Assets/Art/Characters/Hero/Textures",
+  "matDir": "Assets/Art/Characters/Hero/Materials",
+  "controller": "Assets/Art/Animation/Hero/Controllers/AC_Hero_Musa_IntroKneel.controller",
+  "clipName": "A_Hero_Musa_KneelIdle",
+  "blendShape": "Kneel",
+  "smoothness": 0.6,
+  "list": [
+   {
+    "id": "PC_Hyeong",
+    "clothesMat": "Assets/Art/Characters/Hero/Materials/M_Hero_Musa_Clothes.mat",
+    "clothesBC": "Assets/Art/Characters/Hero/Textures/T_Hero_Musa_Clothes_BC.png",
+    "pos": {
+     "x": -11.05,
+     "y": 2.73,
+     "z": -3.85
+    },
+    "rotY": 180
+   },
+   {
+    "id": "PC_Au",
+    "clothesMat": "Assets/Art/Characters/Hero/Materials/M_Hero_Musa_Clothes_Red.mat",
+    "clothesBC": "Assets/Art/Characters/Hero/Textures/T_Hero_Musa_Clothes_Red_BC.png",
+    "pos": {
+     "x": -10.2,
+     "y": 2.73,
+     "z": -3.85
+    },
+    "rotY": 180
+   }
+  ],
+  "animModel": "Assets/Art/Animation/Hero/Clips/Intro/A_Hero_Musa_KneelIdle.fbx"
+ }
+}
