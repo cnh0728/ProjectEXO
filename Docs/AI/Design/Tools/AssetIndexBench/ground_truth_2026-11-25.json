@@ -1,0 +1,181 @@
+﻿{
+ "files": {
+  "Assets/Prefabs/PF_Enemy_MiniBoss01.prefab": {
+   "chars": 35691,
+   "lines": 771
+  },
+  "Assets/Prefabs/UI/PF_InventoryCanvas.prefab": {
+   "chars": 158496,
+   "lines": 5300
+  },
+  "Assets/Data/Combat/DA_Enemy_MiniBoss01.asset": {
+   "chars": 8900,
+   "lines": 330
+  },
+  "Assets/Data/Combat/DA_Enemy_Mob01.asset": {
+   "chars": 4792,
+   "lines": 193
+  },
+  "Assets/Scenes/LV_Game_Gyeongbokgung.unity": {
+   "chars": 120142,
+   "lines": 3082
+  },
+  "Assets/Scenes/LV_ART_Gyeongbokgung.unity": {
+   "chars": 3918504,
+   "lines": 151167
+  }
+ },
+ "answers": {
+  "Q1": {
+   "unique_guids": 24,
+   "resolved": [
+    "Assets/Animation/Enemy/AC_Enemy_MiniBoss01.controller",
+    "Assets/Data/Combat/DA_BossFinisher_MiniBoss01.asset",
+    "Assets/Data/Combat/DA_BossIntroCamera_MiniBoss01.asset",
+    "Assets/Data/Combat/DA_BossIntro_MiniBoss01.asset",
+    "Assets/Data/Combat/DA_Enemy_MiniBoss01.asset",
+    "Assets/Data/Environment/DA_FootWater.asset",
+    "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss01.asset",
+    "Assets/Data/UI/DA_BossHealthBar_MiniBoss01.asset",
+    "Assets/KillerDollAnimations/Art/Models/KillerDollUnity_BaseBody.fbx",
+    "Assets/Prefabs/PF_Enemy.prefab",
+    "Assets/Scripts/Gameplay/Enemy/BossFinisherPlayer.cs",
+    "Assets/Scripts/Gameplay/Enemy/BossIntroBodyDirector.cs",
+    "Assets/Scripts/Gameplay/Enemy/BossIntroCameraDirector.cs",
+    "Assets/Scripts/Gameplay/Enemy/BossIntroLightDirector.cs",
+    "Assets/Scripts/Gameplay/Enemy/BossIntroPlayer.cs",
+    "Assets/Scripts/Gameplay/Enemy/EnemyAnimatorDriver.cs",
+    "Assets/Scripts/Gameplay/Enemy/EnemyAttackPlayback.cs",
+    "Assets/Scripts/Gameplay/Enemy/EnemyBrain.cs",
+    "Assets/Scripts/Gameplay/Environment/FootWaterEmitter.cs",
+    "Assets/Scripts/Gameplay/Feedback/EnemyFeedbackPlayer.cs",
+    "Assets/Scripts/Networking/BossAttackPauseCheat.cs",
+    "Assets/Scripts/Networking/Hud/BossFinisherDebugKeys.cs",
+    "Assets/Scripts/Networking/Hud/BossHealthBarSource.cs",
+    "Assets/Scripts/Networking/NetworkEnemy.cs"
+   ],
+   "unresolved": []
+  },
+  "Q2": {
+   "unique_guids": 24,
+   "broken": []
+  },
+  "Q3": [
+   "Assets/Prefabs/PF_Enemy_MiniBoss01.prefab"
+  ],
+  "Q4": {
+   "gameobject": "MiniBoss01_Arena",
+   "block": [
+    "114 &1525158217",
+    "MonoBehaviour:",
+    "  m_ObjectHideFlags: 0",
+    "  m_CorrespondingSourceObject: {fileID: 0}",
+    "  m_PrefabInstance: {fileID: 0}",
+    "  m_PrefabAsset: {fileID: 0}",
+    "  m_GameObject: {fileID: 1525158216}",
+    "  m_Enabled: 1",
+    "  m_EditorHideFlags: 0",
+    "  m_Script: {fileID: 11500000, guid: 58310e1cc8f19c341bf63f1fcfde1fe5, type: 3}",
+    "  m_Name: ",
+    "  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossArena",
+    "  Size: {x: 19.5, y: 5, z: 27}",
+    "  BossEdgeMargin: 0.5",
+    "  PlayerEdgeMargin: 0.3",
+    "  StageCenter: {x: 0, y: 0}",
+    "  StageSize: {x: 6, y: 6}"
+   ]
+  },
+  "Q5": {
+   "common": 19,
+   "different": {
+    "MaxHealth": [
+     "100",
+     "10000"
+    ],
+    "MaxPosture": [
+     "0",
+     "100"
+    ],
+    "bUsesPosture": [
+     "0",
+     "1"
+    ],
+    "Rules": [
+     12,
+     17
+    ],
+    "bUsesMobRules": [
+     "1",
+     "0"
+    ],
+    "MoveSpeed": [
+     "3.5",
+     "4.5"
+    ],
+    "AggroRange": [
+     "10",
+     "15"
+    ],
+    "StopDistance": [
+     "1.3",
+     "1.8"
+    ],
+    "AttackCooldown": [
+     "0",
+     "2"
+    ],
+    "UnparryableWarningSprite": [
+     "{fileID: 0}",
+     "{fileID: 21300000, guid: 6301b2524f8adad42b6a96c93848e015, type: 3}"
+    ],
+    "UnparryableWarningHeight": [
+     "2.4",
+     "3.8999996"
+    ],
+    "Attacks": [
+     5,
+     8
+    ]
+   }
+  },
+  "Q6": {
+   "root_count": 37
+  },
+  "Q7": {
+   "count": 31,
+   "materials": [
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_Ember.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_FireHalo.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_LanternCap.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_LanternHalo.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_LanternPaper.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_Smoke.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/FX/M_LV_Wire.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z01/M_LV_Debris_Wood.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z01/M_LV_HorizonGround.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z01/M_LV_Sky_Z01Fog.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z01/M_LV_Z01_BakseokRuin_Wet.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z01/M_LV_Z01_GroundMist.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z02/M_LV_Z02_Bakseok_Wet.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z02/M_LV_Z02_ChannelMist.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z03/M_LV_Z03_LightShaft.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z03/M_LV_Z03_PondBed.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z03/M_LV_Z03_PondMist.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z03/M_LV_Z03_Water.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z03_dst/M_LV_LakeWater.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z04/M_LV_Z04_ForestMist.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z04/M_LV_Z04_MoonShaft.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z05_Bakseok_Wet.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z05_GroundMist.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z05_LanternCap.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z05_LanternPaper.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z05_SkyGlow.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z05_Wire.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z06_FloorHaze.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z05/M_LV_Z06_RedHaze.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z06/M_LV_Z06_Backdrop.mat",
+    "Assets/Art/Environment/Gyeongbokgung/Materials/Z06/M_LV_Z06_LightShaft.mat"
+   ]
+  }
+ }
+}

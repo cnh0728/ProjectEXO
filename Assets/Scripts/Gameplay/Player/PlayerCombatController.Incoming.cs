@@ -75,6 +75,7 @@ namespace ProjectEXO.Gameplay
                     EmpowerUntil = Time + Config.ParryEmpowerDuration;
                     Stamina = Mathf.Min(Config.MaxStamina, Stamina + ParryRules.ResolveParryStaminaRefund(Result, PaidParryStamina));
                     PaidParryStamina = 0f;
+                    bParrySucceeded = true;
                     PlayAnim(EPlayerAnimAction.Parry, 0f);
                     break;
                 case EIncomingAttackResult.Guarded when bFirstContactBlock:

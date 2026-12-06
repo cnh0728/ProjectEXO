@@ -27,6 +27,7 @@
 | 12 | 등장 굿 춤을 참고 영상에서 따기 (색 마네킹 영상 → 관절 → 휴머노이드 클립, 뒷모습 시작, 3차: Blender에서 팔 다시 잡고 다듬기, DEC-139) | **implemented** ([12](FinalBoss/12_Stage12_IntroGutMocap.md), [12-3차](FinalBoss/12_Stage12_IntroGutBlender.md)), EditMode 959/960 (무관 1), Play NOT RUN |
 | 13 | 원거리 2(P06) 부채 3연타를 참고 영상 보고 Blender 키 자세로, 영상 박자 2.8초 (DEC-141, DEC-144) | **implemented** ([13](FinalBoss/13_Stage13_RangedB_FanTriple.md)), EditMode 971/972 (무관 1), Play NOT RUN |
 | 14 | 달려왔다 튕겨 물러나기 왕복 막기 + 적 위치 보간 Lerp (모든 적) | **implemented** ([14](FinalBoss/14_Fix_RetreatPingPong_Interp.md)), EditMode 1000/1000 PASS, Play NOT RUN |
+| 15 | 걷기 몸 튐(Bake Into Pose XZ) 수정, 소매 천 풀기, 원거리 1·2를 휘두르기 클립으로 (DEC-158) | **implemented** ([15](FinalBoss/15_Fix_Walk_Sleeve_RangedSwing.md)), EditMode 1005/1005 PASS, 1인 Play 걷기·원거리 PASS · 소매 겉모습 BLOCKED |
 
 ## 문서 지도
 | § | 파일 | 내용 |
@@ -46,4 +47,5 @@
 | 12-3 | [12_Stage12_IntroGutBlender.md](FinalBoss/12_Stage12_IntroGutBlender.md) | 12단계 3차 — Blender 원본 파일·팔 IK·JSON 자동 굽기·다듬는 법 |
 | 13 | [13_Stage13_RangedB_FanTriple.md](FinalBoss/13_Stage13_RangedB_FanTriple.md) | 13단계 — 원거리 2 영상 → 키 자세 박자표·Blender 원본·수평 이동 굽기·Play 체크리스트 |
 | 14 | [14_Fix_RetreatPingPong_Interp.md](FinalBoss/14_Fix_RetreatPingPong_Interp.md) | 14 — 왕복 원인·물러나기 금지 규칙·보간 변경·Play 체크리스트 |
+| 15 | [15_Fix_Walk_Sleeve_RangedSwing.md](FinalBoss/15_Fix_Walk_Sleeve_RangedSwing.md) | 15 — 걷기 측정 전·후, 소매 값, 원거리 휘두름 시각표·Play 체크리스트 |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

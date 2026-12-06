@@ -967,10 +967,10 @@ MonoBehaviour:
       ChainMotion: {fileID: 0}
       Name: "FB_P05 \uC6D0\uAC70\uB9AC1 \uAD00\uD1B5"
       AnimatorTrigger: FB_BellLong
-      Clip: {fileID: 7400000, guid: e2be9f36164b0bf47adb5d304f5b6c93, type: 2}
-      ClipName: A_FinalBoss_FanSweepLong
+      Clip: {fileID: 7400000, guid: aec52b03c65a73f4da5d6d9331c2496f, type: 2}
+      ClipName: A_FinalBoss_Sweep
       bParryable: 1
-      Windup: 1.2
+      Windup: 0.8
       Active: 0.1
       Recovery: 1.1
       Damage: 42.9
@@ -1038,12 +1038,12 @@ MonoBehaviour:
       ChainMotion: {fileID: 0}
       Name: "FB_P06 \uC6D0\uAC70\uB9AC2 \uC138 \uAC08\uB798"
       AnimatorTrigger: FB_BellTriple
-      Clip: {fileID: 7400000, guid: 89724d99e5f11934289e26a775c12476, type: 2}
-      ClipName: A_FinalBoss_FanSweepTriple
+      Clip: {fileID: 7400000, guid: 1ed6662411f79554e8a467c7d590d144, type: 2}
+      ClipName: A_FinalBoss_Combo13
       bParryable: 1
-      Windup: 0.9
+      Windup: 0.5
       Active: 0.1
-      Recovery: 0.6
+      Recovery: 1
       Damage: 23.1
       Range: 999
       Knockback: 0
@@ -1059,7 +1059,7 @@ MonoBehaviour:
       GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 3
-      HitInterval: 0.5
+      HitInterval: 0.25
       HitStartTimes: []
       LungeDistance: 0
       TraceLength: 0

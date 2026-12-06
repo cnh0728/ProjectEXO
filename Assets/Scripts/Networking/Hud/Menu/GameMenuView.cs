@@ -108,13 +108,6 @@ namespace ProjectEXO.Networking.Hud
             Status.Refresh(Local, InventoryAccess.FindPartner(Local));
         }
 
-        private void OnInventoryClicked()
-        {
-            // Inventory first so the cursor state saved when the menu opened carries over (LocalUiFocus keeps one saved state).
-            LocalUiFocus.SetInventoryOpen(true);
-            LocalUiFocus.SetMenuOpen(false);
-        }
-
         private void OnQuitClicked()
         {
             GameFlowController Flow = GameFlowController.Instance;
@@ -140,8 +133,6 @@ namespace ProjectEXO.Networking.Hud
             Gradient.uvRect = new Rect(0.25f, 0f, 0.5f, 1f);
 
             Vector2 Position = Data.FirstButtonPosition;
-            CreateButton("Inventory", Data.InventoryLabel, Position, out _).onClick.AddListener(OnInventoryClicked);
-            Position.y += Data.ButtonSpacing;
             Button StatusButton = CreateButton("Status", Data.StatusLabel, Position, out _);
             StatusButton.onClick.AddListener(() => SetStatusOpen(true));
             StatusButtonRect = (RectTransform)StatusButton.transform;

@@ -29,6 +29,8 @@ namespace ProjectEXO.Combat.Data
         [Range(0f, 360f)] public float ParryFrontArcDegrees = 60f;
         [Tooltip("우클릭을 짧게 눌렀다 떼도 가드가 유지되는 최소 시간(초) = 패링 창 + 이 값. 연타 남용을 막는다.")]
         public float ParryRecovery = 0.5f;
+        [Tooltip("켜면 패링 성공 직후 위 최소 유지 시간을 기다리지 않고 바로 다시 패링할 수 있다(기력은 다시 든다).")]
+        public bool bParryAgainOnSuccess = true;
         [Tooltip("가드(우클릭) 입력 1회 기력 소모. 기력이 이보다 적으면 가드를 올리지 못한다.")]
         public float ParryStaminaCost = 15f;
         [Tooltip("패링 성공 뒤 강화된 다음 공격의 배율(공격 자체 배율에 곱함). 근거리·활 공통.")]

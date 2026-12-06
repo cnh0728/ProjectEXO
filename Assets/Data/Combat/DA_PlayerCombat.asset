@@ -22,6 +22,7 @@ MonoBehaviour:
     ParryWindow: 0.2
     ParryFrontArcDegrees: 60
     ParryRecovery: 0.5
+    bParryAgainOnSuccess: 1
     ParryStaminaCost: 5
     CounterMultiplier: 1.2
     ParryEmpowerDuration: 3

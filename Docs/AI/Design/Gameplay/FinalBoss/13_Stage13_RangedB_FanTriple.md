@@ -1,6 +1,6 @@
 # 최종보스 13단계 — 원거리 2(P06) 부채 3연타를 Blender 키 자세로
 
-상위: [Enemy_FinalBoss.md](../Enemy_FinalBoss.md) · 상태: implemented (2026-12-04), 콘솔 Error 0, EditMode 971/972 (무관 1), **Play NOT RUN**. 결정: DEC-141(방식), DEC-144(타이밍·수평 이동).
+상위: [Enemy_FinalBoss.md](../Enemy_FinalBoss.md) · **2026-12-06 대체됨: P06은 `A_FinalBoss_Combo13`을 쓴다 ([15](15_Fix_Walk_Sleeve_RangedSwing.md), DEC-158). 이 클립·Blender 원본은 남아 있다.** · 상태: implemented (2026-12-04), 콘솔 Error 0, EditMode 971/972 (무관 1), **Play NOT RUN**. 결정: DEC-141(방식), DEC-144(타이밍·수평 이동).
 
 ## 목적
 개발자가 준 참고 영상(무녀 둘의 부채 굿 4초)으로 P06 "원거리2 세 갈래" 동작을 다시 만든다. 이전 클립(11단계 "오른쪽→왼쪽 살랑 ×3", 2.1초)을 대체한다. 동세 추출 없이 AI가 프레임을 보고 키 자세를 잡았다 (DEC-141).

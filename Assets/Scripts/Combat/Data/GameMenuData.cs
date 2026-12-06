@@ -25,7 +25,6 @@ namespace ProjectEXO.Combat.Data
         public Color ButtonHoverColor = new Color32(0x4A, 0x44, 0x3B, 0xF2);
         public Color ButtonTextColor = new Color32(0xD8, 0xD0, 0xC0, 0xFF);
         public Color ButtonDisabledTextColor = new Color32(0x6A, 0x64, 0x5B, 0xFF);
-        public string InventoryLabel = "인벤토리";
         public string StatusLabel = "스테이터스";
         public string SettingsLabel = "설정";
         public string QuitLabel = "게임 종료";

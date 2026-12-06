@@ -56,6 +56,7 @@
 - [DEC-062](Decisions/ParryGuard/DEC-062.md) 2026-11-13 적 투사체도 가드·패링 대상
 - [DEC-063](Decisions/ParryGuard/DEC-063.md) 2026-11-14 가드 불가(잡기) 예고 빌보드
 - [DEC-132](Decisions/ParryGuard/DEC-132.md) 2026-12-02 최종보스 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불
+- [DEC-157](Decisions/ParryGuard/DEC-157.md) 2026-12-06 패링 성공 직후 후딜 없이 다시 패링 (`bParryAgainOnSuccess`)
 - 관련: [DEC-079](Decisions/Feedback/DEC-079.md) 받은 공격 세기별 효과음 단계, [DEC-006](Decisions/CombatRules/DEC-006.md) 표식 쿨타임·패링 불가 공격·체크포인트, [DEC-012](Decisions/WeaponControls/DEC-012.md) 전투 입력: 원거리 락온 불가·공격 중 입력 제한, [DEC-013](Decisions/CombatRules/DEC-013.md) 일간 임시식·패링 실패 규칙, [DEC-064](Decisions/EnemyMob01/DEC-064.md) 금군: 기획 대비 변경·MobRules
 
 ### 무기 구조·조작·락온·전투 데이터 — `Decisions/WeaponControls/`
@@ -185,6 +186,7 @@
 - [DEC-137](Decisions/EnemyFinalBoss/DEC-137.md) 2026-12-02 넋 소환은 국무의 부채질 행동으로 (소환 회차에는 국무 공격 쉼)
 - [DEC-142](Decisions/EnemyFinalBoss/DEC-142.md) 2026-12-04 등장 오프닝: 뒷모습에서 춤추며 돌아섬, 춤 구간 2컷, 인트로 12 → 24.5초
 - [DEC-144](Decisions/EnemyFinalBoss/DEC-144.md) 2026-12-04 원거리 2(P06) 영상 박자 2.8초(발사 0.9·1.5·2.1), Blender 클립 수평 이동을 자세에 남김(`rootXZInPose`)
+- [DEC-158](Decisions/EnemyFinalBoss/DEC-158.md) 2026-12-06 원거리 1·2를 칼 휘두르기 클립으로(발사 = 휘두름), 걷기 클립 수평 이동 빼기, 소매 천 풀기
 - 관련: [DEC-132](Decisions/ParryGuard/DEC-132.md) 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불, [DEC-133](Decisions/Network/DEC-133.md) 적 투사체 호스트 발사·위치 동기화, [DEC-134](Decisions/Network/DEC-134.md) 적 투사체 발사만 호스트·각 피어 비행
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
