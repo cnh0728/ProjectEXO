@@ -171,6 +171,31 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+  - Sustain: 2
+    Prefab: {fileID: 306952306113323344, guid: 0c0b536f492608544901e4b93b7bd5b1, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+      bScaleWithBody: 0
+      bAtHome: 1
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
   AttackCues:
   - Note: 
     Windup:

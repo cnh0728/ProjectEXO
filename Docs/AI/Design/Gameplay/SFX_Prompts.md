@@ -75,5 +75,54 @@
 | `UI_Click` | 버튼 클릭 | `A soft wooden button tap, subtle and clean, single, very short, no music, no voice` |
 | `Checkpoint` | 체크포인트 활성 | `A calm traditional Korean temple bell strike with a gentle warm resonance, single, no music, no voice` |
 
+## 5순위 — 미니보스 1·2 전용 (2026-12-07 정리)
+
+현재 연결: MB1은 `SFX_MB1_RevealScream`·정자 붕괴 5개(`DA_BossPhaseSetPiece_MB1`)뿐, MB2는 없음. 공용 소리(그로기·페이즈 전환·사망·가면 낙하·관절 꺾임)는 위 3순위 프롬프트를 쓴다.
+구분: ① `DA_EnemyFeedback_*`에 칸이 있어 받으면 바로 연결(공격 칸 `AttackCues[n]`의 Windup·Active·Recovery, 원샷 큐) / ② 큐·호출 지점이 없어 계획·승인 후 연결 / ③ BGM — 미니보스 재생 방식 미정.
+파일은 `Assets/Audio/Enemy/`에 `SFX_MB1_*`·`SFX_MB2_*`로 둔다.
+
+### 공용 추가 (①)
+| 파일 이름 | 쓰임 | 프롬프트 |
+|---|---|---|
+| `Boss_FinisherImpact` | 막타 강타 (`FinisherImpact`) | `A final devastating blade strike on a supernatural being, heavy deep impact with a sharp slice and a low boom tail, single, about one second, no music, no voice` |
+| `Boss_PlayerHit` | 보스가 플레이어를 때림 (`PlayerHit`) | `A heavy supernatural blow striking a person, deep body impact with a cloth whip snap, single, short, no music, no voice` |
+| `Boss_CoopHit` | 협동 공격 성공 (`CoopHit`) | `Two simultaneous sword strikes landing together on an enemy, layered sharp impacts with a bright resonant metallic ring, single, short, no music, no voice` |
+
+### 미니보스 1 — 꽃자리 여령 (궁중 무희, 한삼, 3.6m)
+| 우선 | 파일 이름 | 쓰임 | 프롬프트 |
+|---|---|---|---|
+| ① | `SFX_MB1_HansamSwing` (변형 2~3) | P01·P02·P05·P06·P08 한삼 휘두름 | `A long silk sleeve of a Korean court dancer whipped through the air, fast airy fabric whoosh with a soft snap at the end, single, short, no music, no voice` |
+| ① | `SFX_MB1_Kick` | P01 회전 발차기·P03 물구나무 발차기 | `A fast spinning kick through the air, sharp body whoosh with silk skirt flutter, single, short, no music, no voice` |
+| ① | `SFX_MB1_LungeDash` | P03·P04·P07 돌진 | `A tall figure dashing forward across stone, quick slide of feet with heavy silk robes fluttering, single, short, no music, no voice` |
+| ① | `SFX_MB1_GuardCrush` | P05·P06·P08 가드 뚫림 | `A crushing blow breaking through a raised sword guard, harsh metal crack with a heavy cloth-wrapped impact, single, short, no music, no voice` |
+| ① | `SFX_MB1_Windup` | 공격 예고 (돌진 붉은 고리와 함께) | `An eerie tense warning cue, a creaking joint and a quick rising breath-like silk rustle, unsettling, single, short, no music, no voice` |
+| ② | `SFX_MB1_LeapLand` | M02 도약·M01 물러나기 착지 | `A tall figure landing lightly but heavily on stone after a leap, soft thud with silk robes settling, single, short, no music, no voice` |
+| ② | `SFX_MB1_Footstep_Stone` | 보스 발소리 (돌) | `A single slow footstep of a tall figure in soft cloth shoes on stone, light dragging scrape, single, short, no music, no voice` |
+| ② | `SFX_MB1_Footstep_Water` | 보스 발소리 (페이즈 2 연못) | `A single slow footstep in ankle-deep pond water, soft wet slosh with dragging silk, single, short, no music, no voice` |
+| ② | `SFX_MB1_PondSplash` | 페이즈 2 연못 뛰어들기 | `A heavy body plunging into a shallow pond from a leap, large water splash with falling droplets, single, about one second, no music, no voice` |
+| ③ | `BGM_MB1_PreFight` | 전투 전 달빛 춤 | `Slow haunting Korean court dance music, solo daegeum flute and soft haegeum, eerie and melancholic, moonlit night, loopable, no vocals` |
+| ③ | `BGM_MB1_Battle_P1` / `_P2` | 보스전 페이즈 1·2 | `Dark Korean traditional boss battle music, janggu drums and haegeum with low strings, tense and driving, loopable, no vocals` (P2는 `faster and more frantic, add jing gong hits` 덧붙임) |
+
+### 미니보스 2 — 상모 화랭이 (상모, 소고, 엽전)
+| 우선 | 파일 이름 | 쓰임 | 프롬프트 |
+|---|---|---|---|
+| ① | `SFX_MB2_SangmoWhirl` (변형 2~3) | P01 좌우 상모·P03 돌며 상모 | `A long ribbon attached to a Korean farmer's dance hat spinning fast in circles, rhythmic whirring ribbon whoosh, about one second, no music, no voice` |
+| ① | `SFX_MB2_SangmoSweepLow` | P02 앉아 상모 (바닥 쓸기) | `A long ribbon sweeping low across stone ground, whooshing swirl with a light scraping brush, single, short, no music, no voice` |
+| ① | `SFX_MB2_JumpSangmo` | P04 점프 상모 | `A dancer leaping high while a long ribbon whirls overhead, rising whoosh with cloth flutter, single, short, no music, no voice` |
+| ① | `SFX_MB2_Land` | P04·P07 착지 | `A heavy landing on stone after a high jump, deep thud with a small dust burst, single, short, no music, no voice` |
+| ① | `SFX_MB2_SogoSlam` | P05 소고 내려치기 | `A small Korean hand drum sogo slammed down as a weapon, sharp hollow drum boom with a heavy impact, single, short, no music, no voice` |
+| ① | `SFX_MB2_SogoHit` | P06 소고 2연타 (두 번 재생) | `A quick strike with a small Korean hand drum sogo, short punchy hollow drum hit, single, short, no music, no voice` |
+| ① | `SFX_MB2_JumpSogo` | P07 점프 소고 | `A leaping overhead strike with a small hand drum, rising whoosh ending in a hollow drum boom, single, short, no music, no voice` |
+| ① | `SFX_MB2_Retreat` | M01 물러나기 | `A quick backward hop on stone, light footsteps with cloth rustle and a faint jingle of coins, single, short, no music, no voice` |
+| ① | `SFX_MB2_FightStart` | 전투 시작 | `A single loud Korean kkwaenggwari small gong strike with a ringing metallic tail, single, about one second, no music, no voice` |
+| ② | `SFX_MB2_SangmoHit` | 상모 끈 적중 (채찍) | `A long cloth ribbon whipping into a body, sharp lash crack with a soft fabric slap, single, short, no music, no voice` |
+| ② | `SFX_MB2_GuardStrip` | 가드 불가 첫 접촉으로 가드 풀림 | `A sword guard knocked aside by a whipping ribbon, quick metal ring with a fabric snap, no heavy impact, single, short, no music, no voice` |
+| ② | `SFX_MB2_CoinRain` | 엽전 비 | `Many old brass coins falling and jingling onto stone, scattered metallic clinks, about two seconds, no music, no voice` |
+| ② | `SFX_MB2_CoinBurst` | 엽전 터짐 | `A burst of brass coins exploding outward, sharp metallic jingle splash, single, short, no music, no voice` |
+| ③ | `BGM_MB2_PreFight` | 전투 전 느린 상모 | `Slow eerie Korean pungmul folk music, distant kkwaenggwari and janggu, ghostly and sparse, loopable, no vocals` |
+| ③ | `BGM_MB2_Battle_P1` / `_P2` | 보스전 페이즈 1·2 | `Fast intense Korean pungmul battle music, kkwaenggwari, janggu, buk and jing, frenzied shamanic rhythm, loopable, no vocals` (P2는 `even faster, more chaotic` 덧붙임) |
+
+가벼움/무거움처럼 같은 계열은 기준 소리 하나 + 피치·필터 변형으로 줄일 수 있다 (DEC-080 방식).
+
 ## 큐가 아직 없는 것
 2·4순위와 3순위 일부(`GrabWarning`·`Swing`)는 재생할 큐(`EFeedbackCue`·`EEnemyCue`)나 호출 지점이 없다. 소리를 받은 뒤 큐 추가 작업을 따로 계획·승인받아 연결한다. 발소리 나무 바닥(마루)은 표면 구분이 없어 지금은 `Footstep_Stone`만 쓴다.
