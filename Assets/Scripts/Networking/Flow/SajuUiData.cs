@@ -3,24 +3,19 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking.Flow
 {
-    /// <summary>
-    /// [2026-11-11 추가] 명식 입력·결과 화면의 색·문구·수치 (DEC-059 ⑧, DEC-027). 에셋: Assets/Data/UI/DA_SajuUi.asset.
-    /// 색은 채도를 낮춘 오방색 토큰을 한 곳에서 관리한다 (작업 요청 7번). 오행은 색만으로 구분하지 않도록 화면이 항상 오행 이름을 같이 적는다 (기획안 9장).
-    /// 문구·글자 표기·입력 연도 범위를 바꾸려면 이 에셋만 고친다. 배율 수치는 여기가 아니라 DA_SajuStat.
-    /// </summary>
+    // 사주 화면들(명식 창·사주 확인·스테이터스)의 오행 색은 이 에셋 한 곳에서만 온다. 배율 수치는 DA_SajuStat.
     [CreateAssetMenu(menuName = "ProjectEXO/UI/Saju Ui Data", fileName = "DA_SajuUi")]
     public sealed class SajuUiData : ScriptableObject
     {
-        // [2026-11-11 변경] 색 토큰 확정 (개발자 지시). 사주 화면의 모든 색은 이 에셋 한 곳에서만 온다.
         // 규칙: ① 오행 색은 어떤 상황에서도 다른 색으로 덮어쓰지 않는다 (주스킬이어도 그 오행 색, 강조는 굵기·크기·"주스킬" 태그로).
         //       ② 약한 표시는 색을 바꾸지 않고 같은 색의 불투명도를 낮춘다 (글자 수 0, 배율 1 미만).
         //       ③ 금색 UI 포인트는 쓰지 않는다 — 土 색과 헷갈린다. 강조가 필요하면 인장 적색만.
         [Header("오행 색 (순서: 목, 화, 토, 금, 수)")]
-        [Tooltip("木 녹청 #6FA287 · 火 주홍 #D0603F · 土 황토 #CFA24A · 金 백 #E4E0D6 · 水 쪽빛 #7A92C4 (흑은 어두운 바탕에서 보이지 않아 현(玄)색 계열로 대체). 8글자 기둥·오행 분포 차트·일간/주스킬 줄이 모두 이 값을 쓴다.")]
+        [Tooltip("UI 명세서 3-4 오행 색 (사주 확인 그림 기준, DEC-166): 木 초록 #59B359 · 火 빨강 #DD5C5C · 土 갈색 #A6877C · 金 노랑 #D7C64B · 水 파랑 #5C89DD. 모든 화면 공통.")]
         public Color[] ElementGlyphColors =
         {
-            new Color32(0x6F, 0xA2, 0x87, 0xFF), new Color32(0xD0, 0x60, 0x3F, 0xFF), new Color32(0xCF, 0xA2, 0x4A, 0xFF),
-            new Color32(0xE4, 0xE0, 0xD6, 0xFF), new Color32(0x7A, 0x92, 0xC4, 0xFF)
+            new Color32(0x59, 0xB3, 0x59, 0xFF), new Color32(0xDD, 0x5C, 0x5C, 0xFF), new Color32(0xA6, 0x87, 0x7C, 0xFF),
+            new Color32(0xD7, 0xC6, 0x4B, 0xFF), new Color32(0x5C, 0x89, 0xDD, 0xFF)
         };
         [Tooltip("명식에 글자가 하나도 없는 오행의 라벨 불투명도 (색은 그대로).")]
         [Range(0f, 1f)] public float AbsentElementAlpha = 0.35f;
@@ -61,7 +56,7 @@ namespace ProjectEXO.Networking.Flow
         public string SubmitLabel = "고한다";
         public string RandomLabel = "운명에 맡긴다";
         public string BackLabel = "돌아간다";
-        // [2026-11-11 변경] 연도 범위 = 1900 ~ 현재 연도 (개발자 지시). 미래 연도는 생년으로 고를 수 없다. 목록은 최신순으로 보여 준다.
+        // 미래 연도는 생년으로 고를 수 없다.
         [Tooltip("입력할 수 있는 가장 이른 양력 연도. 일주 계산 기준일(1900-01-01 = 甲戌)과 같은 해.")]
         public int MinYear = 1900;
         [Tooltip("입력할 수 있는 가장 늦은 연도. 0 이하면 실행 시점의 현재 연도.")]
@@ -69,7 +64,6 @@ namespace ProjectEXO.Networking.Flow
         [Tooltip("입력 창이 열릴 때 고르는 연도. 생년월일은 저장하지 않으므로 다시 입력할 때도 여기서 시작한다.")]
         public int DefaultYear = 2000;
 
-        /// <summary>실제로 쓸 가장 늦은 연도. <see cref="MaxYear"/>가 0 이하면 넘겨받은 현재 연도, 어느 쪽이든 <see cref="MinYear"/>보다 이르지 않다.</summary>
         public int ResolveMaxYear(int CurrentYear)
         {
             return Mathf.Max(MinYear, MaxYear > 0 ? MaxYear : CurrentYear);
@@ -89,8 +83,7 @@ namespace ProjectEXO.Networking.Flow
         public string BirthDayPillarBadge = "본명(本命) · 일주";
         [Tooltip("{0} 한글 읽기, {1} 오행 이름")]
         public string GlyphReadingFormat = "{0} · {1}";
-        // [2026-11-11 변경] 오행 분포 레이더 차트 (개발자 지시). 배율 5줄 목록 대신 차트의 축 라벨이 오행별 글자 수와 스킬 배율을 함께 보여 준다
-        // — 기획안 9장의 "스킬 5종 배율 표시"를 이것으로 대신한다. 해석 문구(공격 성향 등)는 넣지 않는다: 명식은 스킬 배율에만 영향을 준다(기획안 2-1).
+        // 해석 문구(공격 성향 등)는 넣지 않는다: 명식은 스킬 배율에만 영향을 준다(기획안 2-1).
         [Header("결과 창 — 오행 분포 차트")]
         public string ChartSectionTitle = "오행 분포";
         [Tooltip("오행 한글 한 글자 (축 라벨·결핍 범례).")]
@@ -107,7 +100,6 @@ namespace ProjectEXO.Networking.Flow
         [Min(0f)] public float RadarUnfoldSeconds = 0.4f;
         public string ConfirmLabel = "확인";
         public string ReinputLabel = "다시 입력";
-        // [2026-11-11 변경] 로비의 일주 표시 줄(LobbySummaryFormat)과 차트 범례 문구(AbsenceLegendFormat·AbsenceJoiner) 제거 (개발자 지시).
 
         [Header("연출")]
         [Tooltip("먹이 번지듯 화면이 열리고 닫히는 시간(초).")]
@@ -132,7 +124,6 @@ namespace ProjectEXO.Networking.Flow
         public string GetBranchHanja(EEarthlyBranch Branch) => At(BranchHanja, (int)Branch);
         public string GetBranchHangul(EEarthlyBranch Branch) => At(BranchHangul, (int)Branch);
 
-        /// <summary>오행 배열(목~수 5칸)에서 값을 꺼낸다. 범위를 벗어나면 대체값.</summary>
         private static T Pick<T>(T[] Values, EFiveElement Element, T Fallback)
         {
             int Index = (int)Element - (int)EFiveElement.Wood;

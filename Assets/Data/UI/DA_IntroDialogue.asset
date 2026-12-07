@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 736537023b9795b448440cb3690d7480, type: 3}
+  m_Name: DA_IntroDialogue
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.IntroDialogueData
+  Lines:
+  - Speaker: "[\uC784\uC2DC] \uAE38\uC7A1\uC774"
+    Text: "\uC784\uC2DC \uB300\uC0AC\uC785\uB2C8\uB2E4. \uAE30\uD68D \uB3C4\uC785
+      \uB300\uC0AC\uAC00 \uB4E4\uC5B4\uC62C \uC790\uB9AC\uC785\uB2C8\uB2E4."
+  - Speaker: "[\uC784\uC2DC] \uAE38\uC7A1\uC774"
+    Text: "\uC88C\uD074\uB9AD\uC774\uB098 \uC2A4\uD398\uC774\uC2A4\uB85C \uB2E4\uC74C
+      \uB300\uC0AC, ESC\uB85C \uAC74\uB108\uB701\uB2C8\uB2E4.\n\uB300\uC0AC\uB294
+      \uB450 \uC904\uAE4C\uC9C0 \uC501\uB2C8\uB2E4."
+  - Speaker: "[\uC784\uC2DC] \uAE38\uC7A1\uC774"
+    Text: "\uB9C8\uC9C0\uB9C9 \uB300\uC0AC\uC785\uB2C8\uB2E4. \uB118\uAE30\uBA74
+      \uC0AC\uC8FC \uD655\uC778\uC73C\uB85C \uAC11\uB2C8\uB2E4."

@@ -125,8 +125,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Ui.DefaultYear, Is.InRange(Ui.MinYear, MaxYear));
             Assert.That(Ui.ResolveMaxYear(2026), Is.EqualTo(Ui.MaxYear > 0 ? Ui.MaxYear : 2026), "MaxYear가 0 이하면 현재 연도까지");
             Assert.That(Ui.ResolveMaxYear(Ui.MinYear - 50), Is.GreaterThanOrEqualTo(Ui.MinYear), "시계가 잘못돼도 범위가 뒤집히지 않는다");
-            // [2026-11-11 추가] 확정된 오행 색 토큰 (개발자 지시). 밸런스 수치가 아니라 약속된 값이라 그대로 고정한다.
-            string[] Expected = { "6FA287", "D0603F", "CFA24A", "E4E0D6", "7A92C4" };
+            // UI 명세서 3-4 오행 색 (DEC-166). 밸런스 수치가 아니라 약속된 값이라 그대로 고정한다.
+            string[] Expected = { "59B359", "DD5C5C", "A6877C", "D7C64B", "5C89DD" };
             for (int I = 0; I < 5; I++)
             {
                 Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(Ui.ElementGlyphColors[I]), Is.EqualTo(Expected[I]), $"오행 {I} 색 토큰");

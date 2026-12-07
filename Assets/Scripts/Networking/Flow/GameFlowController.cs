@@ -37,16 +37,6 @@ namespace ProjectEXO.Networking.Flow
         [Tooltip("DA_StartFlowUi가 없을 때만 쓴다. 글귀를 읽을 수 있게 로딩 화면을 최소한 이만큼은 보여 준다(초).")]
         [SerializeField, Min(0f)] private float MinLoadingSeconds = 1.5f;
 
-        private const string PrefNickname = "Settings.Nickname";
-        private const string PrefVolume = "Settings.Volume";
-        private const string PrefFullscreen = "Settings.Fullscreen";
-        private const string PrefResolutionWidth = "Settings.ResolutionWidth";
-        private const string PrefResolutionHeight = "Settings.ResolutionHeight";
-        private const string PrefWaterTessellation = "Settings.WaterTessellation";
-        private const string PrefPushToTalk = "Settings.PushToTalk";
-
-        private Resolution[] Resolutions = System.Array.Empty<Resolution>();
-
         private ISessionService Service;
         private EGameFlowState StateValue = EGameFlowState.MainMenu;
         private bool bBusy;
@@ -132,6 +122,10 @@ namespace ProjectEXO.Networking.Flow
             {
                 TickQuitPopupKeys();
             }
+            else if (StateValue == EGameFlowState.Intro)
+            {
+                TickIntro();
+            }
         }
 
         private void BindView()
@@ -188,102 +182,9 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        private void LoadSettings()
-        {
-            View.Nickname.SetTextWithoutNotify(PlayerPrefs.GetString(PrefNickname, string.Empty));
-            View.Volume.SetValueWithoutNotify(PlayerPrefs.GetFloat(PrefVolume, 1f));
-            View.Fullscreen.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1);
-            BuildResolutionOptions(PlayerPrefs.GetInt(PrefResolutionWidth, Screen.width), PlayerPrefs.GetInt(PrefResolutionHeight, Screen.height));
-            bool bTessSupported = SystemInfo.supportsTessellationShaders;
-            View.WaterTessellation.SetIsOnWithoutNotify(bTessSupported && PlayerPrefs.GetInt(PrefWaterTessellation, 1) == 1);
-            View.WaterTessellation.interactable = bTessSupported;
-            if (View.PushToTalk != null) View.PushToTalk.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefPushToTalk, 0) == 1);
-            ApplySettings();
-        }
-
-        private void BuildResolutionOptions(int SelectedWidth, int SelectedHeight)
-        {
-            var Unique = new List<Resolution>();
-            var Labels = new List<string>();
-            int Selected = -1;
-            Resolution[] All = Screen.resolutions;
-            bool bAnyWide = Array.Exists(All, R => DisplayRules.IsSixteenByNine(R.width, R.height));
-            foreach (Resolution R in All)
-            {
-                if (bAnyWide && !DisplayRules.IsSixteenByNine(R.width, R.height))
-                {
-                    continue;
-                }
-
-                if (Unique.Exists(U => U.width == R.width && U.height == R.height))
-                {
-                    continue;
-                }
-
-                if (R.width == SelectedWidth && R.height == SelectedHeight)
-                {
-                    Selected = Unique.Count;
-                }
-
-                Unique.Add(R);
-                Labels.Add($"{R.width} × {R.height}");
-            }
-
-            Resolutions = Unique.ToArray();
-            View.Resolution.ClearOptions();
-            View.Resolution.AddOptions(Labels);
-            View.Resolution.SetValueWithoutNotify(Selected >= 0 ? Selected : Resolutions.Length - 1);
-            View.Resolution.interactable = Resolutions.Length > 0;
-        }
-
-        private void SaveSettings()
-        {
-            PlayerPrefs.SetString(PrefNickname, View.Nickname.text);
-            PlayerPrefs.SetFloat(PrefVolume, View.Volume.value);
-            PlayerPrefs.SetInt(PrefFullscreen, View.Fullscreen.isOn ? 1 : 0);
-            if (View.WaterTessellation.interactable) PlayerPrefs.SetInt(PrefWaterTessellation, View.WaterTessellation.isOn ? 1 : 0);
-            if (View.PushToTalk != null) PlayerPrefs.SetInt(PrefPushToTalk, View.PushToTalk.isOn ? 1 : 0);
-            if (TryGetSelectedResolution(out Resolution Res))
-            {
-                PlayerPrefs.SetInt(PrefResolutionWidth, Res.width);
-                PlayerPrefs.SetInt(PrefResolutionHeight, Res.height);
-            }
-
-            PlayerPrefs.Save();
-            ApplySettings();
-        }
-
-        private void ApplySettings()
-        {
-            LocalPlayerProfile.RequestedNickname = View.Nickname.text;
-            AudioListener.volume = View.Volume.value;
-            WaterRippleSystem.TessellationEnabled = View.WaterTessellation.isOn;
-            VoiceChatController.bPushToTalk = View.PushToTalk != null && View.PushToTalk.isOn;
-
-            bool bFullscreen = View.Fullscreen.isOn;
-            if (TryGetSelectedResolution(out Resolution Res))
-            {
-                if (Screen.width != Res.width || Screen.height != Res.height || Screen.fullScreen != bFullscreen)
-                {
-                    Screen.SetResolution(Res.width, Res.height, bFullscreen);
-                }
-            }
-            else if (Screen.fullScreen != bFullscreen)
-            {
-                Screen.fullScreen = bFullscreen;
-            }
-        }
-
-        private bool TryGetSelectedResolution(out Resolution Res)
-        {
-            int Index = View.Resolution.value;
-            bool bValid = Index >= 0 && Index < Resolutions.Length;
-            Res = bValid ? Resolutions[Index] : default;
-            return bValid;
-        }
-
         private void SetState(EGameFlowState NewState)
         {
+            if (StateValue == EGameFlowState.Intro && NewState != EGameFlowState.Intro) FinishIntro();
             StateValue = NewState;
             View.ShowPanel(NewState);
             if (NewState != EGameFlowState.InGame)
@@ -392,7 +293,7 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            if (!bWasHost && (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading))
+            if (!bWasHost && (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading || StateValue == EGameFlowState.Intro))
             {
                 HideLoading();
                 View.SetEndingMessage("호스트와의 연결이 끊어졌습니다.\n메인 화면으로 돌아갑니다.");
@@ -479,7 +380,7 @@ namespace ProjectEXO.Networking.Flow
 
         private void HandleGameEnded()
         {
-            if (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading)
+            if (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading || StateValue == EGameFlowState.Intro)
             {
                 HideLoading();
                 View.SetEndingMessage(null);

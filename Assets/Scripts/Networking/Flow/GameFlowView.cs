@@ -40,6 +40,12 @@ namespace ProjectEXO.Networking.Flow
         [Header("명식 입력·결과 (메인 화면 위 오버레이)")]
         [SerializeField] private SajuSetupView SajuSetup;
 
+        [Header("도입: 다이얼로그·사주 확인 (UI 명세서 5·6장)")]
+        [Tooltip("DA_IntroUi. 비우면 로딩 뒤 바로 게임으로 간다.")]
+        [SerializeField] private IntroUiData IntroUi;
+        [Tooltip("오행 색·한자·주스킬 이름 (DA_SajuUi).")]
+        [SerializeField] private SajuUiData SajuUi;
+
         [Header("로비")]
         [SerializeField] private GameObject LobbyPanel;
         [SerializeField] private Button HostButton;
@@ -83,6 +89,9 @@ namespace ProjectEXO.Networking.Flow
         public UiConfirmPopup QuitPopup { get; private set; }
         public string QuitConfirmMessage => QuitConfirmText;
         public StartFlowUiData StartFlow => StartFlowUi;
+        public IntroUiData Intro => IntroUi;
+        public DialogueScreenView DialogueScreen { get; private set; }
+        public SajuCheckView SajuCheckScreen { get; private set; }
 
         private TitleScreenView TitleScreen;
         private LoadingScreenView LoadingScreen;
@@ -100,6 +109,25 @@ namespace ProjectEXO.Networking.Flow
             UiWidgets.StyleButton01(QuitButton, UiCommon, ButtonFont);
             QuitPopup = UiConfirmPopup.Create(MainMenuPanel.transform, UiCommon, ButtonFont);
             BuildStartFlow();
+            BuildIntro();
+        }
+
+        private void BuildIntro()
+        {
+            if (IntroUi == null)
+            {
+                Debug.LogError($"{nameof(GameFlowView)}: {nameof(IntroUi)}(DA_IntroUi) is not assigned; the game starts right after loading without the dialogue and chart check.", this);
+                return;
+            }
+
+            if (SajuUi == null) Debug.LogError($"{nameof(GameFlowView)}: {nameof(SajuUi)}(DA_SajuUi) is not assigned; the chart check shows no element colours or letters.", this);
+            DialogueScreen = new DialogueScreenView(transform, IntroUi, UiCommon, ButtonFont);
+            SajuCheckScreen = new SajuCheckView(transform, IntroUi, SajuUi, UiCommon, ButtonFont);
+        }
+
+        private void OnDestroy()
+        {
+            DialogueScreen?.Dispose();
         }
 
         private void BuildStartFlow()

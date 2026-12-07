@@ -2738,6 +2738,8 @@ MonoBehaviour:
   PushToTalkToggle: {fileID: 2072115678}
   SettingsCloseButton: {fileID: 133875975}
   SajuSetup: {fileID: 671544970}
+  IntroUi: {fileID: 11400000, guid: a9402bf9c5c08cb4387cb1e75e861593, type: 2}
+  SajuUi: {fileID: 11400000, guid: bbbcc2eefa6bad848b4ac1cbae90e0b6, type: 2}
   LobbyPanel: {fileID: 1909512425}
   HostButton: {fileID: 313832702}
   JoinCodeInput: {fileID: 368993736}

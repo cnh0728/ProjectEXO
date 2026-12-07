@@ -1,0 +1,21 @@
+using System;
+using UnityEngine;
+
+namespace ProjectEXO.Combat.Data
+{
+    [Serializable]
+    public struct FDialogueLine
+    {
+        [Tooltip("발화자 이름. 명세 5-7: 나레이션(발화자 없는 대사)은 쓰지 않는다.")]
+        public string Speaker;
+        [Tooltip("대사. 최대 2줄 — 넘으면 줄을 나눠 다음 대사로 쓴다(화면에서 자동으로 나누지 않음).")]
+        [TextArea(2, 3)] public string Text;
+    }
+
+    // UI 명세서 5-9 DialogueData (순번 = 배열 순서, 발화자, 대사).
+    [CreateAssetMenu(fileName = "DA_IntroDialogue", menuName = "ProjectEXO/UI/Intro Dialogue")]
+    public sealed class IntroDialogueData : ScriptableObject
+    {
+        public FDialogueLine[] Lines = Array.Empty<FDialogueLine>();
+    }
+}

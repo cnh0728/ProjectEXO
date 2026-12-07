@@ -81,8 +81,7 @@ namespace ProjectEXO.Networking.Flow
             if (Now - LoadingShownAt >= MinSeconds && bSpawnDone)
             {
                 HideLoading();
-                SetState(EGameFlowState.InGame);
-                SetCursorLocked(true);
+                EnterGameAfterLoading();
             }
         }
 

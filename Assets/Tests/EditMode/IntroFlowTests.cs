@@ -1,0 +1,224 @@
+using System.IO;
+using System.Text;
+using NUnit.Framework;
+using ProjectEXO.Combat.Core;
+using ProjectEXO.Combat.Data;
+using ProjectEXO.Networking.Flow;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
+
+namespace ProjectEXO.Tests.EditMode
+{
+    // UI 명세서 5장 다이얼로그 · 6장 사주 확인 (4B, DEC-166).
+    public sealed class IntroFlowTests
+    {
+        private const string DataPath = "Assets/Data/UI/DA_IntroUi.asset";
+        private const string SajuUiPath = "Assets/Data/UI/DA_SajuUi.asset";
+        private const string MainMenuPath = "Assets/Scenes/LV_MainMenu.unity";
+        private const string FontPath = "Assets/Art/UI/Fonts/KR_Serif SDF.asset";
+        private static readonly Rect Screen1080 = new Rect(0f, 0f, 1920f, 1080f);
+
+        private static IntroUiData LoadData()
+        {
+            IntroUiData Data = AssetDatabase.LoadAssetAtPath<IntroUiData>(DataPath);
+            Assert.IsNotNull(Data, DataPath);
+            return Data;
+        }
+
+        [Test]
+        public void Advance_OneLinePerInput_AndFinishesOnLast()
+        {
+            FDialogueCursor Cursor = IntroFlowRules.StartDialogue(3);
+            Assert.AreEqual(EDialogueInputResult.NextLine, IntroFlowRules.Advance(ref Cursor, 10));
+            Assert.AreEqual(1, Cursor.Index);
+            Assert.AreEqual(EDialogueInputResult.NextLine, IntroFlowRules.Advance(ref Cursor, 11));
+            Assert.AreEqual(EDialogueInputResult.Finished, IntroFlowRules.Advance(ref Cursor, 12));
+            Assert.IsTrue(Cursor.bFinished);
+            Assert.AreEqual(EDialogueInputResult.Ignored, IntroFlowRules.Advance(ref Cursor, 13), "inputs after the last line do nothing");
+        }
+
+        [Test]
+        public void Advance_ClickAndSpaceSameFrame_CountOnce()
+        {
+            FDialogueCursor Cursor = IntroFlowRules.StartDialogue(3);
+            IntroFlowRules.Advance(ref Cursor, 5);
+            Assert.AreEqual(EDialogueInputResult.Ignored, IntroFlowRules.Advance(ref Cursor, 5));
+            Assert.AreEqual(1, Cursor.Index);
+        }
+
+        [Test]
+        public void Skip_FinishesAtOnce_AndEmptyDialogueStartsFinished()
+        {
+            FDialogueCursor Cursor = IntroFlowRules.StartDialogue(5);
+            Assert.AreEqual(EDialogueInputResult.Finished, IntroFlowRules.Skip(ref Cursor, 1));
+            Assert.IsTrue(Cursor.bFinished);
+            Assert.AreEqual(EDialogueInputResult.Ignored, IntroFlowRules.Skip(ref Cursor, 2));
+            Assert.IsTrue(IntroFlowRules.StartDialogue(0).bFinished);
+        }
+
+        [Test]
+        public void EveryoneAtLeast_IgnoresDisconnected_AndNeedsSomeone()
+        {
+            EIntroProgress[] Two = { EIntroProgress.DialogueDone, EIntroProgress.None };
+            Assert.IsFalse(IntroFlowRules.IsEveryoneAtLeast(Two, 2, EIntroProgress.DialogueDone));
+            Assert.IsTrue(IntroFlowRules.IsEveryoneAtLeast(Two, 1, EIntroProgress.DialogueDone), "a partner who left is no longer counted");
+            Assert.IsFalse(IntroFlowRules.IsEveryoneAtLeast(Two, 0, EIntroProgress.DialogueDone));
+            EIntroProgress[] Ready = { EIntroProgress.Ready, EIntroProgress.Ready };
+            Assert.IsTrue(IntroFlowRules.IsEveryoneAtLeast(Ready, 2, EIntroProgress.DialogueDone), "ready implies dialogue done");
+        }
+
+        [Test]
+        public void Next_WaitsForPartner_ThenMovesOn()
+        {
+            Assert.AreEqual(EIntroPhase.Dialogue, IntroFlowRules.Next(EIntroPhase.Dialogue, false, false, false));
+            Assert.AreEqual(EIntroPhase.DialogueWaiting, IntroFlowRules.Next(EIntroPhase.Dialogue, true, false, false));
+            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.Dialogue, true, true, false));
+            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.DialogueWaiting, false, true, false));
+            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.SajuCheck, false, true, true), "ready needs my own press");
+            Assert.AreEqual(EIntroPhase.ReadyWaiting, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, false));
+            Assert.AreEqual(EIntroPhase.Done, IntroFlowRules.Next(EIntroPhase.ReadyWaiting, true, true, true));
+        }
+
+        [Test]
+        public void Skip_ForContinuedRunOrLateJoin()
+        {
+            Assert.IsTrue(IntroFlowRules.ShouldPlayIntro(0, 0));
+            Assert.IsFalse(IntroFlowRules.ShouldPlayIntro(2, 0), "continued from a later checkpoint");
+            Assert.IsTrue(IntroFlowRules.ShouldSkipForLateJoin(new[] { EIntroProgress.Ready }, 1));
+            Assert.IsFalse(IntroFlowRules.ShouldSkipForLateJoin(new[] { EIntroProgress.DialogueDone }, 1));
+            Assert.IsFalse(IntroFlowRules.ShouldSkipForLateJoin(new EIntroProgress[1], 0));
+        }
+
+        [Test]
+        public void BarRatio_DividesBySpecMax_AndClamps()
+        {
+            Assert.AreEqual(1.405f / 2.81f, IntroFlowRules.BarRatio(1.405f, 2.81f), 1e-5f);
+            Assert.AreEqual(1f, IntroFlowRules.BarRatio(3.5f, 2.81f));
+            Assert.AreEqual(0f, IntroFlowRules.BarRatio(-1f, 2.81f));
+            Assert.AreEqual(0f, IntroFlowRules.FillProgress(0f, 0.4f));
+            Assert.AreEqual(1f, IntroFlowRules.FillProgress(0.4f, 0.4f));
+            Assert.Greater(IntroFlowRules.FillProgress(0.2f, 0.4f), 0.5f, "eased out");
+        }
+
+        [Test]
+        public void Order_WoodToWater_AndHourDayMonthYear()
+        {
+            CollectionAssert.AreEqual(new[] { EFiveElement.Wood, EFiveElement.Fire, EFiveElement.Earth, EFiveElement.Metal, EFiveElement.Water }, IntroFlowRules.BarOrder);
+            Assert.AreEqual(8, IntroFlowRules.CellOrder.Length);
+            Assert.AreEqual(ESajuPosition.HourStem, IntroFlowRules.CellOrder[0]);
+            Assert.AreEqual(ESajuPosition.DayStem, IntroFlowRules.CellOrder[IntroFlowRules.DayStemCellIndex], "일간은 윗줄 두 번째");
+            Assert.AreEqual(ESajuPosition.YearStem, IntroFlowRules.CellOrder[3]);
+            Assert.AreEqual(ESajuPosition.HourBranch, IntroFlowRules.CellOrder[4]);
+            Assert.AreEqual(ESajuPosition.YearBranch, IntroFlowRules.CellOrder[7]);
+        }
+
+        [Test]
+        public void ButtonGuard_BlocksEarlyPressAndTransition()
+        {
+            Assert.IsFalse(IntroFlowRules.CanPressButtons(10.2f, 10f, 0.3f, false));
+            Assert.IsTrue(IntroFlowRules.CanPressButtons(10.3f, 10f, 0.3f, false));
+            Assert.IsFalse(IntroFlowRules.CanPressButtons(20f, 10f, 0.3f, true));
+        }
+
+        [Test]
+        public void Data_SpecLayoutAndTimes()
+        {
+            IntroUiData Data = LoadData();
+            Assert.IsNotNull(Data.Dialogue, "Dialogue");
+            Assert.Greater(Data.Dialogue.Lines.Length, 0);
+            foreach (FDialogueLine Line in Data.Dialogue.Lines)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(Line.Speaker), "명세 5-7: 모든 대사에 발화자가 있다");
+                Assert.LessOrEqual(Line.Text.Split('\n').Length, 2, "명세 5-4: 최대 2줄");
+            }
+
+            Assert.IsNotNull(Data.BackgroundSprite, "BackgroundSprite");
+            Assert.IsNotNull(Data.ShadeSprite, "ShadeSprite");
+            Assert.IsNotNull(Data.CellSprite, "CellSprite");
+            Assert.IsNotNull(Data.BarGlowSprite, "BarGlowSprite");
+            Assert.Greater(Data.CellSprite.border.x, 0f, "cell frame must be 9-sliced");
+
+            Assert.AreEqual(new Rect(0f, 617f, 1920f, 463f), Data.BackgroundRect);
+            Assert.AreEqual(Data.SpeakerRect.center.x, 915f + 89f * 0.5f, 1f, "speaker stays centred where the spec puts it");
+            Assert.AreEqual(728f, Data.SpeakerRect.y);
+            Assert.AreEqual(new Rect(720f, 779f, 480f, Data.DividerRect.height), Data.DividerRect);
+            Assert.AreEqual(new Rect(375f, 803f, 1170f, 140f), Data.TextRect);
+            Assert.AreEqual(new Rect(1669f, 982f, 194f, 64f), Data.SkipHintRect);
+            Assert.AreEqual(0.3f, Data.FadeInSeconds, 1e-4f);
+            Assert.AreEqual(0.3f, Data.EndInputGuardSeconds, 1e-4f);
+
+            Assert.AreEqual(new Vector2(588f, 856f), Data.PanelSize);
+            Assert.AreEqual(new Vector2(1068f, 112f), Data.MyPanelPosition);
+            Assert.AreEqual(new Vector2(264f, 112f), Data.PartnerPanelPosition);
+            Assert.AreEqual(new Rect(0f, 0f, 370f, 67f), Data.TitleRect);
+            Assert.AreEqual(new Rect(0f, 79f, 107f, 43f), Data.ElementRect);
+            Assert.AreEqual(new Rect(143f, 79f, 227f, 43f), Data.SkillRect);
+            Assert.AreEqual(new Vector2(120f, 112f), Data.CellSize);
+            Assert.AreEqual(new Vector2(36f, 36f), Data.CellGap);
+            Assert.AreEqual(Data.PanelSize.x, 4f * Data.CellSize.x + 3f * Data.CellGap.x, 1e-3f, "4 cells span the panel width");
+            Assert.AreEqual(new Vector2(0f, 454f), Data.BarOrigin);
+            Assert.AreEqual(63f, Data.BarRowStep);
+            Assert.AreEqual(60f, Data.BarX);
+            Assert.AreEqual(new Vector2(527f, 16f), Data.BarSize);
+            Assert.AreEqual(2.81f, Data.BarMaxMultiplier, 1e-4f);
+            Assert.AreEqual(0.4f, Data.BarFillSeconds, 1e-4f);
+            Assert.AreEqual(new Vector2(0f, 794f), Data.SwitchButtonPosition);
+            Assert.AreEqual(new Vector2(310f, 794f), Data.ReadyButtonPosition);
+            Assert.AreEqual(0.8f, Data.SwitchSeconds, 1e-4f);
+            Assert.AreEqual("내 사주", Data.MyTitle);
+            Assert.AreEqual("상대 사주", Data.PartnerTitle);
+            Assert.AreEqual("상대 사주 확인", Data.SwitchToPartnerLabel);
+            Assert.AreEqual("내 사주 확인", Data.SwitchToMineLabel);
+            Assert.AreEqual("준비하기", Data.ReadyLabel);
+
+            foreach (Vector2 Position in new[] { Data.MyPanelPosition, Data.PartnerPanelPosition })
+            {
+                Rect Panel = new Rect(Position, Data.PanelSize);
+                Assert.IsTrue(Screen1080.Contains(Panel.min) && Screen1080.Contains(Panel.max), $"{Panel} must stay on screen");
+            }
+
+            Assert.Less(Data.SortingOrder, 150, "below the death screen");
+            Assert.Greater(Data.SortingOrder, 100, "above the flow canvas");
+        }
+
+        [Test]
+        public void MainMenu_GameFlowView_ReferencesIntroAndSajuUi()
+        {
+            string Scene = File.ReadAllText(MainMenuPath);
+            StringAssert.Contains($"IntroUi: {{fileID: 11400000, guid: {AssetDatabase.AssetPathToGUID(DataPath)}", Scene);
+            StringAssert.Contains($"SajuUi: {{fileID: 11400000, guid: {AssetDatabase.AssetPathToGUID(SajuUiPath)}", Scene);
+        }
+
+        [Test]
+        public void SerifFont_HasAllIntroText()
+        {
+            IntroUiData Data = LoadData();
+            SajuUiData SajuUi = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
+            Assert.IsNotNull(SajuUi, SajuUiPath);
+            ScriptableObject FontAsset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(FontPath);
+            Assert.IsNotNull(FontAsset, FontPath);
+            Font Source = new SerializedObject(FontAsset).FindProperty("m_SourceFontFile").objectReferenceValue as Font;
+            Assert.IsNotNull(Source);
+            Assert.AreEqual(FontEngineError.Success, FontEngine.LoadFontFace(Source, 48));
+
+            StringBuilder All = new StringBuilder();
+            foreach (FDialogueLine Line in Data.Dialogue.Lines) All.Append(Line.Speaker).Append(Line.Text);
+            All.Append(Data.SkipText).Append(Data.WaitingText).Append(Data.MyTitle).Append(Data.PartnerTitle).Append(Data.ElementLabel).Append(Data.SkillLabel)
+                .Append(Data.SwitchToPartnerLabel).Append(Data.SwitchToMineLabel).Append(Data.ReadyLabel);
+            foreach (string[] Set in new[] { SajuUi.ElementHanja, SajuUi.ElementSkillNames, SajuUi.StemHanja, SajuUi.StemHangul, SajuUi.BranchHanja, SajuUi.BranchHangul })
+            {
+                foreach (string S in Set) All.Append(S);
+            }
+
+            StringBuilder Missing = new StringBuilder();
+            foreach (char Character in All.ToString())
+            {
+                if (char.IsWhiteSpace(Character)) continue;
+                if (!FontEngine.TryGetGlyphIndex(Character, out uint Glyph) || Glyph == 0) Missing.Append(Character);
+            }
+
+            Assert.That(Missing.ToString(), Is.Empty, "본명조에 없는 글자");
+        }
+    }
+}
