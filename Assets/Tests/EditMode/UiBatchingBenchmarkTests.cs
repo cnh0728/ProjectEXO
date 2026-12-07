@@ -18,13 +18,6 @@ namespace ProjectEXO.Tests.EditMode
     public sealed class UiBatchingBenchmarkTests
     {
         private const string InventoryCanvasPath = "Assets/Prefabs/UI/PF_InventoryCanvas.prefab";
-        private const string SlotPath = "Assets/Prefabs/UI/PF_InventorySlot.prefab";
-        private const string PotionRowPath = "Assets/Prefabs/UI/PF_InventoryPotionRow.prefab";
-        private const string EquipCardPath = "Assets/Prefabs/UI/PF_InventoryEquipCard.prefab";
-        private const string PotionPath = "Assets/Data/Items/DA_Item_Potion.asset";
-        private const string SwordPath = "Assets/Data/Items/DA_Item_Sword.asset";
-        private const string BowPath = "Assets/Data/Items/DA_Item_Bow.asset";
-        private const string CurrencyPath = "Assets/Data/Items/DA_Item_Currency.asset";
 
         private const string InventoryProbeName = "__UiBatchProbe_Inventory";
         private const string HudProbeName = "__UiBatchProbe_Hud";
@@ -32,7 +25,6 @@ namespace ProjectEXO.Tests.EditMode
         private const int RenderHeight = 1080;
         private const int UiLayer = 5;
         private const int SettleFrames = 4;
-        private const int LootSlotCount = 10;
         private const int EnemyBarCount = 4;
         private const int MoveFrames = 60;
         private const string OutputFolder = "Temp/UiBatching";
@@ -83,42 +75,17 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // The view builds itself in Awake, which EditMode Instantiate skips; items stay empty because no session is running.
         private static void PrepareInventory(Transform Root)
         {
             InventoryView View = Root.GetComponent<InventoryView>();
-            InventoryUiTheme Theme = (InventoryUiTheme)GetPrivateField(View, "Theme");
-            InventoryUiStrings Strings = (InventoryUiStrings)GetPrivateField(View, "Strings");
-
-            FindDeep(Root, "InventoryPanel").gameObject.SetActive(true);
-            foreach (string Name in new[] { "InventoryPanel", "BackgroundDimmer", "InventoryRoot" })
-            {
-                CanvasGroup Group = FindDeep(Root, Name).GetComponent<CanvasGroup>();
-                if (Group != null) Group.alpha = 1f;
-            }
-
-            ItemData Potion = Load<ItemData>(PotionPath);
-            ItemData Sword = Load<ItemData>(SwordPath);
-            ItemData Bow = Load<ItemData>(BowPath);
-            ItemData Currency = Load<ItemData>(CurrencyPath);
-
-            GameObject PotionRow = Object.Instantiate(Load<GameObject>(PotionRowPath), FindDeep(Root, "PotionList"));
-            PotionRow.GetComponent<InventoryItemCardWidget>().Bind(new FInventorySlotInfo { Item = Potion, Count = 3, bOwned = true, bCanUse = true }, false, Theme, Strings);
-
-            Transform EquipRow = FindDeep(Root, "EquipmentRow");
-            GameObject SwordCard = Object.Instantiate(Load<GameObject>(EquipCardPath), EquipRow);
-            SwordCard.GetComponent<InventoryItemCardWidget>().Bind(new FInventorySlotInfo { Item = Sword, Count = 2, bOwned = true, bEquippedByLocal = true, LocalSlot = 1, HolderCount = 1, bCanEquip = true }, true, Theme, Strings);
-            GameObject BowCard = Object.Instantiate(Load<GameObject>(EquipCardPath), EquipRow);
-            BowCard.GetComponent<InventoryItemCardWidget>().Bind(new FInventorySlotInfo { Item = Bow, Count = 1, bOwned = true, bEquippedByPartner = true, PartnerSlot = 2, bLockedByPartner = true, HolderCount = 1 }, false, Theme, Strings);
-
-            Transform Grid = FindDeep(Root, "SlotGrid");
-            for (int I = 0; I < LootSlotCount; I++)
-            {
-                InventorySlotWidget Slot = Object.Instantiate(Load<GameObject>(SlotPath), Grid).GetComponent<InventorySlotWidget>();
-                if (I == 0) Slot.Bind(new FInventorySlotInfo { Item = Potion, Count = 2, bOwned = true }, false, Theme);
-                else if (I == 1) Slot.Bind(new FInventorySlotInfo { Item = Currency, Count = 12, bOwned = true }, false, Theme);
-                else Slot.BindEmpty(Theme);
-            }
-
+            MethodInfo Awake = typeof(InventoryView).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(Awake, Is.Not.Null, "InventoryView.Awake를 찾지 못했다");
+            Awake.Invoke(View, null);
+            Transform Screen = FindDeep(Root, "InventoryScreen");
+            Assert.That(Screen, Is.Not.Null, "InventoryScreen이 만들어지지 않았다 (DA_InventoryUi 연결 확인)");
+            Screen.gameObject.SetActive(true);
+            Screen.GetComponent<CanvasGroup>().alpha = 1f;
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Root);
         }
 

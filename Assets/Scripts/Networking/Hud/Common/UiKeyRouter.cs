@@ -17,6 +17,7 @@ namespace ProjectEXO.Networking.Hud
                 bItemDragging = LocalUiFocus.bItemDragging,
                 bMenuOpen = LocalUiFocus.bMenuOpen,
                 bStatusOpen = Menu != null && Menu.bStatusOpen,
+                bDowned = NetworkPlayer.Local != null && NetworkPlayer.Local.bIsDead,
             };
         }
 
@@ -47,7 +48,7 @@ namespace ProjectEXO.Networking.Hud
                     LocalUiFocus.SetInventoryOpen(false);
                     break;
                 case EUiKeyAction.CloseStatus:
-                    if (GameMenuView.Current != null) GameMenuView.Current.SetStatusOpen(false);
+                    LocalUiFocus.SetMenuOpen(false);
                     break;
                 case EUiKeyAction.CloseMenu:
                     LocalUiFocus.SetMenuOpen(false);

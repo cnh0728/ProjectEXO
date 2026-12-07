@@ -7,19 +7,25 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Hud
 {
-    // Esc menu → 스테이터스 (UI 명세서 11장): my chart and the partner's side by side; partner stamina is hidden (2026-12-06 decision).
+    // Esc menu → 스테이터스 (UI 명세서 11장): my panel and the partner's panel side by side, partner glyphs and weapon mirrored.
     public sealed class StatusView
     {
         public readonly RectTransform Root;
-        private readonly StatusColumn Mine;
-        private readonly StatusColumn Partner;
+        private readonly GameMenuData Data;
+        private readonly CanvasGroup Group;
+        private readonly Image Dim;
+        private readonly StatusPanel Mine;
+        private readonly StatusPanel Partner;
 
-        public StatusView(RectTransform Parent, GameMenuData Data, SajuUiData SajuUi, TMP_FontAsset Font)
+        public StatusView(RectTransform Parent, GameMenuData InData, SajuUiData SajuUi, TMP_FontAsset Font)
         {
+            Data = InData;
             Root = HudWidgets.CreateStretchRect(Parent, "Status");
-            HudWidgets.AddImage(Root, Data.StatusBackColor).raycastTarget = true;
-            Mine = new StatusColumn(Root, "Mine", -Data.ColumnCenterOffset, false, Data.MyTitle, true, Data, SajuUi, Font);
-            Partner = new StatusColumn(Root, "Partner", Data.ColumnCenterOffset, true, Data.PartnerTitle, false, Data, SajuUi, Font);
+            Group = Root.gameObject.AddComponent<CanvasGroup>();
+            Dim = HudWidgets.AddImage(HudWidgets.CreateStretchRect(Root, "Dim"), Data.StatusDimColor);
+            Dim.raycastTarget = true;
+            Mine = new StatusPanel(Root, "Mine", Data.MyPanelPosition, false, Data.MyTitle, Data, SajuUi, Font);
+            Partner = new StatusPanel(Root, "Partner", Data.PartnerPanelPosition, true, Data.PartnerTitle, Data, SajuUi, Font);
             Root.gameObject.SetActive(false);
         }
 
@@ -31,273 +37,144 @@ namespace ProjectEXO.Networking.Hud
             if (Root.gameObject.activeSelf != bOpen) Root.gameObject.SetActive(bOpen);
         }
 
-        public void Refresh(NetworkPlayer Local, NetworkPlayer PartnerPlayer)
+        // In combat the screen stays see-through so the fight is still readable (UI 명세서 11-1 STS_S02).
+        public void SetCombat(bool bCombat)
         {
-            Mine.Refresh(Local);
-            Partner.Refresh(PartnerPlayer);
+            if (Dim.enabled == bCombat) Dim.enabled = !bCombat;
+            Group.alpha = bCombat ? Data.StatusCombatAlpha : 1f;
         }
 
-        // Dark part = multiplier without accessories, light part = what accessories add; a loss just shortens the dark part.
-        public static void SplitBar(float Base, float Total, float Max, out float BaseRatio, out float TotalRatio)
+        public void Refresh(NetworkPlayer Local, NetworkPlayer PartnerPlayer, float Now)
         {
-            float SafeMax = Max > 0f ? Max : 1f;
-            BaseRatio = Mathf.Clamp01(Mathf.Min(Base, Total) / SafeMax);
-            TotalRatio = Mathf.Clamp01(Total / SafeMax);
-            if (TotalRatio < BaseRatio) TotalRatio = BaseRatio;
+            Mine.Refresh(Local, Now);
+            Partner.Refresh(PartnerPlayer, Now);
         }
 
-        private sealed class StatusColumn
+        public void Tick(float Now)
         {
-            private const float HeaderTop = 58f;
-            private const float GlyphTop = 110f;
-            private const float GlyphGap = 12f;
-            private const float WeaponGap = 28f;
-            private const float SlotTop = 290f;
-            private const float HealthTop = 410f;
-            private const float StaminaTop = 455f;
-            private const float RowsTop = 520f;
-            private const float LabelWidth = 64f;
-            private const float ValueWidth = 72f;
-            private const float Outline = 3f;
-            private static readonly ESajuPosition[] GlyphOrder =
-            {
-                ESajuPosition.HourStem, ESajuPosition.DayStem, ESajuPosition.MonthStem, ESajuPosition.YearStem,
-                ESajuPosition.HourBranch, ESajuPosition.DayBranch, ESajuPosition.MonthBranch, ESajuPosition.YearBranch
-            };
+            Mine.Tick(Now);
+            Partner.Tick(Now);
+        }
 
+        private sealed class StatusPanel
+        {
             public readonly RectTransform Root;
             private readonly GameMenuData Data;
             private readonly SajuUiData SajuUi;
-            private readonly bool bMirror;
-            private readonly bool bShowStamina;
-            private readonly float Width;
-            private readonly RectTransform Body;
+            private readonly CanvasGroup BodyGroup;
             private readonly TextMeshProUGUI Header;
+            private readonly TextMeshProUGUI DownedTag;
             private readonly TextMeshProUGUI EmptyText;
-            private readonly TextMeshProUGUI[] Glyphs = new TextMeshProUGUI[8];
-            private readonly TextMeshProUGUI[] Readings = new TextMeshProUGUI[8];
-            private readonly TextMeshProUGUI WeaponText;
-            private readonly Image[] SlotIcons = new Image[5];
-            private readonly TextMeshProUGUI[] SlotTexts = new TextMeshProUGUI[5];
+            private readonly SajuSummaryWidget Summary;
             private readonly RectTransform HealthFill;
             private readonly RectTransform StaminaFill;
-            private readonly RectTransform[] BaseFills;
-            private readonly RectTransform[] BonusFills;
-            private readonly GameObject[] Outlines;
-            private readonly TextMeshProUGUI[] Values;
+            private readonly TextMeshProUGUI HealthValue;
+            private readonly TextMeshProUGUI StaminaValue;
+            private bool bHadPlayer;
 
-            public StatusColumn(RectTransform Parent, string Name, float CenterX, bool bInMirror, string Title, bool bInShowStamina,
-                GameMenuData InData, SajuUiData InSajuUi, TMP_FontAsset Font)
+            public StatusPanel(RectTransform Parent, string Name, Vector2 Position, bool bMirror, string Title, GameMenuData InData, SajuUiData InSajuUi, TMP_FontAsset Font)
             {
                 Data = InData;
                 SajuUi = InSajuUi;
-                bMirror = bInMirror;
-                bShowStamina = bInShowStamina;
-                Width = Data.ColumnSize.x;
-                Vector2 Top = new Vector2(0.5f, 1f);
-                Root = HudWidgets.CreateRect(Parent, Name, Top, Top, Top, new Vector2(CenterX, -Data.ColumnTop), Data.ColumnSize);
-
+                Vector2 Size = Data.PanelSize;
+                Root = HudWidgets.CreateTopLeftRect(Parent, Name, new Vector2(Position.x, -Position.y), Size);
                 TextAlignmentOptions Align = bMirror ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
-                Set(Text(Root, "Title", 0f, 0f, Width, 50f, Data.TitleFontSize, Data.TitleColor, Align, Font, true), Title);
-                EmptyText = Text(Root, "Empty", 0f, 300f, Width, 60f, Data.BodyFontSize, Data.BodyColor, TextAlignmentOptions.Center, Font, false);
+
+                TextMeshProUGUI TitleText = Text(Root, "Title", 0f, Size.x, Data.TitleHeight, Data.TitleFontSize, Data.TitleColor, Align, Font);
+                Set(TitleText, Title);
+                DownedTag = Text(Root, "DownedTag", 0f, Size.x, Data.TitleHeight, Data.BodyFontSize, Data.DownedTagColor, bMirror ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight, Font);
+                Set(DownedTag, Data.DownedTag);
+                Show(DownedTag, false);
+
+                RectTransform Body = HudWidgets.CreateStretchRect(Root, "Body");
+                BodyGroup = Body.gameObject.AddComponent<CanvasGroup>();
+                Header = Text(Body, "Header", Data.HeaderTop, Size.x, Data.HeaderHeight, Data.BodyFontSize, Data.BodyColor, Align, Font);
+                Summary = new SajuSummaryWidget(Body, Data.PanelLayout, Data.PanelStyle, SajuUi, Font, bMirror, Size.x);
+
+                RectTransform Box = HudWidgets.CreateTopLeftRect(Body, "Gauges", new Vector2(Data.GaugeBoxPosition.x, -Data.GaugeBoxPosition.y), Data.GaugeBoxSize);
+                HudWidgets.AddImage(Box, Data.GaugeBoxColor);
+                HealthFill = Gauge(Box, "Health", Data.HealthBarTop, Data.HealthBarSize, Data.HealthLabel, Data.HealthColor, Font, out HealthValue);
+                StaminaFill = Gauge(Box, "Stamina", Data.StaminaBarTop, Data.StaminaBarSize, Data.StaminaLabel, Data.StaminaColor, Font, out StaminaValue);
+
+                EmptyText = HudWidgets.CreateLabel(Root, "Empty", Data.BodyFontSize, Data.BodyColor, TextAlignmentOptions.Center, 0f);
+                if (EmptyText != null && Font != null) EmptyText.font = Font;
                 Set(EmptyText, Data.NoPartnerText);
-
-                Body = HudWidgets.CreateStretchRect(Root, "Body");
-                Header = Text(Body, "Header", 0f, HeaderTop, Width, 30f, Data.BodyFontSize, Data.BodyColor, Align, Font, false);
-
-                float G = Data.GlyphSize;
-                float GlyphsWidth = G * 4f + GlyphGap * 3f;
-                float WeaponSize = Data.SlotSize + 6f;
-                float GlyphX = bMirror ? Width - GlyphsWidth : 0f;
-                for (int I = 0; I < 8; I++)
-                {
-                    RectTransform Cell = Box(Body, "Glyph" + I, GlyphX + (I % 4) * (G + GlyphGap), GlyphTop + (I / 4) * (G + GlyphGap), G, G);
-                    Glyphs[I] = HudWidgets.CreateLabel(Cell, "Hanja", Data.GlyphFontSize, Data.TitleColor, TextAlignmentOptions.Center, 0f);
-                    Readings[I] = HudWidgets.CreateLabel(Cell, "Reading", Data.GlyphReadingFontSize, Data.BodyColor, TextAlignmentOptions.BottomRight, 4f);
-                    SetFont(Glyphs[I], Font);
-                    SetFont(Readings[I], Font);
-                }
-
-                float WeaponX = bMirror ? GlyphX - WeaponGap - WeaponSize : GlyphX + GlyphsWidth + WeaponGap;
-                RectTransform Weapon = Box(Body, "Weapon", WeaponX, GlyphTop + (G * 2f + GlyphGap - WeaponSize) * 0.5f, WeaponSize, WeaponSize);
-                WeaponText = HudWidgets.CreateLabel(Weapon, "Name", Data.BodyFontSize * 0.8f, Data.TitleColor, TextAlignmentOptions.Center, 4f);
-                SetFont(WeaponText, Font);
-
-                float SlotGap = (Width - Data.SlotSize * 5f) / 4f;
-                for (int I = 0; I < 5; I++)
-                {
-                    RectTransform Slot = Box(Body, "Accessory" + I, I * (Data.SlotSize + SlotGap), SlotTop, Data.SlotSize, Data.SlotSize);
-                    SlotIcons[I] = HudWidgets.AddImage(HudWidgets.CreateStretchRect(Slot, "Icon"), Color.white);
-                    SlotIcons[I].preserveAspect = true;
-                    SlotTexts[I] = HudWidgets.CreateLabel(Slot, "Name", Data.GlyphReadingFontSize, Data.BodyColor, TextAlignmentOptions.Center, 4f);
-                    if (SlotTexts[I] != null) SlotTexts[I].textWrappingMode = TextWrappingModes.Normal;
-                    SetFont(SlotTexts[I], Font);
-                }
-
-                HealthFill = Gauge(Body, "Health", HealthTop, Data.HealthLabel, Data.HealthColor, Font);
-                StaminaFill = bShowStamina ? Gauge(Body, "Stamina", StaminaTop, Data.StaminaLabel, Data.StaminaColor, Font) : null;
-
-                int Rows = Data.RowOrder != null ? Data.RowOrder.Length : 0;
-                BaseFills = new RectTransform[Rows];
-                BonusFills = new RectTransform[Rows];
-                Outlines = new GameObject[Rows];
-                Values = new TextMeshProUGUI[Rows];
-                float BarX = LabelWidth;
-                float BarWidth = Width - LabelWidth - ValueWidth;
-                for (int I = 0; I < Rows; I++)
-                {
-                    EFiveElement Element = Data.RowOrder[I];
-                    Color ElementColor = SajuUi != null ? SajuUi.GetGlyphColor(Element) : Data.TitleColor;
-                    float Y = RowsTop + I * Data.RowHeight;
-                    float BarY = Y + (Data.RowHeight - Data.BarHeight) * 0.5f;
-                    TextMeshProUGUI Label = Text(Body, "Element" + I, 0f, Y, LabelWidth, Data.RowHeight, Data.BodyFontSize, ElementColor, TextAlignmentOptions.MidlineLeft, Font, true);
-                    Set(Label, SajuUi != null ? SajuUi.GetElementHanja(Element) : Element.ToString());
-
-                    RectTransform OutlineRect = HudWidgets.CreateTopLeftRect(Body, "Primary" + I, new Vector2(BarX - Outline, -(BarY - Outline)), new Vector2(BarWidth + Outline * 2f, Data.BarHeight + Outline * 2f));
-                    HudWidgets.AddImage(OutlineRect, Data.PrimaryOutlineColor);
-                    Outlines[I] = OutlineRect.gameObject;
-
-                    RectTransform Bar = HudWidgets.CreateTopLeftRect(Body, "Bar" + I, new Vector2(BarX, -BarY), new Vector2(BarWidth, Data.BarHeight));
-                    HudWidgets.AddImage(Bar, Data.BarBackColor);
-                    BonusFills[I] = Fill(Bar, "Bonus", new Color(ElementColor.r, ElementColor.g, ElementColor.b, Data.BonusAlpha));
-                    BaseFills[I] = Fill(Bar, "Base", ElementColor);
-                    Values[I] = Text(Body, "Value" + I, Width - ValueWidth + 8f, Y, ValueWidth - 8f, Data.RowHeight, Data.BodyFontSize, ElementColor, TextAlignmentOptions.MidlineLeft, Font, false);
-                }
             }
 
-            public void Refresh(NetworkPlayer Player)
+            public void Tick(float Now) => Summary.Tick(Now);
+
+            public void Refresh(NetworkPlayer Player, float Now)
             {
-                bool bPresent = Player != null && Player.IsSpawned && Player.CombatController != null && Player.TryGetSajuChart(out _, out _);
-                if (Body.gameObject.activeSelf != bPresent) Body.gameObject.SetActive(bPresent);
-                if (EmptyText != null && EmptyText.gameObject.activeSelf == bPresent) EmptyText.gameObject.SetActive(!bPresent);
+                bool bPresent = Player != null && Player.IsSpawned;
+                // UI 명세서 11-4 [TBD]: a partner who left keeps the last values greyed out (임시 결정).
+                bool bShowBody = bPresent || bHadPlayer;
+                bHadPlayer |= bPresent;
+                Show(EmptyText, !bShowBody);
+                if (BodyGroup.gameObject.activeSelf != bShowBody) BodyGroup.gameObject.SetActive(bShowBody);
+                bool bDowned = bPresent && Player.bIsDead;
+                Show(DownedTag, bDowned);
+                BodyGroup.alpha = bPresent && !bDowned ? 1f : Data.DownedPanelAlpha;
                 if (!bPresent) return;
 
-                Player.TryGetSajuChart(out FSajuChart Chart, out _);
-                EPlayerSkill Primary = Player.PrimarySkill;
-                EFiveElement PrimaryElement = FindElement(Primary);
-                if (SajuUi != null)
+                Summary.Refresh(Player, Now);
+                if (SajuUi != null && Player.TryGetSajuChart(out FSajuChart Chart, out _))
                 {
-                    string Element = Colored(SajuUi.GetElementHanja(Chart.DayMasterElement), SajuUi.GetGlyphColor(Chart.DayMasterElement));
-                    string Skill = Colored(SajuUi.GetSkillName(PrimaryElement), SajuUi.GetGlyphColor(PrimaryElement));
-                    Set(Header, string.Format(Data.HeaderFormat, Element, Skill));
+                    EFiveElement Day = Chart.DayMasterElement;
+                    EFiveElement Primary = Summary.PrimaryElement;
+                    string ElementText = Colored(SajuUi.GetElementHanja(Day), SajuUi.GetGlyphColor(Day));
+                    string SkillText = Colored(SajuUi.GetSkillName(Primary), SajuUi.GetGlyphColor(Primary));
+                    Set(Header, string.Format(Data.HeaderFormat, ElementText, SkillText));
                 }
 
-                for (int I = 0; I < 8; I++) FillGlyph(I, Chart, GlyphOrder[I]);
-
-                PartyInventory Inventory = PartyInventory.Instance;
-                ItemData Weapon = null;
-                if (Inventory != null) Inventory.TryGetItem(Player.EquippedItemId, out Weapon);
-                Set(WeaponText, Weapon != null ? Weapon.DisplayName : string.Empty);
-                for (int I = 0; I < 5; I++)
-                {
-                    ItemData Item = null;
-                    int Id = Player.GetAccessoryAt(I);
-                    if (Id > 0 && Inventory != null) Inventory.TryGetItem(Id, out Item);
-                    SlotIcons[I].sprite = Item != null ? Item.Icon : null;
-                    SlotIcons[I].enabled = Item != null && Item.Icon != null;
-                    Set(SlotTexts[I], Item != null && Item.Icon == null ? Item.DisplayName : string.Empty);
-                }
-
+                if (Player.CombatController == null) return;
                 FPlayerCombatConfig Config = Player.CombatController.CombatConfig;
-                SetRatio(HealthFill, Config.MaxHealth > 0f ? Player.Health.Value / Config.MaxHealth : 0f);
-                if (StaminaFill != null) SetRatio(StaminaFill, Config.MaxStamina > 0f ? Player.CombatController.Stamina / Config.MaxStamina : 0f);
-
-                Player.TryGetSkillMultipliersWith(default, out FFiveElementValues Base);
-                Player.TryGetSkillMultipliersWith(Player.CombatController.ItemStats.QiLetters, out FFiveElementValues Total);
-                for (int I = 0; I < Values.Length; I++)
-                {
-                    EFiveElement Element = Data.RowOrder[I];
-                    float B = Base.Get(Element);
-                    float T = Total.Get(Element);
-                    SplitBar(B, T, Data.MultiplierBarMax, out float BaseRatio, out float TotalRatio);
-                    BaseFills[I].anchorMax = new Vector2(BaseRatio, 1f);
-                    BonusFills[I].anchorMin = new Vector2(BaseRatio, 0f);
-                    BonusFills[I].anchorMax = new Vector2(TotalRatio, 1f);
-                    Outlines[I].SetActive(Element == PrimaryElement);
-                    Set(Values[I], T.ToString(Data.MultiplierFormat));
-                }
+                float Health = Mathf.Max(0f, Player.Health.Value);
+                SetGauge(HealthFill, HealthValue, Health, Config.MaxHealth);
+                SetGauge(StaminaFill, StaminaValue, Player.StaminaRatio * Config.MaxStamina, Config.MaxStamina);
             }
 
-            private void FillGlyph(int Index, in FSajuChart Chart, ESajuPosition Position)
+            private void SetGauge(RectTransform Fill, TextMeshProUGUI Value, float Current, float Max)
             {
-                if (Glyphs[Index] == null || SajuUi == null) return;
-                string Hanja;
-                string Hangul;
-                switch (Position)
-                {
-                    case ESajuPosition.YearStem: Hanja = SajuUi.GetStemHanja(Chart.YearStem); Hangul = SajuUi.GetStemHangul(Chart.YearStem); break;
-                    case ESajuPosition.MonthStem: Hanja = SajuUi.GetStemHanja(Chart.MonthStem); Hangul = SajuUi.GetStemHangul(Chart.MonthStem); break;
-                    case ESajuPosition.DayStem: Hanja = SajuUi.GetStemHanja(Chart.DayStem); Hangul = SajuUi.GetStemHangul(Chart.DayStem); break;
-                    case ESajuPosition.HourStem: Hanja = SajuUi.GetStemHanja(Chart.HourStem); Hangul = SajuUi.GetStemHangul(Chart.HourStem); break;
-                    case ESajuPosition.YearBranch: Hanja = SajuUi.GetBranchHanja(Chart.YearBranch); Hangul = SajuUi.GetBranchHangul(Chart.YearBranch); break;
-                    case ESajuPosition.MonthBranch: Hanja = SajuUi.GetBranchHanja(Chart.MonthBranch); Hangul = SajuUi.GetBranchHangul(Chart.MonthBranch); break;
-                    case ESajuPosition.DayBranch: Hanja = SajuUi.GetBranchHanja(Chart.DayBranch); Hangul = SajuUi.GetBranchHangul(Chart.DayBranch); break;
-                    default: Hanja = SajuUi.GetBranchHanja(Chart.HourBranch); Hangul = SajuUi.GetBranchHangul(Chart.HourBranch); break;
-                }
-
-                Glyphs[Index].text = Hanja;
-                Glyphs[Index].color = SajuUi.GetGlyphColor(Chart.GetElementAt(Position));
-                Set(Readings[Index], Hangul);
+                Fill.anchorMax = new Vector2(Max > 0f ? Mathf.Clamp01(Current / Max) : 0f, 1f);
+                Set(Value, string.Format(Data.GaugeValueFormat, Mathf.CeilToInt(Current), Mathf.RoundToInt(Max)));
             }
 
-            private static EFiveElement FindElement(EPlayerSkill Skill)
+            private RectTransform Gauge(RectTransform Box, string Name, float Top, Vector2 BarSize, string Label, Color FillColor, TMP_FontAsset Font, out TextMeshProUGUI Value)
             {
-                for (EFiveElement E = EFiveElement.Wood; E <= EFiveElement.Water; E++)
-                {
-                    if (SajuRules.GetPrimarySkill(E) == Skill) return E;
-                }
+                float LabelHeight = Mathf.Max(BarSize.y, Data.BodyFontSize * 1.3f);
+                float LabelTop = Top + (BarSize.y - LabelHeight) * 0.5f;
+                RectTransform LabelRect = HudWidgets.CreateTopLeftRect(Box, Name + "Label", new Vector2(0f, -LabelTop), new Vector2(Data.GaugeLabelWidth, LabelHeight));
+                TextMeshProUGUI LabelText = HudWidgets.AddText(LabelRect, Data.BodyFontSize, Data.BodyColor, TextAlignmentOptions.Center, 0f);
+                if (LabelText != null && Font != null) LabelText.font = Font;
+                Set(LabelText, Label);
 
-                return EFiveElement.None;
+                RectTransform Track = HudWidgets.CreateTopLeftRect(Box, Name, new Vector2(Data.GaugeLabelWidth, -Top), BarSize);
+                HudWidgets.AddImage(Track, Data.BarBackColor);
+                RectTransform Fill = HudWidgets.CreateStretchRect(Track, "Fill");
+                HudWidgets.AddImage(Fill, FillColor);
+                Value = HudWidgets.CreateLabel(Track, "Value", Data.GaugeValueFontSize, Data.GaugeValueColor, TextAlignmentOptions.Center, 0f);
+                if (Value != null && Font != null) Value.font = Font;
+                return Fill;
             }
 
-            private static string Colored(string Value, Color InColor) => "<color=#" + ColorUtility.ToHtmlStringRGB(InColor) + ">" + Value + "</color>";
-
-            private static void SetRatio(RectTransform FillRect, float Ratio) => FillRect.anchorMax = new Vector2(Mathf.Clamp01(Ratio), 1f);
-
-            private RectTransform Gauge(RectTransform Parent, string Name, float Y, string Label, Color FillColor, TMP_FontAsset Font)
+            private static TextMeshProUGUI Text(RectTransform Parent, string Name, float Top, float Width, float Height, float FontSize, Color Tint, TextAlignmentOptions Align, TMP_FontAsset Font)
             {
-                Set(Text(Parent, Name + "Label", 0f, Y, LabelWidth, Data.BarHeight + 8f, Data.BodyFontSize, Data.TitleColor, TextAlignmentOptions.MidlineLeft, Font, false), Label);
-                RectTransform Bar = HudWidgets.CreateTopLeftRect(Parent, Name, new Vector2(LabelWidth, -(Y + 4f)), new Vector2(Width - LabelWidth - ValueWidth, Data.BarHeight));
-                HudWidgets.AddImage(Bar, Data.BarBackColor);
-                return Fill(Bar, "Fill", FillColor);
+                RectTransform Rect = HudWidgets.CreateTopLeftRect(Parent, Name, new Vector2(0f, -Top), new Vector2(Width, Height));
+                TextMeshProUGUI Result = HudWidgets.AddText(Rect, FontSize, Tint, Align, 0f);
+                if (Result != null && Font != null) Result.font = Font;
+                return Result;
             }
 
-            private static RectTransform Fill(RectTransform Bar, string Name, Color FillColor)
+            private static string Colored(string Value, Color Tint) => "<color=#" + ColorUtility.ToHtmlStringRGBA(Tint) + ">" + Value + "</color>";
+
+            private static void Set(TextMeshProUGUI Target, string Value)
             {
-                RectTransform Rect = HudWidgets.CreateStretchRect(Bar, Name);
-                Rect.anchorMax = new Vector2(0f, 1f);
-                HudWidgets.AddImage(Rect, FillColor);
-                return Rect;
+                if (Target != null && Target.text != Value) Target.text = Value;
             }
 
-            private RectTransform Box(RectTransform Parent, string Name, float X, float Y, float W, float H)
+            private static void Show(TextMeshProUGUI Target, bool bShow)
             {
-                RectTransform Frame = HudWidgets.CreateTopLeftRect(Parent, Name, new Vector2(X, -Y), new Vector2(W, H));
-                HudWidgets.AddImage(Frame, Data.LineColor);
-                RectTransform Inner = HudWidgets.CreateStretchRect(Frame, "Inner");
-                Inner.offsetMin = new Vector2(2f, 2f);
-                Inner.offsetMax = new Vector2(-2f, -2f);
-                HudWidgets.AddImage(Inner, Data.SlotBackColor);
-                return Inner;
-            }
-
-            private static TextMeshProUGUI Text(RectTransform Parent, string Name, float X, float Y, float W, float H, float Size, Color InColor,
-                TextAlignmentOptions Align, TMP_FontAsset Font, bool bBold)
-            {
-                TextMeshProUGUI Label = HudWidgets.AddText(HudWidgets.CreateTopLeftRect(Parent, Name, new Vector2(X, -Y), new Vector2(W, H)), Size, InColor, Align, 0f);
-                SetFont(Label, Font);
-                if (Label != null && bBold) Label.fontStyle = FontStyles.Bold;
-                return Label;
-            }
-
-            private static void Set(TextMeshProUGUI Label, string Value)
-            {
-                if (Label != null) Label.text = Value;
-            }
-
-            private static void SetFont(TextMeshProUGUI Label, TMP_FontAsset Font)
-            {
-                if (Label != null && Font != null) Label.font = Font;
+                if (Target != null && Target.enabled != bShow) Target.enabled = bShow;
             }
         }
     }

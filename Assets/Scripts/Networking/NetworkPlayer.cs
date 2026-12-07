@@ -270,31 +270,21 @@ namespace ProjectEXO.Networking
 
             NetworkSessionGate Gate = NetworkSessionGate.Instance;
 
-            // 12-1: 쓰러진 동안에는 ESC 메뉴를 열지 않는다. Tab 인벤토리(확인 전용)는 5단계.
-            if (Gate != null && Gate.bIsStarted && !Combat.bIsDead)
-            {
-                if (InputReader.bMenuPressed || InputReader.bInventoryClosePressed)
-                {
-                    Hud.UiKeyRouter.Apply(Hud.UiKeyRouter.ResolveEsc());
-                }
-                else if (InputReader.bInventoryPressed)
-                {
-                    Hud.UiKeyRouter.Apply(Hud.UiKeyRouter.ResolveTab());
-                }
-            }
-
-            // UI 명세서 3-6: dying closes every window and popup.
+            // UI 명세서 3-6: dying closes every window and popup (before reading keys so a Tab on the same frame reopens it read-only).
             if (Combat.bIsDead && !bWasDeadLocally) LocalUiFocus.CloseAll();
             bWasDeadLocally = Combat.bIsDead;
+
+            if (Gate != null && Gate.bIsStarted) TickWindowKeys();
             OwnerTickStaminaSync();
 
-            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bAnyPanelOpen && !LocalUiFocus.bModalClosedThisFrame && !LocalUiFocus.bPopupClosedThisFrame;
+            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bBlocksPlay && !LocalUiFocus.bModalClosedThisFrame && !LocalUiFocus.bPopupClosedThisFrame;
             float CameraYaw = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.YawDegrees : transform.eulerAngles.y;
             Vector3 AimDirection = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.Forward : transform.forward;
 
             FCombatInput Input = bCanAct
                 ? InputReader.ReadCombatInput(CameraYaw, AimDirection)
                 : new FCombatInput { CameraYawDegrees = CameraYaw, AimDirection = AimDirection };
+            if (bCanAct) FilterWindowClicks(ref Input);
 
             if (FollowCamera != null && FollowCamera.bHasTarget)
             {

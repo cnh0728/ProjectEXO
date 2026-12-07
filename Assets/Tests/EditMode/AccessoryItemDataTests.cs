@@ -201,34 +201,5 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Progression.StackHintReference.Config.MaxPosture, Is.GreaterThan(0f));
             Assert.That(Progression.StackHintReference.Config.Rules.PostureDamageNoPrimary, Is.GreaterThan(0f));
         }
-
-        [Test]
-        public void InventoryTheme_RadarColors_MatchSajuUi()
-        {
-            SajuUiData SajuUi = AssetDatabase.LoadAssetAtPath<SajuUiData>("Assets/Data/UI/DA_SajuUi.asset");
-            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/PF_InventoryCanvas.prefab");
-            Assert.That(SajuUi, Is.Not.Null);
-            Assert.That(Prefab, Is.Not.Null);
-            ProjectEXO.Networking.InventoryView View = Prefab.GetComponentInChildren<ProjectEXO.Networking.InventoryView>(true);
-            Assert.That(View, Is.Not.Null);
-            System.Reflection.FieldInfo Field = typeof(ProjectEXO.Networking.InventoryView).GetField("Theme", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            ProjectEXO.Networking.InventoryUiTheme Theme = (ProjectEXO.Networking.InventoryUiTheme)Field.GetValue(View);
-            for (int E = 1; E <= 5; E++)
-            {
-                AssertColor(Theme.GetRadarElementColor((EFiveElement)E), SajuUi.GetGlyphColor((EFiveElement)E), $"오행 {(EFiveElement)E}");
-            }
-
-            AssertColor(Theme.StatDecrease, SajuUi.SealRed, "감소 색 = 인장 적색");
-            AssertColor(Theme.RadarBeforeFill, SajuUi.RadarFillColor, "레이더 면");
-            AssertColor(Theme.RadarBeforeOutline, SajuUi.RadarOutlineColor, "레이더 테두리");
-        }
-
-        private static void AssertColor(Color Actual, Color Expected, string Label)
-        {
-            Assert.That(Actual.r, Is.EqualTo(Expected.r).Within(0.01f), Label);
-            Assert.That(Actual.g, Is.EqualTo(Expected.g).Within(0.01f), Label);
-            Assert.That(Actual.b, Is.EqualTo(Expected.b).Within(0.01f), Label);
-            Assert.That(Actual.a, Is.EqualTo(Expected.a).Within(0.01f), Label);
-        }
     }
 }

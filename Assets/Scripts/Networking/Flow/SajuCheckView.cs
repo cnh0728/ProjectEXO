@@ -161,7 +161,7 @@ namespace ProjectEXO.Networking.Flow
                 bool bPrimary = Element == Day;
                 Row.Glow.gameObject.SetActive(bPrimary);
                 Row.GlowImage.color = new Color(Bar.r, Bar.g, Bar.b, Data.GlowAlpha);
-                BarTargets[I] = bHasMultipliers ? IntroFlowRules.BarRatio(Multipliers.Get(Element), Data.BarMaxMultiplier) : 0f;
+                BarTargets[I] = bHasMultipliers ? IntroFlowRules.BarRatio(Multipliers.Get(Element), SajuUi != null ? SajuUi.MultiplierBarMax : 1f) : 0f;
                 SetBarWidth(I, 0f);
             }
 

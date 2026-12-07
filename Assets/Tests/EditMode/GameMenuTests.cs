@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
-using ProjectEXO.Networking.Hud;
+using ProjectEXO.Networking.Flow;
 using UnityEditor;
 
 namespace ProjectEXO.Tests.EditMode
@@ -9,48 +9,61 @@ namespace ProjectEXO.Tests.EditMode
     public sealed class GameMenuTests
     {
         private const string DataPath = "Assets/Data/UI/DA_GameMenu.asset";
+        private const string SajuUiPath = "Assets/Data/UI/DA_SajuUi.asset";
 
         [Test]
-        public void SplitBar_GainShowsLightPart()
+        public void ElementBar_GainShowsLightPart()
         {
-            StatusView.SplitBar(1.2f, 1.9f, 2.5f, out float Base, out float Total);
-            Assert.AreEqual(0.48f, Base, 1e-4f);
-            Assert.AreEqual(0.76f, Total, 1e-4f);
+            FElementBarSegments S = ElementBarRules.Split(1.2f, 1.9f, 2.5f);
+            Assert.AreEqual(0.48f, S.BaseEnd, 1e-4f);
+            Assert.AreEqual(0.76f, S.BonusEnd, 1e-4f);
+            Assert.AreEqual(S.BonusEnd, S.LossEnd, 1e-4f, "오르면 빗금 없음");
         }
 
         [Test]
-        public void SplitBar_LossOnlyShortensDarkPart()
+        public void ElementBar_LossShowsHatchUpToBase()
         {
-            StatusView.SplitBar(1.5f, 1.2f, 2.5f, out float Base, out float Total);
-            Assert.AreEqual(0.48f, Base, 1e-4f);
-            Assert.AreEqual(Base, Total, 1e-4f);
+            FElementBarSegments S = ElementBarRules.Split(1.5f, 1.2f, 2.5f);
+            Assert.AreEqual(0.48f, S.BaseEnd, 1e-4f, "진한 부분 = 지금 값");
+            Assert.AreEqual(S.BaseEnd, S.BonusEnd, 1e-4f, "옅은 부분 없음");
+            Assert.AreEqual(0.6f, S.LossEnd, 1e-4f, "빗금은 원래 값까지");
         }
 
         [Test]
-        public void SplitBar_ClampsAndSurvivesZeroMax()
+        public void ElementBar_ClampsAndSurvivesBadInput()
         {
-            StatusView.SplitBar(3f, 4f, 2.5f, out float Base, out float Total);
-            Assert.AreEqual(1f, Base);
-            Assert.AreEqual(1f, Total);
-            StatusView.SplitBar(0.5f, 0.5f, 0f, out Base, out Total);
-            Assert.AreEqual(0.5f, Base, 1e-4f);
-            Assert.AreEqual(0.5f, Total, 1e-4f);
+            FElementBarSegments S = ElementBarRules.Split(3f, 4f, 2.5f);
+            Assert.AreEqual(1f, S.BaseEnd);
+            Assert.AreEqual(1f, S.BonusEnd);
+            S = ElementBarRules.Split(0.5f, 0.5f, 0f);
+            Assert.AreEqual(0.5f, S.BaseEnd, 1e-4f, "끝값 0 이하 = 1");
+            S = ElementBarRules.Split(float.NaN, 1f, 2f);
+            Assert.AreEqual(0f, S.BaseEnd);
+            Assert.AreEqual(0.5f, S.BonusEnd, 1e-4f);
         }
 
         [Test]
-        public void Data_RowsCoverEveryElementOnce()
+        public void ElementBar_RowOrderIsWoodFireEarthMetalWater()
+        {
+            CollectionAssert.AreEqual(new[] { EFiveElement.Wood, EFiveElement.Fire, EFiveElement.Earth, EFiveElement.Metal, EFiveElement.Water }, ElementBarRules.RowOrder);
+        }
+
+        [Test]
+        public void Data_MatchesStatusSpec()
         {
             GameMenuData Data = AssetDatabase.LoadAssetAtPath<GameMenuData>(DataPath);
+            SajuUiData SajuUi = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
             Assert.IsNotNull(Data, DataPath);
-            Assert.AreEqual(5, Data.RowOrder.Length, "오행 막대는 다섯 줄");
-            for (EFiveElement Element = EFiveElement.Wood; Element <= EFiveElement.Water; Element++)
-            {
-                Assert.Contains(Element, Data.RowOrder, $"{Element} 줄 없음");
-                Assert.AreEqual(System.Array.IndexOf(Data.RowOrder, Element), System.Array.LastIndexOf(Data.RowOrder, Element), $"{Element} 줄 중복");
-            }
-
+            Assert.IsNotNull(SajuUi, SajuUiPath);
             Assert.Less(Data.SortingOrder, 10, "인벤토리(10)·튜토리얼 말풍선(11)보다 아래");
-            Assert.Greater(Data.MultiplierBarMax, 0f);
+            Assert.AreEqual(2.81f, SajuUi.MultiplierBarMax, 1e-4f, "UI 명세서 10-4 막대 끝");
+            Assert.AreEqual(400f, Data.MyPanelPosition.x);
+            Assert.AreEqual(1072f, Data.PartnerPanelPosition.x);
+            Assert.AreEqual(448f, Data.PanelSize.x);
+            Assert.AreEqual(0.4f, Data.StatusCombatAlpha, 1e-4f);
+            Assert.AreEqual(5, Data.PanelLayout.AccessoryCount);
+            Assert.IsNotNull(Data.PanelStyle.CellSprite, "칸 테두리 스프라이트");
+            Assert.IsNotNull(Data.PanelStyle.LockSprite, "자물쇠 스프라이트");
         }
     }
 }

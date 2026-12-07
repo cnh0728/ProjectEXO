@@ -13,7 +13,7 @@ namespace ProjectEXO.Networking
         private static readonly List<float> GroupValues = new List<float>(5);
         private static readonly EPlayerSkill[] ElementSkills = { EPlayerSkill.None, EPlayerSkill.LightAttack, EPlayerSkill.HeavyAttack, EPlayerSkill.Ranged, EPlayerSkill.Counter, EPlayerSkill.DodgeAttack };
 
-        public static string Describe(ItemData Item, NetworkPlayer Player, InventoryUiStrings Strings)
+        public static string Describe(ItemData Item, NetworkPlayer Player, FItemEffectStrings Strings)
         {
             Text.Clear();
             if (Item == null || Player == null || Strings == null)
@@ -121,7 +121,7 @@ namespace ProjectEXO.Networking
             return ItemStatRules.GetRate(Rules != null ? Rules.Rates : null, ItemStatRules.ComputeRank(Buffer, Buffer.Count - 1, Weapon));
         }
 
-        private static void AppendModifiers(ItemData Item, FItemModifier[] Modifiers, float Rate, NetworkPlayer Player, InventoryUiStrings Strings, string Prefix)
+        private static void AppendModifiers(ItemData Item, FItemModifier[] Modifiers, float Rate, NetworkPlayer Player, FItemEffectStrings Strings, string Prefix)
         {
             if (Modifiers == null)
             {
@@ -150,7 +150,7 @@ namespace ProjectEXO.Networking
             }
         }
 
-        private static void AppendQi(EFiveElement Element, float Delta, NetworkPlayer Player, InventoryUiStrings Strings)
+        private static void AppendQi(EFiveElement Element, float Delta, NetworkPlayer Player, FItemEffectStrings Strings)
         {
             FFiveElementValues Before = Player.CombatController.ItemStats.QiLetters;
             FFiveElementValues After = Before;
@@ -161,7 +161,7 @@ namespace ProjectEXO.Networking
             AppendSkill(ElementSkills[(int)Overcome], Before, After, Player, Strings);
         }
 
-        private static void AppendSkill(EPlayerSkill Skill, in FFiveElementValues Before, in FFiveElementValues After, NetworkPlayer Player, InventoryUiStrings Strings)
+        private static void AppendSkill(EPlayerSkill Skill, in FFiveElementValues Before, in FFiveElementValues After, NetworkPlayer Player, FItemEffectStrings Strings)
         {
             string Name = Strings.SkillNames != null && (int)Skill < Strings.SkillNames.Length ? Strings.SkillNames[(int)Skill] : Skill.ToString();
             Text.AppendFormat(Strings.StatPreviewFormat, Name, Player.GetSkillDamageMultiplierWith(Skill, Before).ToString("0.00"), Player.GetSkillDamageMultiplierWith(Skill, After).ToString("0.00"));

@@ -21,8 +21,8 @@ namespace ProjectEXO.Networking
         [SerializeField] private ItemData[] StartingItems = Array.Empty<ItemData>();
         [Tooltip("시작 아이템을 플레이어마다 몇 개씩 보장할지 (개인 인벤토리, DEC-102). 아이템의 MaxStack을 넘지 않는다.")]
         [SerializeField] private int StartingItemCount = 1;
-        [Tooltip("획득 아이템 격자 칸 수 = 플레이어 한 명이 보유할 수 있는 획득 아이템·장신구 종류 수 (장착 중 포함). 인벤토리 UI 격자도 이 값만큼 그린다. 0 이하면 제한 없음.")]
-        [SerializeField] private int LootSlots = 10;
+        [Tooltip("보관함 칸 수 = 플레이어 한 명이 가질 수 있는 장신구·획득 아이템 개수 (칸 1개 = 아이템 1개, 장착 중 포함, UI 명세서 10-4). 0 이하면 제한 없음.")]
+        [SerializeField] private int LootSlots = 20;
 
         public readonly NetworkList<FInventoryEntry> Entries = new NetworkList<FInventoryEntry>();
 
@@ -31,7 +31,7 @@ namespace ProjectEXO.Networking
         public ItemCatalogData ItemCatalog => Catalog;
         public int LootSlotCapacity => LootSlots;
 
-        public int CountLootKinds(byte OwnerSlot)
+        public int CountLootItems(byte OwnerSlot)
         {
             int Total = 0;
             for (int I = 0; I < Entries.Count; I++)
@@ -39,11 +39,25 @@ namespace ProjectEXO.Networking
                 if (Entries[I].OwnerSlot == OwnerSlot && Entries[I].Count > 0 && TryGetItem(Entries[I].ItemId, out ItemData Item)
                     && InventoryRules.TryGetSection(Item.Kind, out EInventorySection Section) && Section == EInventorySection.Loot)
                 {
-                    Total++;
+                    Total += Entries[I].Count;
                 }
             }
 
             return Total;
+        }
+
+        // Kinds in the order their first copy arrived (Entries keeps insertion order), for the storage grid.
+        public void CollectLootKinds(byte OwnerSlot, List<ItemData> Result)
+        {
+            Result.Clear();
+            for (int I = 0; I < Entries.Count; I++)
+            {
+                if (Entries[I].OwnerSlot == OwnerSlot && Entries[I].Count > 0 && TryGetItem(Entries[I].ItemId, out ItemData Item)
+                    && InventoryRules.TryGetSection(Item.Kind, out EInventorySection Section) && Section == EInventorySection.Loot)
+                {
+                    Result.Add(Item);
+                }
+            }
         }
 
         public override void OnNetworkSpawn()
@@ -131,8 +145,8 @@ namespace ProjectEXO.Networking
             }
 
             int Current = GetCount(OwnerSlot, Item.Id);
-            if (Current <= 0 && InventoryRules.TryGetSection(Item.Kind, out EInventorySection Section) && Section == EInventorySection.Loot
-                && !InventoryRules.CanAddLootKind(CountLootKinds(OwnerSlot), LootSlotCapacity))
+            if (InventoryRules.TryGetSection(Item.Kind, out EInventorySection Section) && Section == EInventorySection.Loot
+                && !InventoryStorageRules.CanAddItems(CountLootItems(OwnerSlot), Amount, LootSlotCapacity))
             {
                 return false;
             }

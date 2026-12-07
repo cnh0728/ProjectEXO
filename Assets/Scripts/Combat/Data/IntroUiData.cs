@@ -121,8 +121,6 @@ namespace ProjectEXO.Combat.Data
         public Sprite BarGlowSprite;
         [Min(0f)] public float GlowPadding = 16f;
         [Range(0f, 1f)] public float GlowAlpha = 0.75f;
-        [Tooltip("막대 끝에 해당하는 배율 (명세 6-4, 인벤토리 기획안 확정 2.81).")]
-        [Min(0.01f)] public float BarMaxMultiplier = 2.81f;
         [Min(0f)] public float BarFillSeconds = 0.4f;
 
         [Header("사주 확인 — 버튼")]

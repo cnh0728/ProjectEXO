@@ -87,7 +87,14 @@ namespace ProjectEXO.Networking.Hud
 
             if (!LocalUiFocus.bMenuOpen) return;
             TickSlide();
-            if (bStatusOpen && Time.unscaledTime >= NextStatusRefresh) RefreshStatus();
+            if (!bStatusOpen) return;
+            NetworkPlayer Local = NetworkPlayer.Local;
+            bool bCombat = Local != null && Local.InCombat.Value && !Local.bIsDead;
+            Status.SetCombat(bCombat);
+            // UI 명세서 10-1·11-1: while fighting the cursor hides so the camera keeps turning; the window stays up.
+            LocalUiFocus.SetCursorSuppressed(bCombat || (Local != null && Local.bIsAttackingLocally));
+            if (Time.unscaledTime >= NextStatusRefresh) RefreshStatus();
+            Status.Tick(Time.unscaledTime);
         }
 
         private void TickSlide()
@@ -120,13 +127,14 @@ namespace ProjectEXO.Networking.Hud
             Status.SetOpen(bOpen);
             MenuPage.gameObject.SetActive(!bOpen);
             if (bOpen) RefreshStatus();
+            else if (LocalUiFocus.bMenuOpen) LocalUiFocus.SetCursorSuppressed(false);
         }
 
         private void RefreshStatus()
         {
             NextStatusRefresh = Time.unscaledTime + StatusRefreshSeconds;
             NetworkPlayer Local = NetworkPlayer.Local;
-            Status.Refresh(Local, InventoryAccess.FindPartner(Local));
+            Status.Refresh(Local, InventoryAccess.FindPartner(Local), Time.unscaledTime);
         }
 
         private void OnInventoryClicked()

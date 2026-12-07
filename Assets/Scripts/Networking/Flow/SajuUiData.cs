@@ -33,6 +33,12 @@ namespace ProjectEXO.Networking.Flow
         [Tooltip("오행 분포 차트의 다각형 면 (특정 오행 색을 쓰지 않는다).")] public Color RadarFillColor = new Color32(0xE4, 0xE0, 0xD6, 0x1F);
         [Tooltip("오행 분포 차트의 다각형 테두리.")] public Color RadarOutlineColor = new Color32(0xE4, 0xE0, 0xD6, 0x80);
 
+        [Header("오행 배율 막대 (사주 확인·인벤토리·스테이터스 공통)")]
+        [Tooltip("막대가 꽉 차는 배율. 다섯 줄 모두 같은 기준, 넘으면 막대만 끝에서 자른다 (UI 명세서 10-4, 미결정 5 해결값 2.81).")]
+        [Min(0.01f)] public float MultiplierBarMax = 2.81f;
+        [Tooltip("막대 오른쪽 수치 형식 (소수 둘째 자리).")]
+        public string BarValueFormat = "0.00";
+
         [Header("오행 표기")]
         [Tooltip("오행 한자 한 글자 (주스킬 요약 줄의 표식).")]
         public string[] ElementHanja = { "木", "火", "土", "金", "水" };

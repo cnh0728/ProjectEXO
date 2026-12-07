@@ -227,6 +227,7 @@
 - [DEC-163](Decisions/UI/DEC-163.md) 2026-12-06 게이지 두께 24/14·통합 테두리 제거·보스 바 70px 내림·보스 바 채도 35% 낮춤 (DEC-162 ⑦ 대체)
 - [DEC-164](Decisions/UI/DEC-164.md) 2026-12-06 연계 표식 모양을 DEC-083 초안(남은 시간 원·마름모·글자·소유자 색)으로, 위치(보스에 붙음)·보스만은 명세대로 (DEC-160 ⑤ 모양 대체)
 - [DEC-166](Decisions/UI/DEC-166.md) 2026-12-07 UI 명세서 4B: 로딩 뒤 다이얼로그·사주 확인(둘 다 준비해야 시작), 오행 색 명세값으로 교체
+- [DEC-167](Decisions/UI/DEC-167.md) 2026-12-07 UI 명세서 5단계: 인벤토리·스테이터스 명세대로 교체, 창을 연 채 플레이, 보관함 개수 기준 20칸
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

@@ -33,44 +33,52 @@ namespace ProjectEXO.Combat.Data
         public Vector2 BackMargin = new Vector2(43f, 34f);
 
         [Header("스테이터스 (UI 명세서 11장: 내 사주 / 상대 사주 나란히)")]
-        public Color StatusBackColor = new Color32(0x1B, 0x1A, 0x18, 0xF5);
-        [Tooltip("두 칸의 가운데가 화면 가운데에서 떨어진 거리.")]
-        [Min(0f)] public float ColumnCenterOffset = 336f;
-        public Vector2 ColumnSize = new Vector2(470f, 800f);
-        [Tooltip("칸 윗변 (화면 위에서 아래로).")]
-        [Min(0f)] public float ColumnTop = 140f;
+        [Tooltip("배경 이미지 없이 화면 전체를 덮는 반투명 덮개 (명세 UI_Status_Dim, 불투명도 [TBD] — 75% 임시). 전투 중에는 덮개 없음.")]
+        public Color StatusDimColor = new Color32(0x0E, 0x0D, 0x0C, 0xBF);
+        [Tooltip("전투 중 UI 불투명도 (명세 11-5).")]
+        [Range(0f, 1f)] public float StatusCombatAlpha = 0.4f;
+        [Tooltip("내 패널 왼쪽 위 (피그마 X 400, Y 149).")]
+        public Vector2 MyPanelPosition = new Vector2(400f, 149f);
+        [Tooltip("동료 패널 왼쪽 위 (피그마 X 1072, Y 149).")]
+        public Vector2 PartnerPanelPosition = new Vector2(1072f, 149f);
+        public Vector2 PanelSize = new Vector2(448f, 782f);
+        public FSajuSummaryLayout PanelLayout = new FSajuSummaryLayout();
+        public FSajuSummaryStyle PanelStyle = new FSajuSummaryStyle();
         public string MyTitle = "내 사주";
         public string PartnerTitle = "상대 사주";
         public string NoPartnerText = "동료 없음";
-        [Tooltip("{0} = 오행 한자, {1} = 주스킬 이름. 서식 태그는 TMP 리치 텍스트.")]
+        [Tooltip("쓰러진 플레이어 패널 제목 옆 표시 (명세 STS_E06 사망 상태).")]
+        public string DownedTag = "잠식";
+        [Tooltip("쓰러진 플레이어 패널 전체 불투명도 (회색 처리와 함께).")]
+        [Range(0f, 1f)] public float DownedPanelAlpha = 0.5f;
+        [Tooltip("{0} = 일간 오행 한자, {1} = 주스킬 이름. 서식 태그는 TMP 리치 텍스트.")]
         public string HeaderFormat = "속성 <b>{0}</b>     주스킬 <b>{1}</b>";
-        public string HealthLabel = "체력";
-        public string StaminaLabel = "기력";
+        public float TitleHeight = 48f;
+        public float HeaderTop = 56f;
+        public float HeaderHeight = 29f;
         [Min(1f)] public float TitleFontSize = 40f;
         [Min(1f)] public float BodyFontSize = 22f;
-        [Min(1f)] public float GlyphFontSize = 38f;
-        [Min(1f)] public float GlyphReadingFontSize = 14f;
-        [Min(1f)] public float GlyphSize = 66f;
-        [Min(1f)] public float SlotSize = 76f;
         public Color TitleColor = new Color32(0xD8, 0xD0, 0xC0, 0xFF);
         public Color BodyColor = new Color32(0x9C, 0x93, 0x85, 0xFF);
-        public Color LineColor = new Color32(0x4A, 0x44, 0x3B, 0xFF);
-        public Color SlotBackColor = new Color32(0x26, 0x24, 0x21, 0xFF);
+        public Color DownedTagColor = new Color32(0xB0, 0x3A, 0x32, 0xFF);
+
+        [Header("스테이터스 체력·기력 (STS_E06: 상자 432 × 94, 막대 363 × 24 / 361 × 16)")]
+        public Vector2 GaugeBoxPosition = new Vector2(8f, 419f);
+        public Vector2 GaugeBoxSize = new Vector2(432f, 94f);
+        [Min(1f)] public float GaugeLabelWidth = 64f;
+        public Vector2 HealthBarSize = new Vector2(363f, 24f);
+        public Vector2 StaminaBarSize = new Vector2(361f, 16f);
+        public float HealthBarTop = 14f;
+        public float StaminaBarTop = 60f;
+        public string HealthLabel = "체력";
+        public string StaminaLabel = "기력";
+        [Tooltip("{0} = 현재, {1} = 최대.")]
+        public string GaugeValueFormat = "{0} / {1}";
+        [Min(1f)] public float GaugeValueFontSize = 16f;
+        public Color GaugeBoxColor = new Color32(0x14, 0x12, 0x11, 0x99);
         public Color HealthColor = new Color32(0xC0, 0x4A, 0x45, 0xFF);
         public Color StaminaColor = new Color32(0x4B, 0x8D, 0xBD, 0xFF);
         public Color BarBackColor = new Color32(0x3A, 0x37, 0x33, 0xFF);
-
-        [Header("오행 배율 막대")]
-        [Tooltip("위에서부터 그릴 순서 (피그마: 火 水 木 土 金).")]
-        public EFiveElement[] RowOrder = { EFiveElement.Fire, EFiveElement.Water, EFiveElement.Wood, EFiveElement.Earth, EFiveElement.Metal };
-        [Tooltip("막대가 꽉 차는 배율.")]
-        [Min(0.1f)] public float MultiplierBarMax = 2.5f;
-        public string MultiplierFormat = "0.00";
-        [Tooltip("장신구로 더해진 부분의 색 = 오행 색에 이 불투명도.")]
-        [Range(0f, 1f)] public float BonusAlpha = 0.45f;
-        [Tooltip("주스킬 줄의 테두리 색 (튜토리얼 주스킬 표시와 같은 노랑).")]
-        public Color PrimaryOutlineColor = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
-        [Min(1f)] public float RowHeight = 50f;
-        [Min(1f)] public float BarHeight = 20f;
+        public Color GaugeValueColor = new Color32(0xF2, 0xEC, 0xE0, 0xFF);
     }
 }

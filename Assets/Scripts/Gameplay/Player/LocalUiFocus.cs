@@ -19,6 +19,11 @@ namespace ProjectEXO.Gameplay
         // Separate from the tutorial modal so closing one never clears the other's flag.
         public static bool bDeathScreenOpen { get; private set; }
         public static bool bAnyPanelOpen => bInventoryOpen || bMenuOpen || bModalOpen || bPopupOpen || bDeathScreenOpen;
+        // UI 명세서 3-1: windows (menu, inventory, status) leave the character playable; only these stop play input.
+        public static bool bBlocksPlay => bModalOpen || bPopupOpen || bDeathScreenOpen;
+        public static bool bWindowOpen => bInventoryOpen || bMenuOpen;
+        // A window in combat or mid-attack hides the cursor so the mouse drives the camera again (UI 명세서 10-4 INV_E01).
+        public static bool bCursorSuppressed { get; private set; }
 
         // Lets the bootstrap's own Esc cursor release skip the frame a panel consumed the key.
         public static int InventoryClosedFrame { get; private set; } = -1;
@@ -61,6 +66,7 @@ namespace ProjectEXO.Gameplay
             bModalOpen = false;
             bPopupOpen = false;
             bDeathScreenOpen = false;
+            bCursorSuppressed = false;
             InventoryClosedFrame = -1;
             PopupClosedFrame = -1;
             MenuClosedFrame = -1;
@@ -150,11 +156,31 @@ namespace ProjectEXO.Gameplay
             UpdateCursor(bWasAnyOpen, false);
         }
 
+        public static void SetCursorSuppressed(bool bSuppressed)
+        {
+            if (bCursorSuppressed == bSuppressed)
+            {
+                return;
+            }
+
+            bCursorSuppressed = bSuppressed;
+            if (bAnyPanelOpen) ApplyOpenCursor();
+        }
+
+        private static void ApplyOpenCursor()
+        {
+            // Only windows may hide the cursor; popups, the tutorial modal and the death screen always need it.
+            bool bHide = bCursorSuppressed && !bBlocksPlay;
+            Cursor.lockState = bHide ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !bHide;
+        }
+
         // The cursor is saved when the first panel opens and restored when the last one closes, so menu → inventory keeps one saved state.
         private static void UpdateCursor(bool bWasAnyOpen, bool bMenu)
         {
             if (bAnyPanelOpen == bWasAnyOpen)
             {
+                if (bAnyPanelOpen) ApplyOpenCursor();
                 return;
             }
 
@@ -163,10 +189,11 @@ namespace ProjectEXO.Gameplay
                 // The flow controller may have unlocked the cursor on this same Esc press before the menu opened; leaving the menu returns to play.
                 PreviousLockState = bMenu ? CursorLockMode.Locked : Cursor.lockState;
                 bPreviousCursorVisible = bMenu ? false : Cursor.visible;
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
+                ApplyOpenCursor();
                 return;
             }
+
+            bCursorSuppressed = false;
 
             // 열기 전에 잠겨 있었을 때만 다시 잠근다. 이미 풀려 있었다면(Esc로 풀어 둔 상태 등) 그 정책을 덮어쓰지 않는다
             if (PreviousLockState == CursorLockMode.Locked)

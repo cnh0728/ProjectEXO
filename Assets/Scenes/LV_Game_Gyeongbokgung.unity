@@ -20617,7 +20617,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   - {fileID: 11400000, guid: 9277244fb1daaf743bfac0cd0ea3bff9, type: 2}
   StartingItemCount: 1
-  LootSlots: 10
+  LootSlots: 20
 --- !u!114 &1812629858
 MonoBehaviour:
   m_ObjectHideFlags: 0

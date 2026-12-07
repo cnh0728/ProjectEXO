@@ -1633,7 +1633,7 @@ MonoBehaviour:
   StartingItems:
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   StartingItemCount: 2
-  LootSlots: 10
+  LootSlots: 20
 --- !u!1 &1454944605
 GameObject:
   m_ObjectHideFlags: 0

@@ -161,7 +161,6 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(63f, Data.BarRowStep);
             Assert.AreEqual(60f, Data.BarX);
             Assert.AreEqual(new Vector2(527f, 16f), Data.BarSize);
-            Assert.AreEqual(2.81f, Data.BarMaxMultiplier, 1e-4f);
             Assert.AreEqual(0.4f, Data.BarFillSeconds, 1e-4f);
             Assert.AreEqual(new Vector2(0f, 794f), Data.SwitchButtonPosition);
             Assert.AreEqual(new Vector2(310f, 794f), Data.ReadyButtonPosition);
