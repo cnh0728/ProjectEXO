@@ -632,6 +632,15 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+  ChainTrail:
+    Prefab: {fileID: 8475491197590333196, guid: 4f4517fad0fa34f498b2e949d235ae9f, type: 3}
+    bDuringWindup: 0
+    bDuringActive: 1
+    bDuringRecovery: 0
+    LingerSeconds: 0
+    GlowMaterial: {fileID: 2100000, guid: 560488bc898691540b3bd4f898205d68, type: 2}
+    GlowFadeIn: 0.08
+    GlowFadeOut: 0.25
   PlayerHitMaxDistance: 2.5
   bRangedHitsPlayHitPoint: 0
   AudioVoices: 3

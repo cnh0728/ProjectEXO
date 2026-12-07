@@ -85,6 +85,26 @@ namespace ProjectEXO.Combat.Data
         }
     }
 
+    [Serializable]
+    public sealed class FEnemyChainTrailCue
+    {
+        [Tooltip("본 체인 끝(프리팹 EnemyChainTrail의 Tip)에 붙일 트레일 프리팹. TrailRenderer만 두고 충돌체·AudioSource는 두지 않는다. 비우면 쓰지 않는다.")]
+        public GameObject Prefab;
+        [Tooltip("체인 움직임(ChainMotion)이 있는 공격에서만, 아래에서 켠 공격 단계 동안 그린다.")]
+        public bool bDuringWindup;
+        public bool bDuringActive = true;
+        public bool bDuringRecovery;
+        [Tooltip("켜는 단계가 끝난 뒤 이 시간(초)만큼 더 그린다.")]
+        [Min(0f)] public float LingerSeconds = 0.15f;
+
+        [Tooltip("켜져 있는 동안 끈 띠(EnemyChainTrail의 Ribbon) 위에 겹쳐 그릴 빛 머티리얼. _Intensity를 코드가 0~1로 조절한다. 비우면 쓰지 않는다.")]
+        public Material GlowMaterial;
+        [Tooltip("빛이 0에서 최대까지 밝아지는 시간(초).")]
+        [Min(0.01f)] public float GlowFadeIn = 0.08f;
+        [Tooltip("빛이 최대에서 0까지 어두워지는 시간(초).")]
+        [Min(0.01f)] public float GlowFadeOut = 0.25f;
+    }
+
     [CreateAssetMenu(menuName = "ProjectEXO/Feedback/Enemy Feedback", fileName = "DA_EnemyFeedback_")]
     public sealed class EnemyFeedbackData : ScriptableObject
     {
@@ -96,6 +116,9 @@ namespace ProjectEXO.Combat.Data
 
         [Header("공격별 연출 — 순서 = 전투 데이터(DA_Enemy_*)의 공격 순서. 비우면 전부 공통 연출")]
         public FEnemyAttackCueSet[] AttackCues = Array.Empty<FEnemyAttackCueSet>();
+
+        [Header("본 체인 궤적 (상모 끈) — 프리팹의 EnemyChainTrail이 읽는다")]
+        public FEnemyChainTrailCue ChainTrail = new FEnemyChainTrailCue();
 
         [Header("확정 타격 지점 연출 (PlayerHit·CoopHit 큐)")]
         [Tooltip("호스트가 인정한 타격의 지점이 적 루트에서 수평으로 이 거리(m) 안일 때만 그 지점에 연출을 낸다.")]

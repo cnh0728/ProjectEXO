@@ -169,7 +169,22 @@ namespace ProjectEXO.EditorTools
             BuildRibbon(Anchor, Chain, Tail, Spec);
             BuildTailCloth(Root.transform, Tail[0]);
             RegisterStrikeChain(Root, Strike);
+            AssignChainTrail(Root, Tail[Tail.Length - 1], Anchor.Find(RibbonName));
             return Anchor;
+        }
+
+        private static void AssignChainTrail(GameObject Root, Transform TipBone, Transform RibbonObject)
+        {
+            EnemyChainTrail Trail = Root.GetComponent<EnemyChainTrail>();
+            if (Trail == null)
+            {
+                return;
+            }
+
+            SerializedObject TrailSo = new SerializedObject(Trail);
+            TrailSo.FindProperty("Tip").objectReferenceValue = TipBone;
+            TrailSo.FindProperty("Ribbon").objectReferenceValue = RibbonObject != null ? RibbonObject.GetComponent<SkinnedMeshRenderer>() : null;
+            TrailSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void BuildRibbon(Transform Anchor, Transform[] Chain, Transform[] Tail, FSpec Spec)
