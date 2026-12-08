@@ -172,7 +172,7 @@ namespace ProjectEXO.Networking.Hud
 
             RectTransform WorldMarkerRect = HudWidgets.CreateStretchRect(CanvasRect, "WorldMarkers");
             WorldMarkerCanvas = WorldMarkerRect.gameObject.AddComponent<Canvas>();
-            EnemyLayer = new EnemyHealthBarLayer(WorldMarkerRect, Data);
+            EnemyLayer = new EnemyHealthBarLayer(transform, Data);
             PartnerNameplate = new WorldNameplate(WorldMarkerRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
             LockOnIndicator = new LockOnMarker(WorldMarkerRect, AimCrosshair.GetRingSprite(CrosshairRingThickness, CrosshairRingDiameter),
                 LockOnDotSize, LockOnDotColor, LockOnRingDiameter, LockOnRingColor, LockOnPopScale, LockOnPopSeconds);

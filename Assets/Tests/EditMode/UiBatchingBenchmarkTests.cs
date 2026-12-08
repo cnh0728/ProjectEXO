@@ -25,7 +25,6 @@ namespace ProjectEXO.Tests.EditMode
         private const int RenderHeight = 1080;
         private const int UiLayer = 5;
         private const int SettleFrames = 4;
-        private const int EnemyBarCount = 4;
         private const int MoveFrames = 60;
         private const string OutputFolder = "Temp/UiBatching";
 
@@ -90,7 +89,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [UnityTest]
-        public IEnumerator CombatHud_WithMovingEnemyBarsAndNameplate_ReportsBatchCountAndBuildTime()
+        public IEnumerator CombatHud_WithMovingNameplate_ReportsBatchCountAndBuildTime()
         {
             GameObject HudObject = new GameObject("__UiBatchProbe_HudOwner");
             Camera ProbeCamera = CreateProbeCamera();
@@ -112,7 +111,7 @@ namespace ProjectEXO.Tests.EditMode
                 AttachToCamera(Target, ProbeCamera);
 
                 List<RectTransform> Movers = PrepareHud(Target.transform);
-                Assert.That(Movers.Count, Is.EqualTo(EnemyBarCount + 1), "적 HP 바·이름표를 모두 켜지 못했다 (TMP 리소스 확인)");
+                Assert.That(Movers.Count, Is.EqualTo(1), "이름표를 켜지 못했다 (TMP 리소스 확인)");
 
                 for (int I = 0; I < SettleFrames; I++)
                 {
@@ -142,7 +141,7 @@ namespace ProjectEXO.Tests.EditMode
                     Assert.Inconclusive("Profiler UI 데이터에서 HUD Canvas를 찾지 못했다 (측정 불가)");
                 }
 
-                Debug.Log($"[UiBatchingBenchmark] CombatHud (enemy bars {EnemyBarCount} + nameplate, moving): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
+                Debug.Log($"[UiBatchingBenchmark] CombatHud (nameplate, moving; enemy bars are world-space): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
                           $"Canvas.BuildBatch avg={BuildMs:F4} ms over {Frames} frames\n{Report.Detail}");
                 Assert.That(Report.TotalBatches, Is.GreaterThan(0));
             }
@@ -242,19 +241,6 @@ namespace ProjectEXO.Tests.EditMode
         private static List<RectTransform> PrepareHud(Transform CanvasRoot)
         {
             List<RectTransform> Movers = new List<RectTransform>();
-            Transform EnemyBars = FindDeep(CanvasRoot, "EnemyBars");
-            if (EnemyBars != null)
-            {
-                for (int I = 0; I < EnemyBars.childCount && Movers.Count < EnemyBarCount; I++)
-                {
-                    RectTransform Bar = (RectTransform)EnemyBars.GetChild(I);
-                    Bar.gameObject.SetActive(true);
-                    Transform Fill = Bar.Find("Fill");
-                    if (Fill != null) ((RectTransform)Fill).anchorMax = new Vector2(0.6f, 1f);
-                    Movers.Add(Bar);
-                }
-            }
-
             Transform Nameplate = FindDeep(CanvasRoot, "PartnerNameplate");
             if (Nameplate != null)
             {

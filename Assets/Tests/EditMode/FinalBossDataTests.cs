@@ -236,7 +236,8 @@ namespace ProjectEXO.Tests.EditMode
                 if (Attack.AnimatorTrigger != "FB_BellLong" && Attack.AnimatorTrigger != "FB_BellTriple") continue;
                 Assert.IsNotNull(Attack.ProjectilePrefab, Attack.Name);
                 Assert.AreEqual(HumanBodyBones.RightHand, Attack.ProjectileSpawnBone, Attack.Name);
-                Assert.AreEqual(Attack.TotalDuration, Attack.Clip.length, 0.05f, $"{Attack.Name}: 부채가 가운데를 지나는 시각이 발사 시각과 어긋난다");
+                // 준비동작은 클립 앞부분만 느리게 틀므로 그 뒤 구간이 1배속이어야 발사 시각이 클립과 맞는다
+                Assert.AreEqual(Attack.TotalDuration - Attack.LeadDuration, Attack.Clip.length - Attack.LeadClipSeconds, 0.05f, $"{Attack.Name}: 부채가 가운데를 지나는 시각이 발사 시각과 어긋난다");
                 Checked++;
             }
 
@@ -302,6 +303,23 @@ namespace ProjectEXO.Tests.EditMode
             {
                 Assert.IsFalse(ClothRenderers.Contains(Glow.GetArrayElementAtIndex(I).objectReferenceValue as Renderer), "GlowTargets[" + I + "]");
             }
+        }
+
+        // 준비동작이 첫 타 뒤까지 이어지면 느린 클립 위에서 판정이 열려 보이는 타격과 어긋난다
+        [Test]
+        public void LeadWindup_EndsBeforeFirstHit_AndLeavesClipToPlay()
+        {
+            int LeadCount = 0;
+            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            {
+                if (Attack == null || !Attack.bHasLead) continue;
+                LeadCount++;
+                Assert.IsNotNull(Attack.Clip, $"{Attack.Name}: 준비동작은 클립 길이로 배속을 나눈다");
+                Assert.Less(Attack.LeadClipSeconds, Attack.Clip.length, Attack.Name);
+                Assert.LessOrEqual(Attack.LeadDuration, Attack.StrikeStart + 0.001f, Attack.Name);
+            }
+
+            Assert.GreaterOrEqual(LeadCount, 2, "5연격(연격1·연격2) 첫 동작에 준비동작이 있다");
         }
     }
 }

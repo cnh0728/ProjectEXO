@@ -25,6 +25,7 @@ namespace ProjectEXO.Gameplay
         private float StartTime;
         private int OpenHit = -1;
         private int NextLaunchHit;
+        private bool bLeadPending;
         private EnemyAreaStrike Area;
         private EnemyChainStrike ChainStrike;
 
@@ -56,6 +57,7 @@ namespace ProjectEXO.Gameplay
             StartTime = Time;
             OpenHit = -1;
             NextLaunchHit = 0;
+            bLeadPending = Attack.bHasLead;
             SetPhase(EEnemyAttackPhase.Windup);
             AnimatorDriver?.PlayAttack(Attack);
         }
@@ -88,6 +90,12 @@ namespace ProjectEXO.Gameplay
             }
 
             float Elapsed = Time - StartTime;
+            if (bLeadPending && Elapsed >= Current.LeadDuration)
+            {
+                bLeadPending = false;
+                AnimatorDriver?.PlayAttackAfterLead(Current);
+            }
+
             float StrikeTime = Elapsed - Current.StrikeStart;
             if (StrikeTime < 0f)
             {

@@ -175,6 +175,7 @@ read_when:
 - Play Frame Debugger 실측: NOT RUN.
 
 ## 변경 이력
+- 2026-12-09: 적 HP 바가 막대마다 World Space Canvas로 바뀌어 `WorldMarkers` 아래 `EnemyBars`가 없어졌다(`Combat_HUD.md`). 적 바는 적 수만큼 Canvas·배치가 생긴다(측정 NOT RUN). HUD 측정 테스트는 `CombatHud_WithMovingNameplate_ReportsBatchCountAndBuildTime`(이름표만 이동)으로 바꿨다. 아래 §의 적 바 수치는 변경 전 기록이다.
 - 2026-11-23 (DEC-094): §11 퀵슬롯 측정 추가. 게임 화면 UI 6 → 9 배치(협동 표시 ON 11). EditMode 716/716 PASS.
 - 2026-11-22 (DEC-091): §10 보스 체력바 측정 추가, 측정 파일의 주석 제거(DEC-077). EditMode 681/681 PASS.
 - 2026-11-11 (DEC-059): §9 명식 창 배칭. 입력 5→2 배치·1312→616 정점, 결과 3→2 배치·2012→1476 정점. 새 아틀라스 없음(`SA_UI_Inventory` 재사용). EditMode 311/311 PASS, Play NOT RUN.

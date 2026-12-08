@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-18 추가] DEC-073: 진입 컷씬 카메라·레터박스 — 규칙(컷 시각·지금 컷·레터박스 띠 높이), 자세 계산, 데이터 ↔ 프리팹 연결 검증.
-    /// 실제 화면(푸시인 속도·컷 리듬·복귀·HUD 숨김)은 Play 체크리스트 (Enemy_MiniBoss01.md §5.15).
-    /// </summary>
     public sealed class BossIntroCameraTests
     {
         private const string IntroDataPath = "Assets/Data/Combat/DA_BossIntro_MiniBoss01.asset";
@@ -49,6 +45,34 @@ namespace ProjectEXO.Tests.EditMode
 
             Assert.AreEqual(-1f, BossIntroShotRules.GetShotStartTime(Intro, Timing(3, 0f)), "없는 단계");
             Assert.AreEqual(-1f, BossIntroShotRules.GetShotStartTime(null, Timing(0, 0f)));
+        }
+
+        [Test]
+        public void PullInFromWalls_StopsCameraInFrontOfWall_IgnoresBossBody()
+        {
+            GameObject Wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            GameObject Boss = new GameObject("Boss");
+            GameObject Body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                Wall.transform.position = new Vector3(0f, 0f, -5f);
+                Wall.transform.localScale = new Vector3(4f, 4f, 1f);
+                Body.transform.SetParent(Boss.transform, false);
+                Body.transform.position = new Vector3(0f, 0f, -2f);
+                Physics.SyncTransforms();
+                RaycastHit[] Buffer = new RaycastHit[8];
+
+                Vector3 Pulled = BossIntroCameraDirector.PullInFromWalls(Vector3.zero, new Vector3(0f, 0f, -10f), 0.3f, Boss.transform, Buffer);
+                Assert.AreEqual(-4.2f, Pulled.z, 0.01f, "벽 앞면(-4.5)에서 탐지 공 반지름만큼 앞");
+
+                Vector3 Free = BossIntroCameraDirector.PullInFromWalls(Vector3.zero, new Vector3(0f, 0f, 3f), 0.3f, Boss.transform, Buffer);
+                Assert.AreEqual(3f, Free.z, 0.0001f, "막힌 것이 없으면 그대로");
+            }
+            finally
+            {
+                Object.DestroyImmediate(Wall);
+                Object.DestroyImmediate(Boss);
+            }
         }
 
         [Test]
@@ -236,8 +260,6 @@ namespace ProjectEXO.Tests.EditMode
                 bShoulderView |= Shot.bPlayerShoulder;
             }
 
-            // [2026-11-18 변경] DEC-074 개발자 결정: 작은 꺾임(팔꿈치·손목)과 부위 컷을 빼고 뒤틀림은 숄더뷰(전신)로 보여 준다 (이전 DEC-073 지시: 목·어깨·팔꿈치·손목·척추 클로즈업)
-            // [2026-11-18 변경] 개발자 결정 "허리 꺾임도 정면에서": 등 뒤 허리 인서트도 뺐다 — 꺾임 3개 모두 숄더 컷(정면, 빠른 확대) 안에서 보인다 (BossIntroBeatTests가 순간별로 검사)
             Assert.IsTrue(bShoulderView, "숄더 컷(플레이어 어깨 너머)이 없다");
         }
 

@@ -33,7 +33,7 @@ MonoBehaviour:
     GuardBreakStunMax: 3
     DodgeStaminaCost: 20
     DodgeDuration: 0.55
-    DodgeDistance: 3
+    DodgeDistance: 4
     DodgeInvulnerableStart: 0.05
     DodgeInvulnerableEnd: 0.35
     PreciseDodgeWindow: 0.25

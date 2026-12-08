@@ -28,6 +28,11 @@
 | 13 | 원거리 2(P06) 부채 3연타를 참고 영상 보고 Blender 키 자세로, 영상 박자 2.8초 (DEC-141, DEC-144) | **implemented** ([13](FinalBoss/13_Stage13_RangedB_FanTriple.md)), EditMode 971/972 (무관 1), Play NOT RUN |
 | 14 | 달려왔다 튕겨 물러나기 왕복 막기 + 적 위치 보간 Lerp (모든 적) | **implemented** ([14](FinalBoss/14_Fix_RetreatPingPong_Interp.md)), EditMode 1000/1000 PASS, Play NOT RUN |
 | 15 | 걷기 몸 튐(Bake Into Pose XZ) 수정, 소매 천 풀기, 원거리 1·2를 휘두르기 클립으로 (DEC-158) | **implemented** ([15](FinalBoss/15_Fix_Walk_Sleeve_RangedSwing.md)), EditMode 1005/1005 PASS, 1인 Play 걷기·원거리 PASS · 소매 겉모습 BLOCKED |
+| 16 | 근정전을 조각 프리팹 143개로 나눔 (DEC-168) | **implemented** ([16](FinalBoss/16_HallParts.md)), 새 테스트 2/2 PASS, 렌더 전·후 동일, Play NOT RUN |
+| 17 | 근정전 9×11칸으로 넓히기(칸 반복)·마당·전투 구역·시네마틱·NavMesh (DEC-169) | **implemented** ([17](FinalBoss/17_HallWiden.md)), 새 테스트 4/4 PASS, 렌더 확인, Play NOT RUN |
+| 18 | 보스 몸 1.5배(공격 범위 그대로)·근정전 1.5배(7×8칸)·오프닝 정면샷 다시 만듦·카메라 벽 당김·마무리 차렷·공통 회피 4m (DEC-170) | **implemented** ([18](FinalBoss/18_Boss3x_Hall1_5x.md)), 렌더 46장·물리 검사 확인, 1인 Play 오프닝 PASS · 루트 모션 회피도 4m에 맞춤, 쌍검·활 회피 탈출 Play PASS |
+| 19 | 나비 유도 완화·등장 춤 절반(컷 1개 삭제)·적 공격 준비동작(5연격 첫 동작 0.5배속) + 미리보기 씬 (DEC-171) | **implemented** ([19](FinalBoss/19_Tune_Homing_DanceCut_ComboLead.md)), EditMode 1181/1184 (무관 3), 미리보기 Play 준비동작·Game 탭 PASS, 게임 안 Play NOT RUN |
+| 20 | 공격 사이 쿨타임에 타겟 기준 횡이동, 가까운 벽 반대쪽 (DEC-174) | **implemented** ([20](FinalBoss/20_CooldownStrafe.md)), 대상 EditMode PASS, Play NOT RUN |
 
 ## 문서 지도
 | § | 파일 | 내용 |
@@ -48,4 +53,9 @@
 | 13 | [13_Stage13_RangedB_FanTriple.md](FinalBoss/13_Stage13_RangedB_FanTriple.md) | 13단계 — 원거리 2 영상 → 키 자세 박자표·Blender 원본·수평 이동 굽기·Play 체크리스트 |
 | 14 | [14_Fix_RetreatPingPong_Interp.md](FinalBoss/14_Fix_RetreatPingPong_Interp.md) | 14 — 왕복 원인·물러나기 금지 규칙·보간 변경·Play 체크리스트 |
 | 15 | [15_Fix_Walk_Sleeve_RangedSwing.md](FinalBoss/15_Fix_Walk_Sleeve_RangedSwing.md) | 15 — 걷기 측정 전·후, 소매 값, 원거리 휘두름 시각표·Play 체크리스트 |
+| 16 | [16_HallParts.md](FinalBoss/16_HallParts.md) | 16 — 근정전 조각 목록·나누기 도구·프로브 기준점 |
+| 17 | [17_HallWiden.md](FinalBoss/17_HallWiden.md) | 17 — 칸 반복 넓히기 방법·칸 범위 값·씬 변경 목록·성능·용량 |
+| 18 | [18_Boss3x_Hall1_5x.md](FinalBoss/18_Boss3x_Hall1_5x.md) | 18 — 1.5배 몸 수치·원래 공격 범위·회피 거리 표·정면샷 컷 목록·벽 당김·1.5배 칸 값 |
+| 19 | [19_Tune_Homing_DanceCut_ComboLead.md](FinalBoss/19_Tune_Homing_DanceCut_ComboLead.md) | 19 — 유도 값 전·후·원인, 춤 단계·컷, 준비동작 배속 계산·데이터 표·미리보기 씬·Play 체크리스트 |
+| 20 | [20_CooldownStrafe.md](FinalBoss/20_CooldownStrafe.md) | 20 — 횡이동 방향 고르기·트인 거리 재기·데이터·2D 블렌드·Play 체크리스트 |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

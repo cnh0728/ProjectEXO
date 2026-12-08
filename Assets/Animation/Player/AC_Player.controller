@@ -1078,7 +1078,7 @@ BlendTree:
   m_Name: CrouchBlend
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: -623603649343465320, guid: 53a645392ee45cf43ab8082a257a0620, type: 3}
+    m_Motion: {fileID: 7400000, guid: 232b09ad1db50b042b3aa8239ea93698, type: 2}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -1086,7 +1086,7 @@ BlendTree:
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: -623603649343465320, guid: feabb501ecceb0146b254ca9a7f4a88b, type: 3}
+    m_Motion: {fileID: 7400000, guid: 37b10ae13ab52bb47b3c9fa59d7c25ae, type: 2}
     m_Threshold: 0.5
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1

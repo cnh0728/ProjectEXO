@@ -42,6 +42,7 @@ namespace ProjectEXO.Networking
         private void OnSajuChartChanged(ulong Previous, ulong Current)
         {
             RebuildPrimarySkill();
+            ApplyElementTint();
             if (IsOwner)
             {
                 LocalStateChanged?.Invoke();

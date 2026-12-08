@@ -337,6 +337,21 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void AnimationSets_RootMotionDodge_ClipMovesSoDistanceCanBeNormalized()
+        {
+            foreach (PlayerAnimationSetData Set in LoadAll<PlayerAnimationSetData>("t:PlayerAnimationSetData"))
+            {
+                if (!Set.TryGet(EPlayerAnimAction.Dodge, out FActionAnimation Dodge) || !Dodge.bUseRootMotion)
+                {
+                    continue;
+                }
+
+                Assert.Greater(Dodge.PlanarRootDistance, 0.5f,
+                    $"{Set.name}: 루트 모션 회피 클립 {Dodge.Clip?.name}이 거의 움직이지 않아 DodgeDistance에 맞출 수 없습니다.");
+            }
+        }
+
+        [Test]
         public void WeaponPrefabs_WithDefinition_HaveDataAndOffHandMarkers()
         {
             foreach (GameObject Prefab in LoadAll<GameObject>("PF_Weapon_ t:Prefab"))

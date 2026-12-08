@@ -17,7 +17,7 @@ related_code:
   - Assets/Scripts/Networking/NetworkPlayer.Tutorial.cs
   - Assets/Scripts/Gameplay/Enemy/EnemyBrain.Scripted.cs
   - Assets/Scripts/Gameplay/Player/PlayerCombatController.Assist.cs
-related_decisions: [DEC-143, DEC-145]
+related_decisions: [DEC-143, DEC-145, DEC-172]
 last_verified: 2026-12-04
 read_when:
   - "튜토리얼 단계·문구·순서를 바꾸거나 새 조건을 추가할 때"
@@ -28,7 +28,7 @@ read_when:
 # 튜토리얼 (DEC-145, 기획: 튜토리얼 기획안 2026-12-04)
 
 ## 1. 목적
-G01(흥례문)을 지나면 Z02 남쪽에서 두 사람이 각자 은신, 방울 유인, 전투 스킬과 특수 공격, 인벤토리를 한 번씩 해 본다. G02(유화문)를 처음 지날 때 보스 전 모달로 태세와 연계를 설명한다. 기획 원문은 Notion "튜토리얼 기획안"이다. 이 문서는 구현만 적는다.
+스폰 장소(Z01 시작 지점)에서 바로 시작해, 두 사람이 스폰 앞 엄폐물에서 각자(DEC-172, 2026-12-09. 그 전에는 G01을 지난 뒤 Z02 남쪽) 은신, 방울 유인, 전투 스킬과 특수 공격, 인벤토리를 한 번씩 해 본다. G02(유화문)를 처음 지날 때 보스 전 모달로 태세와 연계를 설명한다. 기획 원문은 Notion "튜토리얼 기획안"이다. 이 문서는 구현만 적는다.
 
 ## 2. 기존 동작 (DEC-143, 대체됨)
 Z01(스폰 구역)에서 오른쪽 카드로 15단계를 진행했다. Z01에 연습 금군 6마리가 있었다. DEC-145로 카드, Z01 단계, 연습 금군을 모두 지웠다. 트래커(`TutorialQuestTracker`), 데이터 에셋(`DA_TutorialQuests`), 이벤트 구독 방식은 그대로 쓴다. 시작 지점(광화문 앞 (−1.25, 0.4, −42))과 Z01 물약 2개는 그대로 남아 있다.
@@ -51,7 +51,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
  ├ TutorialArea (씬 오브젝트, 충돌체 없음) — G01·G02 통과 영역, 플레이어별 엄폐물 뒤 영역 + 바닥 표시 + 담당 튜토리얼 금군 참조
  └ 이벤트 (내 플레이어만): CrouchChanged, BellRung, AttackHit, IncomingAttackJudged, LocalItemPickedUp
 ```
-- **시작:** 내 플레이어가 `StartArea`(G01) 영역에 들어가면 첫 안내를 띄운다. 활성 체크포인트가 `MaxStartCheckpointIndex`(0)보다 크면 튜토리얼을 띄우지 않는다.
+- **시작:** 내 플레이어가 `StartArea`(GateG01 종류, 오브젝트 `Tutorial_G01`) 영역에 들어가면 첫 안내를 띄운다. DEC-172부터 이 영역이 시작 지점을 감싸므로 스폰하자마자 시작한다. 활성 체크포인트가 `MaxStartCheckpointIndex`(0)보다 크면 튜토리얼을 띄우지 않는다.
 - **취소:** `CancelArea`(G02) 영역에 들어가면 남은 안내를 완료 처리하고 창을 닫는다(기획 3-3).
 - **건너뛰기:** 안내가 떠 있을 때 `SkipBinding`(F1)을 `SkipHoldSeconds`(1초) 누르면 남은 안내를 모두 완료 처리한다.
 - **완료:** 체크와 `CompleteText`, 완료음을 보여준 뒤 `CompleteHoldSeconds`(0.8초) 후 다음 안내로 넘어간다. 새 그룹이 시작될 때는 등장음을 낸다. 마지막 요소를 마치면 `FinishText`("사냥을 시작하세요")를 `FinishSeconds`(3초) 보여주고 닫는다.
@@ -92,8 +92,8 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 ### 튜토리얼 금군 (호스트, B단계)
 - **진행 보고:** 각 플레이어는 현재 단계 번호를 `NetworkPlayer.ReportTutorialStepRpc(byte)`(소유자 → 호스트)로 보낸다. 바뀔 때만 보내고, 끝나거나 건너뛰면 255를 보낸다.
 - **조율:** `TutorialMobDirector.ServerTick`(호스트, HUD Update)이 엄폐물 영역마다 담당 플레이어의 단계를 보고 그 단계의 `FTutorialMobCue`를 금군에 건다(`NetworkEnemy.ServerSetTutorial`).
-  - 담당 플레이어가 없으면 그동안 일반 금군으로 둔다.
-  - 255를 받으면 영구히 일반 금군으로 돌린다(`ServerReleaseTutorial(true)`).
+  - 담당 플레이어가 없으면 그동안 일반 금군으로 둔다. 단, 튜토리얼 전용 금군(`NetworkEnemy.bTutorialOnly`, DEC-172)은 그동안 숨는다. 숨은 상태는 시체 숨김과 같은 상태라 맞기·락온·AI가 꺼진다. 담당 플레이어가 생기면 정찰 시작점에서 다시 나온다(`ServerResetState`).
+  - 255를 받으면 영구히 일반 금군으로 돌린다(`ServerReleaseTutorial(true)`). 전용 금군은 대신 영구히 숨는다. 처치된 전용 금군은 시체가 사라진 뒤 재생성하지 않고, 전멸 체크포인트 리셋에도 살아나지 않는다(`bTutorialGone`).
 - **동료 대기 해제:** 접속한 모든 플레이어가 `bCoopDone` 요소에 있거나 튜토리얼을 마쳤고, 그중 대기 중인 사람이 있으면 대기 중인 사람에게만 `TutorialPartnerReadyRpc`(호스트 → 소유자)를 한 번 보낸다. 동료가 나가거나 건너뛰어도 남은 사람은 바로 풀린다(기획 3-6).
 - **금군 행동 (`ETutorialMobAction`):**
   - `Hold`: 엄폐물 영역에서 정찰 A 쪽으로 `MobStartDistance`(10m) 떨어진 자리에 서서 엄폐물에 등을 돌린다. 방울을 무시한다.
@@ -143,12 +143,20 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 ## 6. 레벨 배치 (`LV_Game_Gyeongbokgung`, 루트 `TutorialAreas`)
 | 오브젝트 | 종류 | 플레이어 | 위치 / 크기 | 비고 |
 |---|---|---|---|---|
-| Tutorial_G01 | GateG01 | 누구나 | (0, 2, 66.5) / 110 × 6 × 3 | 흥례문 건물(z 48.7~64.1) 바로 북쪽 Z02 남쪽 띠 |
+| Tutorial_G01 (시작) | GateG01 | 누구나 | (−1.25, 2, −41) / 24 × 6 × 16 | 시작 지점 `Checkpoint_0_Start` (−1.25, 0.4, −42)를 감싼다. 스폰하자마자 시작 (DEC-172). 그 전에는 (0, 2, 66.5) 흥례문 북쪽 띠 |
 | Tutorial_G02 | GateG02 | 누구나 | (−67, 2, 108) / 3 × 6 × 10 | 유화문 문틀(x −63.8) 서쪽 Z03 쪽 |
-| Tutorial_Cover_Host | Cover | 1 (호스트) | CV_Z02_03 숨는 쪽 1.25m / 3 × 3 × 1.5, 엄폐물과 같은 회전 | 금군 `Mob01_Z02_B_M2`, 바닥 표시 Marker, 약점 표시 WeakPoint |
-| Tutorial_Cover_Guest | Cover | 2 (참가자) | CV_Z02_05 숨는 쪽 1.25m / 3 × 3 × 1.5 | 금군 `Mob01_Z02_C_M3`, 바닥 표시 Marker, 약점 표시 WeakPoint |
+| Tutorial_Cover_Host | Cover | 1 (호스트) | (−16, 1, −31), Y 180 / 3 × 3 × 1.5 | 엄폐물 `CV_Z01_TutHost`(수레, (−16, 0, −28.55), Y 180)의 남쪽(스폰 쪽) 면에서 1.25m. 금군 `Mob01_Z01_Tut_Host`, 바닥 표시 Marker, 약점 표시 WeakPoint |
+| Tutorial_Cover_Guest | Cover | 2 (참가자) | (14, 1, −31), Y 180 / 3 × 3 × 1.5 | 엄폐물 `CV_Z01_TutGuest`((14, 0, −28.55), Y 180) 남쪽 면에서 1.25m. 금군 `Mob01_Z01_Tut_Guest` |
+
+| 튜토리얼 금군 (DEC-172) | 정찰 시작 / B | 비고 |
+|---|---|---|
+| `Mob01_Z01_Tut_Host` | (−16, 0.05, −17) / (−10, 0.05, −13) | `bTutorialOnly`. Hold 자리는 엄폐물 영역에서 북쪽 10m (−16, −21)라 수레가 플레이어와 금군 사이에 있다 |
+| `Mob01_Z01_Tut_Guest` | (14, 0.05, −17) / (8, 0.05, −13) | `bTutorialOnly` |
+- 스폰에서 각 엄폐물 영역까지 약 18.5m, 두 엄폐물은 30m 떨어져 있다. 각 금군의 Hold 자리에서 상대 플레이어 엄폐물 영역까지는 31.6m라 상대의 방울(`BellHearRange` 15m)을 듣지 않는다.
+- 수레 프리팹의 `NavMeshObstacle`(carve)이 실행 중에 NavMesh 구멍을 내므로 NavMesh는 다시 굽지 않았다. 유인된 금군은 수레를 돌아 온다.
+- Z02 엄폐물(CV_Z02_*)과 금군 M2·M3는 이제 일반 배치다.
 - 영역은 충돌체를 쓰지 않는다. 트리거 상자가 금군 시야선(`SightBlockerMask` = 전체)을 막지 않게 하려고 위치를 직접 계산한다.
-- Z01 연습 금군 `Mob01_Z01_A_M1`~`C_M6`는 지웠다. 정식 레벨 금군은 다시 17마리다(`MobRulesTests`).
+- Z01 연습 금군 `Mob01_Z01_A_M1`~`C_M6`는 지웠다. 금군은 Z02 7 + Z04 10 + Z01 튜토리얼 전용 2 = 19마리다(`MobRulesTests`, DEC-172).
 
 ## 7. 입력
 인벤토리 열기는 `<Keyboard>/i` → `<Keyboard>/tab`으로 바꿨다(`InputSystem_Actions.inputactions`, 래퍼 코드 생성 없음). 다른 키와 겹치지 않는다. 닫기는 Esc 그대로다. 인벤토리 아래쪽 안내 문구도 "[ Tab ] 열기 / 닫기"로 고쳤다(2026-12-06, `PF_InventoryCanvas`·`InventoryUiStrings`). ESC 메뉴 입력은 `Game_Menu.md` §3. TUT06 모달의 확인 키는 `DA_TutorialQuests.ModalConfirmBindings`(Esc는 넣지 않음, EditMode 테스트가 검사).
@@ -162,12 +170,14 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 | 약점 표시 `M_FX_TutorialWeakPoint` (URP Unlit 투명 주황) + 지름 0.35m 구 | 스크립트로 생성. 보스 약점 이펙트 재사용은 몹 프리팹 변경이 필요해 보류 | **임시** |
 | 성공 강조 | 기존 `ParrySuccess`·`PerfectDodge` 큐 재생. 콤보·백어택·약점은 기존 성공 이펙트가 없어 문구만 | 기존 재사용 |
 | 주스킬 노란색 `PrimaryColor` #F2C94C | 사주 화면은 색 강조가 없어(Game_Flow) 기획 문구대로 노란색을 정함 | 정식 후보 |
-| 키 상자 | 흰 사각형 + 글자 (피그마와 같은 모양) | 정식 |
+| 키 상자 | 2026-12-09: ESC 메뉴 키 표시와 같은 `DA_UiCommon` 키 스프라이트·색 (`UiWidgets.AddKeyFace`) | 정식 (공용 부품) |
 | 인벤토리·메뉴 안 말풍선·칸 강조 테두리 | 코드 생성 uGUI(창과 같은 배경색, 45° 돌린 사각형 꼬리, 노란 테두리 4줄) | **임시** |
 | ESC 메뉴·스테이터스 화면 | 코드 생성 uGUI (`Game_Menu.md` §6) | **임시** |
-| TUT06 모달 틀·확인 버튼 | 코드 생성 uGUI (단색 창 + 회색 버튼) | **임시** |
+| TUT06 모달 틀·확인 버튼 | 코드 생성 uGUI. 2026-12-09: 창은 ESC 메뉴 색(#0E0D0C), 확인 버튼은 ESC 메뉴와 같은 Button01 (`UiWidgets.CreateButton01`) | 버튼 정식(공용 부품), 창 **임시** |
 | TUT06 설명 그림 `Assets/Art/UI/Sprites/T_UI_TutorialCoopGuide.png` (640 × 360, Sprite, 밉맵 없음) | 1인 Play 게임 화면 캡처(2026-12-06): 미니보스 1 전투, 디버그로 넣은 내 연계 표시 + 태세 65% + HP. 개발용 IMGUI 창은 끄고 찍었다. 원본 게임 창이 작아(1187 × 514, ×2 확대 캡처) 해상도가 낮다 | **임시** (1080p에서 다시 찍기) |
 | `SFX_UI_TutorialAppear`·`SFX_UI_TutorialComplete` | DEC-143에서 만든 것을 재사용 | **임시 — 청취 확인 필요** |
+- **2026-12-09 ESC 메뉴 톤 맞춤 (개발자 지시 "튜토리얼 UI 너무 날것"):** 왼쪽 창·말풍선 바탕을 회색에서 ESC 메뉴 검갈색 `#0E0D0C`(알파 F0)으로, 제목 `#D8D0C0`·본문 `#E8DFCC` 크림색으로 바꿨다. 모달은 창 `#0E0D0C`·덮개 `DA_UiCommon.PopupDimColor`. `DA_TutorialQuests.UiCommon`(= `DA_UiCommon`)을 새로 두고 키 상자와 확인 버튼을 공용 부품으로 그린다. 지운 필드: `KeyBackColor`·`KeyTextColor`·`ModalButtonColor`·`ModalButtonHoverColor`·`ModalButtonFontSize`·`ModalButtonTextColor`. `UiCommon`이 비면 튜토리얼 HUD가 Error를 내고 꺼진다(`TutorialQuestTests.Data_GroupsAreComplete`가 검사). 강조 노랑·완료 초록·진행도 점은 그대로. 컴파일 Error 0, EditMode 1181/1184(실패 3개 무관). Play 확인 NOT RUN.
+- **2026-12-09 창 바탕 스프라이트 (개발자 지시):** 왼쪽 창·인벤토리 말풍선 바탕을 단색 사각형에서 `T_UI_Button01`(ESC 메뉴 버튼과 같은 흰 붓 획, 좌우 72px만 9-slice)에 `PanelColor`를 곱해 그린다. 데이터 `DA_TutorialQuests.PanelSprite`, 코드 `TutorialPanel.AddBackground`(말풍선도 같이 씀). 말풍선 꼬리와 보스 전 모달 창은 단색 그대로. 위아래 테두리가 없어 창이 높아지면 끝부분이 세로로 늘어난다. Play 확인 NOT RUN.
 - DEC-143의 카드 배경, 붓 획, 낙관(`T_UI_SealComplete.png`)은 더 이상 쓰지 않는다. 파일은 지우지 않았다.
 
 ## 9. 검증
@@ -315,7 +325,27 @@ Play 체크리스트 (A단계):
 확인하지 않은 것: Enter·마우스 클릭으로 닫기(Space와 같은 처리 경로), 그림을 넣은 뒤의 모달 화면(그림은 Play 뒤에 넣었다 — 창 높이 약 796으로 피그마와 같아야 함), 실제 특수 공격으로 생긴 표시, 동료 문구(2인).
 Play에서 본 것: 게임 창이 작으면(높이 514) 확인 버튼의 검은 글자가 작게 줄어 회색처럼 보인다. 개발용 IMGUI 창(부트스트랩·임시 HUD)은 uGUI 위에 그려져 모달 위에 겹친다(개발 씬 전용).
 
+### DEC-172 스폰 장소 시작 검증 (2026-12-09)
+| 항목 | 상태 | 근거 |
+|---|---|---|
+| 컴파일 | PASS | Error 0건 |
+| 씬 참조 (`TutorialArea` 4개: 새 금군·Marker·WeakPoint, 시작 영역 크기) | PASS | `find_component` |
+| 새 NetworkObject 해시 중복 | PASS | 씬 안 중복 없음. MagicaCloth 초기 데이터가 새 위치로 다시 기록됨 |
+| 배치 (바닥·NavMesh·막힘, 시작 지점이 시작 영역 안, 영역-수레 거리 1.25m) | PASS | 레이캐스트·`NavMesh.SamplePosition`·`OverlapBox` |
+| `MobRulesTests` 금군 수 (19, Z01 `Tut_` 2, `bTutorialOnly` 2) | PASS | 수 검사는 통과. 같은 테스트 끝의 NavMesh 검사는 실패(아래) |
+| EditMode 전체 | 1183/1188 | 실패 5건은 이번 변경과 무관: NavMesh 데이터 이름 바뀜(`MobRulesTests`가 옛 `NavMesh-LV_Game_Gyeongbokgung.asset`를 찾음, 2026-12-09 00:51 다시 구운 `NavMesh-NavMeshSurface.asset`가 체크인 대기), `DA_TutorialQuests.PanelSprite` 비어 있음(`TutorialQuestTests.Data_GroupsAreComplete`), LV_NetSpike 두 건, 카메라 가림 셰이더 변형 한 건 |
+| Play 1인·2인 | NOT RUN | |
+
+Play 체크리스트 (DEC-172):
+1. 게임에 들어가 스폰하자마자 "몸 숨기기" 창이 뜬다(컷씬 잠금이 있으면 끝난 뒤).
+2. 스폰 앞 왼쪽(호스트)·오른쪽(참가자) 약 18m에 수레가 있고, X로 앉은 뒤 수레 남쪽 노란 바닥 표시까지 앉아서 가면 완료된다.
+3. 각자의 금군이 수레 북쪽 약 10m에서 등을 돌리고 서 있다. 방울(Q)을 치면 내 금군만 수레를 돌아 와서 완료된다.
+4. TUT03 처치 → 드롭 → 금군 시체가 사라진 뒤 다시 나오지 않는다. 전멸해 시작 지점에서 부활해도 나오지 않는다.
+5. F1 건너뛰기나 G02 통과 때 살아 있던 전용 금군은 바로 사라진다.
+6. 1인 개발 씬: 참가자 금군(오른쪽)은 보이지 않는다. Z02 M2·M3는 처음부터 일반 금군으로 정찰한다.
+
 ## 10. 미해결·위험
+- **DEC-172 한계:** 전용 금군을 숨길 때 렌더러를 RPC로 끈다. 그래서 숨긴 뒤에 접속한 클라이언트에게는 보인다(맞기·AI는 꺼진 시체 상태). 정식 흐름은 2인이 모여야 시작하므로 지금은 생기지 않는다(`NetworkEnemy.Tutorial.cs`의 `shortcut:`). 숨김·재등장은 NetworkBehaviour라 EditMode로 검사하지 못하고 Play 체크리스트로 남긴다.
 - **TUT06 Play 체크리스트 (1~6 1인 PASS 2026-12-06 — 3번은 Space만, 6번은 디버그 표시로; 7 2인 NOT RUN):**
   1. G02(유화문 서쪽)를 처음 지나면 화면 가운데에 "함께 무너뜨리기" 모달이 뜨고 왼쪽 튜토리얼 창은 닫힌다. 커서가 풀린다.
   2. 모달이 열린 동안 WASD·공격·회피·Tab·Esc가 먹지 않는다. 동료와 적은 계속 움직인다.

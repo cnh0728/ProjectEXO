@@ -104,6 +104,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(0.5f, Data.LostHoldSeconds, 1e-5f);
             Assert.AreEqual(0.3f, Data.LostDrainSeconds, 1e-5f);
             Assert.AreEqual(new Vector2(280f, 16f), Data.MobBarSize, "E08");
+            Assert.Greater(Data.MobBarWorldWidth, 0f, "E08 월드 폭");
             // E07 모양은 개발자 지시로 DEC-083 초안(지름 56, 소유자 색, 글자)으로 되돌림(DEC-164). 위치는 명세대로 보스에 붙는다.
             Assert.AreEqual(56f, Data.LinkMarkSize, 1e-5f, "E07 초안 지름");
             Assert.IsFalse(string.IsNullOrEmpty(Data.LinkMineText), nameof(Data.LinkMineText));

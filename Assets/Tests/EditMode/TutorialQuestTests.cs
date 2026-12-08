@@ -189,6 +189,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotNull(Data.DotFilled, "진행도 점 (채움)");
             Assert.IsNotNull(Data.DotEmpty, "진행도 점 (빈)");
             Assert.IsNotNull(Data.CheckSprite, "완료 체크");
+            Assert.IsNotNull(Data.UiCommon, "키 상자·확인 버튼 모양 (DA_UiCommon), 비면 튜토리얼 HUD가 꺼진다");
+            Assert.IsNotNull(Data.PanelSprite, "왼쪽 창·말풍선 바탕 스프라이트");
 
             FEnemyCombatConfig Mob = AssetDatabase.LoadAssetAtPath<EnemyCombatData>(MobDataPath)?.Config;
             Assert.IsNotNull(Mob, MobDataPath);

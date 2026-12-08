@@ -28,7 +28,7 @@ read_when:
 | E01·E02 | HP 35,60 · 620×36 / 기력 35,120 · 620×20. HP ≤ 30%면 테두리 붉게 깜빡임(0.8초 주기). 기력 부족 시 0.3초 간격 2번 깜빡임 | `CombatHud.UpdatePlayerGauges`, `PlayerCombatController.StaminaShort` |
 | E05·E06 | 보스 바 폭 1200·높이 80·아래 125. 이름 → HP(36) → 태세(20), 막대마다 테두리(`BarFrame`). 태세: 그로기 중 노란색으로 비웠다가 그로기 시간만큼 다시 참, 끝나면 0.5초 동안 목표까지 | `BossHealthBar.Posture.cs`, `BossHealthBarSource.PushPosture` |
 | E07 | 보스에게만. 락온 조준점 위치에 붙어 따라감(명세). **모양은 DEC-083 초안(DEC-164, 개발자 지시 — 명세 그림과 다름):** 지름 56 남은 시간 원(바탕 흰색 18%) + 가운데 마름모 18 + 아래 글자 14 "내 표식"/"동료 표식", 내 표식 벚꽃색·동료 표식 하늘색, 동료 표식이면 바깥 강조 고리 1.22배(미색 #F4EAD0, 명세). 등장 1.35배→1배 0.15초, 발화 = 1.8배로 커지며 0.25초 사라짐 | `CoopMarkIndicator`, `CombatHud.FindMarkedBoss` |
-| E08 | 머리 위 280×16, 전투 상태만(`HudVisibilityRules.IsMobBarVisible`), 40m 안 | `EnemyHealthBarLayer` |
+| E08 | 머리 위 월드 UI, 폭 `MobBarWorldWidth` 1.2m(높이는 280×16 비율) — 멀수록 작아지고 벽에 가려짐 (2026-12-09 개발자 지시로 화면 고정 크기에서 변경), 전투 상태만(`HudVisibilityRules.IsMobBarVisible`), 40m 안 | `EnemyHealthBarLayer` |
 | E09 | 1406,595부터 아래로 최대 3개, 3초, 0.2초 페이드, 같은 알림 합침. 동료 사망(붉은 글), 획득(을/를 자동), 인벤토리 가득, 장착 칸 +1(흰 글) | `HudToastQueue`(Core), `HudToastStack`, `CombatHud.Notices.cs` |
 | E10 | 줍기 가능한 아이템 위 151×80, E 키 칸(`DA_UiCommon`) + "줍기". 범위 1m | `HudPickupPrompt`, `PF_Item_*` |
 | E03 | 퀵슬롯 1702,873 · 136×136, R 40×40 오른쪽 위, 개수 40×40 오른쪽 아래, 0개 회색 | `PF_UI_QuickSlot` |

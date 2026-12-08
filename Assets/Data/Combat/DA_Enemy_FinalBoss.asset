@@ -86,6 +86,9 @@ MonoBehaviour:
       BackHitArcDegrees: 0
       WalkWithinRange: 4
       WalkSpeed: 2
+      CooldownStrafeSpeed: 1
+      CooldownStrafeProbeDistance: 3
+      CooldownStrafeSideHysteresis: 0.5
       EntryLungeRange: 5
       EntryLungeChance: 0
       DetourBlockedSpeedRatio: 0
@@ -179,21 +182,21 @@ MonoBehaviour:
     RotationSpeedDegrees: 360
     AggroRange: 15
     StopDistance: 1.5
-    BodyHeight: 2.1
+    BodyHeight: 3.8178048
     KnockbackDuration: 0.2
     bKnockbackImmune: 1
     AttackCooldown: 2
     ParriedStaggerDuration: 0
     UnparryableWarningSprite: {fileID: 21300000, guid: 6301b2524f8adad42b6a96c93848e015, type: 3}
-    UnparryableWarningHeight: 2.6
+    UnparryableWarningHeight: 3.8999999
     UnparryableWarningSize: 0.7
     BladeLength: 1.1
     BladeRadius: 0.18
     WeakPoint:
       Bones: 000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f000000100000001100000012000000130000001400000036000000
-      HitRadius: 0.3
-      HostTolerance: 0.25
-      GlowRadius: 0.3
+      HitRadius: 0.45
+      HostTolerance: 0.375
+      GlowRadius: 0.45
       CycleSeconds: 30
       ActiveSeconds: 10
       DamageMultiplier: 1.5
@@ -231,14 +234,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 1ed6662411f79554e8a467c7d590d144, type: 2}
       ClipName: A_FinalBoss_Combo13
       bParryable: 1
-      Windup: 0.5
+      Windup: 1.6667
       Active: 0.2
-      Recovery: 0.5
+      Recovery: 0.7
+      LeadClipSeconds: 0.3333
+      LeadSpeed: 0.2222
       Damage: 23.1
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -250,7 +255,10 @@ MonoBehaviour:
       HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.35
-      HitStartTimes: []
+      HitStartTimes:
+      - 1.6667
+      - 2.3667
+      - 2.5667
       LungeDistance: 0
       LungeCurve:
         serializedVersion: 2
@@ -302,14 +310,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 7c061d0805b0d0c4c99329099b48866b, type: 2}
       ClipName: A_FinalBoss_Spin45
       bParryable: 1
-      Windup: 0.15
-      Active: 0.2
-      Recovery: 0.7
+      Windup: 1.5
+      Active: 0.2857
+      Recovery: 0.7381
+      LeadClipSeconds: 0.3333
+      LeadSpeed: 0.2222
       Damage: 23.1
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -320,7 +330,7 @@ MonoBehaviour:
       GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 2
-      HitInterval: 0.3
+      HitInterval: 0.4286
       HitStartTimes: []
       LungeDistance: 0
       LungeCurve:
@@ -376,14 +386,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 1ed6662411f79554e8a467c7d590d144, type: 2}
       ClipName: A_FinalBoss_Combo13
       bParryable: 1
-      Windup: 0.5
+      Windup: 1.6667
       Active: 0.2
-      Recovery: 0.5
+      Recovery: 0.7
+      LeadClipSeconds: 0.3333
+      LeadSpeed: 0.2222
       Damage: 23.1
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -395,7 +407,10 @@ MonoBehaviour:
       HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.35
-      HitStartTimes: []
+      HitStartTimes:
+      - 1.6667
+      - 2.3667
+      - 2.5667
       LungeDistance: 0
       LungeCurve:
         serializedVersion: 2
@@ -447,14 +462,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 0f031208b2a32f048a9c3131fd0fc94b, type: 2}
       ClipName: A_FinalBoss_Chase45
       bParryable: 1
-      Windup: 0.3
+      Windup: 0.5333
       Active: 0.2
       Recovery: 0.7
+      LeadClipSeconds: 0.2333
+      LeadSpeed: 0.5
       Damage: 23.1
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -527,11 +544,13 @@ MonoBehaviour:
       Windup: 0.8
       Active: 0.2
       Recovery: 0.5
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 49.5
       Range: 999
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -601,14 +620,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: aec52b03c65a73f4da5d6d9331c2496f, type: 2}
       ClipName: A_FinalBoss_Sweep
       bParryable: 1
-      Windup: 0.8
+      Windup: 1.1333
       Active: 0.25
       Recovery: 0.95
+      LeadClipSeconds: 0.3333
+      LeadSpeed: 0.5
       Damage: 33
       Range: 999
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -681,11 +702,13 @@ MonoBehaviour:
       Windup: 1
       Active: 0.3
       Recovery: 1.2
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 59.4
       Range: 999
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -755,11 +778,13 @@ MonoBehaviour:
       Windup: 0.15
       Active: 0.35
       Recovery: 0.17
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -829,11 +854,13 @@ MonoBehaviour:
       Windup: 0
       Active: 0
       Recovery: 0
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -903,11 +930,13 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.8
       Recovery: 0.1
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 33
       Range: 999
       Knockback: 2
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -971,14 +1000,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 48e7959d17a49e94b8c4fc28540d106e, type: 2}
       ClipName: A_FinalBoss_DashSweep
       bParryable: 1
-      Windup: 0.2
+      Windup: 0.3333
       Active: 0.25
       Recovery: 1
+      LeadClipSeconds: 0.1333
+      LeadSpeed: 0.5
       Damage: 33
       Range: 999
       Knockback: 1
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -1048,14 +1079,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: aec52b03c65a73f4da5d6d9331c2496f, type: 2}
       ClipName: A_FinalBoss_Sweep
       bParryable: 1
-      Windup: 0.8
+      Windup: 1.1333
       Active: 0.1
       Recovery: 1.1
+      LeadClipSeconds: 0.3333
+      LeadSpeed: 0.5
       Damage: 42.9
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 3958134991993036910, guid: 6ff847df09042a342b3c88a98e5f46a2, type: 3}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 18
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -1125,14 +1158,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 1ed6662411f79554e8a467c7d590d144, type: 2}
       ClipName: A_FinalBoss_Combo13
       bParryable: 1
-      Windup: 0.5
+      Windup: 0.8333
       Active: 0.1
       Recovery: 1
+      LeadClipSeconds: 0.3333
+      LeadSpeed: 0.5
       Damage: 23.1
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 2475513073042476139, guid: feaf9ddea12a47141baccd2ec7754e3f, type: 3}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 18
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -1202,11 +1237,13 @@ MonoBehaviour:
       Windup: 0
       Active: 0
       Recovery: 0
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -1270,14 +1307,16 @@ MonoBehaviour:
       Clip: {fileID: 7400000, guid: 543c5f21c002a8948965c337f670a647, type: 2}
       ClipName: 
       bParryable: 1
-      Windup: 0.3
+      Windup: 0.5
       Active: 0.2
       Recovery: 0.9
+      LeadClipSeconds: 0.2
+      LeadSpeed: 0.5
       Damage: 26.4
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0
@@ -1344,6 +1383,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.25
       Recovery: 0.9
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 40.76
       Range: 2.5
       Knockback: 1
@@ -1415,6 +1456,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.25
       Recovery: 0.9
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 40.76
       Range: 2.5
       Knockback: 1
@@ -1486,6 +1529,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.25
       Recovery: 0.9
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 44.19
       Range: 2.5
       Knockback: 1
@@ -1557,11 +1602,13 @@ MonoBehaviour:
       Windup: 0.7
       Active: 0.3
       Recovery: 1
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0
       ProjectilePrefab: {fileID: 0}
-      ProjectileSpawnOffset: {x: 0, y: 1.4, z: 0.6}
+      ProjectileSpawnOffset: {x: 0, y: 2.1, z: 0.9}
       ProjectileSpawnBone: 55
       ProjectileSpeed: 20
       ProjectileGravity: 0

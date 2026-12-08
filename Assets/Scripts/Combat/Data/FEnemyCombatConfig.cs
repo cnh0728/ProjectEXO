@@ -107,6 +107,10 @@ namespace ProjectEXO.Combat.Data
         public float Windup = 0.8f;
         public float Active = 0.25f;
         public float Recovery = 0.8f;
+        [Tooltip("클립 앞부분 중 느리게 재생할 준비동작 길이(클립 기준 초, 30fps 10프레임 = 0.333). 0 = 클립 전체를 같은 배속으로. 늘어난 시간(이 값 ÷ LeadSpeed − 이 값)만큼 Windup도 늘려야 타격 시점이 클립과 맞는다.")]
+        [Min(0f)] public float LeadClipSeconds = 0f;
+        [Tooltip("준비동작 배속. 0.5 = 절반 속도. 준비동작이 끝나면 남은 클립을 남은 시간에 맞춰 재생한다.")]
+        [Min(0.05f)] public float LeadSpeed = 0.5f;
         public float Damage = 20f;
         public float Range = 2.2f;
         [Tooltip("맞은 플레이어가 공격자 반대 방향으로 밀려나는 수평 거리(m). 밀려나는 시간은 플레이어 수치(KnockbackDuration). 패링·회피로 막으면 적용하지 않는다.")]
@@ -203,6 +207,8 @@ namespace ProjectEXO.Combat.Data
         public float StrikeStart => bUsesHitStartTimes ? HitStartTimes[0] : Windup;
         public float StrikeDuration => GetHitStart(Hits - 1) + Active - StrikeStart;
         public float TotalDuration => StrikeStart + StrikeDuration + Recovery;
+        public bool bHasLead => LeadClipSeconds > 0f && LeadSpeed > 0f;
+        public float LeadDuration => bHasLead ? LeadClipSeconds / LeadSpeed : 0f;
 
         public float GetHitStart(int Hit)
         {

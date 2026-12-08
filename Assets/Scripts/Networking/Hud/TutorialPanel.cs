@@ -39,7 +39,7 @@ namespace ProjectEXO.Networking.Hud
             Font = InFont;
             Vector2 LeftMiddle = new Vector2(0f, 0.5f);
             Root = HudWidgets.CreateRect(Canvas, "TutorialPanel", LeftMiddle, LeftMiddle, LeftMiddle, new Vector2(Data.PanelLeft, 0f), new Vector2(Data.PanelWidth, 100f));
-            HudWidgets.AddImage(HudWidgets.CreateStretchRect(Root, "Background"), Data.PanelColor);
+            AddBackground(Root, Data);
 
             Title = AddText(Root, "Title", Data.TitleFontSize, Data.TitleColor, TextAlignmentOptions.MidlineLeft);
             Subtitle = AddText(Root, "Subtitle", Data.TitleFontSize, Data.PrimaryColor, TextAlignmentOptions.MidlineLeft);
@@ -60,6 +60,13 @@ namespace ProjectEXO.Networking.Hud
             CheckTextRect.offsetMax = Vector2.zero;
 
             Hide();
+        }
+
+        internal static void AddBackground(RectTransform Parent, TutorialQuestData Data)
+        {
+            Image Back = HudWidgets.AddImage(HudWidgets.CreateStretchRect(Parent, "Background"), Data.PanelColor);
+            Back.sprite = Data.PanelSprite;
+            Back.type = Data.PanelSprite != null && Data.PanelSprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
         }
 
         private TextMeshProUGUI AddText(RectTransform Parent, string Name, float Size, Color Color, TextAlignmentOptions Alignment)
@@ -129,9 +136,7 @@ namespace ProjectEXO.Networking.Hud
             while (KeyBoxes.Count < KeyCount)
             {
                 RectTransform Box = HudWidgets.CreateTopLeftRect(Root, "Key", Vector2.zero, Vector2.zero);
-                HudWidgets.AddImage(Box, Data.KeyBackColor);
-                TextMeshProUGUI Text = HudWidgets.AddText(HudWidgets.CreateStretchRect(Box, "Text"), Data.KeyFontSize, Data.KeyTextColor, TextAlignmentOptions.Center, 0f);
-                if (Font != null) Text.font = Font;
+                TextMeshProUGUI Text = UiWidgets.AddKeyFace(Box, Data.KeyFontSize, Data.UiCommon, Font);
                 Text.fontStyle = FontStyles.Bold;
                 KeyBoxes.Add(Box);
                 KeyTexts.Add(Text);

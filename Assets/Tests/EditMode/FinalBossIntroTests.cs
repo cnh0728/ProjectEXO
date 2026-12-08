@@ -144,29 +144,24 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void Opening_TurnsAfterRevealAndBeforeFaceStep()
+        public void Opening_IsFrontShot_BossFacesCameraFromReveal()
         {
-            FBossIntroPresentation P = Intro.Presentation;
-            Assert.IsTrue(P.bOpeningFaceAway, "뒷모습으로 등장해 돌아서야 한다");
-            Assert.GreaterOrEqual(P.OpeningTurnDelay, Intro.GetRevealTime(), "보이기 전에 돌면 돌아서는 모습이 안 보인다");
-            float FaceStart = BossIntroBeatRules.ResolveTime(Intro.Config, 3, 0f);
-            Assert.LessOrEqual(P.OpeningTurnDelay + P.OpeningTurnSeconds, FaceStart, "얼굴 컷 전에 다 돌아서 있어야 한다");
+            // DEC-170: 등장은 정면샷 — 등지고 서 있으면 정면 컷 카메라가 어좌 뒤 벽 너머에 놓인다
+            Assert.IsFalse(Intro.Presentation.bOpeningFaceAway, "보스는 처음부터 문(플레이어) 쪽을 봐야 한다");
 
-            Assert.Less(P.OpeningFaceAwayDelay, Intro.GetRevealTime(), "등 돌려 두기는 숨어 있을 때 끝나야 한다");
-
-            // 등 돌린 뒤 ~ 다 돌아설 때까지 보스 방향 기준 컷이 있으면 카메라가 엉뚱한 곳을 보거나 따라 돈다 (문 컷이 깨졌던 원인)
             FBossIntroShot[] Shots = AssetDatabase.LoadAssetAtPath<BossIntroCameraData>(CameraPath).Config.Shots;
-            float TurnEnd = P.OpeningTurnDelay + P.OpeningTurnSeconds;
-            float Total = BossIntroRules.GetTotalDuration(Intro.Config);
+            float Reveal = Intro.GetRevealTime();
+            float FaceEnd = BossIntroBeatRules.ResolveTime(Intro.Config, 4, 0f);
             for (int I = 0; I < Shots.Length; I++)
             {
                 float Start = BossIntroShotRules.GetShotStartTime(Intro.Config, Shots[I].Timing);
-                float End = I + 1 < Shots.Length ? BossIntroShotRules.GetShotStartTime(Intro.Config, Shots[I + 1].Timing) : Total;
-                bool bOverlaps = Start < TurnEnd && End > P.OpeningFaceAwayDelay;
-                if (bOverlaps && !Shots[I].bReturnToPlayer)
+                if (Shots[I].bReturnToPlayer || Start < Reveal - 0.5f || Start >= FaceEnd)
                 {
-                    Assert.IsTrue(Shots[I].bPlayerSideBasis, $"등 돌린 동안의 컷은 플레이어 쪽 기준이어야 한다 ({Shots[I].Note}, {Start}~{End}초)");
+                    continue;
                 }
+
+                Assert.IsFalse(Shots[I].bPlayerSideBasis, $"정면 컷은 보스 정면 기준이어야 두 플레이어가 같은 화면을 본다 ({Shots[I].Note})");
+                Assert.LessOrEqual(Mathf.Abs(Mathf.DeltaAngle(0f, Shots[I].YawDegrees)), 30f, $"등장~얼굴 컷은 보스 앞에서 찍는다 ({Shots[I].Note})");
             }
         }
 

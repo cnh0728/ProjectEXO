@@ -152,7 +152,7 @@ namespace ProjectEXO.Gameplay
             }
 
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ToTarget / Distance, Vector3.up), Cfg.RotationSpeedDegrees * DeltaTime);
-            return Vector3.zero;
+            return BossCooldownStrafe(Time, DeltaTime, ToTarget / Distance);
         }
 
         // 보스 고유 동작은 이 클래스를 상속해 EnemyBrain.<보스>.cs에 둔다. 중첩 클래스라 EnemyBrain의 private 멤버를 그대로 쓴다.

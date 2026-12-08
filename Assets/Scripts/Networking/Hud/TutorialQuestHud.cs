@@ -38,9 +38,9 @@ namespace ProjectEXO.Networking.Hud
 
         private void Awake()
         {
-            if (Data == null || Data.Groups == null || Data.Groups.Length == 0 || !HudWidgets.bHasTmpResources)
+            if (Data == null || Data.Groups == null || Data.Groups.Length == 0 || Data.UiCommon == null || !HudWidgets.bHasTmpResources)
             {
-                Debug.LogError("[TutorialQuestHud] 튜토리얼 데이터(DA_TutorialQuests)가 비었거나 TMP 리소스가 없습니다.", this);
+                Debug.LogError("[TutorialQuestHud] 튜토리얼 데이터(DA_TutorialQuests)나 그 UiCommon(DA_UiCommon)이 비었거나 TMP 리소스가 없습니다.", this);
                 enabled = false;
                 return;
             }

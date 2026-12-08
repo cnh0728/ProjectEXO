@@ -50,19 +50,14 @@ namespace ProjectEXO.Networking.Hud
             Arrow = HudWidgets.CreateRect(Root, "Arrow", Center, Center, Center, Vector2.zero, new Vector2(ArrowSize, ArrowSize));
             Arrow.localRotation = Quaternion.Euler(0f, 0f, 45f);
             HudWidgets.AddImage(Arrow, Data.PanelColor);
-            HudWidgets.AddImage(HudWidgets.CreateStretchRect(Root, "Background"), Data.PanelColor);
+            TutorialPanel.AddBackground(Root, Data);
 
             KeyBox = HudWidgets.CreateTopLeftRect(Root, "Key", Vector2.zero, Vector2.zero);
-            HudWidgets.AddImage(KeyBox, Data.KeyBackColor);
-            KeyText = HudWidgets.AddText(HudWidgets.CreateStretchRect(KeyBox, "Text"), Data.KeyFontSize, Data.KeyTextColor, TextAlignmentOptions.Center, 0f);
+            KeyText = UiWidgets.AddKeyFace(KeyBox, Data.KeyFontSize, Data.UiCommon, Font);
             KeyText.fontStyle = FontStyles.Bold;
             Body = HudWidgets.AddText(HudWidgets.CreateTopLeftRect(Root, "Body", Vector2.zero, Vector2.zero), Data.BodyFontSize, Data.BodyColor, TextAlignmentOptions.MidlineLeft, 0f);
             Body.textWrappingMode = TextWrappingModes.Normal;
-            if (Font != null)
-            {
-                KeyText.font = Font;
-                Body.font = Font;
-            }
+            if (Font != null) Body.font = Font;
 
             Hide();
         }

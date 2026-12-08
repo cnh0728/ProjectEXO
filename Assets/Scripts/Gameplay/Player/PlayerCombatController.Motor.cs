@@ -59,6 +59,16 @@ namespace ProjectEXO.Gameplay
                                && AnimatorDriver != null && AnimatorDriver.TryGetRootMotion(CurrentAnim, out RootScale, out bStopAtTarget);
             if (bRootMotion)
             {
+                if (State == EPlayerActionState.Dodge)
+                {
+                    // 회피 거리는 무기 클립과 관계없이 공통 DodgeDistance여야 범위 공격 탈출이 무기마다 같다 (DEC-170)
+                    float ClipDistance = AnimatorDriver.GetRootDistance(CurrentAnim);
+                    if (ClipDistance > 0.01f)
+                    {
+                        RootScale = Config.DodgeDistance / ClipDistance;
+                    }
+                }
+
                 RootDelta *= RootScale;
                 if (State == EPlayerActionState.Dodge)
                 {

@@ -33,6 +33,7 @@ namespace ProjectEXO.Gameplay
         private Quaternion FixedBasis = Quaternion.identity;
         private FCameraPose FromPose;
         private FCameraPose LastPose;
+        private readonly RaycastHit[] WallHits = new RaycastHit[16];
 
         public FBossIntroCameraConfig Config => Data != null ? Data.Config : null;
         public BossIntroCameraData CameraData => Data;
@@ -247,6 +248,7 @@ namespace ProjectEXO.Gameplay
                     ? ComputeShoulderPose(Shot, GetShoulderStand(Basis, Cfg), Anchor, Progress)
                     : ComputeShotPose(Shot, Anchor, Basis, Progress);
                 Pose = BlendRatio >= 1f ? Target : BlendPose(FromPose, Target, Anchor, BlendRatio);
+                Pose.Position = PullInFromWalls(Anchor, Pose.Position, Cfg.WallProbeRadius, transform, WallHits);
             }
 
             LastPose = Pose;
@@ -289,6 +291,35 @@ namespace ProjectEXO.Gameplay
                 Rotation = Quaternion.LookRotation(AnchorPoint - Position, Vector3.up),
                 FieldOfView = Mathf.Lerp(Shot.StartFieldOfView, Shot.EndFieldOfView, Progress),
             };
+        }
+
+        // 플레이어 위치·보스 크기에 따라 컷 자리가 벽·바닥·천장 너머로 나가도 보스 쪽으로 당겨 온다
+        public static Vector3 PullInFromWalls(Vector3 Pivot, Vector3 Position, float Radius, Transform IgnoreRoot, RaycastHit[] Buffer)
+        {
+            Vector3 Delta = Position - Pivot;
+            float Length = Delta.magnitude;
+            if (Radius <= 0f || Length < 0.0001f)
+            {
+                return Position;
+            }
+
+            Vector3 Direction = Delta / Length;
+            int Count = Physics.SphereCastNonAlloc(Pivot, Radius, Direction, Buffer, Length, ~0, QueryTriggerInteraction.Ignore);
+            float Nearest = Length;
+            for (int I = 0; I < Count; I++)
+            {
+                RaycastHit Hit = Buffer[I];
+                Collider Col = Hit.collider;
+                // 시작점이 이미 겹친 콜라이더(거리 0)와 움직이는 것(보스·플레이어·물리 물체)은 벽이 아니다
+                if (Hit.distance <= 0f || Col is CharacterController || Col.attachedRigidbody != null || (IgnoreRoot != null && Col.transform.IsChildOf(IgnoreRoot)) || Col.TryGetComponent(out Hurtbox _))
+                {
+                    continue;
+                }
+
+                Nearest = Mathf.Min(Nearest, Hit.distance);
+            }
+
+            return Pivot + Direction * Nearest;
         }
 
         public static Vector3 ComputeScanAnchor(Vector3 From, Vector3 To, float Progress)

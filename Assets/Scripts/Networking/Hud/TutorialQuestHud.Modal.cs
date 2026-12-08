@@ -136,22 +136,12 @@ namespace ProjectEXO.Networking.Hud
             Body.rectTransform.sizeDelta = new Vector2(Inner, BodyHeight);
             Y += BodyHeight + Data.ModalGap;
 
-            RectTransform ButtonRect = HudWidgets.CreateRect(Window, "Confirm", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Y), Data.ModalButtonSize);
-            Image ButtonBack = HudWidgets.AddImage(ButtonRect, Color.white);
-            ButtonBack.raycastTarget = true;
-            Button Confirm = ButtonRect.gameObject.AddComponent<Button>();
-            Confirm.targetGraphic = ButtonBack;
-            ColorBlock Colors = Confirm.colors;
-            Colors.normalColor = Data.ModalButtonColor;
-            Colors.highlightedColor = Data.ModalButtonHoverColor;
-            Colors.pressedColor = Data.ModalButtonHoverColor;
-            Colors.selectedColor = Data.ModalButtonColor;
-            Colors.colorMultiplier = 1f;
-            Confirm.colors = Colors;
+            Button Confirm = UiWidgets.CreateButton01(Window, "Confirm", Data.ModalConfirmLabel, Data.UiCommon, BodyFont);
+            RectTransform ButtonRect = (RectTransform)Confirm.transform;
+            ButtonRect.anchorMin = ButtonRect.anchorMax = ButtonRect.pivot = new Vector2(0.5f, 1f);
+            ButtonRect.anchoredPosition = new Vector2(0f, -Y);
+            ButtonRect.sizeDelta = Data.ModalButtonSize;
             Confirm.onClick.AddListener(CloseModal);
-            TextMeshProUGUI Label = HudWidgets.CreateLabel(ButtonRect, "Label", Data.ModalButtonFontSize, Data.ModalButtonTextColor, TextAlignmentOptions.Center, 0f);
-            if (BodyFont != null) Label.font = BodyFont;
-            Label.text = Data.ModalConfirmLabel;
             Y += Data.ModalButtonSize.y + Data.ModalPadding.y;
 
             Window.sizeDelta = new Vector2(Data.ModalWidth, Y);

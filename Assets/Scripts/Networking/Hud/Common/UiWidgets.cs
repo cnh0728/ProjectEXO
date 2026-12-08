@@ -74,10 +74,7 @@ namespace ProjectEXO.Networking.Hud
 
             Vector2 Side = bRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
             RectTransform KeyRect = HudWidgets.CreateRect(Root, "Key", Side, Side, Side, Vector2.zero, new Vector2(KeySize, KeySize));
-            Image KeyImage = HudWidgets.AddImage(KeyRect, Data.KeyColor);
-            KeyImage.sprite = Data.KeySprite;
-            KeyImage.type = Data.KeySprite != null && Data.KeySprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
-            TextMeshProUGUI KeyText = HudWidgets.CreateLabel(KeyRect, "Text", Data.KeyFontSize, Data.KeyTextColor, TextAlignmentOptions.Center, 0f);
+            TextMeshProUGUI KeyText = AddKeyFace(KeyRect, Data.KeyFontSize, Data, null);
 
             float LabelX = (KeySize + Data.HintGap) * (bRight ? -1f : 1f);
             RectTransform LabelRect = HudWidgets.CreateRect(Root, "Label", Side, Side, Side, new Vector2(LabelX, 0f), new Vector2(LabelWidth, KeySize));
@@ -96,6 +93,17 @@ namespace ProjectEXO.Networking.Hud
             }
 
             return Root;
+        }
+
+        // Key cap background + label on an existing rect, so every key box (ESC hint, tutorial) shares one look.
+        public static TextMeshProUGUI AddKeyFace(RectTransform KeyRect, float FontSize, UiCommonData Data, TMP_FontAsset Font)
+        {
+            Image KeyImage = HudWidgets.AddImage(KeyRect, Data.KeyColor);
+            KeyImage.sprite = Data.KeySprite;
+            KeyImage.type = Data.KeySprite != null && Data.KeySprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
+            TextMeshProUGUI KeyText = HudWidgets.CreateLabel(KeyRect, "Text", FontSize, Data.KeyTextColor, TextAlignmentOptions.Center, 0f);
+            if (KeyText != null && Font != null) KeyText.font = Font;
+            return KeyText;
         }
     }
 }

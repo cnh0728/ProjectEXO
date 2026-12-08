@@ -18,6 +18,13 @@ namespace ProjectEXO.Combat.Core
         public float WalkWithinRange = 5f;
         public float WalkSpeed = 2f;
 
+        // 0 이하면 끈다. 공격 사이 타겟 앞(StopDistance 안)에서 타겟을 본 채 옆으로 걷는 속도(m/s).
+        public float CooldownStrafeSpeed = 0f;
+        // 좌우 벽·구역 끝까지 이 거리까지 재서 더 트인 쪽(가까운 벽 반대쪽)으로 간다.
+        public float CooldownStrafeProbeDistance = 3f;
+        // 좌우 트인 거리 차가 이 값 이하면 걷던 방향을 유지한다 (매 틱 좌우로 떨지 않게).
+        public float CooldownStrafeSideHysteresis = 0.5f;
+
         // 확률 0 이하면 진입 돌진을 끈다.
         public float EntryLungeRange = 5f;
         public float EntryLungeChance = 0.7f;

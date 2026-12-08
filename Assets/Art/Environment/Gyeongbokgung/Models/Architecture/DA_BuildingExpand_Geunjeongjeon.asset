@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e24763737587c1044bab621ac814195d, type: 3}
+  m_Name: DA_BuildingExpand_Geunjeongjeon
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::ProjectEXO.EditorTools.BuildingExpandData
+  SourcePrefab: {fileID: 970326195852893357, guid: 7d2d2c1e93179fb4791c4d6cd4e2d297, type: 3}
+  BandSets:
+  - Name: Hall
+    X:
+    - Start: -10.3
+      End: 0
+      Extra: 10.3
+      bNegative: 0
+    Z:
+    - Start: 231.5
+      End: 237.9
+      Extra: 6.4
+      bNegative: 1
+    - Start: 244.7
+      End: 251
+      Extra: 6.3
+      bNegative: 0
+  - Name: Woldae
+    X:
+    - Start: -10.3
+      End: 0
+      Extra: 10.3
+      bNegative: 0
+    Z:
+    - Start: 227
+      End: 233.4
+      Extra: 6.4
+      bNegative: 1
+    - Start: 249.6
+      End: 255.9
+      Extra: 6.3
+      bNegative: 0
+  - Name: RoofUpper
+    X:
+    - Start: -13
+      End: 2.5
+      Extra: 10.3
+      bNegative: 0
+    Z:
+    - Start: 231.5
+      End: 237.9
+      Extra: 6.4
+      bNegative: 1
+    - Start: 244.7
+      End: 251
+      Extra: 6.3
+      bNegative: 0
+  - Name: Courtyard
+    X:
+    - Start: -12
+      End: 0.2
+      Extra: 12.2
+      bNegative: 0
+    Z: []
+  Rules:
+  - Target: Wall1F
+    Mode: 0
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Pillar
+    Mode: 0
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Pillar_Rest
+    Mode: 2
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Bracket
+    Mode: 2
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Wall2F
+    Mode: 2
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Ceiling
+    Mode: 2
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Floor
+    Mode: 2
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: CeilingCenter
+    Mode: 1
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Throne
+    Mode: 1
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Roof_Upper
+    Mode: 2
+    BandSet: 2
+    bCopyX: 0
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 19
+    HeightScale: 1.25
+  - Target: Roof_Lower
+    Mode: 2
+    BandSet: 0
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: WoldaeBase
+    Mode: 2
+    BandSet: 1
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: WoldaeRailing
+    Mode: 2
+    BandSet: 1
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Stairs
+    Mode: 0
+    BandSet: 1
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  - Target: Props
+    Mode: 0
+    BandSet: 1
+    bCopyX: 1
+    bCopyZ: 1
+    LongIslandRatio: 0.9
+    HeightBase: 0
+    HeightScale: 1
+  CopyTolerance: 0.3
+  MeshFolder: {fileID: 102900000, guid: 03625655e5ec7a942842abedcb225b89, type: 3}
+  MeshPrefix: SM_GJJW_
+  PrefabFolder: {fileID: 102900000, guid: 93af0794d1f6b16419ea2360fb7ab2e4, type: 3}
+  PrefabName: PF_LV_Geunjeongjeon_Wide

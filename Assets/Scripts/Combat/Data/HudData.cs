@@ -46,6 +46,8 @@ namespace ProjectEXO.Combat.Data
 
         [Header("일반몹 HP (E08)")]
         public Vector2 MobBarSize = new Vector2(280f, 16f);
+        [Tooltip("머리 위 막대의 실제 폭(m). 막대는 적 위치의 월드 UI라 멀수록 작아진다. 높이는 MobBarSize 비율을 따른다.")]
+        [Min(0.01f)] public float MobBarWorldWidth = 1.2f;
         [Tooltip("적 발밑에서 막대 아래쪽까지의 높이(m). 명세 TBD.")]
         public float MobHeadOffset = 2.1f;
         [Tooltip("이 거리(m)보다 먼 적은 막대를 숨긴다.")]

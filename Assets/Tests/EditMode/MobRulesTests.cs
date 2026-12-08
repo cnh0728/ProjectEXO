@@ -355,8 +355,10 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotEmpty(MobGuid);
 
             int MobCount = System.Text.RegularExpressions.Regex.Matches(Scene, "m_SourcePrefab: \\{fileID: \\d+, guid: " + MobGuid).Count;
-            Assert.AreEqual(17, MobCount, "금군 배치 수 (기획안 4-5: Z02 7마리 + Z04 10마리, Z01은 튜토리얼 기획안에 따라 없음)");
-            Assert.AreEqual(0, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z01_").Count, "Z01에는 금군이 없다 (튜토리얼은 Z02 남쪽)");
+            Assert.AreEqual(19, MobCount, "금군 배치 수 (기획안 4-5: Z02 7마리 + Z04 10마리, + Z01 튜토리얼 전용 2마리)");
+            Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z01_").Count, "Z01에는 튜토리얼 전용 금군만 있다");
+            Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z01_Tut_").Count, "Z01 금군 이름은 Mob01_Z01_Tut_*");
+            Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(Scene, "propertyPath: bTutorialOnly\\s+value: 1").Count, "Z01 튜토리얼 금군만 bTutorialOnly (튜토리얼 뒤 다시 나오지 않아야 스폰 근처가 비어 있다)");
             Assert.AreEqual(7, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z02_").Count, "Z02 배치 수");
             Assert.AreEqual(10, System.Text.RegularExpressions.Regex.Matches(Scene, "value: Mob01_Z04_").Count, "Z04 배치 수");
 

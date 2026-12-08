@@ -13,6 +13,9 @@ namespace ProjectEXO.Gameplay
         public const string DeathTrigger = "Death";
         public const string PreFightParameter = "bPreFight";
         public const string PhaseChangeParameter = "bPhaseChange";
+        // 보스 공격 사이 횡이동 (오른쪽 +, MoveSpeed로 나눈 값). 파라미터가 없는 컨트롤러는 건너뛴다.
+        public const string StrafeParameter = "StrafeX";
+        private static readonly int StrafeHash = Animator.StringToHash(StrafeParameter);
         // 일반몹 소리 확인 자세 (0 없음, 1 멈춰서 봄, 2 둘러보기). 호스트가 쓰고 NetworkAnimator가 옮긴다.
         public const string InvestigatePoseParameter = "InvestigatePose";
         public const int InvestigatePoseNone = 0;
@@ -56,6 +59,14 @@ namespace ProjectEXO.Gameplay
             }
         }
 
+        public void SetStrafe(float NormalizedSpeed, float DeltaTime)
+        {
+            if (HasOptionalParameters() && bHasStrafeParameter)
+            {
+                TargetAnimator.SetFloat(StrafeHash, NormalizedSpeed, SpeedDampTime, DeltaTime);
+            }
+        }
+
         public void SetGroggy(bool bGroggy)
         {
             if (TargetAnimator != null)
@@ -68,6 +79,7 @@ namespace ProjectEXO.Gameplay
         private bool bHasPreFightParameter;
         private bool bHasPhaseChangeParameter;
         private bool bHasInvestigatePoseParameter;
+        private bool bHasStrafeParameter;
         private int InvestigatePose;
 
         // 상모 끈(BoneChainMotion)이 전투 전 느린 상모를 고를 때 읽는다. 상태 변경 때 모든 피어에서 불린다.
@@ -139,6 +151,11 @@ namespace ProjectEXO.Gameplay
                         bHasInvestigatePoseParameter = true;
                     }
 
+                    if (Parameters[I].type == AnimatorControllerParameterType.Float && Parameters[I].nameHash == StrafeHash)
+                    {
+                        bHasStrafeParameter = true;
+                    }
+
                     if (Parameters[I].type != AnimatorControllerParameterType.Bool)
                     {
                         continue;
@@ -165,12 +182,41 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            float ClipLength = Attack.Clip != null ? Attack.Clip.length : FindClipLength(Attack.ClipName);
-            float Speed = ClipLength > 0f && Attack.TotalDuration > 0f
-                ? Mathf.Clamp(ClipLength / Attack.TotalDuration, MinActionSpeed, MaxActionSpeed)
-                : 1f;
+            float ClipLength = GetClipLength(Attack);
+            float Speed = HasUsableLead(Attack, ClipLength)
+                ? Mathf.Clamp(Attack.LeadSpeed, MinActionSpeed, MaxActionSpeed)
+                : FitSpeed(ClipLength, Attack.TotalDuration);
             TargetAnimator.SetFloat(ActionSpeedHash, Speed);
             TriggerSink.SetTrigger(Animator.StringToHash(Attack.AnimatorTrigger));
+        }
+
+        public void PlayAttackAfterLead(FEnemyAttackDefinition Attack)
+        {
+            if (TargetAnimator == null || Attack == null)
+            {
+                return;
+            }
+
+            float ClipLength = GetClipLength(Attack);
+            if (HasUsableLead(Attack, ClipLength))
+            {
+                TargetAnimator.SetFloat(ActionSpeedHash, FitSpeed(ClipLength - Attack.LeadClipSeconds, Attack.TotalDuration - Attack.LeadDuration));
+            }
+        }
+
+        private static bool HasUsableLead(FEnemyAttackDefinition Attack, float ClipLength)
+        {
+            return Attack.bHasLead && ClipLength > Attack.LeadClipSeconds && Attack.TotalDuration > Attack.LeadDuration;
+        }
+
+        private float FitSpeed(float ClipSeconds, float DurationSeconds)
+        {
+            return ClipSeconds > 0f && DurationSeconds > 0f ? Mathf.Clamp(ClipSeconds / DurationSeconds, MinActionSpeed, MaxActionSpeed) : 1f;
+        }
+
+        private float GetClipLength(FEnemyAttackDefinition Attack)
+        {
+            return Attack.Clip != null ? Attack.Clip.length : FindClipLength(Attack.ClipName);
         }
 
         public void PlayHit()

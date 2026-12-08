@@ -57,7 +57,7 @@ namespace ProjectEXO.Networking
                 SetCorpseVisibleRpc(false);
             }
 
-            if (Now < GoneAt + Mob.RespawnDelay)
+            if (bTutorialGone || Now < GoneAt + Mob.RespawnDelay)
             {
                 return;
             }
@@ -118,6 +118,7 @@ namespace ProjectEXO.Networking
         {
             if (!IsServer || Rules == null) return;
             if (State == EEnemyState.Dead && Config.bUsesBossRules && Config.Boss.bNoRespawnAfterKill) return;
+            if (bTutorialGone) return;
             ServerResetState();
             bEngageNeedsClear = Config.bUsesBossRules && Config.Boss.bWaitsForEngage;
         }

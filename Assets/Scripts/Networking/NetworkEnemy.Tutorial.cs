@@ -10,7 +10,11 @@ namespace ProjectEXO.Networking
     {
         public const int NoForcedDrop = -1;
 
+        [Tooltip("튜토리얼 전용 금군: 담당 플레이어가 없으면 숨고, 튜토리얼이 끝나면(처치·건너뛰기·G02) 다시 나오지 않는다.")]
+        [SerializeField] private bool bTutorialOnly;
+
         private bool bTutorialActive;
+        private bool bTutorialHidden;
         private bool bTutorialSpent;
         private FTutorialMobCue TutorialCue;
         private Transform TutorialPlayer;
@@ -26,10 +30,22 @@ namespace ProjectEXO.Networking
 
         private float TutorialDamageScale => bTutorialActive && TutorialData != null ? TutorialData.MobDamageScale : 1f;
         private bool bTutorialHearsBell => !bTutorialActive || TutorialCue.Action == ETutorialMobAction.Lure;
+        private bool bTutorialGone => bTutorialOnly && (bTutorialSpent || bTutorialHidden);
 
         public void ServerSetTutorial(FTutorialMobCue Cue, Transform Player, Vector3 CoverPosition, TutorialQuestData Data)
         {
-            if (!IsServer || bTutorialSpent || Cue == null || Player == null || Data == null || !Config.bUsesMobRules || State == EEnemyState.Dead)
+            if (!IsServer || bTutorialSpent || Cue == null || Player == null || Data == null || !Config.bUsesMobRules)
+            {
+                return;
+            }
+
+            if (bTutorialHidden)
+            {
+                bTutorialHidden = false;
+                ServerResetState();
+            }
+
+            if (State == EEnemyState.Dead)
             {
                 return;
             }
@@ -63,6 +79,12 @@ namespace ProjectEXO.Networking
             }
 
             bTutorialSpent |= bForGood;
+            if (bTutorialOnly)
+            {
+                ServerHideTutorialMob();
+                return;
+            }
+
             if (!bTutorialActive)
             {
                 return;
@@ -75,6 +97,31 @@ namespace ProjectEXO.Networking
             {
                 Brain.SetState(EEnemyState.Normal);
             }
+        }
+
+        // Parked as a hidden corpse so hurtbox, lock-on and AI are already off through the death path.
+        // shortcut: renderers are hidden by RPC, so a client joining after this sees the mob, fix if late join becomes possible.
+        private void ServerHideTutorialMob()
+        {
+            if (bTutorialHidden)
+            {
+                return;
+            }
+
+            bTutorialHidden = true;
+            bTutorialActive = false;
+            TutorialPlayer = null;
+            Brain.Scripted = default;
+            if (State == EEnemyState.Dead)
+            {
+                return;
+            }
+
+            Playback.Cancel();
+            StateValue.Value = (byte)EEnemyState.Dead;
+            Brain.SetState(EEnemyState.Dead);
+            bCorpseHidden = true;
+            SetCorpseVisibleRpc(false);
         }
 
         private Transform ServerTickTutorialMob(float Now)

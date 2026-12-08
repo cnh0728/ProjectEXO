@@ -342,6 +342,7 @@ namespace ProjectEXO.Gameplay
 
             Vector3 Motion = Vector3.zero;
             PlanarSpeed = 0f;
+            BossStrafeAnim = 0f;
             bBossApproaching = false;
 
             bool bCanAct = State == EEnemyState.Normal && Time >= StunnedUntil && (Playback == null || !Playback.bIsPlaying);
@@ -416,6 +417,7 @@ namespace ProjectEXO.Gameplay
             }
 
             AnimatorDriver?.SetSpeed(Config.MoveSpeed > 0f ? PlanarSpeed / Config.MoveSpeed : 0f, DeltaTime);
+            AnimatorDriver?.SetStrafe(BossStrafeAnim, DeltaTime);
         }
 
         private Vector3 TickMob(float Time, float DeltaTime, Transform Target)

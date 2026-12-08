@@ -114,10 +114,14 @@ namespace ProjectEXO.Combat.Data
         public Color PrimaryColor = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
 
         [Header("창 모양 (1920×1080 기준)")]
+        [Tooltip("키 상자·모달 확인 버튼을 ESC 메뉴와 같은 모양으로 그린다 (DA_UiCommon).")]
+        public UiCommonData UiCommon;
         [Tooltip("화면 왼쪽 가장자리에서 창까지 거리. 창은 화면 세로 가운데에 맞춘다.")]
         public float PanelLeft = 35f;
         public float PanelWidth = 420f;
         public Vector2 Padding = new Vector2(24f, 20f);
+        [Tooltip("왼쪽 창·말풍선 바탕 (흰 스프라이트에 PanelColor를 곱한다). 좌우만 9-slice.")]
+        public Sprite PanelSprite;
         public Color PanelColor = new Color32(0x50, 0x50, 0x50, 0xF2);
         public float TitleFontSize = 18f;
         public Color TitleColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
@@ -125,8 +129,6 @@ namespace ProjectEXO.Combat.Data
         public Color BodyColor = Color.white;
         public float KeyFontSize = 20f;
         public float KeyHeight = 48f;
-        public Color KeyBackColor = Color.white;
-        public Color KeyTextColor = Color.black;
         public Sprite DotFilled;
         public Sprite DotEmpty;
         public float DotSize = 13f;
@@ -182,10 +184,6 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("본문 줄 사이 간격 (TMP lineSpacing, em 1/100).")]
         public float ModalBodyLineSpacing = 30f;
         public Vector2 ModalButtonSize = new Vector2(278f, 62f);
-        public Color ModalButtonColor = new Color32(0xB3, 0xB3, 0xB3, 0xFF);
-        public Color ModalButtonHoverColor = new Color32(0xD6, 0xD6, 0xD6, 0xFF);
-        public float ModalButtonFontSize = 30f;
-        public Color ModalButtonTextColor = Color.black;
 
         [Header("첫 연계 안내 (TUT06)")]
         [Tooltip("보스(BossHealthBarSource)에 연계 표시가 처음 생길 때 튜토리얼 창에 한 번 띄운다.")]

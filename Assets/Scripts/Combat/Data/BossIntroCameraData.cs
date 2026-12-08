@@ -52,7 +52,7 @@ namespace ProjectEXO.Combat.Data
         public Vector3 ScanFromOffset;
 
         [Header("기준 방향")]
-        [Tooltip("켜면 좌우 각도 0°가 보스 정면이 아니라 '보스 → 이 피어의 플레이어' 방향이고, 컷이 시작될 때 정해 고정한다 — 보스가 돌아도 카메라가 따라 돌지 않는다 (오프닝: 등을 보인 보스가 카메라 쪽으로 돌아섬). 멀리 있는 플레이어는 보스 정면 기준.")]
+        [Tooltip("켜면 좌우 각도 0°가 보스 정면이 아니라 '보스 → 이 피어의 플레이어' 방향이고, 컷이 시작될 때 정해 고정한다 — 보스가 돌아도 카메라가 따라 돌지 않는다. 멀리 있는 플레이어는 보스 정면 기준.")]
         public bool bPlayerSideBasis;
     }
 
@@ -81,6 +81,10 @@ namespace ProjectEXO.Combat.Data
         public float FarCutDistance = 20f;
         [Tooltip("멀리 있는 플레이어의 첫 컷이 출발하는 거리(m) — 첫 컷의 각도 그대로 이 거리에서 다가간다.")]
         public float FarStartDistance = 9f;
+
+        [Header("벽")]
+        [Tooltip("컷 자리가 벽·바닥·천장 너머면 이 반지름(m)의 공으로 보스 쪽에서 쓸어 막힌 곳 앞으로 당긴다. 0 = 끔.")]
+        public float WallProbeRadius = 0.3f;
 
         [Header("화면")]
         public FCinematicScreenConfig Screen = new FCinematicScreenConfig();

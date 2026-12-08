@@ -48,6 +48,7 @@ namespace ProjectEXO.Combat.Data
         [Header("회피·회피공격 [임시] — 정밀 회피 + 적중이 표식 조건")]
         public float DodgeStaminaCost = 20f;
         public float DodgeDuration = 0.55f;
+        [Tooltip("회피 한 번 이동 거리(m). 무기 회피가 루트 모션이어도 클립 이동을 이 거리에 맞춘다.")]
         public float DodgeDistance = 3.0f;
         public float DodgeInvulnerableStart = 0.05f;
         public float DodgeInvulnerableEnd = 0.35f;

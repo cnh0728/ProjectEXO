@@ -10,6 +10,7 @@ namespace ProjectEXO.Combat.Data
         public EPlayerAnimAction Action;
         public AnimationClip Clip;
         public bool bUseRootMotion;
+        [Tooltip("루트 모션 이동 배율. 회피(Dodge)는 이 값을 쓰지 않고 클립 이동을 DA_PlayerCombat의 DodgeDistance에 맞춘다.")]
         public float RootMotionScale = 1f;
         public bool bStopAtTarget;
         [Tooltip("무기 트레일을 켤 구간 시작 (0~1, 동작 시간 비율). 칼을 손에서 돌리는 준비 동작 등을 빼고 싶을 때 올린다.")]
@@ -18,6 +19,8 @@ namespace ProjectEXO.Combat.Data
         [Range(0f, 1f)] public float TrailEnd = 1f;
 
         public bool IsTrailActive(float Progress) => Progress >= TrailStart && Progress <= TrailEnd;
+
+        public float PlanarRootDistance => Clip != null ? new Vector2(Clip.averageSpeed.x, Clip.averageSpeed.z).magnitude * Clip.length : 0f;
     }
 
     [Serializable]

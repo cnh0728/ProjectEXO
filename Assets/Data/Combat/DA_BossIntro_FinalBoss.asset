@@ -22,8 +22,8 @@ MonoBehaviour:
       StartTime: 2.5
       Duration: 2.5
       Cue: 0
-    - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \u2014 \uB4B7\uBAA8\uC2B5, \uCDA4\uCD94\uBA70
-        \uB3CC\uC544\uC12C"
+    - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \u2014 \uC815\uBA74\uC0F7, \uBC1C\uB05D\uBD80\uD130
+        \uC5BC\uAD74\uAE4C\uC9C0"
       StartTime: 5
       Duration: 6
       Cue: 0
@@ -33,14 +33,14 @@ MonoBehaviour:
       Cue: 0
     - Note: "\uCDA4 \u2014 \uC5EC\uB7EC \uAC01\uB3C4"
       StartTime: 13
-      Duration: 8
+      Duration: 4
       Cue: 0
     - Note: "\uCDA4 \uB9C8\uBB34\uB9AC \u2014 \uC815\uBA74 \uC5BC\uAD74"
-      StartTime: 21
+      StartTime: 17
       Duration: 2
       Cue: 0
     - Note: "\uD50C\uB808\uC774\uC5B4 \uC2DC\uC810 \uBCF5\uADC0"
-      StartTime: 23
+      StartTime: 19
       Duration: 1.5
       Cue: 0
     SkipAllowedAfter: 0.5
@@ -80,7 +80,7 @@ MonoBehaviour:
     CoolBlend: 0
     RevealBlend: 0
     LightBlendSeconds: 0
-  - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \uC5F0\uCD9C + \uCDA4 (\uB4B7\uBAA8\uC2B5)"
+  - Note: "\uAD6D\uBB34 \uB4F1\uC7A5 \uC5F0\uCD9C + \uCDA4 (\uC815\uBA74\uC0F7)"
     StepIndex: 2
     Delay: 0.4
     Cue: 19
@@ -103,6 +103,23 @@ MonoBehaviour:
     AnimatorPose: -1
     bFreezePose: 0
     bLookAtCamera: 1
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uB9C8\uBB34\uB9AC \uC815\uBA74 \uC5BC\uAD74 \u2014 \uCDA4\uC5D0\uC11C
+      \uCC28\uB837 \uC790\uC138\uB85C"
+    StepIndex: 5
+    Delay: 0
+    Cue: 0
+    AnimatorPose: 3
+    bFreezePose: 0
+    bLookAtCamera: 0
     bSnap: 0
     SnapBone: 9
     SnapEuler: {x: 0, y: 0, z: 0}
@@ -137,7 +154,7 @@ MonoBehaviour:
     SnapReleaseSeconds: 0.5
     PlayerStopSeconds: 0.8
     BossTurnSeconds: 0
-    bOpeningFaceAway: 1
+    bOpeningFaceAway: 0
     OpeningFaceAwayDelay: 5.15
     bOpeningTurnRight: 1
     OpeningTurnDelay: 8

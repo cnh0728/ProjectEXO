@@ -59,12 +59,13 @@
 
 | 클립 | VARCO 키 | 길이 | 연결 |
 |---|---|---|---|
-| `A_Hero_Crouch_Idle` | `crouch_kneel_idle_looping` | 10.67초 루프 | AC_Player `Crouch` 1D 블렌드(Speed 0) |
-| `A_Hero_Crouch_Walk` | `crouch_forward_walk_looping` 중 한 보폭 | 1.33초 루프 | 같은 블렌드 Speed 0.5 (= `CrouchMoveSpeedScale`) |
+| `A_Hero_Crouch_Idle` → `A_Hero_Crouch_Idle_Lean` | `crouch_kneel_idle_looping` | 10.67초 루프 | AC_Player `Crouch` 1D 블렌드(Speed 0). 2026-12-09 상체를 평균 45° 숙인 `.anim`으로 교체 — `Player_MusaModel.md` §4 |
+| `A_Hero_Crouch_Walk` → `A_Hero_Crouch_Walk_Lean` | `crouch_forward_walk_looping` 중 한 보폭 | 1.33초 루프 | 같은 블렌드 Speed 0.5 (= `CrouchMoveSpeedScale`). 2026-12-09 상체 45° 숙인 `.anim`으로 교체(머리 Head 뼈 1.47 → 1.21m) |
 | `A_Hero_Bell_Ring` | **`hammer`로 대체 (임시)** — 방울 흔들기에 맞는 키가 없음 | 1.0초 | AC_Player `Bell` (Any State, 트리거) → 앉음이면 `Crouch`, 아니면 `Locomotion` |
 | `A_Mob01_Investigate_Turn` | `front_look_around` 첫 1초 | 1.0초 | AC_Enemy `InvestigateTurn` (`InvestigatePose` = 1) |
 | `A_Mob01_Investigate_LookAround` | `front_look_around_looping` | 8.17초 루프 | AC_Enemy `InvestigateLook` (= 2), 상태 속도 2.04 = 8.17 ÷ 4초 (둘러보기 시간 안에 좌우 다 보이게, 처음 3초일 때 2.72) |
 
+- **2026-12-09 앉으면 땅에 파묻힘 수정:** 두 앉기 클립의 Root Transform Position (Y) 기준이 Center of Mass라 무게중심이 내려간 만큼 몸 전체가 가라앉았다. 다른 플레이어 클립처럼 Original(`keepOriginalPositionY: 1`)로 바꿨다(`A_Hero_Crouch_Idle.fbx.meta:52`, `A_Hero_Crouch_Walk.fbx.meta:52`). `A_Hero_Bell_Ring`도 같은 증상이 보고돼 같은 날 Original로 바꿨다(`A_Hero_Bell_Ring.fbx.meta:52`, DEC-173). 아래 머리 높이 측정값은 수정 전 값이라 Play에서 다시 봐야 한다. Play 확인 NOT RUN.
 - 알려진 문제: 앉기 대기의 Head 뼈 높이는 1.8m 기준 1.07~1.09m지만 정수리는 1.23~1.25m — 2026-12-04 개발자 지시로 엄폐물을 1.35m로 높여 앉으면 머리가 가려진다(이전 1.2m에서는 3~5cm 보였다). 앉아 걷기는 Head 뼈 약 1.5m(반쯤 숙인 자세)라 엄폐물 위로 머리가 보인다. **판정은 시야선 높이 0.6m로 하므로 숨기 결과에는 영향이 없고 보이는 모습만 다르다.** Play에서 보고 엄폐물 높이·자세를 정한다.
 - shortcut: `InvestigateLook` 상태 속도(2.04)와 Crouch 블렌드 문턱(0.5)은 컨트롤러에 직접 넣은 값이라 `InvestigateLookSeconds`·`CrouchMoveSpeedScale`을 바꾸면 같이 맞춰야 한다 — 둘러보기 쪽은 `StealthRulesTests.Mob01LookAroundState_SpeedMatchesLookSeconds`가 어긋나면 실패한다. 방울 클립은 애니메이션 세트(`DA_AnimSet_*`)에 없어 재생 속도 1(1.0초, 동작 0.8초). 수치가 자주 바뀌면 애니메이션 세트에 넣는다.
 - 라이선스: 재사용한 VARCO 리그의 원본 메시가 CC_BY_4_0로 생성돼 있었다(규칙은 PRIVATE). 저장소의 FBX에는 메시가 없다.

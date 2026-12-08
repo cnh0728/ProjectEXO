@@ -45,6 +45,7 @@ namespace ProjectEXO.Gameplay
         private readonly float[] ClipLengths = new float[TriggerHashes.Length];
         private readonly bool[] bRootMotion = new bool[TriggerHashes.Length];
         private readonly float[] RootMotionScales = new float[TriggerHashes.Length];
+        private readonly float[] RootDistances = new float[TriggerHashes.Length];
         private readonly bool[] bStopAtTarget = new bool[TriggerHashes.Length];
         private IAnimatorTriggerSink TriggerSink;
         private bool bWarnedMissingSet;
@@ -139,12 +140,14 @@ namespace ProjectEXO.Gameplay
                 ClipLengths[I] = 0f;
                 bRootMotion[I] = false;
                 RootMotionScales[I] = 1f;
+                RootDistances[I] = 0f;
                 bStopAtTarget[I] = false;
                 if (Set != null && Set.TryGet((EPlayerAnimAction)I, out FActionAnimation Entry))
                 {
                     ClipLengths[I] = Entry.Clip != null ? Entry.Clip.length : 0f;
                     bRootMotion[I] = Entry.bUseRootMotion;
                     RootMotionScales[I] = Entry.RootMotionScale;
+                    RootDistances[I] = Entry.PlanarRootDistance;
                     bStopAtTarget[I] = Entry.bStopAtTarget;
                 }
             }
@@ -432,6 +435,12 @@ namespace ProjectEXO.Gameplay
             Scale = 0f;
             bStopAtTargetOut = false;
             return false;
+        }
+
+        public float GetRootDistance(EPlayerAnimAction Action)
+        {
+            int Index = (int)Action;
+            return Index >= 0 && Index < RootDistances.Length ? RootDistances[Index] : 0f;
         }
 
         public Vector3 ConsumeRootMotion()

@@ -5,29 +5,30 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking.Hud
 {
-    // UI 명세서 8-4 일반몹 HP [HUD_E08]: 머리 위 280×16, 전투 상태일 때만, 게이지 공통 규칙. 보스는 화면 보스 바가 맡는다.
+    // UI 명세서 8-4 일반몹 HP [HUD_E08]: 머리 위, 전투 상태일 때만, 게이지 공통 규칙. 보스는 화면 보스 바가 맡는다.
+    // 막대마다 월드 공간 캔버스라 거리에 따라 작아지고 벽에 가려진다.
     internal sealed class EnemyHealthBarLayer
     {
         private sealed class FBar
         {
             public NetworkEnemy Enemy;
             public UiGauge Gauge;
+            public Transform Root;
             public bool bVisible = true;
             public bool bHasScreenBossBar;
         }
 
-        private readonly RectTransform CanvasRect;
         private readonly HudData Data;
         private readonly Stack<FBar> Pool = new Stack<FBar>(8);
         private readonly List<FBar> Active = new List<FBar>(8);
         private readonly Dictionary<NetworkEnemy, FBar> Bound = new Dictionary<NetworkEnemy, FBar>(8);
         private readonly Transform Layer;
 
-        public EnemyHealthBarLayer(RectTransform InCanvasRect, HudData InData)
+        public EnemyHealthBarLayer(Transform Parent, HudData InData)
         {
-            CanvasRect = InCanvasRect;
             Data = InData;
-            Layer = HudWidgets.CreateStretchRect(InCanvasRect, "EnemyBars");
+            Layer = new GameObject("EnemyBars").transform;
+            Layer.SetParent(Parent, false);
 
             for (int I = 0; I < Data.MobBarInitialPool; I++)
             {
@@ -62,7 +63,9 @@ namespace ProjectEXO.Networking.Hud
                 return;
             }
 
-            Vector3 CameraPosition = ViewCamera.transform.position;
+            Transform CameraTransform = ViewCamera.transform;
+            Vector3 CameraPosition = CameraTransform.position;
+            Quaternion Facing = CameraTransform.rotation;
             float MaxSqr = Data.MobMaxDistance * Data.MobMaxDistance;
 
             for (int I = 0; I < Active.Count; I++)
@@ -77,13 +80,6 @@ namespace ProjectEXO.Networking.Hud
                     bShow = (World - CameraPosition).sqrMagnitude <= MaxSqr;
                 }
 
-                Vector3 ScreenPoint = default;
-                if (bShow)
-                {
-                    ScreenPoint = ViewCamera.WorldToScreenPoint(World);
-                    bShow = ScreenPoint.z > 0f;
-                }
-
                 float Ratio = Enemy.Config != null && Enemy.Config.MaxHealth > 0f ? Mathf.Clamp01(Enemy.Health.Value / Enemy.Config.MaxHealth) : 0f;
                 if (!bShow)
                 {
@@ -94,11 +90,7 @@ namespace ProjectEXO.Networking.Hud
                 }
 
                 SetVisible(Bar, true);
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(CanvasRect, ScreenPoint, null, out Vector2 LocalPoint))
-                {
-                    Bar.Gauge.Root.anchoredPosition = LocalPoint;
-                }
-
+                Bar.Root.SetPositionAndRotation(World, Facing);
                 Bar.Gauge.SetRatio(Ratio, Now);
                 Bar.Gauge.Tick(Now);
             }
@@ -114,9 +106,18 @@ namespace ProjectEXO.Networking.Hud
 
         private FBar CreateBar()
         {
+            GameObject CanvasObject = new GameObject("EnemyBar", typeof(RectTransform), typeof(Canvas));
+            RectTransform Rect = (RectTransform)CanvasObject.transform;
+            Rect.SetParent(Layer, false);
+            CanvasObject.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            Rect.pivot = new Vector2(0.5f, 0f);
+            Rect.sizeDelta = Data.MobBarSize;
+            float ParentScale = Mathf.Max(Layer.lossyScale.x, 1e-4f);
+            Rect.localScale = Vector3.one * (Data.MobBarWorldWidth / Mathf.Max(Data.MobBarSize.x, 1f) / ParentScale);
+
             Vector2 Center = new Vector2(0.5f, 0.5f);
-            UiGauge Gauge = new UiGauge(Layer, "EnemyBar", Center, new Vector2(0.5f, 0f), Vector2.zero, Data.MobBarSize, Data.HealthColor, Data, false);
-            FBar Bar = new FBar { Gauge = Gauge };
+            UiGauge Gauge = new UiGauge(Rect, "Gauge", Center, Center, Vector2.zero, Data.MobBarSize, Data.HealthColor, Data, false);
+            FBar Bar = new FBar { Gauge = Gauge, Root = Rect };
             SetVisible(Bar, false);
             return Bar;
         }
@@ -176,7 +177,7 @@ namespace ProjectEXO.Networking.Hud
             }
 
             Bar.bVisible = bVisible;
-            Bar.Gauge.SetActive(bVisible);
+            Bar.Root.gameObject.SetActive(bVisible);
         }
     }
 }

@@ -15,9 +15,6 @@ namespace ProjectEXO.Networking
     [RequireComponent(typeof(PlayerCombatController))]
     public sealed partial class NetworkPlayer : NetworkBehaviour
     {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
-
         [SerializeField] private PlayerMotor Motor;
         [SerializeField] private PlayerInputReader InputReader;
         [SerializeField] private PlayerCombatController Combat;
@@ -27,10 +24,7 @@ namespace ProjectEXO.Networking
         [SerializeField] private PickupHighlightData PickupHighlightData;
         private WorldItem HighlightedPickup;
 
-        [Header("스파이크 표시")]
-        [SerializeField] private Renderer[] TintRenderers;
-        [SerializeField] private Color HostColor = new Color(0.25f, 0.55f, 1f);
-        [SerializeField] private Color GuestColor = new Color(1f, 0.45f, 0.3f);
+        [Header("스폰")]
         [SerializeField] private float SpawnSpacing = 2.5f;
 
         [Header("사주")]
@@ -57,7 +51,6 @@ namespace ProjectEXO.Networking
         private ThirdPersonFollowCamera FollowCamera;
         private HitFeedback HitFeedback;
         private PlayerFeedbackPlayer Feedback;
-        private MaterialPropertyBlock PropertyBlock;
         private static System.Random ServerSajuRandom;
 
         public PlayerCombatController CombatController => Combat;
@@ -93,7 +86,7 @@ namespace ProjectEXO.Networking
 
         public override void OnNetworkSpawn()
         {
-            ApplyOwnerTint();
+            ApplyElementTint();
 
             if (IsServer)
             {
@@ -401,27 +394,6 @@ namespace ProjectEXO.Networking
             }
 
             return new Vector3(InClientId * SpawnSpacing, 0.05f, 0f);
-        }
-
-        private void ApplyOwnerTint()
-        {
-            if (TintRenderers == null || TintRenderers.Length == 0)
-            {
-                return;
-            }
-
-            PropertyBlock ??= new MaterialPropertyBlock();
-            Color Tint = OwnerClientId == NetworkManager.ServerClientId ? HostColor : GuestColor;
-            PropertyBlock.SetColor(BaseColorId, Tint);
-            PropertyBlock.SetColor(LegacyColorId, Tint);
-
-            foreach (Renderer TargetRenderer in TintRenderers)
-            {
-                if (TargetRenderer != null)
-                {
-                    TargetRenderer.SetPropertyBlock(PropertyBlock);
-                }
-            }
         }
     }
 }
