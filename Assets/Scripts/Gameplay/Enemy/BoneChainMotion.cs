@@ -16,6 +16,8 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
         [Tooltip("두뇌(EnemyBrain)가 없을 때 쓰는 움직임 (시험 프리팹용).")]
         [SerializeField] private BoneChainMotionData StandaloneMotion;
+        [Tooltip("끈 방향에 맞춰 고개·상체를 움직이는 컴포넌트 (없으면 몸은 클립 그대로).")]
+        [SerializeField] private BoneChainBodyFollow BodyFollow;
 
         private BoneChainMotionData Current;
         private FEnemyAttackDefinition CurrentAttack;
@@ -56,14 +58,20 @@ namespace ProjectEXO.Gameplay
 
             float MotionTime = Attack != null ? Playback.GetElapsed(Now) : Now - ModeStartTime;
 
+            float Alpha = Combat.Core.BoneChainMotionRules.BlendAlpha(Now - SwitchTime, BlendSeconds);
+            if (BodyFollow != null)
+            {
+                BodyFollow.Apply(Motion, MotionTime, Alpha, Reference);
+            }
+
             if (Motion == null)
             {
                 return;
             }
 
-            float Alpha = Combat.Core.BoneChainMotionRules.BlendAlpha(Now - SwitchTime, BlendSeconds);
             Quaternion Basis = Reference.rotation;
             Vector3 Up = Reference.up;
+            float SagFloor = Motion.SagFloor(HeightAbove(Bones[0], Reference), MeasureLength(Bones));
             for (int I = 0; I < Bones.Length; I++)
             {
                 Transform Bone = Bones[I];
@@ -72,11 +80,31 @@ namespace ProjectEXO.Gameplay
                     continue;
                 }
 
-                Motion.Evaluate(MotionTime, Mathf.Min(I, Bones.Length - 2), out float X, out float Y, out float Z);
+                Motion.Evaluate(MotionTime, Mathf.Min(I, Bones.Length - 2), out float X, out float Y, out float Z, SagFloor);
                 Vector3 Direction = Basis * new Vector3(X, Y, Z);
                 Quaternion Target = Quaternion.LookRotation(Direction, Mathf.Abs(Vector3.Dot(Direction, Up)) > 0.99f ? Reference.forward : Up);
                 Bone.rotation = Alpha >= 1f ? Target : Quaternion.Slerp(BlendFrom[I], Target, Alpha);
             }
+        }
+
+        public static float HeightAbove(Transform Bone, Transform Ground)
+        {
+            return Bone != null ? Vector3.Dot(Bone.position - Ground.position, Ground.up) : 0f;
+        }
+
+        // 마지막 본 뒤의 구간 길이는 알 수 없어 앞 구간과 같다고 본다 (본 간격이 고른 끈)
+        public static float MeasureLength(Transform[] Chain)
+        {
+            float Length = 0f;
+            float Last = 0f;
+            for (int I = 0; I + 1 < Chain.Length; I++)
+            {
+                if (Chain[I] == null || Chain[I + 1] == null) continue;
+                Last = Vector3.Distance(Chain[I].position, Chain[I + 1].position);
+                Length += Last;
+            }
+
+            return Length + Last;
         }
 
         private void ResolveMotion(out BoneChainMotionData Motion, out FEnemyAttackDefinition Attack)
@@ -103,6 +131,11 @@ namespace ProjectEXO.Gameplay
             for (int I = 0; I < Bones.Length; I++)
             {
                 BlendFrom[I] = Bones[I] != null ? Bones[I].rotation : Quaternion.identity;
+            }
+
+            if (BodyFollow != null)
+            {
+                BodyFollow.BeginSwitch();
             }
 
             BlendSeconds = Current != null && Motion != null ? Motion.BlendSeconds : 0f;

@@ -102,6 +102,29 @@ namespace ProjectEXO.EditorTools
             }
         }
 
+        public static BoneChainBodyFollow AddBodyFollow(GameObject Host, Animator Body)
+        {
+            BoneChainBodyFollow Follow = Host.GetComponent<BoneChainBodyFollow>();
+            if (Follow == null) Follow = Host.AddComponent<BoneChainBodyFollow>();
+            SerializedObject So = new SerializedObject(Follow);
+            SetObjects(So.FindProperty("SpineBones"), HumanBones(Body, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest));
+            SetObjects(So.FindProperty("HeadBones"), HumanBones(Body, HumanBodyBones.Neck, HumanBodyBones.Head));
+            So.ApplyModifiedPropertiesWithoutUndo();
+            return Follow;
+        }
+
+        private static Transform[] HumanBones(Animator Body, params HumanBodyBones[] Ids)
+        {
+            System.Collections.Generic.List<Transform> Found = new System.Collections.Generic.List<Transform>();
+            foreach (HumanBodyBones Id in Ids)
+            {
+                Transform Bone = Body.GetBoneTransform(Id);
+                if (Bone != null) Found.Add(Bone);
+            }
+
+            return Found.ToArray();
+        }
+
         public static Transform Build(GameObject Root, FSpec Spec, BoneChainMotionData StandaloneMotion)
         {
             Animator Body = Root.GetComponentInChildren<Animator>();
@@ -164,6 +187,7 @@ namespace ProjectEXO.EditorTools
             MotionSo.FindProperty("Brain").objectReferenceValue = Root.GetComponent<EnemyBrain>();
             MotionSo.FindProperty("AnimatorDriver").objectReferenceValue = Root.GetComponent<EnemyAnimatorDriver>();
             MotionSo.FindProperty("StandaloneMotion").objectReferenceValue = StandaloneMotion;
+            MotionSo.FindProperty("BodyFollow").objectReferenceValue = AddBodyFollow(Anchor.gameObject, Body);
             MotionSo.ApplyModifiedPropertiesWithoutUndo();
 
             BuildRibbon(Anchor, Chain, Tail, Spec);
@@ -381,18 +405,47 @@ namespace ProjectEXO.EditorTools
             return Data;
         }
 
-        // 좌우 한 번 도는 데 2초 (개발자 승인 임시값). 왼쪽·오른쪽으로 기울인 원을 번갈아 그린다. 기울기가 바뀔 때 끝이 늦게 따라와 채찍처럼 보인다
+        // 전투 전 소고 동작(A_MB2_PreFight, 4박 2.4초)과 길이를 맞춘다. 끈이 머리 위에서 엇갈리고 양옆 아래로 고리를 그리는 누운 8자 —
+        // 치는 박(0초 왼쪽, 1.2초 오른쪽)에 치는 쪽 아래를 지난다. 팔에 닿지 않게 몸 뒤쪽으로 기울여 돈다 (AI 제안값)
         public static void FillIdle(BoneChainMotionData Data)
         {
-            Data.Duration = 4f;
+            const float Seconds = 2.4f;
+            const int Steps = 24;
+            const float CrossUp = 0.45f, LobeSwing = 0.55f, LobeDrop = 1.05f, Back = -0.3f, StartPhase = 60f; // 끝이 뿌리보다 늦게 오는 만큼 앞당긴 값 — 0초에 끈 끝이 왼쪽 아래
+            Keyframe[] AngleKeys = new Keyframe[Steps + 1];
+            Keyframe[] LiftKeys = new Keyframe[Steps + 1];
+            for (int I = 0; I <= Steps; I++)
+            {
+                float Phase = (StartPhase + 360f * I / Steps) * Mathf.Deg2Rad;
+                Vector3 Direction = new Vector3(Mathf.Sin(Phase), CrossUp + LobeSwing * Mathf.Sin(2f * Phase) - LobeDrop * Mathf.Sin(Phase) * Mathf.Sin(Phase), Back).normalized;
+                float Angle = Mathf.Atan2(Direction.x, Direction.z) * Mathf.Rad2Deg;
+                AngleKeys[I] = new Keyframe(Seconds * I / Steps, Angle < 0f ? Angle + 360f : Angle);
+                LiftKeys[I] = new Keyframe(Seconds * I / Steps, Mathf.Asin(Direction.y) * Mathf.Rad2Deg);
+            }
+
+            Data.Duration = Seconds;
             Data.bLoop = true;
             Data.BlendSeconds = 0.3f;
-            Data.Angle = AnimationCurve.Linear(0f, 0f, 4f, 720f);
-            Data.Bank = new AnimationCurve(new Keyframe(0f, 25f), new Keyframe(1.8f, 25f), new Keyframe(2.2f, -25f), new Keyframe(3.8f, -25f), new Keyframe(4f, 25f));
-            Data.Lift = AnimationCurve.Constant(0f, 4f, 15f);
-            Data.AngleLag = AnimationCurve.Constant(0f, 4f, 0f);
-            Data.Droop = AnimationCurve.Constant(0f, 4f, 0.8f);
-            Data.TimeLag = AnimationCurve.Constant(0f, 4f, 0.03f);
+            Data.Angle = Smoothed(AngleKeys);
+            Data.Lift = Smoothed(LiftKeys);
+            Data.Bank = AnimationCurve.Constant(0f, Seconds, 0f);
+            Data.AngleLag = AnimationCurve.Constant(0f, Seconds, 0f);
+            Data.Droop = AnimationCurve.Constant(0f, Seconds, 1.5f);
+            Data.SlackDroop = 8f;
+            Data.TautSpeed = 360f;
+            Data.TimeLag = AnimationCurve.Constant(0f, Seconds, 0.07f);
+            Data.Follow = new FChainBodyFollowConfig { HeadTilt = 14f, HeadTurn = 10f, HeadLead = 30f, SpineLean = 4f, SpineLead = 20f };
+        }
+
+        private static AnimationCurve Smoothed(Keyframe[] Keys)
+        {
+            AnimationCurve Curve = new AnimationCurve(Keys);
+            for (int I = 0; I < Keys.Length; I++)
+            {
+                Curve.SmoothTangents(I, 0f);
+            }
+
+            return Curve;
         }
 
         public static BoneChainMotionData EnsureSpinMotion()

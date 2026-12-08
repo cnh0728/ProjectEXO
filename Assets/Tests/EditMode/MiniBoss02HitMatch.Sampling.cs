@@ -42,6 +42,7 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             BoneChainMotion Rope = Instance.GetComponentInChildren<BoneChainMotion>(true);
+            Rig.Follow = Instance.GetComponentInChildren<BoneChainBodyFollow>(true);
             SerializedProperty RopeBones = new SerializedObject(Rope).FindProperty("Bones");
             Rig.RopeBones = new Transform[RopeBones.arraySize];
             for (int I = 0; I < Rig.RopeBones.Length; I++) Rig.RopeBones[I] = RopeBones.GetArrayElementAtIndex(I).objectReferenceValue as Transform;
@@ -160,11 +161,19 @@ namespace ProjectEXO.Tests.EditMode
             Sample(Rig, Attack.Clip, AttackTime * Speed);
             BoneChainMotionData Motion = Attack.ChainMotion;
             if (Motion == null) return;
+            if (Rig.Follow != null)
+            {
+                // 끈이 머리 본의 자식이라 게임과 같은 순서(몸 → 끈)로 잡는다
+                Motion.Evaluate(AttackTime, 0, out float RootX, out float RootY, out float RootZ);
+                Rig.Follow.ApplyPose(ProjectEXO.Combat.Core.ChainBodyFollowRules.Compute(RootX, RootY, RootZ, Motion.BodyFollow), Rig.Root);
+            }
+
             Quaternion Basis = Rig.Root.rotation;
             Vector3 Up = Rig.Root.up;
+            float SagFloor = Motion.SagFloor(ProjectEXO.Gameplay.BoneChainMotion.HeightAbove(Rig.RopeBones[0], Rig.Root), ProjectEXO.Gameplay.BoneChainMotion.MeasureLength(Rig.RopeBones));
             for (int I = 0; I < Rig.RopeBones.Length; I++)
             {
-                Motion.Evaluate(AttackTime, Mathf.Min(I, Rig.RopeBones.Length - 2), out float X, out float Y, out float Z);
+                Motion.Evaluate(AttackTime, Mathf.Min(I, Rig.RopeBones.Length - 2), out float X, out float Y, out float Z, SagFloor);
                 Vector3 Direction = Basis * new Vector3(X, Y, Z);
                 Rig.RopeBones[I].rotation = Quaternion.LookRotation(Direction, Mathf.Abs(Vector3.Dot(Direction, Up)) > 0.99f ? Rig.Root.forward : Up);
             }

@@ -1888,6 +1888,7 @@ GameObject:
   - component: {fileID: 9029302760107280134}
   - component: {fileID: 3875968561014058319}
   - component: {fileID: 6786060555718446315}
+  - component: {fileID: 4649381768556192698}
   m_Layer: 0
   m_Name: Sangmo_Root
   m_TagString: Untagged
@@ -1965,6 +1966,26 @@ MonoBehaviour:
   Brain: {fileID: 8647945263112930652}
   AnimatorDriver: {fileID: 3116793103481608892}
   StandaloneMotion: {fileID: 0}
+  BodyFollow: {fileID: 4649381768556192698}
+--- !u!114 &4649381768556192698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5351366435834270812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc47d58799aa0354ab70145fbdb7ab67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BoneChainBodyFollow
+  SpineBones:
+  - {fileID: 3509998406768501333}
+  - {fileID: 7028793663106770936}
+  - {fileID: 3653507491777019827}
+  HeadBones:
+  - {fileID: 2970203889649047318}
+  - {fileID: 6198809157231030887}
 --- !u!1 &6083306673834826622
 GameObject:
   m_ObjectHideFlags: 0
@@ -2460,6 +2481,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -7862597727305784892, guid: 8791f8837d360b94c8c0d06ba186a3de, type: 3}
   m_PrefabInstance: {fileID: 3614653706022616411}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &2970203889649047318 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7272859473368765875, guid: 8791f8837d360b94c8c0d06ba186a3de, type: 3}
+  m_PrefabInstance: {fileID: 3614653706022616411}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3083501201768548623 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -7430068136174324652, guid: 8791f8837d360b94c8c0d06ba186a3de, type: 3}
@@ -2673,7 +2699,7 @@ PrefabInstance:
       objectReference: {fileID: 7152632982158065866}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.size
-      value: 15
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].name
@@ -2708,6 +2734,14 @@ PrefabInstance:
       value: MB2_Retreat
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[15].name
+      value: BeatSpeed
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[16].name
+      value: bPreFight
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].NameHash
       value: 1942391889
       objectReference: {fileID: 0}
@@ -2738,6 +2772,14 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[14].NameHash
       value: 609260992
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[15].NameHash
+      value: 1003601817
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[16].NameHash
+      value: -1002598930
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].Synchronize
@@ -2772,6 +2814,14 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[15].Synchronize
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[16].Synchronize
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].ParameterType
       value: 9
       objectReference: {fileID: 0}
@@ -2802,6 +2852,14 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[14].ParameterType
       value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[15].ParameterType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[16].ParameterType
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 5220664560760075330, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2865,7 +2923,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7691226749332337099, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: m_InScenePlaced
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7691226749332337099, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: GlobalObjectIdHash
@@ -2953,6 +3011,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 653916367966024775}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3053516997695370721}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!1 &394399610855171595 stripped
 GameObject:
@@ -3022,6 +3083,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyChainTrail
   Tip: {fileID: 1112619982412707752}
   Ribbon: {fileID: 4251663885089537453}
+--- !u!114 &3053516997695370721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394399610855171595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defd07a83ee3d954c88a65e9ffc7000e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyBeatBounce
+  TargetAnimator: {fileID: 7152632982158065866}
+  Data: {fileID: 11400000, guid: 37ebff9cf2f28ab4e878e6826ebb90e3, type: 2}
 --- !u!114 &3116793103481608892 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2051266901468816815, guid: d45b5082854612d429b7865d93f933a6, type: 3}

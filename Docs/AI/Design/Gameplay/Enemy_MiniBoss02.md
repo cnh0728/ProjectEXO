@@ -35,4 +35,8 @@
 | 9 | [09_FX_SangmoTrail.md](MiniBoss02/09_FX_SangmoTrail.md) | 상모 끈 궤적 — Vefects Earth 트레일, 켜는 시점·위치, 임시값·비용 |
 | 10 | [10_FightMood_Earth.md](MiniBoss02/10_FightMood_Earth.md) | 전투 분위기 — 흙(土) 황토빛, StageMoodOverride 재사용, 측정·체크리스트 |
 | 11 | [11_JumpAvoid_Measure.md](MiniBoss02/11_JumpAvoid_Measure.md) | 상모 공격 점프 회피 측정 — 거리별 피할 수 있는 칸·타이밍 여유 |
+| 12 | [12_Anim_Priority1_Clips.md](MiniBoss02/12_Anim_Priority1_Clips.md) | 1순위 애니메이션 5종(P03·P05·P07·그로기·사망) — VARCO 클립·구간·보정, 판정 전후 표, P03 끈 내림 각 −42° |
+| 13 | [13_Rhythm_BodyFollow_Beat.md](MiniBoss02/13_Rhythm_BodyFollow_Beat.md) | 흥 넣기 1단계 — 끈 따라 도는 고개·상체, 장단 들썩임 층(100/130 BPM), 임시값·판정 전후 표 |
+| 14 | [14_PreFight_SogoDance.md](MiniBoss02/14_PreFight_SogoDance.md) | 전투 전 소고 동작 — Blender 제작 클립, 컨트롤러 전투 전 상태, 끈 곡선·임시값, 미리보기 측정 |
+| 15 | [15_Rope_SlackSag.md](MiniBoss02/15_Rope_SlackSag.md) | 상모 끈 느릴 때 처짐 — 빠르기 기반 계산, 땅 한계, 임시값·판정 전후 표 |
 | A1 | [A1_FormalModel_Rig.md](MiniBoss02/A1_FormalModel_Rig.md) | 정식 모델(연희 원혼) — 리깅·얼굴 셰이프 키·페이즈 2 텍스처·프리팹 교체 |

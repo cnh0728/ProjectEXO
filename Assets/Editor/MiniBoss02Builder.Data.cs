@@ -44,6 +44,11 @@ namespace ProjectEXO.EditorTools
             return Curve;
         }
 
+        private static FChainBodyFollowConfig Follow(float HeadTilt, float HeadTurn, float HeadLead, float SpineLean, float SpineLeanLow, float SpineLead)
+        {
+            return new FChainBodyFollowConfig { HeadTilt = HeadTilt, HeadTurn = HeadTurn, HeadLead = HeadLead, SpineLean = SpineLean, SpineLeanLow = SpineLeanLow, SpineLead = SpineLead };
+        }
+
         // 공격 움직임 공통값. 채찍 느낌: 본당 시간 지연(TimeLag)으로 뿌리의 꺾임이 끝으로 전해지고, 처짐은 작게 (2026-12-01 개발자 승인).
         private static void ResetAttackMotion(BoneChainMotionData D, float Duration)
         {
@@ -70,6 +75,8 @@ namespace ProjectEXO.EditorTools
             D.Lift = AnimationCurve.Constant(0f, 1.2f, -40f);
             D.AngleLag = AnimationCurve.Constant(0f, 1.2f, 0f);
             D.Droop = AnimationCurve.Constant(0f, 1.2f, 3f);
+            D.SlackDroop = 6f;
+            D.TautSpeed = 200f;
             D.TimeLag = AnimationCurve.Constant(0f, 1.2f, 0.06f);
         }
 
@@ -81,6 +88,9 @@ namespace ProjectEXO.EditorTools
             // 기운 원의 낮은 쪽만 사람 높이로 내려온다 — 더 내리면 낮은 쪽 끝이 지면을 뚫는다 (DEC-143)
             D.Lift = Keys(0f, 10f, 0.6f, -12f, 3.0f, -12f, 3.8f, 10f);
             D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.008f, 3.0f, 0.008f, 3.2f, 0.03f, 3.8f, 0.03f);
+            D.Follow = Follow(20f, 20f, 35f, 12f, 15f, 20f);
+            D.SlackDroop = 9f;
+            D.TautSpeed = 240f;
         }
 
         public static void FillLow(BoneChainMotionData D)
@@ -91,6 +101,10 @@ namespace ProjectEXO.EditorTools
             D.Lift = Keys(0f, 10f, 0.4f, -14f, 0.6f, -10f, 2.2f, -10f, 2.6f, 15f, 3.1f, 10f);
             D.Droop = AnimationCurve.Constant(0f, 3.1f, 0.3f);
             D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.008f, 2.2f, 0.008f, 2.4f, 0.035f, 3.1f, 0.035f);
+            // 앉은 자세는 앵커가 1.3m라 상체까지 기울이면 끈이 지면을 뚫는다
+            D.Follow = Follow(12f, 15f, 35f, 3f, 0f, 20f);
+            D.SlackDroop = 9f;
+            D.TautSpeed = 240f;
         }
 
         public static void FillSpin(BoneChainMotionData D)
@@ -98,8 +112,11 @@ namespace ProjectEXO.EditorTools
             ResetAttackMotion(D, 2.7f);
             D.Angle = Keys(0f, 180f, 0.4f, 180f, 1.9f, 1260f, 2.1f, 1290f, 2.4f, 1255f, 2.7f, 1260f);
             // 판정 창 동안 앵커가 2.2~3.0m라 이 각이어야 끝이 사람 높이에 들고 지면 위에 남는다 (DEC-143)
-            D.Lift = Keys(0f, 10f, 0.4f, -18f, 1.9f, -18f, 2.3f, 10f);
+            D.Lift = Keys(0f, 10f, 0.4f, -42f, 1.9f, -42f, 2.3f, 10f);
             D.TimeLag = Keys(0f, 0.03f, 0.4f, 0.03f, 0.6f, 0.006f, 1.9f, 0.006f, 2.05f, 0.035f, 2.7f, 0.035f);
+            D.Follow = Follow(14f, 0f, 30f, 10f, 8f, 20f);
+            D.SlackDroop = 9f;
+            D.TautSpeed = 240f;
         }
 
         public static void FillJump(BoneChainMotionData D)
@@ -110,6 +127,9 @@ namespace ProjectEXO.EditorTools
             D.Bank = Keys(0f, 0f, 0.6f, 0f, 1.1f, 60f, 1.6f, 0f);
             D.Lift = Keys(0f, 20f, 1.6f, 20f, 1.95f, -32f, 2.35f, -32f, 2.6f, 10f);
             D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.75f, 0.006f, 2.35f, 0.006f, 2.5f, 0.035f, 2.6f, 0.035f);
+            D.Follow = Follow(16f, 0f, 30f, 8f, 10f, 20f);
+            D.SlackDroop = 9f;
+            D.TautSpeed = 240f;
         }
 
         private static void EnsureMotions(out BoneChainMotionData Walk, out BoneChainMotionData Side, out BoneChainMotionData Low, out BoneChainMotionData Spin, out BoneChainMotionData Jump)
@@ -127,7 +147,7 @@ namespace ProjectEXO.EditorTools
             {
                 Name = Name,
                 AnimatorTrigger = Trigger,
-                Clip = LoadHeroClip(ClipName),
+                Clip = LoadClip(ClipName),
                 Windup = Windup,
                 Active = Active,
                 Recovery = Recovery,
@@ -176,7 +196,7 @@ namespace ProjectEXO.EditorTools
             A[P02].Range = 2.5f;
 
             // 끈이 같은 자리를 약 0.5초마다 지나가 1초 쿨타임이면 한 번 걸러 안 맞는다. 피해를 나눠 최대 피해 48은 기획과 같게 둔다 (DEC-145)
-            A[P03] = Attack("MB2_P03 돌며 상모돌리기", "MB2_SpinSangmo", "A_Hero_DualBlade_Combo_06_3", 0.4f, 1.5f, 0.8f, P03HitDamage / AttackPower);
+            A[P03] = Attack("MB2_P03 돌며 상모돌리기", "MB2_SpinSangmo", "A_MB2_SpinSangmo", 0.4f, 1.5f, 0.8f, P03HitDamage / AttackPower);
             MakeSangmo(A[P03], Spin, new FEnemyChainPart { Chain = 0, Damage = P03HitDamage });
             A[P03].ContactCooldown = 0.45f;
             A[P03].Knockback = 1f;
@@ -203,7 +223,7 @@ namespace ProjectEXO.EditorTools
             A[P04].MoveTargetGap = 1f;
             A[P04].MoveDistance = 5f;
 
-            A[P05] = Attack("MB2_P05 소고 내려치기", "MB2_SogoSlam", "A_Hero_DualBlade_Attack_StingDown", 0.9f, 0.2f, 1.0f, 1.5f);
+            A[P05] = Attack("MB2_P05 소고 내려치기", "MB2_SogoSlam", "A_MB2_SogoSlam", 0.9f, 0.2f, 1.0f, 1.5f);
             A[P05].Knockback = 1f;
             A[P05].BandWeights = Bands(0f, 2.5f, 20f);
             A[P05].Range = 2.5f;
@@ -214,7 +234,7 @@ namespace ProjectEXO.EditorTools
             A[P06].BandWeights = Bands(0f, 2.5f, 15f);
             A[P06].Range = 2.5f;
 
-            A[P07] = Attack("MB2_P07 점프 후 소고 휘두르기", "MB2_JumpSogo", "A_Hero_DualBlade_Avoid_Up", 0.7f, 0.25f, 1.0f, 1.3f);
+            A[P07] = Attack("MB2_P07 점프 후 소고 휘두르기", "MB2_JumpSogo", "A_MB2_JumpSogo", 0.7f, 0.25f, 1.0f, 1.3f);
             A[P07].Knockback = 1f;
             A[P07].BandWeights = Bands(2.5f, 6f, 35f);
             A[P07].MinRange = 2.5f;
@@ -296,9 +316,11 @@ namespace ProjectEXO.EditorTools
             return Data;
         }
 
-        private static AnimationClip LoadHeroClip(string Name)
+        private static readonly string[] ClipFolders = { "Assets/Art/Animation/MiniBoss_02/Clips", "Assets/Art/Animation/Hero" };
+
+        private static AnimationClip LoadClip(string Name)
         {
-            foreach (string Guid in AssetDatabase.FindAssets(Name, new[] { "Assets/Art/Animation/Hero" }))
+            foreach (string Guid in AssetDatabase.FindAssets(Name, ClipFolders))
             {
                 string Path = AssetDatabase.GUIDToAssetPath(Guid);
                 if (System.IO.Path.GetFileNameWithoutExtension(Path) != Name)
@@ -315,7 +337,7 @@ namespace ProjectEXO.EditorTools
                 }
             }
 
-            Debug.LogError($"[{nameof(MiniBoss02Builder)}] 주인공 클립을 찾지 못했습니다: {Name}");
+            Debug.LogError($"[{nameof(MiniBoss02Builder)}] 클립을 찾지 못했습니다: {Name}");
             return null;
         }
     }

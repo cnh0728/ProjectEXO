@@ -63,6 +63,7 @@ namespace ProjectEXO.Tests.EditMode
         {
             public Transform Root;
             public Animator Model;
+            public BoneChainBodyFollow Follow;
             public Vector3 ModelLocalPosition;
             public Quaternion ModelLocalRotation;
             public Transform BladeBase, BladeTip, OffBase, OffTip;

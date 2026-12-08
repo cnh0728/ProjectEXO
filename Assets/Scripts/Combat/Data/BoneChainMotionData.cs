@@ -3,6 +3,23 @@ using UnityEngine;
 
 namespace ProjectEXO.Combat.Data
 {
+    [System.Serializable]
+    public struct FChainBodyFollowConfig
+    {
+        [Tooltip("끈이 수평으로 뻗었을 때 고개를 끈 쪽으로 기울이는 각(도).")]
+        public float HeadTilt;
+        [Tooltip("끈이 오른쪽 끝에 있을 때 고개를 오른쪽으로 돌리는 각(도). 왼쪽이면 반대.")]
+        public float HeadTurn;
+        [Tooltip("고개가 끈보다 앞서는 각(도, + = 끈이 도는 시계 방향). 머리가 끈을 끌고 가는 것처럼 보인다.")]
+        public float HeadLead;
+        [Tooltip("상체를 끈 쪽으로 기울이는 각(도).")]
+        public float SpineLean;
+        [Tooltip("끈이 바닥 쪽으로 내려갈수록 더 기울이는 각(도, 끈이 수직 아래일 때 전부 더해진다).")]
+        public float SpineLeanLow;
+        [Tooltip("상체가 끈보다 앞서는 각(도). 180이면 끈 반대쪽으로 기울어 버티는 자세.")]
+        public float SpineLead;
+    }
+
     [CreateAssetMenu(menuName = "ProjectEXO/Enemy/Bone Chain Motion", fileName = "DA_ChainMotion_")]
     public sealed class BoneChainMotionData : ScriptableObject
     {
@@ -26,12 +43,52 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("시간(초) → 본 하나마다 늦게 따라오는 시간(초). 뿌리의 꺾임이 끝으로 물결처럼 전해져 채찍처럼 보인다. 0이면 끈 전체가 같은 시각 자세.")]
         public AnimationCurve TimeLag = AnimationCurve.Constant(0f, 1f, 0f);
 
-        public void Evaluate(float Time, int Bone, out float X, out float Y, out float Z)
+        [Header("느릴 때 처짐 — 0이면 끈은 곡선 방향 그대로 뻗는다")]
+        [Tooltip("끈이 멈춰 있을 때 본 하나마다 수직 아래 쪽으로 더 꺾이는 각(도). 끝으로 갈수록 쌓여 늘어진다.")]
+        [Min(0f)] public float SlackDroop;
+        [Tooltip("끈 방향이 이 빠르기(도/초) 이상으로 바뀌면 처짐 없이 팽팽하다. 그보다 느릴수록 SlackDroop에 가까워진다.")]
+        [Min(0f)] public float TautSpeed;
+        [Tooltip("처져도 끈 끝이 땅에서 이만큼(m)은 떠 있게 처짐을 멈춘다. 곡선 자체가 더 낮게 내려가는 것은 막지 않는다.")]
+        [Min(0f)] public float SlackClearance = 0.3f;
+
+        [Header("몸 따라가기 (BoneChainBodyFollow) — 0이면 몸은 클립 그대로")]
+        public FChainBodyFollowConfig Follow;
+
+        public FChainBodyFollow BodyFollow => new FChainBodyFollow
+        {
+            HeadTilt = Follow.HeadTilt,
+            HeadTurn = Follow.HeadTurn,
+            HeadLead = Follow.HeadLead,
+            SpineLean = Follow.SpineLean,
+            SpineLeanLow = Follow.SpineLeanLow,
+            SpineLead = Follow.SpineLead,
+        };
+
+        // 빠르기를 재는 구간(초). 너무 짧으면 곡선 키 사이에서 처짐이 튄다.
+        private const float SpeedWindow = 0.1f;
+
+        public float SagFloor(float RootHeight, float ChainLength)
+        {
+            return ChainLength > 0f ? Mathf.Clamp(-(RootHeight - SlackClearance) / ChainLength, -1f, 1f) : -1f;
+        }
+
+        public void Evaluate(float Time, int Bone, out float X, out float Y, out float Z, float SagFloorY = -1f)
         {
             // 지연도 시간만으로 정해져 피어마다 같은 자세가 유지된다 (판정 위치 동일)
             float Lag = TimeLag.Evaluate(BoneChainMotionRules.WrapTime(Time, Duration, bLoop)) * Bone;
             float T = BoneChainMotionRules.WrapTime(Time - Lag, Duration, bLoop);
             BoneChainMotionRules.SegmentDirection(Angle.Evaluate(T), Bank.Evaluate(T), Lift.Evaluate(T), AngleLag.Evaluate(T), Droop.Evaluate(T), Bone, out X, out Y, out Z);
+            if (SlackDroop <= 0f || TautSpeed <= 0f)
+            {
+                return;
+            }
+
+            // 처짐도 시간값만으로 정한다 — 뿌리 방향이 SpeedWindow 동안 돈 각으로 빠르기를 잰다
+            float Earlier = BoneChainMotionRules.WrapTime(Time - Lag - SpeedWindow, Duration, bLoop);
+            BoneChainMotionRules.SegmentDirection(Angle.Evaluate(T), Bank.Evaluate(T), Lift.Evaluate(T), 0f, 0f, 0, out float NX, out float NY, out float NZ);
+            BoneChainMotionRules.SegmentDirection(Angle.Evaluate(Earlier), Bank.Evaluate(Earlier), Lift.Evaluate(Earlier), 0f, 0f, 0, out float EX, out float EY, out float EZ);
+            float Speed = BoneChainMotionRules.AngleBetween(NX, NY, NZ, EX, EY, EZ) / SpeedWindow;
+            BoneChainMotionRules.SagTowardDown(ref X, ref Y, ref Z, SlackDroop * (Bone + 1) * BoneChainMotionRules.SlackFactor(Speed, TautSpeed), SagFloorY);
         }
     }
 }

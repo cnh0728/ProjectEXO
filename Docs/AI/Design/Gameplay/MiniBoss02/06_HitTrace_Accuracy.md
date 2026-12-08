@@ -100,7 +100,7 @@ P04: 발이 닿아 보이는 4칸은 모두 판정 창 밖(착지 즈음)이다 
 | 띠 메시 | 시험 프리팹과 같은 `SM_MB2_SangmoRibbon` | **`SM_MB2_SangmoRibbon_Boss`** (시험 프리팹 3m는 그대로) |
 | `DA_ChainMotion_MB2_P01` 들기 Lift | 10° 고정 | 0.6~3.0초 **−12°** (기울기 ±35°라 낮은 쪽만 사람 높이) |
 | `DA_ChainMotion_MB2_P02` Lift | 0.4초 −20°, 0.6~2.2초 −15° | **−14°, −10°** (앉은 자세 앵커 1.3m에서 끝이 지면을 뚫지 않게) |
-| `DA_ChainMotion_MB2_P03` Lift | 10° 고정 | 0.4~1.9초 **−18°** |
+| `DA_ChainMotion_MB2_P03` Lift | 10° 고정 | 0.4~1.9초 **−18°** → 2026-12-08 **−42°** (새 클립, [12 §5](12_Anim_Priority1_Clips.md)) |
 | `DA_ChainMotion_MB2_P04` | 그대로 | 그대로 (§10-3) |
 
 도구: `MiniBoss02Builder.RopeSpec()`(끈 길이·띠 메시 경로·쓸기 값), `SangmoRopeBuilder.FSpec`에 `MeshPath`·`SweepStep`·`SweepFromSegment` 추가, 발 판정도 `FootSweepStep`. 새 메뉴 `ProjectEXO/Enemy/미니보스 2 상모 끈·발 판정 다시 만들기`(모델·배율은 그대로, 소켓·끈·발 판정만). 예전에는 교체 메뉴를 다시 돌리면 DEC-153 쓸기 값이 사라졌다 — 이제 도구가 넣는다. 끈 앵커는 이번 재생성에서 머리 위 0.75m(지면 4.41m, 기본 자세)로 잡혔다.

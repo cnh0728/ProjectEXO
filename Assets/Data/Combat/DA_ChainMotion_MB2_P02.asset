@@ -249,3 +249,13 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  SlackDroop: 9
+  TautSpeed: 240
+  SlackClearance: 0.3
+  Follow:
+    HeadTilt: 12
+    HeadTurn: 15
+    HeadLead: 35
+    SpineLean: 3
+    SpineLeanLow: 0
+    SpineLead: 20

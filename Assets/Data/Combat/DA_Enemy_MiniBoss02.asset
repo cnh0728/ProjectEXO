@@ -472,7 +472,7 @@ MonoBehaviour:
       ChainMotion: {fileID: 11400000, guid: 9376162b5174bef44979ea51904d288a, type: 2}
       Name: "MB2_P03 \uB3CC\uBA70 \uC0C1\uBAA8\uB3CC\uB9AC\uAE30"
       AnimatorTrigger: MB2_SpinSangmo
-      Clip: {fileID: 8993902097722301239, guid: 097fd4498d50f8c46a091ce786363e1b, type: 3}
+      Clip: {fileID: -623603649343465320, guid: 00d84144abfe35341953526db7a19fed, type: 3}
       ClipName: 
       bParryable: 0
       Windup: 0.4
@@ -662,7 +662,7 @@ MonoBehaviour:
       ChainMotion: {fileID: 0}
       Name: "MB2_P05 \uC18C\uACE0 \uB0B4\uB824\uCE58\uAE30"
       AnimatorTrigger: MB2_SogoSlam
-      Clip: {fileID: 8993902097722301239, guid: b1d7c10948b16124d9142513fcc50863, type: 3}
+      Clip: {fileID: -623603649343465320, guid: 0af47f2e24687074bb813326fa9560c4, type: 3}
       ClipName: 
       bParryable: 1
       Windup: 1
@@ -810,7 +810,7 @@ MonoBehaviour:
       ChainMotion: {fileID: 0}
       Name: "MB2_P07 \uC810\uD504 \uD6C4 \uC18C\uACE0 \uD718\uB450\uB974\uAE30"
       AnimatorTrigger: MB2_JumpSogo
-      Clip: {fileID: 8993902097722301239, guid: 3fb5b96f49a4980459e3cb07e8eff999, type: 3}
+      Clip: {fileID: -623603649343465320, guid: c924bdc26763a5146aad22dc569e27e1, type: 3}
       ClipName: 
       bParryable: 1
       Windup: 0.8
