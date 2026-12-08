@@ -128,7 +128,8 @@
     "a": 1
    },
    "smoothness": 0.1,
-   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Mattress.mat"
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Mattress.mat",
+   "hidden": true
   },
   {
    "id": "PH_Bedding_Quilt",
@@ -149,7 +150,8 @@
     "a": 1
    },
    "smoothness": 0.45,
-   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Quilt.mat"
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Quilt.mat",
+   "hidden": true
   },
   {
    "id": "PH_Bedding_Pillow",
@@ -170,7 +172,8 @@
     "a": 1
    },
    "smoothness": 0.3,
-   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Pillow.mat"
+   "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_PH_Bedding_Pillow.mat",
+   "hidden": true
   },
   {
    "id": "PH_Flame_L",
@@ -491,6 +494,30 @@
    "near": 0.05,
    "width": 1280,
    "height": 720
+  },
+  {
+   "id": "king_side",
+   "pos": {
+    "x": -11.5,
+    "y": 3.0,
+    "z": -5.75
+   },
+   "lookAt": {
+    "x": -11.5,
+    "y": 2.95,
+    "z": -4.87
+   },
+   "up": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "fov": 40,
+   "ortho": false,
+   "orthoSize": 0,
+   "near": 0.05,
+   "width": 1280,
+   "height": 720
   }
  ],
  "heroes": {
@@ -526,5 +553,21 @@
    }
   ],
   "animModel": "Assets/Art/Animation/Hero/Clips/Intro/A_Hero_Musa_KneelIdle.fbx"
+ },
+ "king": {
+  "id": "NPC_King_Lying",
+  "model": "Assets/Art/Environment/Gangnyeongjeon/Models/Props/SM_GNJ_KingBedding01A.fbx",
+  "material": "Assets/Art/Environment/Gangnyeongjeon/Materials/M_GNJ_KingBedding01.mat",
+  "baseMap": "Assets/Art/Environment/Gangnyeongjeon/Textures/T_GNJ_KingBedding01_BC.png",
+  "normalMap": "Assets/Art/Environment/Gangnyeongjeon/Textures/T_GNJ_KingBedding01_N.png",
+  "maskMap": "Assets/Art/Environment/Gangnyeongjeon/Textures/T_GNJ_KingBedding01_MASK.png",
+  "pos": {
+   "x": -10.94,
+   "y": 2.73,
+   "z": -4.87
+  },
+  "rotY": 90,
+  "scale": 1,
+  "smoothness": 0.3
  }
 }
