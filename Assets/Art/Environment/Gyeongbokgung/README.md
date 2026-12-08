@@ -244,3 +244,4 @@ mat.SetVector("_InteractionRect", new Vector4(-168.51f, 28.31f, 97.82f, 108.21f)
 | 2026-12-05 | 경회루 임시 벚꽃나무 17그루를 tevy CC0 모델(LOD 3단계)로 교체, 외부 에셋 출처 표 추가 | AI (개발자 승인) |
 | 2026-12-06 | 연못 섬 블록아웃 소나무 2그루를 "Hill Top Tree"(Kadota, CC BY 4.0, 크레딧 표기 필수)로 교체 | AI (개발자 승인) |
 | 2026-12-06 | 미니보스 1 페이즈 2 섬 앞 경계 잔해 `Ruin/SM_ENV_Z03_BoundaryRubble`(임시, 절차 생성)를 무너진 경회루 프리팹에 추가 | AI (개발자 승인) |
+| 2026-12-08 | 멈춘 행렬 엄폐물(가마 `PF_Cover_Palanquin_01` 길이 3.6 m 높이 1.2 m, 짐수레 `PF_Cover_Cart_01` 3.0 m, 1.37 m, 궤짝 더미 `PF_Cover_ChestPile_01` 3.0 m, 1.52 m)과 Z01 당산나무 `PF_LV_Z01_DangsanTree`(8 m) 추가. VARCO 3D 생성 후 Blender에서 정리(각 8,000 / 9,646 삼각형). 피벗은 바닥 중앙, 긴 쪽이 X축. 텍스처 2048, `_MASK`는 R 메탈, G AO, A 스무스니스. 씬 배치 전 | 기획 (AI 작업) |
