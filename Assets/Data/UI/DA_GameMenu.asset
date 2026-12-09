@@ -43,7 +43,7 @@ MonoBehaviour:
     AccessoryPosition: {x: 0, y: 295}
     AccessoryCellSize: 80
     AccessoryGap: 12
-    AccessoryCount: 5
+    AccessoryCount: 3
     BarsPosition: {x: 8, y: 558}
     BarRowStep: 50
     HanjaWidth: 24

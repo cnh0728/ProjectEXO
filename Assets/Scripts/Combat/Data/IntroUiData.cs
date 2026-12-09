@@ -33,6 +33,8 @@ namespace ProjectEXO.Combat.Data
     {
         [Header("흐름")]
         public IntroDialogueData Dialogue;
+        [Tooltip("컷·세트·촛불·소리 (인트로 기획안). 비우면 예전처럼 플레이어를 비추는 넓은 구도 하나로 대사만 보인다.")]
+        public IntroCutData Cuts;
         [Tooltip("이 체크포인트 번호까지에서 시작한 판만 도입을 보여 준다 (이어하기는 건너뜀).")]
         [Min(0)] public int MaxIntroCheckpointIndex;
         [Tooltip("로딩이 끝난 뒤 내 캐릭터·파티 상태를 기다리는 최대 시간(초). 넘으면 도입 없이 게임으로 간다.")]
@@ -41,6 +43,8 @@ namespace ProjectEXO.Combat.Data
         public int SortingOrder = 120;
         [Tooltip("먼저 끝낸 플레이어에게 보이는 문구 (대화 끝, 준비 완료 공통).")]
         public string WaitingText = "동료를 기다리는 중";
+        [Tooltip("ESC 스킵을 먼저 누른 사람의 스킵 안내 (기획안 8장). 다시 누르면 취소.")]
+        public string SkipWaitingText = "동료를 기다리는 중";
         [Tooltip("도입 동안 HUD를 숨기는 컷씬 화면 설정. 화면비 1 = 레터박스 띠 없음.")]
         public FCinematicScreenConfig Screen = new FCinematicScreenConfig { LetterboxAspect = 1f, LetterboxInSeconds = 0f, LetterboxOutSeconds = 0f };
 

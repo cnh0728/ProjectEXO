@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: DA_IntroUi
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.IntroUiData
   Dialogue: {fileID: 11400000, guid: ca7c87e6b728e1547a43c2664817b4f3, type: 2}
+  Cuts: {fileID: 11400000, guid: ddcdda860e79efd4085bf52138052369, type: 2}
   MaxIntroCheckpointIndex: 0
   PlayerWaitSeconds: 5
   SortingOrder: 120
   WaitingText: "\uB3D9\uB8CC\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911"
+  SkipWaitingText: "\uB3D9\uB8CC\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911"
   Screen:
     LetterboxAspect: 1
     LetterboxInSeconds: 0
@@ -122,7 +124,6 @@ MonoBehaviour:
   BarGlowSprite: {fileID: 21300000, guid: 4d064f4e2392ed448bdfd7dfe656ba84, type: 3}
   GlowPadding: 16
   GlowAlpha: 0.75
-  BarMaxMultiplier: 2.81
   BarFillSeconds: 0.4
   SwitchButtonPosition: {x: 0, y: 794}
   ReadyButtonPosition: {x: 310, y: 794}
@@ -140,6 +141,6 @@ MonoBehaviour:
     HeightOffset: 0.02
     ScreenYawDegrees: 12
     FieldOfView: 34
-  EnterSeconds: 0.8
+  EnterSeconds: 1
   ReleaseSeconds: 0.5
   FallbackHeadHeight: 1.6

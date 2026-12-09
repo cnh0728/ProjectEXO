@@ -60,7 +60,7 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("체감 중첩 비율 (같은 필드 큰 값부터 1번째, 2번째, ...). 마지막 값이 그 뒤 모두에 쓰인다. 대가에도 적용.")]
         [SerializeField] private float[] StackRates = { 1f, 0.5f, 0.25f, 0f };
         [Tooltip("장착 칸 최대 수 (네트워크 배열 길이 상한).")]
-        [SerializeField] private int MaxEquipSlots = 5;
+        [SerializeField] private int MaxEquipSlots = 3;
         [Tooltip("아이템 적용 후 수치 경계 (기획안 8-6). 다른 값에 따라 달라지는 경계(약점 주기, 무적 끝, 1명 연계 태세 감소)는 코드가 원본 값으로 자른다.")]
         [SerializeField] private FItemStatBound[] Bounds = Array.Empty<FItemStatBound>();
         [Tooltip("미니보스 상급 보상 규칙 (2차 구현).")]

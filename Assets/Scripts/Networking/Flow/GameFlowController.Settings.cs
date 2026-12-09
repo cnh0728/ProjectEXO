@@ -17,6 +17,29 @@ namespace ProjectEXO.Networking.Flow
         private const string PrefPushToTalk = "Settings.PushToTalk";
 
         private Resolution[] Resolutions = System.Array.Empty<Resolution>();
+        private bool bInGameSettingsOpen;
+
+        public void OpenSettingsInGame()
+        {
+            if (StateValue != EGameFlowState.InGame || bInGameSettingsOpen) return;
+            View.SetSettingsOpen(true);
+            bInGameSettingsOpen = true;
+            // 팝업으로 잡아야 Esc가 설정만 닫고(UiKeyRouting: 팝업 우선), 여는 동안 전투 입력이 막힌다.
+            LocalUiFocus.SetPopupOpen(true);
+        }
+
+        private void CloseSettings()
+        {
+            View.SetSettingsOpen(false);
+            if (!bInGameSettingsOpen) return;
+            bInGameSettingsOpen = false;
+            LocalUiFocus.SetPopupOpen(false);
+        }
+
+        private void TickInGameSettings()
+        {
+            if (bInGameSettingsOpen && (StateValue != EGameFlowState.InGame || !LocalUiFocus.bPopupOpen || !LocalUiFocus.bMenuOpen)) CloseSettings();
+        }
 
         private void LoadSettings()
         {

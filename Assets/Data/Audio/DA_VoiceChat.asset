@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03b519c3fcbcd014f82b082a1840dd5d, type: 3}
   m_Name: DA_VoiceChat
   m_EditorClassIdentifier: ProjectEXO.Session::ProjectEXO.Session.VoiceChatData
-  AudibleDistance: 30
-  ConversationalDistance: 3
+  AudibleDistance: 60
+  ConversationalDistance: 10
   FadeIntensity: 1
   FadeModel: 1
+  OutputVolume: 20
   PositionUpdateInterval: 0.1
   MouthHeight: 1.6

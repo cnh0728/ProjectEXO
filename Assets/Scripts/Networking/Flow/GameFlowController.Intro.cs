@@ -7,12 +7,17 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking.Flow
 {
-    // 로딩 → 다이얼로그 → 사주 확인 → 게임 (UI 명세서 5·6장, DEC-166). 각 클라이언트가 자기 화면을 돌리고, 넘어갈지는 모든 플레이어의 IntroProgress로 정한다.
+    // 로딩 → 장면 A(침전 컷·대사) → 사주 확인 → 장면 D(당부) → 하얀 페이드 → 게임 (인트로 기획안, DEC-166·183).
+    // 컷·카메라는 각 클라이언트가 돌리고, 대사 번호·스킵은 모두의 값 중 가장 앞선 값, 다음 장면은 모든 플레이어의 IntroProgress로 정한다.
     public sealed partial class GameFlowController
     {
         private const int MaxIntroPlayers = 4;
+        private const byte SceneA = 1;
+        private const byte SceneD = 2;
 
         private readonly EIntroProgress[] IntroProgressBuffer = new EIntroProgress[MaxIntroPlayers];
+        private readonly byte[] IntroLineBuffer = new byte[MaxIntroPlayers];
+        private readonly byte[] IntroSkipBuffer = new byte[MaxIntroPlayers];
         private EIntroPhase IntroPhase;
         private float IntroEnteredAt;
         private EIntroProgress LocalIntroRequested;
@@ -24,6 +29,19 @@ namespace ProjectEXO.Networking.Flow
         private float SajuPanelShownAt;
         private bool bSwitchRequested;
         private bool bReadyRequested;
+
+        private IntroStage Stage;
+        private FIntroCut[] SceneCuts;
+        private byte SceneNumber;
+        private int CutIndex;
+        private float CutStartedAt;
+        private FIntroCutTiming CutTiming;
+        private bool bCutLinking;
+        private int ShownLine = -1;
+        private byte LocalLineRequest;
+        private byte LocalSkip;
+        private float DialogueFinishedAt;
+        private bool bWhiteOut;
 
         private void EnterGameAfterLoading()
         {
@@ -71,9 +89,9 @@ namespace ProjectEXO.Networking.Flow
             bool bLocalStepDone = false;
             if (IntroPhase == EIntroPhase.Dialogue)
             {
-                View.DialogueScreen.ReadInput(Now, Time.frameCount);
-                if (View.DialogueScreen.bIsFinished)
+                if (TickCuts(Data, Local, Now))
                 {
+                    DialogueFinishedAt = Now;
                     RequestLocalIntro(Local, EIntroProgress.DialogueDone);
                     bLocalStepDone = true;
                 }
@@ -83,6 +101,10 @@ namespace ProjectEXO.Networking.Flow
                 TickSajuCheck(Data, Local, Now);
                 bLocalStepDone = LocalIntroRequested >= EIntroProgress.Ready;
             }
+            else if (IntroPhase == EIntroPhase.Outro)
+            {
+                bLocalStepDone = TickCuts(Data, Local, Now);
+            }
 
             int Count = CollectIntroProgress(Local);
             bool bEveryoneDialogue = IntroFlowRules.IsEveryoneAtLeast(IntroProgressBuffer, Count, EIntroProgress.DialogueDone);
@@ -91,7 +113,7 @@ namespace ProjectEXO.Networking.Flow
             if (Next != IntroPhase) EnterIntroPhase(Next, Data, Local, Now);
             if (IntroPhase == EIntroPhase.ReadyWaiting) TickSajuCheck(Data, Local, Now);
 
-            if (IntroPhase != EIntroPhase.Done) IntroCamera?.Tick(Now, Local, IntroPartner);
+            if (IntroPhase != EIntroPhase.Done) IntroCamera?.Tick(Now);
         }
 
         private void TryStartIntro(IntroUiData Data, NetworkPlayer Local, float Now)
@@ -123,14 +145,34 @@ namespace ProjectEXO.Networking.Flow
             CinematicScreen.Begin(Data.Screen);
             bIntroLockHeld = true;
             IntroPartner = FindPartner(Local);
+            SpawnStage(Data.Cuts, Local);
             IntroCamera ??= new IntroCameraDirector(Data);
-            IntroCamera.Begin(Local, IntroPartner);
+            // Host sits in the elder's place (head side), the guest in the younger's (인트로 기획안 8장: 배정은 개발 재량).
+            bool bElder = Local.IsServer;
+            if (Stage != null) IntroCamera.SetFaces(Stage.GetBody(bElder), Stage.GetHead(bElder), Stage.GetBody(!bElder), Stage.GetHead(!bElder));
+            else IntroCamera.SetFaces(Local.transform, null, IntroPartner != null ? IntroPartner.transform : null, null);
+            IntroCamera.Begin();
             View.SajuCheckScreen.SwitchClicked -= OnSajuSwitchClicked;
             View.SajuCheckScreen.ReadyClicked -= OnSajuReadyClicked;
             View.SajuCheckScreen.SwitchClicked += OnSajuSwitchClicked;
             View.SajuCheckScreen.ReadyClicked += OnSajuReadyClicked;
-            View.DialogueScreen.Show(Data.Dialogue, Now);
             IntroPhase = EIntroPhase.Dialogue;
+            BeginScene(Data, SceneA, Data.Cuts != null ? Data.Cuts.SceneA : null, Now, false);
+        }
+
+        private void SpawnStage(IntroCutData Cuts, NetworkPlayer Local)
+        {
+            if (Cuts == null || Cuts.StagePrefab == null) return;
+            GameObject Instance = Instantiate(Cuts.StagePrefab, Cuts.StagePosition, Quaternion.identity);
+            Stage = Instance.GetComponent<IntroStage>();
+            if (Stage == null)
+            {
+                Debug.LogError($"{Cuts.StagePrefab.name}: IntroStage 컴포넌트가 없다", Cuts);
+                Destroy(Instance);
+                return;
+            }
+
+            Stage.Begin(Cuts.Ambience, Cuts.AmbienceVolume, Cuts.FlickerAmount, Cuts.FlickerSpeed);
         }
 
         private void EnterIntroPhase(EIntroPhase Next, IntroUiData Data, NetworkPlayer Local, float Now)
@@ -150,10 +192,156 @@ namespace ProjectEXO.Networking.Flow
                     ApplyChart(Local, Now);
                     BeginChartMove(EIntroShot.MyFace, Data.EnterSeconds, Now);
                     break;
+                case EIntroPhase.Outro:
+                    View.SajuCheckScreen.Hide();
+                    bSwitchingChart = false;
+                    BeginScene(Data, SceneD, Data.Cuts != null ? Data.Cuts.SceneD : null, Now, true);
+                    break;
                 case EIntroPhase.Done:
                     FinishIntro();
                     EnterGame();
                     break;
+            }
+        }
+
+        private void BeginScene(IntroUiData Data, byte Scene, FIntroCut[] Cuts, float Now, bool bLinkIn)
+        {
+            SceneNumber = Scene;
+            // No cut data: the whole dialogue plays on one wide shot, as before the plan.
+            SceneCuts = Cuts ?? (Scene == SceneA ? FallbackCut : System.Array.Empty<FIntroCut>());
+            CutIndex = 0;
+            ShownLine = -1;
+            View.DialogueScreen.Begin();
+            if (SceneCuts.Length == 0) return;
+            if (bLinkIn && Stage != null && Data.Cuts != null)
+            {
+                bCutLinking = true;
+                IntroCamera?.MoveToFixed(CutStartPose(SceneCuts[0]), Now, Data.Cuts.OutroLinkSeconds);
+                return;
+            }
+
+            StartCut(Data, Now);
+        }
+
+        private static readonly FIntroCut[] FallbackCut = { new FIntroCut { Id = string.Empty } };
+
+        private void StartCut(IntroUiData Data, float Now)
+        {
+            bCutLinking = false;
+            FIntroCut Cut = SceneCuts[CutIndex];
+            CutStartedAt = Now;
+            CutTiming = BuildTiming(Data.Dialogue, Cut);
+            if (Stage == null || string.IsNullOrEmpty(Cut.Id))
+            {
+                IntroCamera?.MoveTo(EIntroShot.Wide, Now, 0f);
+                return;
+            }
+
+            FCameraPose Start = CutStartPose(Cut);
+            FCameraPose End = Start;
+            End.Position += Start.Rotation * Vector3.forward * Cut.PushDistance;
+            IntroCamera?.CutTo(Start, End, Cut.Seconds, Now);
+        }
+
+        private FCameraPose CutStartPose(in FIntroCut Cut)
+        {
+            return IntroCameraDirector.StagePose(Stage.transform, Cut.Position, Cut.LookAt, Cut.FieldOfView);
+        }
+
+        private static FIntroCutTiming BuildTiming(IntroDialogueData Dialogue, in FIntroCut Cut)
+        {
+            FIntroCutTiming Timing = new FIntroCutTiming { FirstLine = 0, LineCount = 0, Seconds = Cut.Seconds, bPlayAfterSkip = Cut.bPlayAfterSkip };
+            FDialogueLine[] Lines = Dialogue != null ? Dialogue.Lines : null;
+            bool bAll = string.IsNullOrEmpty(Cut.Id);
+            for (int I = 0; Lines != null && I < Lines.Length; I++)
+            {
+                if (!bAll && Lines[I].Cut != Cut.Id) continue;
+                if (Timing.LineCount == 0) Timing.FirstLine = I;
+                Timing.LineCount++;
+            }
+
+            return Timing;
+        }
+
+        // Returns true once the last cut of the scene has ended.
+        private bool TickCuts(IntroUiData Data, NetworkPlayer Local, float Now)
+        {
+            if (SceneCuts == null || CutIndex >= SceneCuts.Length) return true;
+            if (bCutLinking)
+            {
+                // 연결 무빙 중 입력은 무시한다 (인트로 기획안 9장).
+                if (IntroCamera != null && !IntroCamera.bArrived(Now)) return false;
+                StartCut(Data, Now);
+            }
+
+            int Count = CollectIntroSync(Local);
+            int SharedLine = IntroCutRules.ResolveSharedLine(IntroLineBuffer, Count, LocalLineRequest);
+            bool bSkipped = IntroCutRules.IsEveryoneSkipping(IntroSkipBuffer, Count, SceneNumber);
+            ShowCutLine(Data, SharedLine, Now);
+
+            EDialogueKey Key = View.DialogueScreen.ReadInput();
+            if (Key == EDialogueKey.Advance && ShownLine >= 0)
+            {
+                LocalLineRequest = IntroCutRules.NextLineRequest(ShownLine);
+                Local.SetIntroLine(LocalLineRequest);
+            }
+            else if (Key == EDialogueKey.Skip)
+            {
+                LocalSkip = IntroCutRules.ToggleSkip(LocalSkip, SceneNumber);
+                Local.SetIntroSkip(LocalSkip);
+            }
+
+            View.DialogueScreen.SetSkipWaiting(LocalSkip >= SceneNumber && !bSkipped);
+            TickCandles(Data, Now);
+
+            int Guard = SceneCuts.Length;
+            while (CutIndex < SceneCuts.Length && Guard-- > 0)
+            {
+                if (!IntroCutRules.IsCutDone(CutTiming, Now - CutStartedAt, SharedLine, bSkipped)) return false;
+                CutIndex++;
+                if (CutIndex >= SceneCuts.Length) break;
+                StartCut(Data, Now);
+                ShowCutLine(Data, SharedLine, Now);
+            }
+
+            View.DialogueScreen.HideBox();
+            return true;
+        }
+
+        private void ShowCutLine(IntroUiData Data, int SharedLine, float Now)
+        {
+            if (CutTiming.LineCount <= 0 || Data.Dialogue == null)
+            {
+                ShownLine = -1;
+                View.DialogueScreen.HideBox();
+                return;
+            }
+
+            int Line = Mathf.Clamp(SharedLine, CutTiming.FirstLine, CutTiming.FirstLine + CutTiming.LineCount - 1);
+            if (Line == ShownLine) return;
+            ShownLine = Line;
+            View.DialogueScreen.SetLine(Data.Dialogue.Lines[Line], Now);
+        }
+
+        private void TickCandles(IntroUiData Data, float Now)
+        {
+            IntroCutData Cuts = Data.Cuts;
+            if (Stage == null || Cuts == null || CutIndex >= SceneCuts.Length) return;
+            FIntroCut Cut = SceneCuts[CutIndex];
+            if (!Cut.bCandlesOut || bCutLinking)
+            {
+                Stage.SetCandles(1f, 1f);
+                return;
+            }
+
+            float Elapsed = Now - CutStartedAt;
+            float Ratio = Cut.Seconds > 0f ? Mathf.Clamp01(Elapsed / Cut.Seconds) : 1f;
+            Stage.SetCandles(Cuts.CandleOutCurve.Evaluate(Ratio), Cuts.CandleOutFlicker.Evaluate(Ratio));
+            if (!bWhiteOut && Elapsed >= Cut.Seconds - Cuts.WhiteFadeSeconds)
+            {
+                bWhiteOut = true;
+                View.IntroFade?.FadeTo(Cuts.FadeColor, 1f, Cuts.WhiteFadeSeconds, Now);
+                Stage.PlayOneShot(Cuts.EnterMindSound, Cuts.EnterMindVolume);
             }
         }
 
@@ -169,7 +357,7 @@ namespace ProjectEXO.Networking.Flow
             }
 
             // Guard measured from the end of the dialogue too, so a fast double click cannot press a button (명세 5-7).
-            float GuardFrom = Mathf.Max(SajuPanelShownAt, View.DialogueScreen.FinishedAt);
+            float GuardFrom = Mathf.Max(SajuPanelShownAt, DialogueFinishedAt);
             bool bCanPress = IntroFlowRules.CanPressButtons(Now, GuardFrom, Data.EndInputGuardSeconds, bSwitchingChart);
             bool bCanSwitch = IntroPartner != null && IntroPartner.TryGetSajuChart(out _, out _);
             bool bReadyDone = LocalIntroRequested >= EIntroProgress.Ready;
@@ -244,6 +432,23 @@ namespace ProjectEXO.Networking.Flow
             return Count;
         }
 
+        private int CollectIntroSync(NetworkPlayer Local)
+        {
+            int Count = 0;
+            NetworkManager Net = Local.NetworkManager;
+            IReadOnlyList<NetworkObject> Players = Net != null && Net.SpawnManager != null ? Net.SpawnManager.PlayerObjects : null;
+            for (int I = 0; Players != null && I < Players.Count && Count < MaxIntroPlayers; I++)
+            {
+                if (Players[I] == null || !Players[I].TryGetComponent(out NetworkPlayer Player)) continue;
+                bool bMine = Player == Local;
+                IntroLineBuffer[Count] = bMine ? LocalLineRequest : Player.IntroLineValue.Value;
+                IntroSkipBuffer[Count] = bMine ? LocalSkip : Player.IntroSkipValue.Value;
+                Count++;
+            }
+
+            return Count;
+        }
+
         private static NetworkPlayer FindPartner(NetworkPlayer Local)
         {
             NetworkManager Net = Local != null ? Local.NetworkManager : null;
@@ -267,7 +472,19 @@ namespace ProjectEXO.Networking.Flow
                 View.SajuCheckScreen.ReadyClicked -= OnSajuReadyClicked;
             }
 
-            IntroCamera?.Release(NetworkPlayer.Local);
+            IntroCutData Cuts = View.Intro != null ? View.Intro.Cuts : null;
+            // Behind a white screen the camera jumps home and the white clears over it (인트로 기획안 7-4: 로딩 화면 없이 바로 게임).
+            IntroCamera?.Release(NetworkPlayer.Local != null ? NetworkPlayer.Local.transform : null, bWhiteOut ? 0f : View.Intro != null ? View.Intro.ReleaseSeconds : 0f);
+            if (bWhiteOut && Cuts != null) View.IntroFade?.FadeTo(Cuts.FadeColor, 0f, Cuts.WhiteClearSeconds, Time.unscaledTime);
+            else View.IntroFade?.Hide();
+            bWhiteOut = false;
+
+            if (Stage != null)
+            {
+                Destroy(Stage.gameObject);
+                Stage = null;
+            }
+
             if (bIntroLockHeld)
             {
                 bIntroLockHeld = false;
@@ -275,6 +492,16 @@ namespace ProjectEXO.Networking.Flow
                 CinematicScreen.End();
             }
 
+            NetworkPlayer Local = NetworkPlayer.Local;
+            if (Local != null)
+            {
+                Local.SetIntroSkip(0);
+            }
+
+            LocalLineRequest = 0;
+            LocalSkip = 0;
+            SceneCuts = null;
+            bCutLinking = false;
             bSwitchingChart = false;
             IntroPhase = EIntroPhase.Done;
         }

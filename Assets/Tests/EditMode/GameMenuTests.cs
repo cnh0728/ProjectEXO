@@ -61,7 +61,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1072f, Data.PartnerPanelPosition.x);
             Assert.AreEqual(448f, Data.PanelSize.x);
             Assert.AreEqual(0.4f, Data.StatusCombatAlpha, 1e-4f);
-            Assert.AreEqual(5, Data.PanelLayout.AccessoryCount);
+            Assert.AreEqual(3, Data.PanelLayout.AccessoryCount);
             Assert.IsNotNull(Data.PanelStyle.CellSprite, "칸 테두리 스프라이트");
             Assert.IsNotNull(Data.PanelStyle.LockSprite, "자물쇠 스프라이트");
         }

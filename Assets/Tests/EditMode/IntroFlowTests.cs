@@ -27,34 +27,40 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void Advance_OneLinePerInput_AndFinishesOnLast()
+        public void SharedLine_FurthestWins_AndSamePressCountsOnce()
         {
-            FDialogueCursor Cursor = IntroFlowRules.StartDialogue(3);
-            Assert.AreEqual(EDialogueInputResult.NextLine, IntroFlowRules.Advance(ref Cursor, 10));
-            Assert.AreEqual(1, Cursor.Index);
-            Assert.AreEqual(EDialogueInputResult.NextLine, IntroFlowRules.Advance(ref Cursor, 11));
-            Assert.AreEqual(EDialogueInputResult.Finished, IntroFlowRules.Advance(ref Cursor, 12));
-            Assert.IsTrue(Cursor.bFinished);
-            Assert.AreEqual(EDialogueInputResult.Ignored, IntroFlowRules.Advance(ref Cursor, 13), "inputs after the last line do nothing");
+            byte[] Requested = { 2, 4 };
+            Assert.AreEqual(4, IntroCutRules.ResolveSharedLine(Requested, 2, 0), "one press moves both screens");
+            Assert.AreEqual(5, IntroCutRules.ResolveSharedLine(Requested, 2, 5));
+            Assert.AreEqual(2, IntroCutRules.ResolveSharedLine(Requested, 1, 0), "a partner who left is no longer counted");
+            Assert.AreEqual(IntroCutRules.NextLineRequest(3), IntroCutRules.NextLineRequest(3), "two players pressing on the same line advance it once");
+            Assert.AreEqual(4, IntroCutRules.NextLineRequest(3));
         }
 
         [Test]
-        public void Advance_ClickAndSpaceSameFrame_CountOnce()
+        public void Cut_LineCutsWaitForLines_SilentCutsRunTheirLength()
         {
-            FDialogueCursor Cursor = IntroFlowRules.StartDialogue(3);
-            IntroFlowRules.Advance(ref Cursor, 5);
-            Assert.AreEqual(EDialogueInputResult.Ignored, IntroFlowRules.Advance(ref Cursor, 5));
-            Assert.AreEqual(1, Cursor.Index);
+            FIntroCutTiming Lines = new FIntroCutTiming { FirstLine = 2, LineCount = 2, Seconds = 13f };
+            Assert.IsFalse(IntroCutRules.IsCutDone(Lines, 99f, 3, false), "cut holds on its last frame until the line moves on (기획안 9장)");
+            Assert.IsTrue(IntroCutRules.IsCutDone(Lines, 0.1f, 4, false), "advancing early jumps to the next line's cut");
+            FIntroCutTiming Silent = new FIntroCutTiming { Seconds = 3f };
+            Assert.IsFalse(IntroCutRules.IsCutDone(Silent, 2.9f, 0, false));
+            Assert.IsTrue(IntroCutRules.IsCutDone(Silent, 3f, 0, false));
         }
 
         [Test]
-        public void Skip_FinishesAtOnce_AndEmptyDialogueStartsFinished()
+        public void Skip_NeedsEveryone_TogglesBack_AndKeepsClosingCut()
         {
-            FDialogueCursor Cursor = IntroFlowRules.StartDialogue(5);
-            Assert.AreEqual(EDialogueInputResult.Finished, IntroFlowRules.Skip(ref Cursor, 1));
-            Assert.IsTrue(Cursor.bFinished);
-            Assert.AreEqual(EDialogueInputResult.Ignored, IntroFlowRules.Skip(ref Cursor, 2));
-            Assert.IsTrue(IntroFlowRules.StartDialogue(0).bFinished);
+            byte[] Skip = { 1, 0 };
+            Assert.IsFalse(IntroCutRules.IsEveryoneSkipping(Skip, 2, 1), "one player alone does not skip");
+            Skip[1] = IntroCutRules.ToggleSkip(Skip[1], 1);
+            Assert.IsTrue(IntroCutRules.IsEveryoneSkipping(Skip, 2, 1));
+            Assert.AreEqual(0, IntroCutRules.ToggleSkip(1, 1), "pressing again cancels");
+            Assert.IsFalse(IntroCutRules.IsEveryoneSkipping(Skip, 2, 2), "scene A skips do not carry into scene D");
+            Assert.IsFalse(IntroCutRules.IsEveryoneSkipping(Skip, 0, 1));
+
+            Assert.IsTrue(IntroCutRules.IsCutDone(new FIntroCutTiming { FirstLine = 0, LineCount = 2 }, 0f, 0, true));
+            Assert.IsFalse(IntroCutRules.IsCutDone(new FIntroCutTiming { Seconds = 3f, bPlayAfterSkip = true }, 1f, 0, true), "C09 still plays after a skip");
         }
 
         [Test]
@@ -77,7 +83,10 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.DialogueWaiting, false, true, false));
             Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.SajuCheck, false, true, true), "ready needs my own press");
             Assert.AreEqual(EIntroPhase.ReadyWaiting, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, false));
-            Assert.AreEqual(EIntroPhase.Done, IntroFlowRules.Next(EIntroPhase.ReadyWaiting, true, true, true));
+            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.ReadyWaiting, true, true, true));
+            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, true));
+            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.Outro, false, true, true), "outro plays to its end");
+            Assert.AreEqual(EIntroPhase.Done, IntroFlowRules.Next(EIntroPhase.Outro, true, true, true));
         }
 
         [Test]
@@ -126,7 +135,6 @@ namespace ProjectEXO.Tests.EditMode
         {
             IntroUiData Data = LoadData();
             Assert.IsNotNull(Data.Dialogue, "Dialogue");
-            Assert.Greater(Data.Dialogue.Lines.Length, 0);
             foreach (FDialogueLine Line in Data.Dialogue.Lines)
             {
                 Assert.IsFalse(string.IsNullOrEmpty(Line.Speaker), "명세 5-7: 모든 대사에 발화자가 있다");

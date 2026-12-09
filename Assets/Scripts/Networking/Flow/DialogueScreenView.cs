@@ -1,4 +1,3 @@
-using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Networking.Hud;
 using TMPro;
@@ -8,6 +7,13 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Flow
 {
+    public enum EDialogueKey : byte
+    {
+        None,
+        Advance,
+        Skip,
+    }
+
     // UI 명세서 5장 다이얼로그 (DEC-166). 게임 장면 위 아래쪽 그라데이션에 발화자·대사·스킵 안내.
     public sealed class DialogueScreenView
     {
@@ -18,10 +24,9 @@ namespace ProjectEXO.Networking.Flow
         private readonly TextMeshProUGUI Line;
         private readonly GameObject Divider;
         private readonly GameObject SkipHint;
+        private readonly GameObject SkipWaitingHint;
         private readonly InputAction AdvanceAction;
         private readonly InputAction SkipAction;
-        private FDialogueLine[] Lines = System.Array.Empty<FDialogueLine>();
-        private FDialogueCursor Cursor;
         private float ShownAt;
         private bool bVisible;
         private bool bWaiting;
@@ -61,6 +66,10 @@ namespace ProjectEXO.Networking.Flow
             if (Common != null)
             {
                 UiWidgets.CreateKeyHint(HintBox, "SkipHint", Data.SkipKey, Data.SkipText, new Vector2(0f, 0.5f), Vector2.zero, false, Common, Font);
+                RectTransform WaitBox = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(RootRect, "SkipWaitingHintBox"), Data.SkipHintRect);
+                UiWidgets.CreateKeyHint(WaitBox, "SkipWaitingHint", Data.SkipKey, Data.SkipWaitingText, new Vector2(1f, 0.5f), Vector2.zero, true, Common, Font);
+                SkipWaitingHint = WaitBox.gameObject;
+                SkipWaitingHint.SetActive(false);
             }
 
             AdvanceAction = CreateAction("IntroDialogueAdvance", Data.AdvanceBindings);
@@ -68,35 +77,53 @@ namespace ProjectEXO.Networking.Flow
             Root.SetActive(false);
         }
 
-        public bool bIsFinished => Cursor.bFinished;
-        public float FinishedAt { get; private set; } = -1f;
-
-        public void Show(IntroDialogueData Dialogue, float Now)
+        // The intro drives which line is shown (인트로 기획안 8장: both screens show the same line), so the view only draws and reports keys.
+        public void Begin()
         {
-            Lines = Dialogue != null && Dialogue.Lines != null ? Dialogue.Lines : System.Array.Empty<FDialogueLine>();
-            Cursor = IntroFlowRules.StartDialogue(Lines.Length);
-            FinishedAt = Cursor.bFinished ? Now : -1f;
-            ShownAt = Now;
             bVisible = true;
             bWaiting = false;
-            Root.SetActive(true);
-            Group.alpha = Data.FadeInSeconds > 0f ? 0f : 1f;
-            SkipHint.SetActive(true);
-            Divider.SetActive(true);
-            ApplyLine();
+            Root.SetActive(false);
+            SetSkipWaiting(false);
             AdvanceAction.Enable();
             SkipAction.Enable();
+        }
+
+        public void SetLine(in FDialogueLine Value, float Now)
+        {
+            if (!Root.activeSelf || bWaiting)
+            {
+                ShownAt = Now;
+                Group.alpha = Data.FadeInSeconds > 0f ? 0f : 1f;
+            }
+
+            bWaiting = false;
+            Root.SetActive(true);
+            Divider.SetActive(true);
+            if (Speaker != null) Speaker.text = Value.Speaker;
+            if (Line != null) Line.text = Value.Text;
+        }
+
+        public void HideBox()
+        {
+            Root.SetActive(false);
+        }
+
+        public void SetSkipWaiting(bool bWaitingForPartner)
+        {
+            SkipHint.SetActive(!bWaitingForPartner);
+            if (SkipWaitingHint != null) SkipWaitingHint.SetActive(bWaitingForPartner);
         }
 
         public void ShowWaiting()
         {
             bWaiting = true;
+            Root.SetActive(true);
+            Group.alpha = 1f;
             SkipHint.SetActive(false);
+            if (SkipWaitingHint != null) SkipWaitingHint.SetActive(false);
             if (Speaker != null) Speaker.text = string.Empty;
             Divider.SetActive(false);
             if (Line != null) Line.text = Data.WaitingText;
-            AdvanceAction.Disable();
-            SkipAction.Disable();
         }
 
         public void Hide()
@@ -113,30 +140,19 @@ namespace ProjectEXO.Networking.Flow
             SkipAction.Dispose();
         }
 
-        // One result per frame; skip wins over advance when both arrive together.
-        public EDialogueInputResult ReadInput(float Now, int Frame)
+        // Skip wins over advance when both arrive together. Skip works on cuts without a line too (the box is hidden then).
+        public EDialogueKey ReadInput()
         {
-            if (!bVisible || bWaiting || Cursor.bFinished) return EDialogueInputResult.Ignored;
-            EDialogueInputResult Result = EDialogueInputResult.Ignored;
-            if (SkipAction.WasPressedThisFrame()) Result = IntroFlowRules.Skip(ref Cursor, Frame);
-            else if (AdvanceAction.WasPressedThisFrame()) Result = IntroFlowRules.Advance(ref Cursor, Frame);
-
-            if (Result == EDialogueInputResult.NextLine) ApplyLine();
-            else if (Result == EDialogueInputResult.Finished) FinishedAt = Now;
-            return Result;
+            if (!bVisible || bWaiting) return EDialogueKey.None;
+            if (SkipAction.WasPressedThisFrame()) return EDialogueKey.Skip;
+            if (Root.activeSelf && AdvanceAction.WasPressedThisFrame()) return EDialogueKey.Advance;
+            return EDialogueKey.None;
         }
 
         public void Tick(float Now)
         {
             if (!bVisible || Group.alpha >= 1f) return;
             Group.alpha = Data.FadeInSeconds > 0f ? Mathf.Clamp01((Now - ShownAt) / Data.FadeInSeconds) : 1f;
-        }
-
-        private void ApplyLine()
-        {
-            bool bHasLine = Cursor.Index >= 0 && Cursor.Index < Lines.Length;
-            if (Speaker != null) Speaker.text = bHasLine ? Lines[Cursor.Index].Speaker : string.Empty;
-            if (Line != null) Line.text = bHasLine ? Lines[Cursor.Index].Text : string.Empty;
         }
 
         private static TextMeshProUGUI AddText(RectTransform Parent, string Name, Rect Spec, float Size, Color Color, TMP_FontAsset Font)

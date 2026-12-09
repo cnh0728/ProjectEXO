@@ -10,6 +10,8 @@ namespace ProjectEXO.Combat.Data
         public string Speaker;
         [Tooltip("대사. 최대 2줄 — 넘으면 줄을 나눠 다음 대사로 쓴다(화면에서 자동으로 나누지 않음).")]
         [TextArea(2, 3)] public string Text;
+        [Tooltip("이 대사가 보이는 컷 ID (DA_IntroCuts). 같은 컷의 대사는 붙어 있어야 한다.")]
+        public string Cut;
     }
 
     // UI 명세서 5-9 DialogueData (순번 = 배열 순서, 발화자, 대사).

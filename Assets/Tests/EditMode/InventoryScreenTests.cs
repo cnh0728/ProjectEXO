@@ -76,7 +76,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(new Vector2(736f, 412f), Data.StoragePosition);
             Assert.AreEqual(0.4f, Data.CombatAlpha, 1e-4f);
             Assert.AreEqual(3f, Data.NoticeSeconds, 1e-4f);
-            Assert.AreEqual(5, Data.StatusLayout.AccessoryCount);
+            Assert.AreEqual(3, Data.StatusLayout.AccessoryCount);
             Assert.IsNotNull(Data.StatusStyle.CellSprite, "칸 테두리 스프라이트");
             Assert.IsNotNull(Data.StatusStyle.LockSprite, "자물쇠 스프라이트");
             Assert.IsNotNull(Data.BackgroundSprite, "바탕 그림");

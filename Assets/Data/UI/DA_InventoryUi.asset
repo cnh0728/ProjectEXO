@@ -27,7 +27,7 @@ MonoBehaviour:
     AccessoryPosition: {x: 202, y: 400}
     AccessoryCellSize: 80
     AccessoryGap: 12
-    AccessoryCount: 5
+    AccessoryCount: 3
     BarsPosition: {x: 210, y: 636}
     BarRowStep: 50
     HanjaWidth: 24

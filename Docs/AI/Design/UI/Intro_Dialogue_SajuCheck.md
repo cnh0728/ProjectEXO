@@ -1,5 +1,7 @@
 # 도입: 다이얼로그·사주 확인 — UI 명세서 4단계 4B (DEC-166)
 
+> 2026-12-10 DEC-183: 대사·컷·카메라·장면 D는 인트로 기획안대로 바뀌었다 — `Intro_Cinematic.md`. 아래 표의 흐름·진행 동기화·다이얼로그·카메라 줄 중 그 문서와 다른 내용은 그 문서가 맞다. 사주 확인 화면·준비·건너뛰기·오행 색은 그대로다.
+
 ## 1. 목적
 UI 명세서 5장 `[UI_Dialogue]`와 6장 `[UI_SajuCheck]`를 적용한다. 게임 씬 로딩이 끝나면 두 플레이어가 짧은 대사를 읽는다. 이어서 카메라가 각자 얼굴을 비추고 그 옆에 명식 여덟 글자, 오행 배율, 주스킬이 뜬다. 둘 다 "준비하기"를 누르면 HUD와 조작이 켜진다.
 
@@ -27,7 +29,7 @@ UI 명세서 5장 `[UI_Dialogue]`와 6장 `[UI_SajuCheck]`를 적용한다. 게�
 
 ## 4. 데이터
 - `IntroUiData` → `Assets/Data/UI/DA_IntroUi.asset`: 배치(1920×1080 왼쪽 위 기준 좌표), 글자 크기·색, 시간, 문구, 입력 바인딩, 카메라 구도, 스프라이트 참조.
-- `IntroDialogueData` → `Assets/Data/UI/DA_IntroDialogue.asset`: 대사 줄(화자 + 본문). 현재 임시 3줄("[임시] 길잡이").
+- `IntroDialogueData` → `Assets/Data/UI/DA_IntroDialogue.asset`: 대사 줄(화자 + 본문 + 컷 ID). 2026-12-10 DEC-183으로 인트로 기획안 대사 7줄(상궁)을 넣었다(DEC-177 ④의 빈 대사 대체). 컷은 `DA_IntroCuts`.
 - 색·한자·읽기·주스킬 이름은 `DA_SajuUi`에서 읽는다.
 - `LV_MainMenu`의 `GameFlowView`가 두 에셋을 참조한다(씬에 2줄 추가).
 

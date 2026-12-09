@@ -17,6 +17,7 @@ namespace ProjectEXO.Networking
         // 소유자 화면에서 내 HP가 0이 된 시각 (unscaled). 사망 화면은 쓰러지는 동작이 끝난 뒤 뜬다.
         public float LocalDownTime { get; private set; } = float.NegativeInfinity;
         public bool bSpectating { get; private set; }
+        public NetworkPlayer SpectateTarget { get; private set; }
 
         public float StaminaRatio
         {
@@ -64,12 +65,14 @@ namespace ProjectEXO.Networking
             if (!IsOwner || FollowCamera == null || Target == null) return;
             FollowCamera.SetSpectateTarget(Target.transform);
             bSpectating = true;
+            SpectateTarget = Target;
         }
 
         public void RestoreCameraToSelf()
         {
             if (!IsOwner || !bSpectating) return;
             bSpectating = false;
+            SpectateTarget = null;
             if (FollowCamera != null) FollowCamera.SetTarget(transform, InputReader);
         }
     }

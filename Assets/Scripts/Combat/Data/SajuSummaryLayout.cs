@@ -23,7 +23,7 @@ namespace ProjectEXO.Combat.Data
         [Min(1f)] public float AccessoryCellSize = 80f;
         [Min(0f)] public float AccessoryGap = 12f;
         [Tooltip("항상 그리는 칸 수. 열린 칸 밖은 자물쇠 (UI 명세서 10-4 INV_E04).")]
-        [Min(1)] public int AccessoryCount = 5;
+        [Min(1)] public int AccessoryCount = 3;
 
         [Header("오행 배율 막대 (木 火 土 金 水)")]
         public Vector2 BarsPosition = new Vector2(8f, 558f);

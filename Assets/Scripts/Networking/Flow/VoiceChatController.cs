@@ -6,15 +6,8 @@ using UnityEngine.InputSystem;
 
 namespace ProjectEXO.Networking.Flow
 {
-    /// <summary>
-    /// [2026-11-17 추가] 개발자 요청: 거리별 볼륨 보이스챗. LV_MainMenu의 GameFlow 오브젝트에 붙어 DontDestroyOnLoad로 함께 산다.
-    /// - 세션(호스팅·참가) 중이면 초대코드 이름의 Vivox 3D 채널에 들어가고, 세션이 끝나면 나온다. 로비에서도 들린다(위치가 없어 최대 볼륨).
-    /// - 게임 중에는 내 플레이어 위치(입 높이)를 말하는 위치로, 카메라 방향을 듣는 방향으로 보낸다 → 멀수록 작게, 좌우로 들린다.
-    /// - 말하기: 기본은 항상 켜짐. 설정의 "누르고 말하기"를 켜면 <see cref="PushToTalkAction"/>을 누르는 동안만 보낸다.
-    /// </summary>
     public sealed class VoiceChatController : MonoBehaviour
     {
-        /// <summary>설정 화면 값 (GameFlowController가 PlayerPrefs에서 읽어 넣는다).</summary>
         public static bool bPushToTalk;
 
         [SerializeField] private GameFlowController Flow;
@@ -78,7 +71,6 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        /// <summary>세션 중이면 초대코드 기반 채널 이름, 아니면 null. 문자열은 코드가 바뀔 때만 만든다.</summary>
         private string DesiredChannel()
         {
             ISessionService Service = Flow.SessionService;
@@ -136,10 +128,13 @@ namespace ProjectEXO.Networking.Flow
                 return; // 로비·로딩: 위치가 없으면 Vivox 기본값(원점)이라 서로 최대 볼륨으로 들린다
             }
 
-            Vector3 Feet = Player.transform.position;
+            Vector3 Mouth = Player.transform.position + Vector3.up * Data.MouthHeight;
             Transform View = Camera.main != null ? Camera.main.transform : Player.transform;
-            // 듣는 위치는 카메라가 아니라 내 캐릭터 (3인칭 카메라가 멀어져도 거리 기준은 캐릭터끼리), 방향만 카메라를 따른다
-            Voice.SetPosition(Feet + Vector3.up * Data.MouthHeight, Feet + Vector3.up * Data.MouthHeight, View.forward, View.up);
+            // 듣는 위치는 카메라가 아니라 캐릭터 (3인칭 카메라가 멀어져도 거리 기준은 캐릭터끼리), 관전 중이면 보고 있는 동료의 귀로 듣는다
+            NetworkPlayer Me = NetworkPlayer.Local;
+            NetworkPlayer Watched = Me != null && Me.bSpectating ? Me.SpectateTarget : null;
+            Vector3 Ear = Watched != null ? Watched.transform.position + Vector3.up * Data.MouthHeight : Mouth;
+            Voice.SetPosition(Mouth, Ear, View.forward, View.up);
         }
     }
 }

@@ -113,6 +113,7 @@ namespace ProjectEXO.Networking.Flow
         private void Update()
         {
             TickLoading();
+            TickInGameSettings();
 
             if (StateValue == EGameFlowState.InGame)
             {
@@ -144,7 +145,7 @@ namespace ProjectEXO.Networking.Flow
             View.Leave.onClick.AddListener(() => ReturnToMainMenu(null));
             View.Return.onClick.AddListener(() => ReturnToMainMenu(null));
             View.Settings.onClick.AddListener(() => View.SetSettingsOpen(true));
-            View.SettingsClose.onClick.AddListener(() => View.SetSettingsOpen(false));
+            View.SettingsClose.onClick.AddListener(CloseSettings);
             View.Nickname.onEndEdit.AddListener(_ => SaveSettings());
             View.Volume.onValueChanged.AddListener(_ => SaveSettings());
             View.Fullscreen.onValueChanged.AddListener(_ => SaveSettings());

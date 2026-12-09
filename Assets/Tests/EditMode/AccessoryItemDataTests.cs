@@ -100,7 +100,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void Progression_SlotsGrowOneToFive_AndStackRatesMatchDesign()
+        public void Progression_SlotsGrowOneToThree_AndStackRatesMatchDesign()
         {
             ItemProgressionData Progression = LoadCatalog().Progression;
             Assert.That(Progression, Is.Not.Null, "DA_ItemCatalog.ProgressionRules");
@@ -109,7 +109,7 @@ namespace ProjectEXO.Tests.EditMode
             for (int I = 0; I < Progression.ZoneCount; I++)
             {
                 int Slots = Progression.GetEquipSlotCount(I);
-                Assert.That(Slots, Is.EqualTo(Previous + 1), $"구간 {Progression.GetZone(I).ZoneId} 칸");
+                Assert.That(Slots, Is.EqualTo(System.Math.Min(Previous + 1, 3)), $"구간 {Progression.GetZone(I).ZoneId} 칸");
                 Previous = Slots;
                 FZoneItemRule Zone = Progression.GetZone(I);
                 if (Zone.EnterWhen == EZoneEnterCondition.BossKilled && I < Progression.ZoneCount - 1)
@@ -118,8 +118,8 @@ namespace ProjectEXO.Tests.EditMode
                 }
             }
 
-            Assert.That(Previous, Is.EqualTo(5));
-            Assert.That(Progression.EquipSlotCapacity, Is.EqualTo(5));
+            Assert.That(Previous, Is.EqualTo(3));
+            Assert.That(Progression.EquipSlotCapacity, Is.EqualTo(3));
         }
 
         [Test]
@@ -197,6 +197,8 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             Assert.That(Progression.GetBossReward(0).BossEnemy, Is.Not.Null, "BR01 보스 = 미니보스 1");
+            Assert.That(Progression.GetBossReward(1).BossEnemy, Is.Not.Null, "BR02 보스 = 미니보스 2");
+            Assert.That(Progression.GetBossReward(1).Tier, Is.EqualTo(EItemTier.Superior), "미니보스 2 보상 = 상급");
             Assert.That(Progression.StackHintReference, Is.Not.Null, "다음 단계 안내 기준 적");
             Assert.That(Progression.StackHintReference.Config.MaxPosture, Is.GreaterThan(0f));
             Assert.That(Progression.StackHintReference.Config.Rules.PostureDamageNoPrimary, Is.GreaterThan(0f));

@@ -92,6 +92,7 @@ namespace ProjectEXO.Networking.Flow
         public IntroUiData Intro => IntroUi;
         public DialogueScreenView DialogueScreen { get; private set; }
         public SajuCheckView SajuCheckScreen { get; private set; }
+        public IntroFadeView IntroFade { get; private set; }
 
         private TitleScreenView TitleScreen;
         private LoadingScreenView LoadingScreen;
@@ -123,6 +124,7 @@ namespace ProjectEXO.Networking.Flow
             if (SajuUi == null) Debug.LogError($"{nameof(GameFlowView)}: {nameof(SajuUi)}(DA_SajuUi) is not assigned; the chart check shows no element colours or letters.", this);
             DialogueScreen = new DialogueScreenView(transform, IntroUi, UiCommon, ButtonFont);
             SajuCheckScreen = new SajuCheckView(transform, IntroUi, SajuUi, UiCommon, ButtonFont);
+            IntroFade = new IntroFadeView(transform, IntroUi.SortingOrder + 1);
         }
 
         private void OnDestroy()
@@ -161,6 +163,7 @@ namespace ProjectEXO.Networking.Flow
             float Now = Time.unscaledTime;
             TitleScreen?.Tick(Now);
             LoadingScreen?.Tick(Now);
+            IntroFade?.Tick(Now);
         }
 
         // Plays the title fade-out first when the start-flow screen is built; otherwise proceeds at once.
@@ -210,6 +213,13 @@ namespace ProjectEXO.Networking.Flow
 
         public void SetSettingsOpen(bool bOpen)
         {
+            if (bOpen)
+            {
+                // 타이틀 로고·버튼이 런타임에 메인 메뉴 패널 뒤쪽 형제로 붙고 게임 중엔 그 패널이 꺼지므로, 캔버스 맨 위로 꺼내 그린다.
+                SettingsPanel.transform.SetParent(MainMenuPanel.transform.parent, false);
+                SettingsPanel.transform.SetAsLastSibling();
+            }
+
             SettingsPanel.SetActive(bOpen);
         }
 

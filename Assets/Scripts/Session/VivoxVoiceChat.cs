@@ -6,16 +6,11 @@ using UnityEngine;
 
 namespace ProjectEXO.Session
 {
-    /// <summary>
-    /// [2026-11-17 추가] 개발자 요청: 거리별 볼륨 보이스챗 (Vivox 3D 위치 채널). 볼륨 감쇠·좌우 패닝은 Vivox가 각 참가자의 위치로 계산한다.
-    /// Vivox·UGS 타입은 이 계층 밖으로 내보내지 않는다 (DEC-005). 호출은 Networking의 VoiceChatController가 한다.
-    /// 전제: UGS 대시보드에서 Vivox가 켜져 있어야 한다 (개발자 계정 작업). Direct 백엔드도 UGS 익명 로그인을 쓴다(인터넷 필요).
-    /// </summary>
+    // Vivox·UGS 타입은 이 계층 밖으로 내보내지 않는다 (DEC-005). 전제: UGS 대시보드에서 Vivox가 켜져 있어야 한다.
     public sealed class VivoxVoiceChat
     {
         private static bool bVivoxInitialized;
 
-        /// <summary>참가가 끝난 채널 이름. 없으면 null.</summary>
         public string ChannelName { get; private set; }
 
         public async Task JoinAsync(string InChannelName, VoiceChatData Data)
@@ -23,6 +18,7 @@ namespace ProjectEXO.Session
             await EnsureLoggedInAsync();
             Channel3DProperties Props = new Channel3DProperties(Data.AudibleDistance, Data.ConversationalDistance, Data.FadeIntensity, Data.FadeModel);
             await VivoxService.Instance.JoinPositionalChannelAsync(InChannelName, ChatCapability.AudioOnly, Props);
+            VivoxService.Instance.SetOutputDeviceVolume(Data.OutputVolume);
             ChannelName = InChannelName;
         }
 
@@ -35,7 +31,6 @@ namespace ProjectEXO.Session
             }
         }
 
-        /// <summary>말하는 위치와 듣는 위치·방향. 참가 전에는 무시한다.</summary>
         public void SetPosition(Vector3 Speaker, Vector3 Listener, Vector3 ListenerForward, Vector3 ListenerUp)
         {
             if (ChannelName != null)
@@ -44,7 +39,6 @@ namespace ProjectEXO.Session
             }
         }
 
-        /// <summary>false면 마이크를 막는다 (누르고 말하기에서 키를 안 누른 동안).</summary>
         public void SetTransmitting(bool bTransmit)
         {
             if (!bVivoxInitialized)

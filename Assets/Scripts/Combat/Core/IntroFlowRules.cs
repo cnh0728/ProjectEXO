@@ -1,5 +1,3 @@
-using System;
-
 namespace ProjectEXO.Combat.Core
 {
     // Host-owned per player; only ever moves forward.
@@ -17,22 +15,8 @@ namespace ProjectEXO.Combat.Core
         DialogueWaiting,
         SajuCheck,
         ReadyWaiting,
+        Outro,
         Done,
-    }
-
-    public enum EDialogueInputResult : byte
-    {
-        Ignored,
-        NextLine,
-        Finished,
-    }
-
-    public struct FDialogueCursor
-    {
-        public int Index;
-        public int Count;
-        public bool bFinished;
-        public int LastInputFrame;
     }
 
     // UI 명세서 5·6장 도입 대화·사주 확인 규칙 (DEC-166).
@@ -51,35 +35,6 @@ namespace ProjectEXO.Combat.Core
         };
 
         public const int DayStemCellIndex = 1;
-
-        public static FDialogueCursor StartDialogue(int LineCount)
-        {
-            return new FDialogueCursor { Index = 0, Count = Math.Max(0, LineCount), bFinished = LineCount <= 0, LastInputFrame = int.MinValue };
-        }
-
-        // Click and Space in the same frame count once (명세 5-7).
-        public static EDialogueInputResult Advance(ref FDialogueCursor Cursor, int Frame)
-        {
-            if (Cursor.bFinished || Frame == Cursor.LastInputFrame) return EDialogueInputResult.Ignored;
-            Cursor.LastInputFrame = Frame;
-            if (Cursor.Index + 1 < Cursor.Count)
-            {
-                Cursor.Index++;
-                return EDialogueInputResult.NextLine;
-            }
-
-            Cursor.bFinished = true;
-            return EDialogueInputResult.Finished;
-        }
-
-        public static EDialogueInputResult Skip(ref FDialogueCursor Cursor, int Frame)
-        {
-            if (Cursor.bFinished) return EDialogueInputResult.Ignored;
-            Cursor.LastInputFrame = Frame;
-            Cursor.Index = Math.Max(0, Cursor.Count - 1);
-            Cursor.bFinished = true;
-            return EDialogueInputResult.Finished;
-        }
 
         // Disconnected players are no longer in the list, so the rest are not kept waiting.
         public static bool IsEveryoneAtLeast(EIntroProgress[] Progress, int Count, EIntroProgress Step)
@@ -122,9 +77,11 @@ namespace ProjectEXO.Combat.Core
                     return bEveryoneDialogueDone ? EIntroPhase.SajuCheck : Phase;
                 case EIntroPhase.SajuCheck:
                     if (!bLocalStepDone) return Phase;
-                    return bEveryoneReady ? EIntroPhase.Done : EIntroPhase.ReadyWaiting;
+                    return bEveryoneReady ? EIntroPhase.Outro : EIntroPhase.ReadyWaiting;
                 case EIntroPhase.ReadyWaiting:
-                    return bEveryoneReady ? EIntroPhase.Done : Phase;
+                    return bEveryoneReady ? EIntroPhase.Outro : Phase;
+                case EIntroPhase.Outro:
+                    return bLocalStepDone ? EIntroPhase.Done : Phase;
                 default:
                     return Phase;
             }

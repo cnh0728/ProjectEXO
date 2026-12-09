@@ -41,7 +41,7 @@ MonoBehaviour:
     PostGuaranteeItems: 1
     BossRewardId: 
   - ZoneId: Z05
-    EquipSlotCount: 4
+    EquipSlotCount: 3
     EnterWhen: 1
     EnterBoss: {fileID: 0}
     GuaranteedKillCount: 0
@@ -50,7 +50,7 @@ MonoBehaviour:
     PostGuaranteeItems: 1
     BossRewardId: BR02
   - ZoneId: Z06
-    EquipSlotCount: 5
+    EquipSlotCount: 3
     EnterWhen: 2
     EnterBoss: {fileID: 0}
     GuaranteedKillCount: 0
@@ -63,7 +63,7 @@ MonoBehaviour:
   - 0.5
   - 0.25
   - 0
-  MaxEquipSlots: 5
+  MaxEquipSlots: 3
   Bounds:
   - Field: 1
     bHasMin: 1
@@ -178,7 +178,7 @@ MonoBehaviour:
     TypePool: 010203
     Tier: 1
   - RewardId: BR02
-    BossEnemy: {fileID: 0}
+    BossEnemy: {fileID: 11400000, guid: 00e18c842225fc449b69d59676d74b2d, type: 2}
     PerPlayerCount: 1
     ColorRule: 1
     TypePool: 010203

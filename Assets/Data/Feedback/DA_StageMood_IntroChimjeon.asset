@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc782b6ec51f2934eb83355ab67bd505, type: 3}
+  m_Name: DA_StageMood_IntroChimjeon
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.StageMoodData
+  LightRadius: 30
+  LightIntensityScale: 0
+  AmbientScale: 0.12
+  AmbientTint: {r: 1, g: 0.8, b: 0.62, a: 1}
+  bOverrideFog: 1
+  FogStartDistance: 60
+  FogEndDistance: 200
+  FogColor: {r: 0.05, g: 0.04, b: 0.035, a: 1}
+  bUseExponentialFog: 0
+  FogDensity: 0.0075
+  FadeStartDistance: 40
+  FadeFullDistance: 25
+  bUseHoldArea: 0
+  HoldAreaOffset: {x: 0, y: 0, z: 0}
+  HoldAreaSize: {x: 40, y: 0, z: 40}
+  HoldAreaStrength: 0.5
+  HoldAreaEdge: 4
+  FadeInSeconds: 0
+  FadeOutSeconds: 0

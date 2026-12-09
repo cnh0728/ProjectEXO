@@ -14,11 +14,12 @@ Vivox (`com.unity.services.vivox` 16.13.0) 3D 위치 채널. 거리 감쇠·패�
 | 위치 | 책임 |
 |---|---|
 | `Session/VivoxVoiceChat.cs` | Vivox 호출 전부 (UGS 초기화·익명 로그인·Vivox 로그인, 3D 채널 참가·나가기, 위치 전달, 마이크 막기). Vivox 타입은 Session 밖으로 나가지 않는다 (DEC-005) |
-| `Session/VoiceChatData.cs` → `Assets/Data/Audio/DA_VoiceChat.asset` | 들리는 최대 거리 30m, 최대 볼륨 거리 3m, 감쇠 세기 1, 곡선 InverseByDistance, 위치 갱신 0.1초, 입 높이 1.6m |
+| `Session/VoiceChatData.cs` → `Assets/Data/Audio/DA_VoiceChat.asset` | 들리는 최대 거리 60m, 최대 볼륨 거리 10m, 감쇠 세기 1, 곡선 InverseByDistance, 받는 소리 크기(`OutputVolume`, Vivox 출력 볼륨 -50~50) +20, 위치 갱신 0.1초, 입 높이 1.6m (2026-12-10 개발자 요청: 30m/3m/0에서 키움) |
 | `Networking/Flow/VoiceChatController.cs` | LV_MainMenu `GameFlow` 오브젝트(DontDestroyOnLoad). 세션 중이면 `EXO_<초대코드>` 채널에 들어가고 끝나면 나온다. 0.1초마다 내 플레이어 위치(+입 높이)를 말하는·듣는 위치로, 카메라 방향을 듣는 방향으로 보낸다. 누르고 말하기면 키(기본 V, 인스펙터 바인딩)를 누르는 동안만 마이크를 연다 |
 | `GameFlowController`·`GameFlowView` | 설정 패널 `PushToTalkToggle` ↔ PlayerPrefs `Settings.PushToTalk`(기본 0 = 항상 켜짐) → `VoiceChatController.bPushToTalk` |
 
 - 듣는 위치를 카메라가 아니라 캐릭터에 둔 이유: 3인칭 카메라가 뒤로 빠져도 "캐릭터 사이 거리"로 볼륨이 정해지게. 방향(패닝)만 카메라를 따른다.
+- 관전 중(`NetworkPlayer.bSpectating`)에는 듣는 위치를 보고 있는 동료(`SpectateTarget`)의 머리 높이로 옮긴다. 말하는 위치는 그대로 내 캐릭터다 (2026-12-10 개발자 요청).
 - 로비·로딩 중에는 플레이어 오브젝트가 없어 위치를 보내지 않는다 → 둘 다 원점 = 최대 볼륨.
 - 참가 실패(대시보드에서 Vivox 미활성 등)는 Error 로그 1회, 같은 채널은 세션이 바뀔 때까지 재시도하지 않는다.
 - 에디터에서는 UGS 프로필을 프로세스마다 달리 한다 — MPPM 가상 플레이어가 같은 익명 ID로 Vivox에 들어가는 것을 막기 위해. 단, **UGS 백엔드에서는 세션 서비스(`UgsSessionService`)가 먼저 UGS를 초기화하므로 이 프로필이 적용되지 않는다** (MPPM + UGS 백엔드 조합은 기존과 같은 제약).
@@ -31,7 +32,7 @@ Vivox (`com.unity.services.vivox` 16.13.0) 3D 위치 채널. 거리 감쇠·패�
 - Play / 2인 음성: NOT RUN. 체크리스트:
   1. UGS 대시보드 → Vivox 활성화 (개발자 계정).
   2. LV_MainMenu에서 2인(빌드 2개 또는 MPPM + Direct) 방 생성·참가 → 콘솔에 `[VoiceChat]` Error 없음, 로비에서 서로 들림.
-  3. 게임 안에서 멀어지면 작아지고 30m 밖에서 안 들림, 좌우 방향이 맞음.
+  3. 게임 안에서 멀어지면 작아지고 60m 밖에서 안 들림, 좌우 방향이 맞음.
   4. 설정 "보이스챗 누르고 말하기 (V)" 켜면 V를 누를 때만 상대에게 들림, 재시작 후 유지.
 
 ## 미해결 위험

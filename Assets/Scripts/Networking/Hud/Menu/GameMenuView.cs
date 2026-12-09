@@ -26,6 +26,7 @@ namespace ProjectEXO.Networking.Hud
         private RectTransform MenuPage;
         private StatusView Status;
         private Button QuitButton;
+        private Button SettingsButton;
         private UiConfirmPopup QuitPopup;
         private Texture2D GradientTexture;
         private float NextStatusRefresh;
@@ -91,8 +92,6 @@ namespace ProjectEXO.Networking.Hud
             NetworkPlayer Local = NetworkPlayer.Local;
             bool bCombat = Local != null && Local.InCombat.Value && !Local.bIsDead;
             Status.SetCombat(bCombat);
-            // UI 명세서 10-1·11-1: while fighting the cursor hides so the camera keeps turning; the window stays up.
-            LocalUiFocus.SetCursorSuppressed(bCombat || (Local != null && Local.bIsAttackingLocally));
             if (Time.unscaledTime >= NextStatusRefresh) RefreshStatus();
             Status.Tick(Time.unscaledTime);
         }
@@ -119,6 +118,7 @@ namespace ProjectEXO.Networking.Hud
             SlideStartTime = Time.unscaledTime;
             TickSlide();
             UiWidgets.SetButtonInteractable(QuitButton, GameFlowController.Instance != null, UiCommon);
+            UiWidgets.SetButtonInteractable(SettingsButton, GameFlowController.Instance != null, UiCommon);
         }
 
         public void SetStatusOpen(bool bOpen)
@@ -127,7 +127,6 @@ namespace ProjectEXO.Networking.Hud
             Status.SetOpen(bOpen);
             MenuPage.gameObject.SetActive(!bOpen);
             if (bOpen) RefreshStatus();
-            else if (LocalUiFocus.bMenuOpen) LocalUiFocus.SetCursorSuppressed(false);
         }
 
         private void RefreshStatus()
@@ -140,6 +139,12 @@ namespace ProjectEXO.Networking.Hud
         private void OnInventoryClicked()
         {
             UiKeyRouter.Apply(EUiKeyAction.MenuToInventory);
+        }
+
+        private static void OnSettingsClicked()
+        {
+            // The title screen's settings panel lives on the DontDestroyOnLoad flow canvas, so the game reuses it.
+            GameFlowController.Instance?.OpenSettingsInGame();
         }
 
         private void OnQuitClicked()
@@ -177,8 +182,8 @@ namespace ProjectEXO.Networking.Hud
             Button StatusButton = CreateMenuButton("Status", Data.StatusLabel, ref Position);
             StatusButton.onClick.AddListener(() => SetStatusOpen(true));
             StatusButtonRect = (RectTransform)StatusButton.transform;
-            // UI 명세서 9장 ESC_E04: shown but disabled until an in-game settings screen exists (확장 범위).
-            UiWidgets.SetButtonInteractable(CreateMenuButton("Settings", Data.SettingsLabel, ref Position), false, UiCommon);
+            SettingsButton = CreateMenuButton("Settings", Data.SettingsLabel, ref Position);
+            SettingsButton.onClick.AddListener(OnSettingsClicked);
             QuitButton = CreateMenuButton("Quit", Data.QuitLabel, ref Position);
             QuitButton.onClick.AddListener(OnQuitClicked);
             CreateBackHint(MenuPage, false);

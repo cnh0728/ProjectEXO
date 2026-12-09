@@ -19,8 +19,8 @@ namespace ProjectEXO.Gameplay
         // Separate from the tutorial modal so closing one never clears the other's flag.
         public static bool bDeathScreenOpen { get; private set; }
         public static bool bAnyPanelOpen => bInventoryOpen || bMenuOpen || bModalOpen || bPopupOpen || bDeathScreenOpen;
-        // UI 명세서 3-1: windows (menu, inventory, status) leave the character playable; only these stop play input.
-        public static bool bBlocksPlay => bModalOpen || bPopupOpen || bDeathScreenOpen;
+        // UI 명세서 3-1: the inventory leaves the character playable; the Esc menu (and its status page) stops play input (DEC-185).
+        public static bool bBlocksPlay => bMenuOpen || bModalOpen || bPopupOpen || bDeathScreenOpen;
         public static bool bWindowOpen => bInventoryOpen || bMenuOpen;
         // A window in combat or mid-attack hides the cursor so the mouse drives the camera again (UI 명세서 10-4 INV_E01).
         public static bool bCursorSuppressed { get; private set; }
