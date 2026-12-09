@@ -203,6 +203,22 @@ namespace ProjectEXO.Networking
             }
         }
 
+        private void ShowIdlePickupOutlines()
+        {
+            if (PickupHighlightData == null)
+            {
+                return;
+            }
+
+            for (int I = 0; I < WorldItem.Registry.Count; I++)
+            {
+                WorldItem Item = WorldItem.Registry[I];
+                if (Item == null) continue;
+                if (!Item.TryGetComponent(out PickupHighlight Highlight)) Highlight = Item.gameObject.AddComponent<PickupHighlight>();
+                if (!Highlight.bIdleRequested) Highlight.SetIdle(PickupHighlightData);
+            }
+        }
+
         public override void OnNetworkDespawn()
         {
             EquippedSlot.OnValueChanged -= OnEquippedSlotChanged;
@@ -270,7 +286,7 @@ namespace ProjectEXO.Networking
             if (Gate != null && Gate.bIsStarted) TickWindowKeys();
             OwnerTickStaminaSync();
 
-            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bBlocksPlay && !LocalUiFocus.bModalClosedThisFrame && !LocalUiFocus.bPopupClosedThisFrame;
+            bool bCanAct = Gate != null && Gate.bIsStarted && !Combat.bIsDead && !LocalUiFocus.bBlocksPlay && !LocalUiFocus.bMenuClosedThisFrame && !LocalUiFocus.bModalClosedThisFrame && !LocalUiFocus.bPopupClosedThisFrame;
             float CameraYaw = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.YawDegrees : transform.eulerAngles.y;
             Vector3 AimDirection = FollowCamera != null && FollowCamera.bHasTarget ? FollowCamera.Forward : transform.forward;
 
@@ -288,6 +304,7 @@ namespace ProjectEXO.Networking
 
             NearbyPickup = bCanAct ? WorldItem.FindNearestPickup(transform.position) : null;
             SetPickupHighlight(NearbyPickup);
+            ShowIdlePickupOutlines();
 
             if (bCanAct)
             {
