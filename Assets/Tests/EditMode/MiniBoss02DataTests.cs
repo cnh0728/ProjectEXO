@@ -163,7 +163,7 @@ namespace ProjectEXO.Tests.EditMode
                 CollectionAssert.Contains(C.Attacks[I].BlocksNext, I, $"{C.Attacks[I].Name}: 같은 행동 연속 금지");
             }
 
-            CollectionAssert.AreEqual(new[] { HumanBodyBones.Neck }, C.WeakPoint.Bones);
+            Assert.Greater(C.WeakPoint.Bones.Length, 1, "약점은 전 보스 공통 무작위 본 (목 고정 폐지)");
         }
 
         [Test]

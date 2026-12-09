@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebb006bc7982e71468bb811a3f68c413, type: 3}
+  m_Name: DA_BossPhaseCut_FinalBoss
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossPhaseCutData
+  Config:
+    Shots:
+    - Note: "\uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBD04 \u2014 \uACE0\uAC1C
+        \uC219\uC774\uBA70 \uAE30\uC6B4\uC744 \uBAA8\uC74C"
+      StartSeconds: 0
+      BlendSeconds: 0.7
+      bReturnToPlayer: 0
+      bHidePlayers: 1
+      Focus: 0
+      FocusPointIndex: 0
+      bTrackFocus: 0
+      Placement: 0
+      CameraPointIndex: 0
+      PointArena: 0
+      Bone: 8
+      LookOffset: {x: 0, y: 0.2, z: 0}
+      YawDegrees: 0
+      PitchDegrees: -15
+      StartDistance: 6
+      EndDistance: 5
+      StartFieldOfView: 45
+      EndFieldOfView: 40
+      ShakeStrength: 0
+      ShakeEndStrength: 0
+    - Note: "\uC5BC\uAD74 \uD074\uB85C\uC988\uC5C5 \u2014 \uBD89\uC740 \uB208\uBE5B\uC774
+        \uCF1C\uC9D0 (\uC219\uC774\uB294 \uBA38\uB9AC\uB97C \uB530\uB77C\uAC10)"
+      StartSeconds: 1.2
+      BlendSeconds: 1
+      bReturnToPlayer: 0
+      bHidePlayers: 1
+      Focus: 0
+      FocusPointIndex: 0
+      bTrackFocus: 1
+      Placement: 0
+      CameraPointIndex: 0
+      PointArena: 0
+      Bone: 10
+      LookOffset: {x: 0, y: 0.05, z: 0}
+      YawDegrees: 12
+      PitchDegrees: -15
+      StartDistance: 2.8
+      EndDistance: 2.1
+      StartFieldOfView: 35
+      EndFieldOfView: 30
+      ShakeStrength: 0
+      ShakeEndStrength: 0
+    - Note: "\uAE30\uC6B4 \uD3ED\uBC1C \u2014 \uC804\uC2E0 \uC62C\uB824\uB2E4\uBCF4\uBA70
+        \uBB3C\uB7EC\uB0A8, \uD754\uB4E4\uB9BC"
+      StartSeconds: 2.55
+      BlendSeconds: 0.15
+      bReturnToPlayer: 0
+      bHidePlayers: 1
+      Focus: 0
+      FocusPointIndex: 0
+      bTrackFocus: 0
+      Placement: 0
+      CameraPointIndex: 0
+      PointArena: 0
+      Bone: 8
+      LookOffset: {x: 0, y: 0.3, z: 0}
+      YawDegrees: -20
+      PitchDegrees: -18
+      StartDistance: 5.5
+      EndDistance: 8
+      StartFieldOfView: 48
+      EndFieldOfView: 55
+      ShakeStrength: 1.6
+      ShakeEndStrength: 0.2
+    - Note: "\uD50C\uB808\uC774\uC5B4 \uC2DC\uC810 \uBCF5\uADC0"
+      StartSeconds: 4.2
+      BlendSeconds: 0.8
+      bReturnToPlayer: 1
+      bHidePlayers: 0
+      Focus: 0
+      FocusPointIndex: 0
+      bTrackFocus: 0
+      Placement: 0
+      CameraPointIndex: 0
+      PointArena: 0
+      Bone: 8
+      LookOffset: {x: 0, y: 0, z: 0}
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 3
+      EndDistance: 3
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      ShakeStrength: 0
+      ShakeEndStrength: 0
+    TotalSeconds: 5
+    PlayerStopSeconds: 0.25
+    ReleaseSeconds: 0.25
+    FarCutDistance: 20
+    ShakePositionMeters: 0.08
+    ShakeRotationDegrees: 0.8
+    ShakeFrequencyHz: 14
+    Screen:
+      LetterboxAspect: 2.39
+      LetterboxInSeconds: 0.5
+      LetterboxOutSeconds: 0.5

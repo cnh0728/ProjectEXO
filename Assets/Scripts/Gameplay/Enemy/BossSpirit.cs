@@ -13,11 +13,15 @@ namespace ProjectEXO.Gameplay
         private uint InstanceId;
         private float AttackStartTime;
         private bool bAttackStarted;
+        private Transform Victim;
+        private float FollowDistance;
 
         public Transform ReportOwner { get; private set; }
 
-        public void Begin(FEnemyAttackDefinition InAttack, uint InInstanceId, float AppearSeconds, Transform InReportOwner, float Now)
+        public void Begin(FEnemyAttackDefinition InAttack, uint InInstanceId, float AppearSeconds, Transform InReportOwner, float Now, Transform InVictim = null, float InFollowDistance = 0f)
         {
+            Victim = InVictim;
+            FollowDistance = InFollowDistance;
             if (Playback == null) Playback = GetComponent<EnemyAttackPlayback>();
             Attack = InAttack;
             InstanceId = InInstanceId;
@@ -49,6 +53,7 @@ namespace ProjectEXO.Gameplay
             {
                 if (Now < AttackStartTime)
                 {
+                    FollowVictim();
                     return;
                 }
 
@@ -61,6 +66,28 @@ namespace ProjectEXO.Gameplay
             {
                 Dismiss();
             }
+        }
+
+        // 나타나는 동안만 따라간다 — 다 나타난 뒤 고정되어야 치기 전 시간에 회피로 피할 수 있다
+        private void FollowVictim()
+        {
+            if (Victim == null || FollowDistance <= 0f)
+            {
+                return;
+            }
+
+            Vector3 Position = GetFollowPosition(Victim.position, transform.position, FollowDistance);
+            Vector3 ToVictim = Victim.position - Position;
+            ToVictim.y = 0f;
+            transform.SetPositionAndRotation(Position, ToVictim.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(ToVictim, Vector3.up) : transform.rotation);
+        }
+
+        public static Vector3 GetFollowPosition(Vector3 VictimPosition, Vector3 SpiritPosition, float Distance)
+        {
+            Vector3 Away = SpiritPosition - VictimPosition;
+            Away.y = 0f;
+            Away = Away.sqrMagnitude > 0.0001f ? Away.normalized : Vector3.forward;
+            return VictimPosition + Away * Distance;
         }
     }
 }

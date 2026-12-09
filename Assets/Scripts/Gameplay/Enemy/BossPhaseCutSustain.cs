@@ -11,6 +11,12 @@ namespace ProjectEXO.Gameplay
     public sealed partial class BossPhaseCutSustain : MonoBehaviour, ISustainedCueVisual
     {
         [SerializeField] private BossPhaseCutData Data;
+        [Tooltip("켜면 이 적이 세션에서 처음 전환할 때만 카메라 컷을 돈다. 그 뒤(재도전 전환)는 컷 없이 재도전 묶음만 켠다.")]
+        [SerializeField] private bool bFirstTimeOnly;
+        [Tooltip("처음 전환에만 켤 자식 (긴 연출용 이펙트·소리). 비워도 된다.")]
+        [SerializeField] private GameObject FirstTimeGroup;
+        [Tooltip("재도전 전환에만 켤 자식 (짧은 연출). bFirstTimeOnly일 때만 쓴다.")]
+        [SerializeField] private GameObject RetryGroup;
 
         private ThirdPersonFollowCamera FollowCamera;
         private HitFeedback ShakeOption;
@@ -28,6 +34,8 @@ namespace ProjectEXO.Gameplay
         private bool bLocked;
         private bool bScreenHeld;
         private bool bFar;
+        // 유지 연출 인스턴스는 적마다 한 번 만들어 재도전에도 남는다 — 서버의 "본 전환" 기록과 같은 순서로 켜진다
+        private bool bPlayedOnce;
         private int ActiveShot = -1;
         private Vector3 Anchor;
         private FCameraPose FromPose;
@@ -36,6 +44,9 @@ namespace ProjectEXO.Gameplay
         public BossPhaseCutData CutData => Data;
         public bool bIsRunning => bRunning;
         public int ActiveShotIndex => ActiveShot;
+        public bool bCutsFirstTimeOnly => bFirstTimeOnly;
+        public GameObject FirstTimeOnlyGroup => FirstTimeGroup;
+        public GameObject RetryOnlyGroup => RetryGroup;
 
         public void BeginSustain()
         {
@@ -48,6 +59,12 @@ namespace ProjectEXO.Gameplay
             }
 
             if (bRunning) return;
+            bool bRetry = bFirstTimeOnly && bPlayedOnce;
+            bPlayedOnce = true;
+            if (FirstTimeGroup != null) FirstTimeGroup.SetActive(!bRetry);
+            if (RetryGroup != null) RetryGroup.SetActive(bRetry);
+            if (bRetry) return;
+
             BossRoot = Driver.transform;
             Body = Driver.Animator;
             Brain = Driver.GetComponentInParent<EnemyBrain>();

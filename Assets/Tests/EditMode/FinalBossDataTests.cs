@@ -37,9 +37,12 @@ namespace ProjectEXO.Tests.EditMode
         public void ActionClips_StayNearGround()
         {
             EditorCurveBinding BodyY = EditorCurveBinding.FloatCurve("", typeof(Animator), "RootT.y");
-            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            FEnemyCombatConfig Cfg = Config;
+            for (int I = 0; I < Cfg.Attacks.Length; I++)
             {
-                if (Attack.Clip == null) continue;
+                FEnemyAttackDefinition Attack = Cfg.Attacks[I];
+                // 넋 공격은 원본 미니보스 몸이 원본 클립을 그대로 재생한다 (국무 몸 기준 검사가 아님)
+                if (Attack.Clip == null || Cfg.IsSpiritAttack(I)) continue;
                 AnimationCurve Curve = AnimationUtility.GetEditorCurve(Attack.Clip, BodyY);
                 if (Curve == null) continue;
                 float Min = float.MaxValue, Max = float.MinValue;
@@ -57,24 +60,58 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void SpiritAttacks_MatchMiniBossGuardRules()
         {
-            FEnemyCombatConfig MiniBoss = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config;
+            List<FEnemyAttackDefinition> MiniBossAttacks = new List<FEnemyAttackDefinition>(AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss01.asset").Config.Attacks);
+            MiniBossAttacks.AddRange(AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss02.asset").Config.Attacks);
             int Checked = 0;
             foreach (FEnemySpiritDefinition Kind in Config.Spirit.Kinds)
             {
                 foreach (int Index in Kind.AttackIndices)
                 {
                     FEnemyAttackDefinition Copy = Config.Attacks[Index];
-                    FEnemyAttackDefinition Source = System.Array.Find(MiniBoss.Attacks, A => Copy.Name.EndsWith(A.Name));
+                    FEnemyAttackDefinition Source = MiniBossAttacks.Find(A => Copy.Name.EndsWith(A.Name));
                     Assert.IsNotNull(Source, Copy.Name);
                     Assert.AreEqual(Source.GuardBreakStun, Copy.GuardBreakStun, Copy.Name);
                     Assert.AreEqual(Source.StaminaDamage, Copy.StaminaDamage, Copy.Name);
                     Assert.AreEqual(Source.bGuardable, Copy.bGuardable, Copy.Name);
                     Assert.AreEqual(Source.bParryable, Copy.bParryable, Copy.Name);
+                    Assert.AreEqual(Source.HitShape, Copy.HitShape, Copy.Name);
+                    Assert.AreEqual(Source.ChainMotion, Copy.ChainMotion, Copy.Name + ": 상모 끈 움직임은 원본 그대로");
                     Checked++;
                 }
             }
 
-            Assert.AreEqual(3, Checked);
+            Assert.AreEqual(5, Checked, "여령 3 + 연희 2 (좌우 상모는 닿지 않아 뺌)");
+        }
+
+        [TestCase("여령", "Assets/Art/Characters/MiniBoss_01/Models/SK_MiniBoss01_Yeoryeong.fbx", 0)]
+        [TestCase("연희", "Assets/Art/Characters/MiniBoss_02/Models/SK_MB2_Yeonhui.fbx", 3)]
+        public void SpiritPrefabs_UseMiniBossModelAndSpiritMaterial(string KindName, string ModelPath, int ExpectedChains)
+        {
+            FEnemySpiritDefinition Kind = System.Array.Find(Config.Spirit.Kinds, K => K.Name == KindName);
+            Assert.IsNotNull(Kind, KindName);
+            Animator Body = Kind.Prefab.GetComponentInChildren<Animator>(true);
+            Assert.AreEqual(ModelPath, AssetDatabase.GetAssetPath(Body.avatar), KindName + ": 미니보스 정식 모델");
+            Assert.AreSame(Body, new SerializedObject(Kind.Prefab.GetComponent<EnemyAnimatorDriver>()).FindProperty("TargetAnimator").objectReferenceValue);
+            Material Spirit = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Characters/FinalBoss/Materials/M_FinalBoss_Spirit.mat");
+            foreach (SkinnedMeshRenderer R in Kind.Prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                foreach (Material M in R.sharedMaterials) Assert.AreSame(Spirit, M, KindName + "/" + R.name);
+            }
+
+            SerializedProperty Chains = new SerializedObject(Kind.Prefab.GetComponent<EnemyAttackPlayback>()).FindProperty("StrikeChains");
+            Assert.AreEqual(ExpectedChains, Chains.arraySize, KindName);
+            for (int I = 0; I < Chains.arraySize; I++)
+            {
+                EnemyStrikeChain Chain = Chains.GetArrayElementAtIndex(I).objectReferenceValue as EnemyStrikeChain;
+                Assert.IsNotNull(Chain, KindName + " 체인 " + I);
+                Assert.IsTrue(Chain.transform.IsChildOf(Kind.Prefab.transform), KindName + ": 체인은 넋 안의 본이어야 한다");
+            }
+
+            foreach (Component C in Kind.Prefab.GetComponentsInChildren<Component>(true))
+            {
+                Assert.IsNotNull(C, KindName + ": 빠진 스크립트");
+                Assert.IsFalse(C is Hurtbox, KindName + ": 넋은 맞지 않는다");
+            }
         }
 
         [Test]
@@ -117,7 +154,6 @@ namespace ProjectEXO.Tests.EditMode
         {
             FEnemyCombatConfig Cfg = Config;
             HashSet<string> BossTriggers = Triggers(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
-            HashSet<string> SpiritTriggers = Triggers(Cfg.Spirit.Kinds[0].Prefab);
             for (int I = 0; I < Cfg.Attacks.Length; I++)
             {
                 FEnemyAttackDefinition Attack = Cfg.Attacks[I];
@@ -127,7 +163,8 @@ namespace ProjectEXO.Tests.EditMode
                 }
 
                 Assert.IsNotNull(Attack.Clip, Attack.Name);
-                HashSet<string> Expected = Cfg.IsSpiritAttack(I) ? SpiritTriggers : BossTriggers;
+                FEnemySpiritDefinition Kind = System.Array.Find(Cfg.Spirit.Kinds, K => System.Array.IndexOf(K.AttackIndices, I) >= 0);
+                HashSet<string> Expected = Kind != null ? Triggers(Kind.Prefab) : BossTriggers;
                 Assert.IsTrue(Expected.Contains(Attack.AnimatorTrigger), $"{Attack.Name}: 트리거 '{Attack.AnimatorTrigger}'가 애니메이터에 없다");
             }
         }

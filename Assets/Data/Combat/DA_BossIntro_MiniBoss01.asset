@@ -39,7 +39,7 @@ MonoBehaviour:
       Duration: 1.5
       Cue: 0
     SkipAllowedAfter: 0.5
-    RetryStartStep: 1
+    RetryStartStep: -1
   Beats:
   - Note: "\uCDA4 \uC720\uC9C0 \u2014 \uB4A4\uD2C0\uB9BC\uC774 \uC2DC\uC791\uB420 \uB54C\uAE4C\uC9C0 \uC804\uD22C \uC804 \uCDA4\uC744 \uACC4\uC18D \uCD98\uB2E4"
     StepIndex: 0

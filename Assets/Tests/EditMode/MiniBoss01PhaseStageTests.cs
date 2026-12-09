@@ -146,7 +146,8 @@ namespace ProjectEXO.Tests.EditMode
                 {
                     Assert.Less(Phase.RelocateSeconds, 0f, Path);
                     Assert.IsFalse(BossPhaseStageRules.IsSkippable(Phase), Path);
-                    Assert.Less(Phase.RetryTransitionDuration, 0f, Path);
+                    // 최종보스는 재도전 전환을 짧게 줄인다 (DEC-184, FinalBossPhaseAwakenTests가 검사)
+                    if (!Path.Contains("FinalBoss")) Assert.Less(Phase.RetryTransitionDuration, 0f, Path);
                 }
             }
         }

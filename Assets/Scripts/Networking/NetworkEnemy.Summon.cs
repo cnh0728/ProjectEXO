@@ -14,6 +14,7 @@ namespace ProjectEXO.Networking
         public uint InstanceId;
         public Vector3 Position;
         public float Yaw;
+        public ulong VictimObjectId;
 
         public void NetworkSerialize<T>(BufferSerializer<T> Serializer) where T : IReaderWriter
         {
@@ -22,6 +23,7 @@ namespace ProjectEXO.Networking
             Serializer.SerializeValue(ref InstanceId);
             Serializer.SerializeValue(ref Position);
             Serializer.SerializeValue(ref Yaw);
+            Serializer.SerializeValue(ref VictimObjectId);
         }
     }
 
@@ -80,7 +82,8 @@ namespace ProjectEXO.Networking
                 AttackIndex = (ushort)AttackIndex,
                 InstanceId = ReserveAttackInstance(AttackIndex),
                 Position = Position,
-                Yaw = Quaternion.LookRotation(-Forward, Vector3.up).eulerAngles.y
+                Yaw = Quaternion.LookRotation(-Forward, Vector3.up).eulerAngles.y,
+                VictimObjectId = Victim.NetworkObjectId
             });
         }
 
@@ -134,7 +137,8 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            LocalSpirit.Begin(Config.GetAttack(Msg.AttackIndex), Msg.InstanceId, Spirit.AppearSeconds, transform, Time.time);
+            Transform Victim = Spirit.bFollowWhileAppearing && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(Msg.VictimObjectId, out NetworkObject VictimObject) ? VictimObject.transform : null;
+            LocalSpirit.Begin(Config.GetAttack(Msg.AttackIndex), Msg.InstanceId, Spirit.AppearSeconds, transform, Time.time, Victim, Spirit.SpawnDistance);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

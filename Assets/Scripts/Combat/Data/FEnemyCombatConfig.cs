@@ -111,6 +111,12 @@ namespace ProjectEXO.Combat.Data
         [Min(0f)] public float LeadClipSeconds = 0f;
         [Tooltip("준비동작 배속. 0.5 = 절반 속도. 준비동작이 끝나면 남은 클립을 남은 시간에 맞춰 재생한다.")]
         [Min(0.05f)] public float LeadSpeed = 0.5f;
+        [Tooltip("느리게 재생할 중간 구간의 시작(클립 기준 초). 준비동작 뒤여야 한다. 타 사이 간격이 너무 짧을 때 그 사이 프레임을 늘린다.")]
+        [Min(0f)] public float SlowClipStart = 0f;
+        [Tooltip("중간 느린 구간 길이(클립 기준 초). 0 = 없음. 늘어난 시간(이 값 ÷ SlowSpeed − 이 값)만큼 이후 HitStartTimes를 뒤로 옮겨야 타격 시점이 클립과 맞는다.")]
+        [Min(0f)] public float SlowClipSeconds = 0f;
+        [Tooltip("중간 느린 구간 배속. 0.5 = 절반 속도.")]
+        [Min(0.05f)] public float SlowSpeed = 0.5f;
         public float Damage = 20f;
         public float Range = 2.2f;
         [Tooltip("맞은 플레이어가 공격자 반대 방향으로 밀려나는 수평 거리(m). 밀려나는 시간은 플레이어 수치(KnockbackDuration). 패링·회피로 막으면 적용하지 않는다.")]
@@ -209,6 +215,8 @@ namespace ProjectEXO.Combat.Data
         public float TotalDuration => StrikeStart + StrikeDuration + Recovery;
         public bool bHasLead => LeadClipSeconds > 0f && LeadSpeed > 0f;
         public float LeadDuration => bHasLead ? LeadClipSeconds / LeadSpeed : 0f;
+        public bool bHasSlow => SlowClipSeconds > 0f && SlowSpeed > 0f;
+        public float SlowDuration => bHasSlow ? SlowClipSeconds / SlowSpeed : 0f;
 
         public float GetHitStart(int Hit)
         {
@@ -242,6 +250,8 @@ namespace ProjectEXO.Combat.Data
         public float AppearSeconds = 0.8f;
         [Tooltip("대상 플레이어 정면으로 이 거리(m)에 나타난다.")]
         public float SpawnDistance = 2f;
+        [Tooltip("켜면 나타나는 동안 대상에게서 SpawnDistance를 유지하며 대상을 바라본다. 다 나타난 뒤에는 그 자리에 고정되어 회피로 피할 수 있다.")]
+        public bool bFollowWhileAppearing = true;
         [Tooltip("넋 종류. 종류를 고른 뒤(균등) 그 종류의 공격 중 하나를 고른다(균등). 재인 등은 여기에 항목을 더한다.")]
         public FEnemySpiritDefinition[] Kinds = Array.Empty<FEnemySpiritDefinition>();
 

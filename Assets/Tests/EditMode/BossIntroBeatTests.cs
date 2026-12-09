@@ -412,7 +412,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01Intro_FollowsPlanOrder_TwistThenRevealWithRedLight_RetryFromTwist()
+        public void MiniBoss01Intro_FollowsPlanOrder_TwistThenRevealWithRedLight_NoRetryReplay()
         {
             BossIntroData Intro = LoadIntro();
             float LastSnap = -1f, FirstSnap = float.MaxValue, Reveal = -1f;
@@ -429,10 +429,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(RevealBeat.bLightKey && RevealBeat.RevealBlend >= 0.99f, "얼굴 공개 순간 달빛이 붉은 조명으로 (기획)");
             Assert.Greater(Intro.Presentation.RevealHoldSeconds, 0f, "붉은 달빛이 전투로 이어진다");
 
-            float RetryOffset = BossIntroRules.GetRetryOffset(Intro.Config);
-            Assert.GreaterOrEqual(RetryOffset, 0f, "재도전은 꺾임부터 다시 재생 (기획)");
-            Assert.LessOrEqual(RetryOffset, FirstSnap, "재시작 지점이 첫 꺾임보다 늦으면 꺾임이 빠진다");
-            Assert.Less(RetryOffset, Reveal);
+            Assert.AreEqual(-1, Intro.Config.RetryStartStep, "세션 중 첫 만남에만 재생, 재도전은 컷씬 없이 바로 전투 (최종보스와 같은 규칙)");
         }
 
         [Test]

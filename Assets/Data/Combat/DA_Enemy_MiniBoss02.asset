@@ -18,7 +18,7 @@ MonoBehaviour:
     MaxPosture: 100
     bUsesPosture: 1
     Rules:
-      MarkDuration: 6
+      MarkDuration: 12
       MarkCooldown: 8
       BasePostureDamage: 25
       PrimarySkillPostureBonus: 0.25
@@ -280,11 +280,11 @@ MonoBehaviour:
     BladeLength: 1.1
     BladeRadius: 0.18
     WeakPoint:
-      Bones: 09000000
+      Bones: 000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f000000100000001100000012000000130000001400000036000000
       HitRadius: 0.3
       HostTolerance: 0.25
       GlowRadius: 0.3
-      CycleSeconds: 30
+      CycleSeconds: 20
       ActiveSeconds: 10
       DamageMultiplier: 1.5
     Attacks:

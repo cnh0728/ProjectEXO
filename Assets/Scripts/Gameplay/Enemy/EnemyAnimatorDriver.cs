@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using UnityEngine;
 
@@ -182,36 +183,58 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
-            float ClipLength = GetClipLength(Attack);
-            float Speed = HasUsableLead(Attack, ClipLength)
-                ? Mathf.Clamp(Attack.LeadSpeed, MinActionSpeed, MaxActionSpeed)
-                : FitSpeed(ClipLength, Attack.TotalDuration);
-            TargetAnimator.SetFloat(ActionSpeedHash, Speed);
+            PlanAttackSpeed(Attack, GetClipLength(Attack));
+            TickAttackSpeed(0f);
             TriggerSink.SetTrigger(Animator.StringToHash(Attack.AnimatorTrigger));
         }
 
-        public void PlayAttackAfterLead(FEnemyAttackDefinition Attack)
+        public void TickAttackSpeed(float Elapsed)
         {
-            if (TargetAnimator == null || Attack == null)
+            if (TargetAnimator == null)
             {
                 return;
             }
 
-            float ClipLength = GetClipLength(Attack);
-            if (HasUsableLead(Attack, ClipLength))
+            int Segment = AttackClipSpeedRules.GetSegment(Elapsed, PlannedLeadSeconds, PlannedSlowStart, PlannedSlowSeconds);
+            if (Segment == PlannedSegment)
             {
-                TargetAnimator.SetFloat(ActionSpeedHash, FitSpeed(ClipLength - Attack.LeadClipSeconds, Attack.TotalDuration - Attack.LeadDuration));
+                return;
             }
+
+            PlannedSegment = Segment;
+            float Speed = Segment == AttackClipSpeedRules.Lead ? PlannedLeadSpeed : Segment == AttackClipSpeedRules.Slow ? PlannedSlowSpeed : PlannedNormalSpeed;
+            TargetAnimator.SetFloat(ActionSpeedHash, Mathf.Clamp(Speed, MinActionSpeed, MaxActionSpeed));
         }
 
-        private static bool HasUsableLead(FEnemyAttackDefinition Attack, float ClipLength)
-        {
-            return Attack.bHasLead && ClipLength > Attack.LeadClipSeconds && Attack.TotalDuration > Attack.LeadDuration;
-        }
+        private int PlannedSegment;
+        private float PlannedLeadSeconds;
+        private float PlannedSlowStart;
+        private float PlannedSlowSeconds;
+        private float PlannedLeadSpeed;
+        private float PlannedSlowSpeed;
+        private float PlannedNormalSpeed;
 
-        private float FitSpeed(float ClipSeconds, float DurationSeconds)
+        private void PlanAttackSpeed(FEnemyAttackDefinition Attack, float ClipLength)
         {
-            return ClipSeconds > 0f && DurationSeconds > 0f ? Mathf.Clamp(ClipSeconds / DurationSeconds, MinActionSpeed, MaxActionSpeed) : 1f;
+            PlannedSegment = -1;
+            bool bLead = Attack.bHasLead && ClipLength > Attack.LeadClipSeconds && Attack.TotalDuration > Attack.LeadDuration;
+            float LeadClip = bLead ? Attack.LeadClipSeconds : 0f;
+            float LeadSeconds = bLead ? Attack.LeadDuration : 0f;
+            bool bSlow = Attack.bHasSlow && Attack.SlowClipStart >= LeadClip && Attack.SlowClipStart + Attack.SlowClipSeconds <= ClipLength;
+            float Normal = AttackClipSpeedRules.GetNormalSpeed(ClipLength, Attack.TotalDuration, LeadClip, LeadSeconds, bSlow ? Attack.SlowClipSeconds : 0f, bSlow ? Attack.SlowDuration : 0f);
+            if (bSlow && Normal <= 0f)
+            {
+                Debug.LogError($"[EnemyAnimatorDriver] '{Attack.Name}': 중간 느린 구간을 빼면 남는 시간이 없어 느린 구간 없이 재생합니다. HitStartTimes·Recovery를 확인하세요.", this);
+                bSlow = false;
+                Normal = AttackClipSpeedRules.GetNormalSpeed(ClipLength, Attack.TotalDuration, LeadClip, LeadSeconds, 0f, 0f);
+            }
+
+            PlannedLeadSeconds = LeadSeconds;
+            PlannedLeadSpeed = Attack.LeadSpeed;
+            PlannedNormalSpeed = Normal > 0f ? Normal : 1f;
+            PlannedSlowSpeed = Attack.SlowSpeed;
+            PlannedSlowSeconds = bSlow ? Attack.SlowDuration : 0f;
+            PlannedSlowStart = bSlow ? AttackClipSpeedRules.GetSlowStart(LeadClip, LeadSeconds, Attack.SlowClipStart, PlannedNormalSpeed) : float.MaxValue;
         }
 
         private float GetClipLength(FEnemyAttackDefinition Attack)

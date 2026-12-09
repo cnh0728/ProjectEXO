@@ -89,5 +89,36 @@ namespace ProjectEXO.Tests.EditMode
                 }
             }
         }
+
+        [Test]
+        public void GetFollowPosition_KeepsDistanceOnSpiritSideAtVictimHeight()
+        {
+            UnityEngine.Vector3 Victim = new UnityEngine.Vector3(1f, 0.5f, 1f);
+            UnityEngine.Vector3 Result = BossSpirit.GetFollowPosition(Victim, new UnityEngine.Vector3(1f, 3f, 6f), 2f);
+            Assert.AreEqual(1f, Result.x, 0.0001f);
+            Assert.AreEqual(0.5f, Result.y, 0.0001f, "대상 높이에 선다");
+            Assert.AreEqual(3f, Result.z, 0.0001f, "넋이 있던 쪽으로 2m");
+            UnityEngine.Vector3 Same = BossSpirit.GetFollowPosition(Victim, Victim, 2f);
+            Assert.AreEqual(2f, UnityEngine.Vector3.Distance(Victim, Same), 0.0001f, "겹쳐도 거리를 둔다");
+        }
+
+        [Test]
+        public void FinalBossSpirits_FollowWhileAppearing_NoRopeSpin()
+        {
+            FEnemyCombatConfig Config = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_FinalBoss.asset").Config;
+            Assert.IsTrue(Config.Spirit.bFollowWhileAppearing, "넋이 나타나는 동안 대상을 따라가야 움직이는 플레이어에게 닿는다");
+            foreach (FEnemySpiritDefinition Kind in Config.Spirit.Kinds)
+            {
+                foreach (int Index in Kind.AttackIndices)
+                {
+                    StringAssert.DoesNotContain("MB2_P01", Config.Attacks[Index].Name, "좌우 상모는 넋 소환 거리에서 닿지 않는다");
+                }
+            }
+
+            foreach (FEnemyAttackDefinition Attack in Config.Attacks)
+            {
+                StringAssert.DoesNotContain("MB2_P01", Attack.Name, "쓰지 않는 넋 공격을 남기지 않는다");
+            }
+        }
     }
 }

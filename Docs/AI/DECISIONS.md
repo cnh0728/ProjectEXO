@@ -199,6 +199,7 @@
 - [DEC-171](Decisions/EnemyFinalBoss/DEC-171.md) 2026-12-08 적 공격 준비동작(클립 앞부분 느리게, `LeadClipSeconds`·`LeadSpeed`), 국무 5연격 첫 동작에 적용, 나비 유도 완화, 등장 춤 절반
 - [DEC-174](Decisions/EnemyFinalBoss/DEC-174.md) 2026-12-09 공격 사이 쿨타임에 타겟 기준 횡이동, 가까운 벽 반대쪽
 - [DEC-184](Decisions/EnemyFinalBoss/DEC-184.md) 2026-12-10 1 → 2페이즈 각성 연출 5초(컷·Blender 각성 클립·기운 폭발), 재도전 2초 짧은 폭발, 2페이즈 붉은 기운·눈빛 유지
+- [DEC-187](Decisions/EnemyFinalBoss/DEC-187.md) 2026-12-10 넋은 나타나는 동안 대상 따라감(소환 메시지에 대상 ID), 연희 넋 좌우 상모 제외
 - 관련: [DEC-132](Decisions/ParryGuard/DEC-132.md) 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불, [DEC-133](Decisions/Network/DEC-133.md) 적 투사체 호스트 발사·위치 동기화, [DEC-134](Decisions/Network/DEC-134.md) 적 투사체 발사만 호스트·각 피어 비행
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
@@ -223,6 +224,7 @@
 - [DEC-018](Decisions/Progression/DEC-018.md) 2026-11-01 사망·부활·체크포인트 규칙 (①③ 동료 부활·리필 → DEC-161로 대체, ① 부활은 DEC-176으로 복원)
 - [DEC-019](Decisions/Progression/DEC-019.md) 2026-11-01 체크포인트 스냅샷 JSON
 - [DEC-176](Decisions/Progression/DEC-176.md) 2026-12-10 동료 근접 부활 복원(3m·4초·HP 50%), 구역 입구 체크포인트(보스 처치로는 안 켬), 금군 HP 250·막기 4대·3연타 클립, 표식 12초, 약점 20초, 강공격 전진
+- [DEC-186](Decisions/Progression/DEC-186.md) 2026-12-10 부활 범위 원(URP 데칼, Screen Space)·부활 중/완료 연출
 - 관련: [DEC-006](Decisions/CombatRules/DEC-006.md) 표식 쿨타임·패링 불가 공격·체크포인트
 
 ### UI·HUD — `Decisions/UI/`
