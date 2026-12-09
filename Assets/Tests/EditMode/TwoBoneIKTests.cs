@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>[2026-11-07 추가] DEC-048: 활 당기는 손 IK의 순수 계산 (2본 IK 위치, 충전 비율 → 손 목표, 클립 자세 완료 비율).</summary>
     public sealed class TwoBoneIKTests
     {
         private static readonly Vector3 Shoulder = Vector3.zero;
@@ -30,6 +29,19 @@ namespace ProjectEXO.Tests.EditMode
             TwoBoneIK.SolvePositions(Shoulder, Elbow, Wrist, Target, new Vector3(1f, 0f, 0f), out Vector3 NewElbow, out Vector3 NewWrist);
             Assert.That(Vector3.Angle(NewWrist - Shoulder, Target - Shoulder), Is.LessThan(0.5f));
             Assert.That((NewWrist - Shoulder).magnitude, Is.EqualTo(0.6f).Within(0.001f), "닿지 않으면 팔을 편다");
+        }
+
+        [Test]
+        public void ParryAxis_PointsTowardBoneRaisedByElevation()
+        {
+            Vector3 Grip = new Vector3(0f, 1.3f, 0.4f);
+            Vector3 Shoulder = new Vector3(0f, 1.35f, -0.15f);
+
+            Vector3 Axis = BowRig.ParryAxis(Grip, Shoulder, 45f);
+            Assert.That(Axis.magnitude, Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(Vector3.Angle(Vector3.up, Axis), Is.EqualTo(45f).Within(0.01f));
+            Assert.That(Vector3.Angle(Vector3.back, Vector3.ProjectOnPlane(Axis, Vector3.up)), Is.LessThan(0.01f), "수평 방향 = 손잡이 → 어깨");
+            Assert.That(Vector3.Angle(Vector3.up, BowRig.ParryAxis(Grip, Shoulder, 90f)), Is.LessThan(0.01f));
         }
 
         [Test]

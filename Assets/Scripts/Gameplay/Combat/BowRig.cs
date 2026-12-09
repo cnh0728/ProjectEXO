@@ -2,15 +2,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    /// <summary>
-    /// [2026-11-06 추가] DEC-046: 활 시위 (BowString).
-    /// [2026-11-06 변경] DEC-047: BowRig로 이름을 바꾸고 활 크기·시위 잡기·날개 휨을 한 곳에서 처리한다 (같은 LateUpdate 순서가 필요해서).
-    ///  ① 크기: Animator가 매 프레임 Bow_Root 크기를 클립 값(1)으로 쓰므로, Animator 뒤(LateUpdate)에 <see cref="VisualScale"/>로 덮어 활 전체를 손잡이 기준으로 줄인다.
-    ///  ② 시위: 평소 일자. 충전 중 당기는 손이 시위 선 가까이(GrabRadius) 와야 잡히고, 잡은 뒤에는 오늬가 손을 따라가 V자로 휜다. 충전이 끝나면 일자로 돌아온다.
-    ///  ③ 날개 휨: 시위를 당긴 깊이에 비례해 위·아래 날개 본 사슬을 사수 쪽으로 더 굽힌다. 활은 날개 본이 있는 스킨 메시라 정점을 직접 옮기지 않고 본을 돌린다.
-    ///  ④ [2026-11-07 추가] DEC-048 당기는 손 IK: 클립 손이 시위를 지나가지 않아, 오른팔만 IK로 시위를 잡고 당긴다 (활·왼팔·몸은 클립 그대로).
-    /// 모두 각 피어가 매 프레임 스스로 계산한다 (전송 없음). 실행 순서를 PlayerAnimatorDriver(척추 조준 보정) 뒤로 둔다.
-    /// </summary>
     [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(LineRenderer))]
     public sealed class BowRig : MonoBehaviour
@@ -34,7 +25,7 @@ namespace ProjectEXO.Gameplay
         [Min(0f)] [SerializeField] private float GrabBlendSeconds = 0.08f;
         [SerializeField] private LineRenderer Line;
 
-        // [2026-11-07 추가] DEC-048: 아처 클립의 오른손은 시위를 지나가지 않는다(시위 앞에서 출발, 시위 선에서 18~85 cm 옆으로 지나감).
+        // 아처 클립의 오른손은 시위를 지나가지 않는다(시위 앞에서 출발, 시위 선에서 18~85 cm 옆으로 지나감).
         // 활·왼팔·몸은 클립 그대로 두고, 시위를 당기는 오른팔만 2본 IK로 "일자 시위의 오늬 점을 잡고 → 충전 비율만큼 얼굴 옆 고정점으로" 옮긴다.
         [Header("당기는 손 IK")]
         [Tooltip("켜면 오른팔을 IK로 움직여 시위를 잡고 당긴다. 시위를 실제로 잡는 클립이 생기면 끈다(아래 '손이 시위를 넘을 때 잡기' 방식으로 돌아감).")]
@@ -53,6 +44,29 @@ namespace ProjectEXO.Gameplay
         [Tooltip("당기기 구간의 진행 곡선 (가로 0~1 진행, 세로 0~1 = 오늬 점 → 고정점).")]
         [SerializeField] private AnimationCurve DrawCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+        [Header("패링 양손 잡기")]
+        // 패링 키는 Guard 상태를 재생하고 Parry 상태는 패링이 성공한 순간에만 나온다
+        [Tooltip("이 동작들의 Animator 상태(기본 레이어)에 있는 동안 활을 기울이고 당기는 손으로 위 날개를 잡는다.")]
+        [SerializeField] private ProjectEXO.Combat.Core.EPlayerAnimAction[] ParryHoldActions =
+        {
+            ProjectEXO.Combat.Core.EPlayerAnimAction.Guard,
+            ProjectEXO.Combat.Core.EPlayerAnimAction.Parry
+        };
+        [SerializeField] private bool bHoldBowOnParry = true;
+        // 아처 패링 자세는 몸이 옆으로 돌아서 있어 캐릭터 기준 방향이 아니라 몸(어깨) 기준으로 기울인다
+        [Tooltip("패링 때 활 위 끝이 향할 인체 본 (손잡이에서 이 본으로 가는 수평 방향).")]
+        [SerializeField] private HumanBodyBones ParryAxisTowardBone = HumanBodyBones.RightUpperArm;
+        [Tooltip("그 수평 방향에서 위로 세우는 각도(도). 0 = 수평, 90 = 수직.")]
+        [Range(0f, 90f)] [SerializeField] private float ParryAxisElevation = 45f;
+        [Tooltip("손이 잡을 곳: 손잡이에서 위 끝 쪽으로 이 거리(m).")]
+        [Min(0f)] [SerializeField] private float ParryGripDistance = 0.3f;
+        [Min(0f)] [SerializeField] private float ParryBlendSeconds = 0.08f;
+        private int[] ParryStateHashes = System.Array.Empty<int>();
+        private float ParryWeight;
+        private Transform ParryToward;
+
+        public float LastParryWeight => ParryWeight;
+
         [Header("날개 휨")]
         [Tooltip("위 날개 본 사슬 (뿌리 → 끝).")]
         [SerializeField] private Transform[] UpperLimbBones = System.Array.Empty<Transform>();
@@ -62,7 +76,7 @@ namespace ProjectEXO.Gameplay
         [Min(0.01f)] [SerializeField] private float FullDrawDepth = 0.32f;
         [Tooltip("최대로 당겼을 때 날개 하나가 추가로 굽는 각도(도). 사슬의 본에 나눠 준다.")]
         [Range(0f, 60f)] [SerializeField] private float MaxLimbBendDegrees = 20f;
-        // [2026-11-07 추가] DEC-048: 클립은 활을 들어 올리는 동안에도 날개를 굽혀(끝-끝 1.44 → 1.09 m) 시위가 일자인데 활이 휜 상태가 된다.
+        // 클립은 활을 들어 올리는 동안에도 날개를 굽혀(끝-끝 1.44 → 1.09 m) 시위가 일자인데 활이 휜 상태가 된다.
         [Tooltip("켜면 클립의 날개 굽힘을 버리고(프리팹 기본 = 펴진 활) 시위 당김 깊이로만 굽힌다.")]
         [SerializeField] private bool bIgnoreClipLimbBend = true;
         private Quaternion[] UpperLimbRest;
@@ -79,10 +93,8 @@ namespace ProjectEXO.Gameplay
         private bool bSawHandInFront;
         private float GrabProgress;
 
-        /// <summary>테스트·디버그용: 마지막 프레임의 시위 당김 깊이(m)와 날개 추가 휨(도).</summary>
         public float LastDrawDepth { get; private set; }
         public float LastBendDegrees { get; private set; }
-        /// <summary>[2026-11-07 추가] DEC-048 측정용: IK 뒤 손가락과 오늬 목표 사이 거리(m).</summary>
         public float LastHandToNockTarget { get; private set; }
 
         private void Awake()
@@ -90,7 +102,7 @@ namespace ProjectEXO.Gameplay
             if (Line == null) Line = GetComponent<LineRenderer>();
             Line.useWorldSpace = true;
             Line.positionCount = Points.Length;
-            // [2026-11-07 추가] DEC-048: 프리팹 기본 자세(펴진 날개)를 기억해 둔다
+            // 프리팹 기본 자세(펴진 날개)를 기억해 둔다
             UpperLimbRest = CaptureLocalRotations(UpperLimbBones);
             LowerLimbRest = CaptureLocalRotations(LowerLimbBones);
         }
@@ -123,11 +135,17 @@ namespace ProjectEXO.Gameplay
             DrawHand = Source != null && Source.isHuman ? Source.GetBoneTransform(DrawBone) : null;
             if (Source != null && Source.isHuman)
             {
-                // [2026-11-07 추가] DEC-048
+                // DEC-048
                 ArmUpper = Source.GetBoneTransform(DrawUpperArm);
                 ArmLower = Source.GetBoneTransform(DrawLowerArm);
                 ArmWrist = Source.GetBoneTransform(DrawWrist);
                 AnchorTransform = Source.GetBoneTransform(AnchorBone);
+                ParryToward = Source.GetBoneTransform(ParryAxisTowardBone);
+            }
+            ParryStateHashes = new int[ParryHoldActions != null ? ParryHoldActions.Length : 0];
+            for (int I = 0; I < ParryStateHashes.Length; I++)
+            {
+                ParryStateHashes[I] = Animator.StringToHash(ParryHoldActions[I].ToString());
             }
             if (TopAnchor == null || BottomAnchor == null)
             {
@@ -140,7 +158,6 @@ namespace ProjectEXO.Gameplay
             Tick(Time.deltaTime);
         }
 
-        /// <summary>한 프레임 처리 (LateUpdate에서 부른다. 에디터 측정에서도 직접 부른다).</summary>
         public void Tick(float DeltaTime)
         {
             if (BowRoot != null)
@@ -155,10 +172,12 @@ namespace ProjectEXO.Gameplay
 
             if (bIgnoreClipLimbBend)
             {
-                // [2026-11-07 추가] DEC-048: 클립 날개 굽힘을 지우고 펴진 활에서 시작한다 (시위 일자 = 활 펴짐)
+                // 클립 날개 굽힘을 지우고 펴진 활에서 시작한다 (시위 일자 = 활 펴짐)
                 RestoreLocalRotations(UpperLimbBones, UpperLimbRest);
                 RestoreLocalRotations(LowerLimbBones, LowerLimbRest);
             }
+
+            ApplyParryHold(DeltaTime);
 
             Vector3 Top = TopAnchor.position;
             Vector3 Bottom = BottomAnchor.position;
@@ -180,7 +199,7 @@ namespace ProjectEXO.Gameplay
             Vector3 NockOffset = Vector3.zero;
             if (bDriveDrawHand && DrawHand != null && ArmUpper != null && ArmLower != null && ArmWrist != null && Hold > 0f)
             {
-                // [2026-11-07 추가] DEC-048: 손 목표 = 오늬 점(일자 시위 위) → 고정점. IK 가중치 = 충전 자세 가중치 × 잡기 진행.
+                // 손 목표 = 오늬 점(일자 시위 위) → 고정점. IK 가중치 = 충전 자세 가중치 × 잡기 진행.
                 float Ratio = Driver.CurrentChargeRatio;
                 float GripAlong = Vector3.Dot(Grip - Rest, Axis);
                 Vector3 NockRest = Rest + Axis * (GripAlong + NockHeightOffset);
@@ -246,10 +265,50 @@ namespace ProjectEXO.Gameplay
             Line.SetPositions(Points);
         }
 
-        /// <summary>
-        /// [2026-11-07 추가] DEC-048: 충전 비율 → 오늬(손) 목표. 0~GrabPortion은 오늬 점에 머물며 잡기 가중치가 0→1로 오르고,
-        /// 그 뒤로는 곡선을 따라 오늬 점 → 고정점으로 간다.
-        /// </summary>
+        // 패링 클립은 한 손으로만 활을 들어, 활을 기울이고 당기는 손을 위 날개로 옮겨 양손으로 막게 한다 (상태로 판단하므로 원격도 같다)
+        private void ApplyParryHold(float DeltaTime)
+        {
+            Animator Source = Driver != null ? Driver.Animator : null;
+            if (!bHoldBowOnParry || Source == null || BowRoot == null || ParryToward == null)
+            {
+                return;
+            }
+
+            int Current = Source.GetCurrentAnimatorStateInfo(0).shortNameHash;
+            int Next = Source.IsInTransition(0) ? Source.GetNextAnimatorStateInfo(0).shortNameHash : 0;
+            bool bInParry = System.Array.IndexOf(ParryStateHashes, Current) >= 0 || (Next != 0 && System.Array.IndexOf(ParryStateHashes, Next) >= 0);
+            float Target = bInParry ? 1f : 0f;
+            ParryWeight = ParryBlendSeconds > 0f ? Mathf.MoveTowards(ParryWeight, Target, DeltaTime / ParryBlendSeconds) : Target;
+            if (ParryWeight <= 0f)
+            {
+                return;
+            }
+
+            Vector3 Axis = TopAnchor.position - BottomAnchor.position;
+            Vector3 Wanted = ParryAxis(BowRoot.position, ParryToward.position, ParryAxisElevation);
+            BowRoot.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Axis, Wanted), ParryWeight) * BowRoot.rotation;
+
+            if (DrawHand == null || ArmUpper == null || ArmLower == null || ArmWrist == null)
+            {
+                return;
+            }
+
+            Vector3 GripPoint = BowRoot.position + (TopAnchor.position - BottomAnchor.position).normalized * ParryGripDistance;
+            TwoBoneIK.Solve(ArmUpper, ArmLower, ArmWrist, GripPoint - (DrawHand.position - ArmWrist.position), ParryWeight);
+        }
+
+        public static Vector3 ParryAxis(Vector3 Grip, Vector3 Toward, float ElevationDegrees)
+        {
+            Vector3 Flat = Vector3.ProjectOnPlane(Toward - Grip, Vector3.up);
+            if (Flat.sqrMagnitude < 1e-6f)
+            {
+                return Vector3.up;
+            }
+
+            Flat.Normalize();
+            return Quaternion.AngleAxis(-ElevationDegrees, Vector3.Cross(Vector3.up, Flat)) * Flat;
+        }
+
         public static Vector3 EvaluateDrawTarget(float Ratio, float GrabPortion, Vector3 NockRest, Vector3 Anchor, AnimationCurve Curve, out float GrabWeight)
         {
             Ratio = Mathf.Clamp01(Ratio);
@@ -265,7 +324,6 @@ namespace ProjectEXO.Gameplay
             return Vector3.LerpUnclamped(NockRest, Anchor, Eased);
         }
 
-        /// <summary>날개 사슬을 끝이 Toward 쪽으로 오도록 각 본에 나눠 돌린다 (자식이 부모 회전을 물려받으므로 합계만큼 굽는다).</summary>
         private static void BendChain(Transform[] Chain, float TotalDegrees, Vector3 Toward)
         {
             if (Chain == null || Chain.Length == 0)

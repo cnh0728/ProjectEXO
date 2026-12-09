@@ -68,7 +68,7 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void CrouchBlendClips_TorsoLeansAbout45Degrees()
+        public void CrouchBlendClips_TorsoLeansAbout20DegreesWithHandsInFront()
         {
             var Controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>("Assets/Animation/Player/AC_Player.controller");
             UnityEditor.Animations.BlendTree Crouch = null;
@@ -91,8 +91,9 @@ namespace ProjectEXO.Tests.EditMode
             {
                 foreach (UnityEditor.Animations.ChildMotion Child in Crouch.children)
                 {
-                    float Lean = AverageTorsoLean((AnimationClip)Child.motion, Handler, Body);
-                    Assert.AreEqual(45f, Lean, 5f, Child.motion.name + " 상체 기울기");
+                    float Lean = AverageTorsoLean((AnimationClip)Child.motion, Handler, Body, out float HandsForward);
+                    Assert.AreEqual(20f, Lean, 5f, Child.motion.name + " 상체 기울기");
+                    Assert.Greater(HandsForward, 0f, Child.motion.name + " 손이 골반보다 앞");
                 }
             }
             finally
@@ -102,7 +103,7 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        private static float AverageTorsoLean(AnimationClip Clip, HumanPoseHandler Handler, Animator Body)
+        private static float AverageTorsoLean(AnimationClip Clip, HumanPoseHandler Handler, Animator Body, out float HandsForward)
         {
             var Curves = new System.Collections.Generic.Dictionary<string, AnimationCurve>();
             foreach (EditorCurveBinding Binding in AnimationUtility.GetCurveBindings(Clip))
@@ -111,6 +112,7 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             float Sum = 0f;
+            float HandSum = 0f;
             int Count = 0;
             for (float T = 0f; T <= Clip.length; T += 0.1f)
             {
@@ -128,9 +130,12 @@ namespace ProjectEXO.Tests.EditMode
                 Handler.SetHumanPose(ref Pose);
                 Vector3 Torso = Body.GetBoneTransform(HumanBodyBones.Neck).position - Body.GetBoneTransform(HumanBodyBones.Hips).position;
                 Sum += Vector3.Angle(Vector3.up, Torso) * Mathf.Sign(Vector3.Dot(Torso, Vector3.forward));
+                Vector3 Hips = Body.GetBoneTransform(HumanBodyBones.Hips).position;
+                HandSum += (Body.GetBoneTransform(HumanBodyBones.LeftHand).position.z + Body.GetBoneTransform(HumanBodyBones.RightHand).position.z) * 0.5f - Hips.z;
                 Count++;
             }
 
+            HandsForward = HandSum / Count;
             return Sum / Count;
         }
     }

@@ -336,8 +336,14 @@ MonoBehaviour:
   AnimatedBones:
   - Bone: {fileID: 6879022296157307039}
     Parent: 17
+    bUseLocalPose: 1
+    LocalPosition: {x: -0.046, y: 0.0848, z: -0.0393}
+    LocalEulerAngles: {x: 343.87, y: 344.27, z: 4.4}
   - Bone: {fileID: 5488593519864355229}
     Parent: 54
+    bUseLocalPose: 1
+    LocalPosition: {x: 0.0871, y: 0.0919, z: -0.2042}
+    LocalEulerAngles: {x: 294.08, y: 57.33, z: 303.28}
   Data: {fileID: 11400000, guid: 0574ad3448f5da84eb7117f82aa25fda, type: 2}
   ProjectilePrefab: {fileID: 6234490317094108253, guid: 3298213a479b93247a1d1533baf0c297, type: 3}
 --- !u!120 &8993563412616628244

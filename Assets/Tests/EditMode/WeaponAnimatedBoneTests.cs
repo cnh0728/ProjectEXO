@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-06 추가] DEC-046: 클립이 움직이는 무기 본(활 Bow_Root 등)과 시위 마커가 데이터·에셋에서 어긋나지 않는지 (DEC-027 검증 원칙).
-    /// 본 이름이 무기 애니메이션 세트 클립의 본 경로 끝과 같아야 Animator가 그 본을 움직인다.
-    /// </summary>
     public sealed class WeaponAnimatedBoneTests
     {
         private static IEnumerable<WeaponDefinition> LoadWeaponDefinitions()
@@ -53,12 +49,40 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        // 클립 커브는 전체 경로로 묶이므로, 플레이어 모델 뼈 경로와 다르면 클립이 무기 본을 못 움직인다 (무사 모델 교체 때 활이 73° 틀어진 원인)
+        [Test]
+        public void WeaponPrefabs_AnimatedBones_BoundOnPlayerModelOrHaveLocalPose()
+        {
+            Animator Model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Player.prefab").GetComponentInChildren<Animator>(true);
+            foreach (WeaponDefinition Definition in LoadWeaponDefinitions())
+            {
+                if (!Definition.bHasAnimatedBones || Definition.AnimationSet == null || Definition.AnimationSet.Charge == null || Definition.AnimationSet.Charge.Clip == null)
+                {
+                    continue;
+                }
+
+                HashSet<string> Paths = new HashSet<string>();
+                foreach (EditorCurveBinding Binding in AnimationUtility.GetCurveBindings(Definition.AnimationSet.Charge.Clip))
+                {
+                    Paths.Add(Binding.path);
+                }
+
+                foreach (FAnimatedWeaponBone Entry in Definition.AnimatedWeaponBones)
+                {
+                    Transform Parent = Model.GetBoneTransform(Entry.Parent);
+                    Assert.IsNotNull(Parent, $"{Definition.name}: 플레이어 모델에 {Entry.Parent} 본이 없습니다.");
+                    string Path = AnimationUtility.CalculateTransformPath(Parent, Model.transform) + "/" + Entry.Bone.name;
+                    Assert.IsTrue(Paths.Contains(Path) || Entry.bUseLocalPose, $"{Definition.name}: '{Path}'를 클립이 움직이지 않는데 고정 위치·각도(bUseLocalPose)도 꺼져 있습니다.");
+                }
+            }
+        }
+
         [Test]
         public void WeaponPrefabs_BowString_HasBothAnchors()
         {
             foreach (WeaponDefinition Definition in LoadWeaponDefinitions())
             {
-                BowRig String = Definition.GetComponent<BowRig>(); // [2026-11-06 변경] DEC-047: BowString → BowRig
+                BowRig String = Definition.GetComponent<BowRig>();
                 if (String == null)
                 {
                     continue;
