@@ -116,7 +116,7 @@ MonoBehaviour:
         PlayerRunSnapDistance: 1.5
         BossLeapSeconds: 6.4
         BossLeapDuration: 1.6
-        BossLeapHeight: 1.5
+        BossLeapHeight: 0
         BossLeapAnimatorBool: bPhaseLeap
       Summon:
         MinPhase: 1

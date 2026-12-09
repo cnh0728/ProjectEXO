@@ -26,6 +26,10 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("이 박자부터 고개를 들어 이 피어의 카메라를 본다 (시간·목 몫은 Presentation). 꺾임이 풀릴 때 함께 풀린다.")]
         public bool bLookAtCamera;
 
+        [Header("본 체인 (상모 끈)")]
+        [Tooltip("이 박자부터 본 체인이 이 움직임을 박자 시각 기준으로 재생한다 (다음 체인 박자나 컷씬 끝까지). 비우면 바꾸지 않는다.")]
+        public BoneChainMotionData ChainMotion;
+
         [Header("관절 꺾임 (애니메이션 위에 덧씌움)")]
         public bool bSnap;
         [Tooltip("꺾을 Humanoid 부위.")]
@@ -140,6 +144,29 @@ namespace ProjectEXO.Combat.Data
             return Presentation == null || Presentation.LookReleaseStep < 0
                 ? -1f
                 : BossIntroBeatRules.ResolveTime(Config, Presentation.LookReleaseStep, Presentation.LookReleaseDelay);
+        }
+
+        // 지난 박자 중 마지막 것을 쓰므로 피어가 늦게 시작해도 같은 시각에 같은 자세가 된다
+        public BoneChainMotionData GetChainMotion(float Elapsed, out float BeatTime)
+        {
+            BoneChainMotionData Motion = null;
+            BeatTime = 0f;
+            for (int I = 0; Beats != null && I < Beats.Length; I++)
+            {
+                if (Beats[I] == null || Beats[I].ChainMotion == null)
+                {
+                    continue;
+                }
+
+                float Time = GetBeatTime(I);
+                if (Time >= 0f && Time <= Elapsed)
+                {
+                    Motion = Beats[I].ChainMotion;
+                    BeatTime = Time;
+                }
+            }
+
+            return Motion;
         }
 
         // -1 = 처음부터 보임

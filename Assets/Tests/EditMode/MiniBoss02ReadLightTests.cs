@@ -41,6 +41,31 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void PreFightGlow_LightsOnlyTheBoss_AndOnlyBeforeTheFight()
+        {
+            GameObject Glow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Enemy/PF_FX_MB2_PreFightGlow.prefab");
+            Assert.IsNotNull(Glow);
+            FCharacterReadLightConfig Cfg = Glow.GetComponent<CharacterReadLights>().LightData.Config;
+            Assert.AreEqual(0f, Cfg.PlayerIntensity, "전투 전에는 플레이어 밝기를 건드리지 않는다");
+            Assert.Greater(Cfg.BossIntensity, 0f);
+            Assert.AreEqual(LoadConfig().BossRenderingLayer, Cfg.BossRenderingLayer, "전투 조명과 같은 레이어를 써야 배경이 밝아지지 않는다");
+            Assert.AreEqual(0, Glow.GetComponentsInChildren<Collider>(true).Length);
+
+            EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            int Rows = 0;
+            foreach (FEnemySustainCue Row in Feedback.Sustains)
+            {
+                if (Row.Prefab != Glow) continue;
+                Rows++;
+                Assert.AreEqual(EEnemySustain.PreFightOnly, Row.Sustain, "컷씬에는 컷별 보조 조명이 따로 있어 겹치면 과하게 밝다");
+                Assert.IsTrue(Row.Anchor.bFollow, "보스 아래에 붙어야 보스를 찾는다");
+                Assert.IsFalse(Row.bMuted);
+            }
+
+            Assert.AreEqual(1, Rows);
+        }
+
+        [Test]
         public void BossLight_ReachesFeetAndSitsBelowHead()
         {
             FCharacterReadLightConfig Cfg = LoadConfig();
@@ -80,6 +105,8 @@ namespace ProjectEXO.Tests.EditMode
             foreach (FEnemySustainCue Line in Feedback.Sustains)
             {
                 if (Line.Prefab == null || !Line.Prefab.TryGetComponent(out CharacterReadLights _)) continue;
+                // 전투 전 춤 조명은 같은 컴포넌트를 쓰는 별도 줄이다 — PreFightGlow 테스트가 본다
+                if (Line.Sustain == EEnemySustain.PreFightOnly) continue;
                 Lines++;
                 Assert.AreSame(Prefab, Line.Prefab, "미니보스 2 전용 데이터를 쓴다");
                 Assert.IsTrue(Line.Anchor.bFollow, "보스 아래에 붙어야 보스를 찾는다");

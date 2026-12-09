@@ -39,4 +39,9 @@
 | 13 | [13_Rhythm_BodyFollow_Beat.md](MiniBoss02/13_Rhythm_BodyFollow_Beat.md) | 흥 넣기 1단계 — 끈 따라 도는 고개·상체, 장단 들썩임 층(100/130 BPM), 임시값·판정 전후 표 |
 | 14 | [14_PreFight_SogoDance.md](MiniBoss02/14_PreFight_SogoDance.md) | 전투 전 소고 동작 — Blender 제작 클립, 컨트롤러 전투 전 상태, 끈 곡선·임시값, 미리보기 측정 |
 | 15 | [15_Rope_SlackSag.md](MiniBoss02/15_Rope_SlackSag.md) | 상모 끈 느릴 때 처짐 — 빠르기 기반 계산, 땅 한계, 임시값·판정 전후 표 |
+| 16 | [16_FX_LandImpact.md](MiniBoss02/16_FX_LandImpact.md) | P07 점프 소고 착지 충격 이펙트 — 연출 칸 연결, 시점·위치 측정, 임시값·비용 |
+| 17 | [17_Anim_P03_Jaban.md](MiniBoss02/17_Anim_P03_Jaban.md) | P03 자반뒤집기 클립 교체 — 공격 시간 3.5초, 끈 내림 각 재측정, 피격 영역·락온이 몸을 따라감, 판정 전후 표 |
+| 18 | [18_HitBlood.md](MiniBoss02/18_HitBlood.md) | 타격 피 — 미니보스 1 피 프리팹 그대로 연결, 임시값·체크리스트 |
+| 19 | [19_Intro_RopeCutscene.md](MiniBoss02/19_Intro_RopeCutscene.md) | 등장 컷씬(줄타기) — 흐름·시각, 보스 시작 위치, 씬 기준점·끈 곡선·줄 처짐, 임시값·체크리스트 |
+| 20 | [20_ExtraArms_LimbEcho.md](MiniBoss02/20_ExtraArms_LimbEcho.md) | 추가 팔 움직임 — 기본 팔 따라 하기 + 흔들림 |
 | A1 | [A1_FormalModel_Rig.md](MiniBoss02/A1_FormalModel_Rig.md) | 정식 모델(연희 원혼) — 리깅·얼굴 셰이프 키·페이즈 2 텍스처·프리팹 교체 |

@@ -1,0 +1,320 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c631b30b49b5fe459e2139ed1aeb22a, type: 3}
+  m_Name: DA_BossIntroCamera_MiniBoss02
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroCameraData
+  Config:
+    Shots:
+    - Note: "0-1 \uC904 \uC704 \uAC77\uAE30 \u2014 \uC804\uD22C \uAD6C\uC5ED \uCABD
+        \uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBCF8 \uC804\uC2E0"
+      Timing:
+        StepIndex: 0
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: -1
+      KeyLight:
+        Intensity: 0
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Range: 8
+        SpotAngle: 50
+        Offset: {x: 0, y: 3, z: 2}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 4
+      YawDegrees: -34.86389
+      PitchDegrees: -18
+      StartDistance: 11
+      EndDistance: 9.5
+      StartFieldOfView: 38
+      EndFieldOfView: 38
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "0-2 \uBC1C\uACFC \uCD9C\uB801\uC774\uB294 \uC904 \uAC00\uAE4C\uC774"
+      Timing:
+        StepIndex: 0
+        Delay: 1.6
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: -1
+      KeyLight:
+        Intensity: 0
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Range: 8
+        SpotAngle: 50
+        Offset: {x: 0, y: 3, z: 2}
+      Bone: 5
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 6
+      YawDegrees: -9.863892
+      PitchDegrees: -8
+      StartDistance: 3.2
+      EndDistance: 2.8
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "1-1 \uBD99\uC740 \uC5BC\uAD74 \u2014 \uAC00\uC2B4"
+      Timing:
+        StepIndex: 1
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: -1
+      KeyLight:
+        Intensity: 14
+        Color: {r: 1, g: 0.8, b: 0.55, a: 1}
+        Range: 9
+        SpotAngle: 50
+        Offset: {x: -2.24, y: 1.2, z: 2.69}
+      Bone: 8
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 8
+      YawDegrees: -74.86389
+      PitchDegrees: -5
+      StartDistance: 4.5
+      EndDistance: 4.1
+      StartFieldOfView: 30
+      EndFieldOfView: 30
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "2-1 \uD504\uB86D \u2014 \uC81C\uC0AC\uC0C1 (\uC52C \uAE30\uC900\uC810
+        1)"
+      Timing:
+        StepIndex: 2
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: 1
+      KeyLight:
+        Intensity: 90
+        Color: {r: 1, g: 0.8, b: 0.55, a: 1}
+        Range: 12
+        SpotAngle: 60
+        Offset: {x: 1.5, y: 3.5, z: 3}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: -20
+      PitchDegrees: 8
+      StartDistance: 4.6
+      EndDistance: 4
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "2-2 \uD504\uB86D \u2014 \uC7A5\uAD6C (\uC52C \uAE30\uC900\uC810 2)"
+      Timing:
+        StepIndex: 2
+        Delay: 0.8
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: 2
+      KeyLight:
+        Intensity: 25
+        Color: {r: 1, g: 0.8, b: 0.55, a: 1}
+        Range: 12
+        SpotAngle: 60
+        Offset: {x: 1.5, y: 3.5, z: 3}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 20
+      PitchDegrees: 12
+      StartDistance: 3
+      EndDistance: 2.6
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "2-3 \uD504\uB86D \u2014 \uC624\uBC29\uAE30 (\uC52C \uAE30\uC900\uC810
+        3)"
+      Timing:
+        StepIndex: 2
+        Delay: 1.6
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: 3
+      KeyLight:
+        Intensity: 22
+        Color: {r: 1, g: 0.8, b: 0.55, a: 1}
+        Range: 12
+        SpotAngle: 60
+        Offset: {x: 1.5, y: 3.5, z: 3}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 25
+      PitchDegrees: 8
+      StartDistance: 6.5
+      EndDistance: 5.8
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "2-4 \uD504\uB86D \u2014 \uCC98\uD615\uB300 (\uC52C \uAE30\uC900\uC810
+        4), \uC704\uC5D0\uC11C \uB0B4\uB824\uB2E4\uBCF8\uB2E4"
+      Timing:
+        StepIndex: 2
+        Delay: 2.4
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: 4
+      KeyLight:
+        Intensity: 40
+        Color: {r: 1, g: 0.8, b: 0.55, a: 1}
+        Range: 12
+        SpotAngle: 60
+        Offset: {x: 1.5, y: 3.5, z: 3}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 55
+      PitchDegrees: 30
+      StartDistance: 5.2
+      EndDistance: 4.6
+      StartFieldOfView: 35
+      EndFieldOfView: 35
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "3-1 \uC810\uD504 \u2014 \uC55E \uC544\uB798\uC5D0\uC11C \uC62C\uB824\uB2E4\uBCF4\uBA70
+        \uB530\uB77C\uAC04\uB2E4"
+      Timing:
+        StepIndex: 3
+        Delay: 0
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: -1
+      KeyLight:
+        Intensity: 0
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Range: 8
+        SpotAngle: 50
+        Offset: {x: 0, y: 3, z: 2}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 6
+      YawDegrees: 25
+      PitchDegrees: -15
+      StartDistance: 10.5
+      EndDistance: 9.5
+      StartFieldOfView: 42
+      EndFieldOfView: 42
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "3-2 \uCC29\uC9C0 \u2014 \uB0B4\uB824\uC549\uB294 \uC790\uB9AC(\uC52C
+        \uAE30\uC900\uC810 0 = \uBCF4\uC2A4 \uB8E8\uD2B8)\uB97C \uB0AE\uAC8C"
+      Timing:
+        StepIndex: 3
+        Delay: 1.3
+        BlendSeconds: 0
+      bReturnToPlayer: 0
+      AnchorIndex: 0
+      KeyLight:
+        Intensity: 0
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Range: 8
+        SpotAngle: 50
+        Offset: {x: 0, y: 3, z: 2}
+      Bone: 0
+      LookOffset: {x: 0, y: 1.3, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 20
+      PitchDegrees: 4
+      StartDistance: 7.2
+      EndDistance: 6.2
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    - Note: "4 \uBCF5\uADC0 \u2014 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810"
+      Timing:
+        StepIndex: 4
+        Delay: 0
+        BlendSeconds: 0.8
+      bReturnToPlayer: 1
+      AnchorIndex: -1
+      KeyLight:
+        Intensity: 0
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Range: 8
+        SpotAngle: 50
+        Offset: {x: 0, y: 3, z: 2}
+      Bone: 0
+      LookOffset: {x: 0, y: 0, z: 0}
+      TrackSharpness: 0
+      YawDegrees: 0
+      PitchDegrees: 0
+      StartDistance: 2
+      EndDistance: 2
+      StartFieldOfView: 40
+      EndFieldOfView: 40
+      bPlayerShoulder: 0
+      ShoulderSide: 0.55
+      ShoulderHeight: 1.5
+      bScan: 0
+      ScanFromBone: 5
+      ScanFromOffset: {x: 0, y: 0, z: 0}
+      bPlayerSideBasis: 0
+    ReleaseSeconds: 0.35
+    FarCutDistance: 20
+    FarStartDistance: 9
+    WallProbeRadius: 0.3
+    Screen:
+      LetterboxAspect: 2.39
+      LetterboxInSeconds: 0.5
+      LetterboxOutSeconds: 0.5

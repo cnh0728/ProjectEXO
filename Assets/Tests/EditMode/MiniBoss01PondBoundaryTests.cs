@@ -16,6 +16,10 @@ namespace ProjectEXO.Tests.EditMode
         private const int RubbleTriangleBudget = 15000;
         private const string DustMaterialPath = "Assets/VFX/Enemy/M_FX_MB1_CollapseDust.mat";
         private const int DustParticleBudget = 72;
+        // 플레이어 도착 지점 x -122.5·-117.5 양옆 0.8m 이상은 비운다
+        private const float EntryChannelMinX = -125.5f;
+        private const float EntryChannelMaxX = -116.7f;
+        private const int BlockerBoxBudget = 80;
 
         // 섬 위로 올라간 플레이어를 보스가 못 따라가므로 섬은 구역 밖이어야 한다
         [Test]
@@ -81,9 +85,59 @@ namespace ProjectEXO.Tests.EditMode
             for (int I = 0; I < Mesh.subMeshCount; I++) Triangles += Mesh.GetIndexCount(I) / 3;
             Assert.LessOrEqual(Triangles, RubbleTriangleBudget, "삼각형 예산");
 
-            // 잔해는 보이기만 한다 — 막는 건 BossArena 경계가 한다
-            Assert.AreEqual(0, Rubble.GetComponentsInChildren<Collider>(true).Length, "콜라이더 없음");
             Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, Renderer.shadowCastingMode, "그림자 끔");
+        }
+
+        [Test]
+        public void RuinPrefab_BoundaryBlockers_CoverTallPilesAndCarveNavMesh()
+        {
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RuinPrefabPath);
+            Transform Rubble = Prefab.transform.Find("BoundaryRubble");
+            Transform Blockers = Rubble.Find("Blockers");
+            Assert.IsNotNull(Blockers, "BoundaryRubble/Blockers");
+            Assert.Greater(Blockers.childCount, 0, "막는 더미");
+
+            Mesh RubbleMesh = Rubble.GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] Vertices = RubbleMesh.vertices;
+            int[] Indices = RubbleMesh.triangles;
+            int Boxes = 0;
+            foreach (Transform Pile in Blockers)
+            {
+                // 잔해는 2페이즈에만 켜져 구운 NavMesh에 없다 — 켜질 때 깎아야 보스가 돌아간다
+                UnityEngine.AI.NavMeshObstacle Obstacle = Pile.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                Assert.IsNotNull(Obstacle, Pile.name + " NavMeshObstacle");
+                Assert.IsTrue(Obstacle.carving, Pile.name + " Carve");
+                Bounds PileBounds = new Bounds(Pile.position + Obstacle.center, Obstacle.size);
+                Assert.Greater(Pile.childCount, 0, Pile.name + " 상자");
+
+                foreach (Transform Each in Pile)
+                {
+                    BoxCollider Box = Each.GetComponent<BoxCollider>();
+                    Assert.IsNotNull(Box, Each.name + " BoxCollider");
+                    Boxes++;
+                    Bounds World = new Bounds(Each.position, Box.size);
+                    string Label = Pile.name + "/" + Each.name;
+                    Assert.IsTrue(PileBounds.Contains(World.min + Vector3.one * 0.01f) && PileBounds.Contains(World.max - Vector3.one * 0.01f), Label + " 깎는 범위 안");
+                    Assert.IsFalse(World.max.x > EntryChannelMinX && World.min.x < EntryChannelMaxX, Label + " 도착 지점 물길 밖");
+                    Assert.GreaterOrEqual(World.min.z, ArenaSouthEdgeZ - 0.5f, Label + " 구역 경계 앞");
+
+                    // 잔해를 다시 만들어 더미 자리가 바뀌면 보이지 않는 벽이 남는다
+                    // 넓은 판 조각은 꼭짓점이 상자 밖에 있다 — 꼭짓점이 아니라 상자에 걸치는 삼각형으로 잰다
+                    float Top = float.MinValue;
+                    for (int I = 0; I < Indices.Length; I += 3)
+                    {
+                        Vector3 A = Vertices[Indices[I]], B = Vertices[Indices[I + 1]], C = Vertices[Indices[I + 2]];
+                        if (Mathf.Max(A.x, B.x, C.x) < World.min.x || Mathf.Min(A.x, B.x, C.x) > World.max.x) continue;
+                        if (Mathf.Max(A.z, B.z, C.z) < World.min.z || Mathf.Min(A.z, B.z, C.z) > World.max.z) continue;
+                        Top = Mathf.Max(Top, A.y, B.y, C.y);
+                    }
+
+                    Assert.LessOrEqual(World.max.y, Top + 0.05f, Label + " 상자 윗면이 그 자리 잔해보다 높지 않다");
+                }
+            }
+
+            Assert.AreEqual(Boxes, Rubble.GetComponentsInChildren<Collider>(true).Length, "충돌체는 Blockers/Pile 아래 상자뿐");
+            Assert.LessOrEqual(Boxes, BlockerBoxBudget, "상자 수 상한");
         }
 
         [Test]

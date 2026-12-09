@@ -279,6 +279,45 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void MiniBoss01Intro_KeepsPreFightDance_UntilTwistStarts()
+        {
+            BossIntroData Intro = LoadIntro();
+            AnimatorController Controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(BossControllerPath);
+            AnimatorStateMachine Machine = Controller.layers[0].stateMachine;
+
+            int FirstPose = -1;
+            float FirstTime = -1f;
+            float TwistTime = -1f;
+            for (int I = 0; I < Intro.Beats.Length; I++)
+            {
+                if (Intro.Beats[I].AnimatorPose < 0) continue;
+                float Time = Intro.GetBeatTime(I);
+                if (FirstTime < 0f || Time < FirstTime) { FirstTime = Time; FirstPose = Intro.Beats[I].AnimatorPose; }
+                if (Intro.Beats[I].AnimatorPose == TwistPose) TwistTime = Time;
+            }
+
+            Assert.AreEqual(0f, FirstTime, 0.0001f, "컷씬 0초에 자세 박자가 없으면 뒤틀림 전까지 대기 자세로 선다");
+            Assert.AreNotEqual(TwistPose, FirstPose);
+            Assert.Greater(TwistTime, 0f);
+
+            AnimatorState Hold = FindPoseState(Machine, FirstPose);
+            Assert.IsNotNull(Hold, $"자세 {FirstPose}로 가는 Any State 전이가 없다");
+            AnimatorState PreFight = null;
+            foreach (AnimatorStateTransition T in Machine.anyStateTransitions)
+                foreach (AnimatorCondition C in T.conditions)
+                    if (C.parameter == EnemyAnimatorDriver.PreFightParameter && C.mode == AnimatorConditionMode.If) PreFight = T.destinationState;
+            Assert.AreSame(PreFight, Hold, "춤 유지 자세는 전투 전 상태 그대로여야 춤이 처음부터 다시 시작하지 않는다");
+
+            foreach (AnimatorStateTransition T in Hold.transitions)
+            {
+                bool bBlocked = false;
+                foreach (AnimatorCondition C in T.conditions)
+                    if (C.parameter == BossIntroBodyDirector.PoseParameter && C.mode == AnimatorConditionMode.NotEqual && Mathf.RoundToInt(C.threshold) == FirstPose) bBlocked = true;
+                Assert.IsTrue(bBlocked, $"{Hold.name} → {(T.destinationState != null ? T.destinationState.name : "?")}: 자세 {FirstPose}인 동안에도 빠져나간다");
+            }
+        }
+
+        [Test]
         public void SharedEnemyController_HasNoIntroPoseParameter()
         {
             AnimatorController Controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(SharedControllerPath);

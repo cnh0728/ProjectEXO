@@ -41,6 +41,22 @@ MonoBehaviour:
     SkipAllowedAfter: 0.5
     RetryStartStep: 1
   Beats:
+  - Note: "\uCDA4 \uC720\uC9C0 \u2014 \uB4A4\uD2C0\uB9BC\uC774 \uC2DC\uC791\uB420 \uB54C\uAE4C\uC9C0 \uC804\uD22C \uC804 \uCDA4\uC744 \uACC4\uC18D \uCD98\uB2E4"
+    StepIndex: 0
+    Delay: 0
+    Cue: 0
+    AnimatorPose: 4
+    bFreezePose: 0
+    bLookAtCamera: 0
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
   - Note: "\uAEBE\uC784 \uC2DC\uC791 \u2014 \uB4A4\uD2C0\uB9BC \uD074\uB9BD(Idle01
       0.4\uBC30\uC18D) \xB7 \uB2EC\uBE5B\uC774 \uC904\uACE0 \uC2DD\uC74C"
     StepIndex: 1

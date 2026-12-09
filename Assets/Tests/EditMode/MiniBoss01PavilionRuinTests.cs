@@ -63,11 +63,16 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void PavilionRuinPrefab_NoColliders_StaysInBudget()
+        public void PavilionRuinPrefab_CollidersOnlyOnPondBlockers_StaysInBudget()
         {
             GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RuinPrefabPath);
             Assert.IsNotNull(Prefab);
-            Assert.AreEqual(0, Prefab.GetComponentsInChildren<Collider>(true).Length, "원래 건물 충돌체를 그대로 쓴다");
+            // 정자 쪽은 원래 건물 충돌체를 그대로 쓴다 — 연못 구역 안 큰 잔해 더미만 직접 막는다
+            foreach (Collider Each in Prefab.GetComponentsInChildren<Collider>(true))
+            {
+                Assert.AreEqual("Blockers", Each.transform.parent.parent.name, Each.name + " 충돌체는 BoundaryRubble/Blockers 아래만");
+            }
+
             long Triangles = 0;
             int Draws = 0;
             foreach (MeshRenderer Renderer in Prefab.GetComponentsInChildren<MeshRenderer>(true))

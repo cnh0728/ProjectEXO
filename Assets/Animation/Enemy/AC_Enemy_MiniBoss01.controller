@@ -937,6 +937,31 @@ AnimatorStateTransition:
   m_InterruptionSource: 0
   m_OrderedInterruption: 1
   m_CanTransitionToSelf: 1
+--- !u!1101 &1678512181393968387
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 6
+    m_ConditionEvent: IntroPose
+    m_EventTreshold: 4
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -5912808709101675004}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.2
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
 --- !u!1102 &1804452564727150617
 AnimatorState:
   serializedVersion: 6
@@ -1147,6 +1172,9 @@ AnimatorStateTransition:
   - m_ConditionMode: 2
     m_ConditionEvent: bPreFight
     m_EventTreshold: 0
+  - m_ConditionMode: 7
+    m_ConditionEvent: IntroPose
+    m_EventTreshold: 4
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: 2727683694570266153}
   m_Solo: 0
@@ -1538,6 +1566,7 @@ AnimatorStateMachine:
   - {fileID: 8359875122857386241}
   - {fileID: -3411728819234791229}
   - {fileID: -8307408591872688657}
+  - {fileID: 1678512181393968387}
   m_EntryTransitions: []
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []

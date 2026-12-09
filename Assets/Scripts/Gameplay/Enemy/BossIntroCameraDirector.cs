@@ -19,6 +19,8 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private BossIntroCameraData Data;
         [Tooltip("부위(본)를 찾을 Humanoid Animator. 비우면 자식에서 찾는다.")]
         [SerializeField] private Animator BodyAnimator;
+        [Tooltip("컷이 번호(AnchorIndex)로 가리키는 씬 기준점. 씬에 놓인 보스 인스턴스에서 채운다 (프리팹에서는 비워 둔다).")]
+        [SerializeField] private Transform[] ShotAnchors = new Transform[0];
 
         private ThirdPersonFollowCamera FollowCamera;
         private Transform[] ShotBones = System.Array.Empty<Transform>();
@@ -39,6 +41,17 @@ namespace ProjectEXO.Gameplay
         public BossIntroCameraData CameraData => Data;
         public bool bIsRunning => bRunning;
         public int ActiveShotIndex => ActiveShot;
+        public int ShotAnchorCount => ShotAnchors != null ? ShotAnchors.Length : 0;
+
+        public Transform GetShotAnchor(int Index)
+        {
+            return ShotAnchors != null && Index >= 0 && Index < ShotAnchors.Length ? ShotAnchors[Index] : null;
+        }
+
+        public Transform GetShotTarget(int Index)
+        {
+            return Index >= 0 && Index < ShotBones.Length && ShotBones[Index] != null ? ShotBones[Index] : transform;
+        }
 
         private void Reset()
         {
@@ -150,7 +163,17 @@ namespace ProjectEXO.Gameplay
             {
                 FBossIntroShot Shot = Cfg.Shots[I];
                 ShotStartTimes[I] = Shot != null ? BossIntroShotRules.GetShotStartTime(IntroConfig, Shot.Timing) : -1f;
-                Transform Bone = Shot != null && BodyAnimator != null && BodyAnimator.isHuman ? BodyAnimator.GetBoneTransform(Shot.Bone) : null;
+                Transform Bone;
+                if (Shot != null && Shot.AnchorIndex >= 0)
+                {
+                    Bone = GetShotAnchor(Shot.AnchorIndex);
+                    if (Bone == null) Debug.LogError($"{name}: 컷 {I}의 씬 기준점 {Shot.AnchorIndex}번이 비어 있어 보스를 대신 찍습니다.", this);
+                }
+                else
+                {
+                    Bone = Shot != null && BodyAnimator != null && BodyAnimator.isHuman ? BodyAnimator.GetBoneTransform(Shot.Bone) : null;
+                }
+
                 ShotBones[I] = Bone != null ? Bone : transform; // 그 부위가 없는 모델이면 보스 루트를 본다
                 // 스캔 컷 시작 부위 (없으면 보스 루트)
                 Transform From = Shot != null && Shot.bScan && BodyAnimator != null && BodyAnimator.isHuman ? BodyAnimator.GetBoneTransform(Shot.ScanFromBone) : null;
@@ -179,7 +202,8 @@ namespace ProjectEXO.Gameplay
                 FixedBasis = GetPlayerSideBasis();
             }
 
-            Quaternion Basis = Shot.bPlayerSideBasis ? FixedBasis : GetBasis(transform);
+            bool bAnchored = Shot.AnchorIndex >= 0 && ShotBones[Index] != transform;
+            Quaternion Basis = bAnchored ? GetBasis(ShotBones[Index]) : Shot.bPlayerSideBasis ? FixedBasis : GetBasis(transform);
             FCameraPose Follow = new FCameraPose
             {
                 Position = FollowCamera.FollowPosition,

@@ -21,6 +21,8 @@ namespace ProjectEXO.Combat.Core
         CoopHit = 16,
         IntroDoorClose = 17,
         IntroLightShift = 18,
-        IntroReveal = 19
+        IntroReveal = 19,
+        IntroAccent = 20,
+        IntroBeat = 21
     }
 }

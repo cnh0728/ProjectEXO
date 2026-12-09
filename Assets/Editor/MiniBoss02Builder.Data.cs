@@ -109,11 +109,11 @@ namespace ProjectEXO.EditorTools
 
         public static void FillSpin(BoneChainMotionData D)
         {
-            ResetAttackMotion(D, 2.7f);
-            D.Angle = Keys(0f, 180f, 0.4f, 180f, 1.9f, 1260f, 2.1f, 1290f, 2.4f, 1255f, 2.7f, 1260f);
+            ResetAttackMotion(D, 3.5f);
+            D.Angle = Keys(0f, 180f, 0.4f, 180f, 2.65f, 1800f, 2.85f, 1830f, 3.15f, 1795f, 3.5f, 1800f);
             // 판정 창 동안 앵커가 2.2~3.0m라 이 각이어야 끝이 사람 높이에 들고 지면 위에 남는다 (DEC-143)
-            D.Lift = Keys(0f, 10f, 0.4f, -42f, 1.9f, -42f, 2.3f, 10f);
-            D.TimeLag = Keys(0f, 0.03f, 0.4f, 0.03f, 0.6f, 0.006f, 1.9f, 0.006f, 2.05f, 0.035f, 2.7f, 0.035f);
+            D.Lift = Keys(0f, 10f, 0.4f, -42f, 2.65f, -42f, 3.05f, 10f);
+            D.TimeLag = Keys(0f, 0.03f, 0.4f, 0.03f, 0.6f, 0.006f, 2.65f, 0.006f, 2.8f, 0.035f, 3.5f, 0.035f);
             D.Follow = Follow(14f, 0f, 30f, 10f, 8f, 20f);
             D.SlackDroop = 9f;
             D.TautSpeed = 240f;
@@ -196,13 +196,13 @@ namespace ProjectEXO.EditorTools
             A[P02].Range = 2.5f;
 
             // 끈이 같은 자리를 약 0.5초마다 지나가 1초 쿨타임이면 한 번 걸러 안 맞는다. 피해를 나눠 최대 피해 48은 기획과 같게 둔다 (DEC-145)
-            A[P03] = Attack("MB2_P03 돌며 상모돌리기", "MB2_SpinSangmo", "A_MB2_SpinSangmo", 0.4f, 1.5f, 0.8f, P03HitDamage / AttackPower);
+            A[P03] = Attack("MB2_P03 돌며 상모돌리기", "MB2_SpinSangmo", "A_MB2_SpinSangmo", 0.4f, 2.25f, 0.85f, P03HitDamage / AttackPower);
             MakeSangmo(A[P03], Spin, new FEnemyChainPart { Chain = 0, Damage = P03HitDamage });
             A[P03].ContactCooldown = 0.45f;
             A[P03].Knockback = 1f;
             A[P03].BandWeights = Bands(0f, 2.5f, 15f, 2.5f, 6f, 35f);
             A[P03].Range = 6f;
-            A[P03].MoveCurve = Keys(0.4f, 0f, 1.9f, 1f);
+            A[P03].MoveCurve = Keys(0.4f, 0f, 2.65f, 1f);
             A[P03].bMoveToTarget = true;
             A[P03].MoveTargetGap = 1f;
             A[P03].MoveDistance = 3f;

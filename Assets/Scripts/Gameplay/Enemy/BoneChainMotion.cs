@@ -14,6 +14,8 @@ namespace ProjectEXO.Gameplay
         [SerializeField] private EnemyAttackPlayback Playback;
         [SerializeField] private EnemyBrain Brain;
         [SerializeField] private EnemyAnimatorDriver AnimatorDriver;
+        [Tooltip("등장 컷씬. 비우면 부모에서 찾는다 (없는 적은 컷씬용 움직임 없이 그대로).")]
+        [SerializeField] private BossIntroPlayer Intro;
         [Tooltip("두뇌(EnemyBrain)가 없을 때 쓰는 움직임 (시험 프리팹용).")]
         [SerializeField] private BoneChainMotionData StandaloneMotion;
         [Tooltip("끈 방향에 맞춰 고개·상체를 움직이는 컴포넌트 (없으면 몸은 클립 그대로).")]
@@ -22,6 +24,7 @@ namespace ProjectEXO.Gameplay
         private BoneChainMotionData Current;
         private FEnemyAttackDefinition CurrentAttack;
         private float ModeStartTime;
+        private float IntroMotionTime = -1f;
         private float SwitchTime = float.NegativeInfinity;
         private float BlendSeconds;
         private Quaternion[] BlendFrom = new Quaternion[0];
@@ -35,6 +38,7 @@ namespace ProjectEXO.Gameplay
             if (Playback == null) Playback = GetComponentInParent<EnemyAttackPlayback>();
             if (Brain == null) Brain = GetComponentInParent<EnemyBrain>();
             if (AnimatorDriver == null) AnimatorDriver = GetComponentInParent<EnemyAnimatorDriver>();
+            if (Intro == null) Intro = GetComponentInParent<BossIntroPlayer>();
             BlendFrom = new Quaternion[BoneCount];
         }
 
@@ -56,7 +60,7 @@ namespace ProjectEXO.Gameplay
                 BeginSwitch(Motion, Attack, Now);
             }
 
-            float MotionTime = Attack != null ? Playback.GetElapsed(Now) : Now - ModeStartTime;
+            float MotionTime = Attack != null ? Playback.GetElapsed(Now) : IntroMotionTime >= 0f ? IntroMotionTime : Now - ModeStartTime;
 
             float Alpha = Combat.Core.BoneChainMotionRules.BlendAlpha(Now - SwitchTime, BlendSeconds);
             if (BodyFollow != null)
@@ -109,6 +113,20 @@ namespace ProjectEXO.Gameplay
 
         private void ResolveMotion(out BoneChainMotionData Motion, out FEnemyAttackDefinition Attack)
         {
+            IntroMotionTime = -1f;
+            if (Intro != null && Intro.bIsRunning && Intro.IntroData != null)
+            {
+                float Elapsed = Intro.Elapsed;
+                BoneChainMotionData IntroMotion = Intro.IntroData.GetChainMotion(Elapsed, out float BeatTime);
+                if (IntroMotion != null)
+                {
+                    Attack = null;
+                    Motion = IntroMotion;
+                    IntroMotionTime = Elapsed - BeatTime;
+                    return;
+                }
+            }
+
             Attack = Playback != null && Playback.bIsPlaying ? Playback.CurrentAttack : null;
             if (Attack != null && Attack.ChainMotion != null)
             {

@@ -86,6 +86,9 @@ MonoBehaviour:
       BackHitArcDegrees: 120
       WalkWithinRange: 6
       WalkSpeed: 2
+      CooldownStrafeSpeed: 0
+      CooldownStrafeProbeDistance: 3
+      CooldownStrafeSideHysteresis: 0.5
       EntryLungeRange: 4
       EntryLungeChance: 0
       DetourBlockedSpeedRatio: 0.3
@@ -260,7 +263,7 @@ MonoBehaviour:
       RetreatHitCount: 0
       RetreatHitResetSeconds: 2
       RetreatSkills: 01
-    ChainMotionPreFight: {fileID: 11400000, guid: 0203610205640314498d6d43da6b18cb, type: 2}
+    ChainMotionPreFight: {fileID: 11400000, guid: 2ae74deacb7e28147a0318c488cce39f, type: 2}
     ChainMotionDefault: {fileID: 11400000, guid: 224bf49b0b434a14e82e85aecaf06d49, type: 2}
     MoveSpeed: 4.5
     RotationSpeedDegrees: 360
@@ -323,6 +326,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.8
       Recovery: 0.8
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 18
       Range: 2.5
       Knockback: 0
@@ -399,6 +404,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 1.6
       Recovery: 0.9
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 21
       Range: 2.5
       Knockback: 0
@@ -476,8 +483,10 @@ MonoBehaviour:
       ClipName: 
       bParryable: 0
       Windup: 0.4
-      Active: 1.5
-      Recovery: 0.8
+      Active: 2.25
+      Recovery: 0.85
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 16
       Range: 6
       Knockback: 1
@@ -513,15 +522,15 @@ MonoBehaviour:
           time: 0.4
           value: 0
           inSlope: 0
-          outSlope: 0.6666667
+          outSlope: 0.44444445
           tangentMode: 69
           weightedMode: 0
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 1.9
+          time: 2.65
           value: 1
-          inSlope: 0.6666667
+          inSlope: 0.44444445
           outSlope: 0
           tangentMode: 69
           weightedMode: 0
@@ -576,6 +585,8 @@ MonoBehaviour:
       Windup: 1.95
       Active: 0.4
       Recovery: 0.25
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 36
       Range: 6
       Knockback: 2
@@ -668,6 +679,8 @@ MonoBehaviour:
       Windup: 1
       Active: 0.3
       Recovery: 0.8
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 45
       Range: 2.5
       Knockback: 1
@@ -742,6 +755,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.2
       Recovery: 0.8
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 24
       Range: 2.5
       Knockback: 0
@@ -816,6 +831,8 @@ MonoBehaviour:
       Windup: 0.8
       Active: 0.25
       Recovery: 0.9
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 39
       Range: 6
       Knockback: 1
@@ -908,6 +925,8 @@ MonoBehaviour:
       Windup: 0.15
       Active: 0.5
       Recovery: 0.2
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0
@@ -982,6 +1001,8 @@ MonoBehaviour:
       Windup: 0
       Active: 0
       Recovery: 0
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0
@@ -1056,6 +1077,8 @@ MonoBehaviour:
       Windup: 0
       Active: 0
       Recovery: 0
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 0
       Range: 999
       Knockback: 0

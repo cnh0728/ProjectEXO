@@ -12,7 +12,8 @@ namespace ProjectEXO.Tests.EditMode
 {
     public sealed class EnemyHitBloodTests
     {
-        private const string FeedbackPath = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss01.asset";
+        private const string MiniBoss01Path = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss01.asset";
+        private const string MiniBoss02Path = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss02.asset";
         private const string ArtBloodPath = "Assets/Art/VFX/Blood/FX_Blood_SlashMed_01.prefab";
         private const int LightParticleLimit = 60;
         private const int HeavyParticleLimit = 250;
@@ -66,8 +67,9 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        [Test]
-        public void MiniBoss01Feedback_PlayerHitBlood_IsLightShortAndFromArtBlood()
+        [TestCase(MiniBoss01Path)]
+        [TestCase(MiniBoss02Path)]
+        public void BossFeedback_PlayerHitBlood_IsLightShortAndFromArtBlood(string FeedbackPath)
         {
             EnemyFeedbackData Data = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
             Assert.IsNotNull(Data, FeedbackPath);
@@ -79,8 +81,9 @@ namespace ProjectEXO.Tests.EditMode
             Assert.GreaterOrEqual(Entry.MinInterval, 0.05f);
         }
 
-        [Test]
-        public void MiniBoss01Feedback_CoopBlood_IsHeavierThanPlayerHitBlood()
+        [TestCase(MiniBoss01Path)]
+        [TestCase(MiniBoss02Path)]
+        public void BossFeedback_CoopBlood_IsHeavierThanPlayerHitBlood(string FeedbackPath)
         {
             EnemyFeedbackData Data = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
             Assert.IsNotNull(Data, FeedbackPath);

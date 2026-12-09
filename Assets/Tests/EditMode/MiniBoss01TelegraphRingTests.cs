@@ -180,6 +180,30 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
+        [Test]
+        public void AttackOverride_MutedEntry_StillReplacesCommonCue()
+        {
+            EnemyFeedbackData Data = ScriptableObject.CreateInstance<EnemyFeedbackData>();
+            GameObject Prefab = new GameObject("MutedCueProbe");
+            try
+            {
+                FEnemyAttackCueSet Set = new FEnemyAttackCueSet();
+                Set.Windup.VfxPrefab = Prefab;
+                Set.Windup.bMuted = true;
+                Data.AttackCues = new[] { Set };
+
+                // If a muted slot fell through to the common cue, muting one attack would swap its effect instead of silencing it.
+                Assert.AreSame(Set.Windup, Data.GetAttackOverride(0, ProjectEXO.Combat.Core.EEnemyCue.AttackWindup));
+                Assert.IsFalse(new FEnemyCueEntry().bMuted, "기본값이 켜져 있으면 다른 적의 연출이 전부 꺼진다");
+                Assert.IsFalse(new FEnemySustainCue().bMuted, "기본값이 켜져 있으면 다른 적의 유지 연출이 전부 꺼진다");
+            }
+            finally
+            {
+                Object.DestroyImmediate(Prefab);
+                Object.DestroyImmediate(Data);
+            }
+        }
+
         private static void AssertFaceUp(GameObject Ring)
         {
             foreach (ParticleSystem Particles in Ring.GetComponentsInChildren<ParticleSystem>(true))

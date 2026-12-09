@@ -10,6 +10,8 @@ namespace ProjectEXO.Gameplay
     {
         [SerializeField] private BossIntroData Data;
         [SerializeField] private EnemyFeedbackPlayer Feedback;
+        [Tooltip("컷씬이 시작될 때 호스트가 보스를 옮겨 놓는 자리. 씬 인스턴스에서 채운다. 비우면 제자리에서 진행한다.")]
+        [SerializeField] private Transform StagePoint;
 
         private bool bRunning;
         private bool bPlayedBefore;
@@ -20,6 +22,7 @@ namespace ProjectEXO.Gameplay
 
         public FBossIntroConfig Config => Data != null ? Data.Config : null;
         public BossIntroData IntroData => Data;
+        public Transform IntroStagePoint => StagePoint;
         public bool bIsRunning => bRunning;
         public float Elapsed => bRunning ? Time.time - StartTime : 0f;
 

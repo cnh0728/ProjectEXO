@@ -5,6 +5,20 @@ using UnityEngine;
 namespace ProjectEXO.Combat.Data
 {
     [Serializable]
+    public sealed class FBossIntroShotLight
+    {
+        [Tooltip("세기. 0 = 이 컷에는 보조 조명을 켜지 않는다.")]
+        public float Intensity;
+        public Color Color = Color.white;
+        [Tooltip("빛이 닿는 거리(m).")]
+        public float Range = 8f;
+        [Tooltip("스포트 조명의 바깥 각도(도).")]
+        public float SpotAngle = 50f;
+        [Tooltip("조명 자리 (m, 오른쪽·위·앞). 씬 기준점 컷은 기준점 기준, 보스 컷은 보스 기준으로 바라보는 점에서 잰다. 조명은 이 자리에서 그 점을 비춘다.")]
+        public Vector3 Offset = new Vector3(0f, 3f, 2f);
+    }
+
+    [Serializable]
     public sealed class FBossIntroShot
     {
         [Tooltip("편집용 메모 (동작에 쓰지 않는다).")]
@@ -12,6 +26,13 @@ namespace ProjectEXO.Combat.Data
         public FBossIntroShotTiming Timing = new FBossIntroShotTiming();
         [Tooltip("켜면 이 컷은 보스를 찍지 않고 플레이어 시점으로 돌아간다 (전환 시간 동안 섞는다). 아래 구도 값은 쓰지 않는다.")]
         public bool bReturnToPlayer;
+
+        [Header("씬 기준점 (보스가 아닌 소품을 찍는 컷)")]
+        [Tooltip("0 이상이면 보스 부위 대신 카메라 디렉터의 '씬 기준점' 목록에서 이 번호의 Transform을 본다. 좌우 각도 0°는 기준점의 정면이고, 아래 '바라보는 곳' 부위는 쓰지 않는다. -1 = 보스 부위.")]
+        public int AnchorIndex = -1;
+
+        [Header("보조 조명 (이 컷 동안만 바라보는 곳을 비춘다)")]
+        public FBossIntroShotLight KeyLight = new FBossIntroShotLight();
 
         [Header("바라보는 곳")]
         [Tooltip("바라보는 부위. 본 이름이 아니라 Humanoid 부위로 찾는다 (모델이 바뀌어도 그대로).")]

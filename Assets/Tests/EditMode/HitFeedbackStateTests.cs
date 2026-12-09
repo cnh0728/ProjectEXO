@@ -3,10 +3,6 @@ using ProjectEXO.Combat.Core;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-09 추가] 피격 연출 규칙(<see cref="HitFeedbackState"/>) 검증 — 완료 기준을 Play 없이 확인한다:
-    /// 데미지가 클수록 세다, 연속 피격 누적 상한, ease-out 감쇠 후 0, 플래시 페이드아웃, 저체력 맥동(주기 1초)·회복 시 사라짐, 플래시·저체력 max 합산.
-    /// </summary>
     public sealed class HitFeedbackStateTests
     {
         private const float Step = 1f / 120f;
@@ -272,6 +268,40 @@ namespace ProjectEXO.Tests.EditMode
 
             Assert.AreEqual(0f, State.ShakeStrength);
             Assert.AreEqual(0f, State.FlashIntensity);
+        }
+
+        [Test]
+        public void RegisterShake_ShakesWithoutFlash_AndFadesOut()
+        {
+            FHitFeedbackTuning Tuning = DefaultTuning();
+            HitFeedbackState State = new HitFeedbackState();
+            State.RegisterShake(0.5f, 0.35f, Tuning);
+            Assert.AreEqual(0.5f, State.ShakeStrength, 1e-4f);
+            Assert.AreEqual(0f, State.FlashIntensity, "맞지 않은 충격에 피격 테두리가 뜨면 안 된다.");
+            Advance(State, Tuning, 0.4f);
+            Assert.AreEqual(0f, State.ShakeStrength);
+        }
+
+        [Test]
+        public void RegisterShake_WeakerThanCurrentHitShake_IsIgnored()
+        {
+            FHitFeedbackTuning Tuning = DefaultTuning();
+            HitFeedbackState State = new HitFeedbackState();
+            State.RegisterHit(0.4f, Tuning);
+            float FromHit = State.ShakeStrength;
+            State.RegisterShake(FromHit * 0.5f, 5f, Tuning);
+            Assert.AreEqual(FromHit, State.ShakeStrength, 1e-4f);
+            Advance(State, Tuning, Tuning.ShakeMaxDuration + 0.05f);
+            Assert.AreEqual(0f, State.ShakeStrength, "약한 흔들림이 피격 흔들림의 길이를 늘리면 안 된다.");
+        }
+
+        [Test]
+        public void RegisterShake_AboveStackCap_IsCapped()
+        {
+            FHitFeedbackTuning Tuning = DefaultTuning();
+            HitFeedbackState State = new HitFeedbackState();
+            State.RegisterShake(Tuning.ShakeStackCap * 3f, 0.3f, Tuning);
+            Assert.AreEqual(Tuning.ShakeStackCap, State.ShakeStrength, 1e-4f);
         }
     }
 }

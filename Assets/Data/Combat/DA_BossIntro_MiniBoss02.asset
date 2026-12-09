@@ -1,0 +1,381 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77620d7d726929b418473a4e8500dfce, type: 3}
+  m_Name: DA_BossIntro_MiniBoss02
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossIntroData
+  Config:
+    Steps:
+    - Note: "0 \uC904 \uC704 \uAC77\uAE30 \u2014 \uC18C\uACE0 \uC7A5\uB2E8\uC5D0
+        \uB9DE\uCDB0 \uC904 \uC704\uB97C \uAC77\uB294\uB2E4"
+      StartTime: 0
+      Duration: 3
+      Cue: 0
+    - Note: "1 \uC637\uC758 \uC5BC\uAD74 \u2014 \uBD99\uC740 \uC5BC\uAD74 3\uCEF7
+        (\uACC4\uC18D \uAC77\uB294\uB2E4)"
+      StartTime: 3
+      Duration: 2.4
+      Cue: 0
+    - Note: "2 \uD504\uB86D \u2014 \uC81C\uC0AC\uC0C1\xB7\uC7A5\uAD6C\xB7\uC624\uBC29\uAE30\xB7\uCC98\uD615\uB300"
+      StartTime: 5.4
+      Duration: 3.2
+      Cue: 0
+    - Note: "3 \uC810\uD504 \u2014 \uB3CC\uC544\uC11C\uC11C \uB6F0\uC5B4\uB0B4\uB824
+        1.55\uCD08 \uB4A4 \uCC29\uC9C0, \uC0C1\uBAA8 \uB048\uC73C\uB85C \uB545\uC744
+        \uCE5C\uB2E4"
+      StartTime: 8.6
+      Duration: 2.3
+      Cue: 0
+    - Note: "4 \uBCF5\uADC0 \u2014 \uD50C\uB808\uC774\uC5B4 \uC2DC\uC810\uC73C\uB85C"
+      StartTime: 10.9
+      Duration: 0.8
+      Cue: 0
+    SkipAllowedAfter: 0.5
+    RetryStartStep: -1
+  Beats:
+  - Note: "\uCEF7\uC52C \uC790\uB9AC\uB85C \uC62E\uACA8\uC9C4 \uB4A4 \uC904 \uC704
+      \uAC77\uAE30 \uC2DC\uC791 (\uC790\uC138 1) + \uB048\uC740 \uB204\uC6B4 8\uC790
+      + \uC18C\uACE0 \uCCAB \uBC15"
+    StepIndex: 0
+    Delay: 0
+    Cue: 21
+    AnimatorPose: 1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 11400000, guid: 0203610205640314498d6d43da6b18cb, type: 2}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 0
+    Delay: 0.6
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 0
+    Delay: 1.2
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 0
+    Delay: 1.8000001
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 0
+    Delay: 2.4
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 1
+    Delay: 0
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uBD99\uC740 \uC5BC\uAD74\uB4E4\uC758 \uC2E0\uC74C (\uC5BC\uAD74\uC740
+      \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uB294\uB2E4 \u2014 \uAE30\uD68D)"
+    StepIndex: 1
+    Delay: 0
+    Cue: 20
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 1
+    Delay: 0.6
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 1
+    Delay: 1.2
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 1
+    Delay: 1.8000001
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 2
+    Delay: 0
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 2
+    Delay: 0.6
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 2
+    Delay: 1.2
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 2
+    Delay: 1.8000001
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 2
+    Delay: 2.4
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC18C\uACE0 \uD55C \uBC88"
+    StepIndex: 2
+    Delay: 3
+    Cue: 21
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uC810\uD504 \uC2DC\uC791 (\uC790\uC138 2) + \uB048 \uB0B4\uB824\uCE58\uAE30
+      \uACE1\uC120"
+    StepIndex: 3
+    Delay: 0
+    Cue: 0
+    AnimatorPose: 2
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 11400000, guid: 41f2874df85bb12419c4fe32a9250527, type: 2}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  - Note: "\uCC29\uC9C0 \uCDA9\uACA9 \u2014 \uC774\uD399\uD2B8 \uD504\uB9AC\uD339
+      \uC548 \uC9C0\uC5F0 0.21\uCD08\uB97C \uBE7C\uACE0 \uB0B8\uB2E4 (\uCC29\uC9C0
+      = \uB2E8\uACC4 \uC2DC\uC791 + 1.55\uCD08)"
+    StepIndex: 3
+    Delay: 1.34
+    Cue: 19
+    AnimatorPose: -1
+    bFreezePose: 0
+    bLookAtCamera: 0
+    ChainMotion: {fileID: 0}
+    bSnap: 0
+    SnapBone: 9
+    SnapEuler: {x: 0, y: 0, z: 0}
+    bFlicker: 0
+    bLightKey: 0
+    MoonScale: 1
+    CoolBlend: 0
+    RevealBlend: 0
+    LightBlendSeconds: 0
+  Presentation:
+    SnapSeconds: 0.12
+    SnapOvershoot: 0.15
+    SnapReleaseStep: -1
+    SnapReleaseDelay: 0
+    SnapReleaseSeconds: 0.5
+    PlayerStopSeconds: 0.8
+    BossTurnSeconds: 0
+    bOpeningFaceAway: 0
+    OpeningFaceAwayDelay: 0
+    bOpeningTurnRight: 1
+    OpeningTurnDelay: 5
+    OpeningTurnSeconds: 4
+    RevealStep: -1
+    RevealDelay: 0
+    LookAtCameraSeconds: 2
+    LookAtNeckShare: 0.4
+    LookReleaseStep: -1
+    LookReleaseDelay: 0
+    LookReleaseSeconds: 0.5
+    MoonCoolColor: {r: 0.72, g: 0.8, b: 0.95, a: 1}
+    MoonRevealColor: {r: 0.85, g: 0.1, b: 0.08, a: 1}
+    RevealHoldSeconds: 0
+    FlickerSeconds: 0.25
+    FlickerDepth: 0.85
+    FlickerPulses: 2

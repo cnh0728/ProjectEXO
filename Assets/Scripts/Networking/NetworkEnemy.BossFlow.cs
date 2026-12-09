@@ -93,6 +93,8 @@ namespace ProjectEXO.Networking
             if (Intro != null && Intro.Config != null && BossIntroRules.TryBegin(IntroState, Intro.Config, Time.time))
             {
                 ClearIntroSkipVotes();
+                // 컷씬 전용 자리에서 시작하는 보스 — 첫 컷이 즉시 컷이라 옮기는 모습은 보이지 않는다
+                if (Intro.IntroStagePoint != null) ServerTeleportBoss(Intro.IntroStagePoint.position, Intro.IntroStagePoint.rotation);
                 BeginIntroTurn(TriggerDirection);
                 StateValue.Value = (byte)EEnemyState.Intro;
                 return;

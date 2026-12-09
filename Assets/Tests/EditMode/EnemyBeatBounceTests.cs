@@ -82,10 +82,13 @@ namespace ProjectEXO.Tests.EditMode
             AnimationClip Clip = Found.state != null ? Found.state.motion as AnimationClip : null;
             Assert.IsNotNull(Clip, "전투 전 상태에 클립이 없다.");
             Assert.IsTrue(Clip.isLooping);
-            Assert.AreEqual(4f * 60f / Bounce.BeatData.Bpm, Clip.length, 0.02f, "4박 한 바퀴여야 들썩임과 박이 맞는다.");
+            float Bars = Clip.length / (4f * 60f / Bounce.BeatData.Bpm);
+            Assert.GreaterOrEqual(Mathf.RoundToInt(Bars), 1);
+            Assert.AreEqual(Mathf.Round(Bars), Bars, 0.01f, "4박의 정수 배여야 반복할 때 들썩임과 박이 맞는다.");
 
             EnemyCombatData Data = AssetDatabase.LoadAssetAtPath<EnemyCombatData>("Assets/Data/Combat/DA_Enemy_MiniBoss02.asset");
-            Assert.AreEqual(Clip.length, Data.Config.ChainMotionPreFight.Duration, 0.02f, "끈 한 바퀴와 클립 길이가 다르면 치는 쪽과 끈 기울기가 어긋난다.");
+            float RopeTurns = Clip.length / Data.Config.ChainMotionPreFight.Duration;
+            Assert.AreEqual(Mathf.Round(RopeTurns), RopeTurns, 0.01f, "클립 길이가 끈 한 바퀴의 정수 배가 아니면 반복할 때 끈이 튄다.");
         }
 
         [Test]

@@ -110,6 +110,13 @@
 - 파일 이름 `FX_MB1_Telegraph_GroundRing_White_01` → **`FX_MB1_Telegraph_GroundRing_Ash_01`** (GUID `2b7288f5f1fc78b4fb8b2f3e5f38312d` 유지, `DA_EnemyFeedback_MiniBoss01` P01·P02 연결 그대로 확인). 이 문서의 이전 절 이름도 새 이름으로 바꿨다. 테스트 경로 상수 `AshRingPath`.
 - 검증: 테스트 7개 PASS, 콘솔 Error 0. 붉은·잿빛 나란히 미리보기 렌더: 0.12초 은빛 고리가 붉은 고리와 뚜렷이 다르고, 붉은 카펫 위 여운도 회색으로 구분됨. 회색 바닥에서는 여운이 일부러 차분해 덜 띈다. Play Mode: 개발자 직접 확인 — "좋았습니다" (PASS, 2026-12-04).
 
+## 3-8. 고리 2개 임시로 끔 (2026-12-09, 개발자 "잠시 임시로 기능 없애줘, 삭제하지는 말고" → A안 승인)
+- **지금 상태: 붉은 고리(P03·P04·P07)·잿빛 고리(P01·P02) 둘 다 재생되지 않는다.** 프리팹·머티리얼·데이터 연결·수명·위치 값은 그대로다.
+- 방법: `FEnemyCueEntry`에 `bMuted` 칸 추가(`Assets/Scripts/Combat/Data/EnemyFeedbackData.cs`, 기본 꺼짐 — 다른 적 영향 없음). `EnemyFeedbackPlayer.PlayEntry`가 켜진 칸을 건너뛴다. `DA_EnemyFeedback_MiniBoss01` `AttackCues` 0·1·2·3·6번 `Windup`의 `bMuted`를 켰다.
+- 공격별 칸에서 꺼도 공통 연출(`OneShots`의 같은 큐)로 넘어가지 않는다 — `bHasContent`는 그대로 두고 재생 단계에서만 막았기 때문.
+- **되살리기:** `DA_EnemyFeedback_MiniBoss01` → Attack Cues 0·1·2·3·6번 → Windup → 제한 → `bMuted` 체크 해제 (5곳).
+- 검증: 컴파일·콘솔 Error 0. `MiniBoss01TelegraphRingTests`(8개, `AttackOverride_MutedEntry_StillReplacesCommonCue` 추가)·`EnemyFeedbackTests` 합 31개 PASS. Play Mode NOT RUN(실제로 안 보이는지).
+
 ## 4. 남은 일·위험
 - 준비 칸 하나에 이펙트 1개·붙는 곳 1개만 들어간다. 돌진 예고의 소매 붉은 기운(양손)·징 소리를 더하려면 공용 구조(`FEnemyAttackCueSet`, 최종보스·미니보스 2 공용)를 여러 개로 바꾸거나 손을 따라가는 별도 방식이 필요하다 — 개발자 결정 대기.
 - 고리 크기·밝기는 임시값 76번.

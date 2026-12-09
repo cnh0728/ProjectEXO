@@ -29,6 +29,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Cue: 9
     Entry:
       Clips: []
@@ -45,6 +46,92 @@ MonoBehaviour:
         bScaleWithBody: 1
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
+  - Cue: 15
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 927986548265183455, guid: fa2ea7a401f184b429bd0ba775156839, type: 3}
+      VfxLifetime: 1.3
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.08
+      bMuted: 0
+  - Cue: 16
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7350564825596990736, guid: e6ba9a1945bd35e4e82797c2aa364894, type: 3}
+      VfxLifetime: 2.2
+      Anchor:
+        bUseBone: 1
+        Bone: 7
+        Offset: {x: 0, y: 0, z: 0.63}
+        bFollow: 0
+        bScaleWithBody: 1
+        bAtHome: 0
+      MinInterval: 0.2
+      bMuted: 0
+  - Cue: 21
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+  - Cue: 20
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+  - Cue: 19
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 444903851749263728, guid: 50dbe1d9c842d824680dc601eb0b1e40, type: 3}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0.03, z: 0.6}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
   Sustains:
   - Sustain: 4
     Prefab: {fileID: 6974270454998332084, guid: 262e07385bd95f648ab19ef58d9e7627, type: 3}
@@ -55,6 +142,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 1
       bAtHome: 0
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -71,6 +159,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Sustain: 5
     Prefab: {fileID: 6188694524662456960, guid: 073674e3b3fe93449a89ed63ebf7dd8f, type: 3}
     Anchor:
@@ -80,6 +169,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 0
       bAtHome: 0
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -96,6 +186,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Sustain: 8
     Prefab: {fileID: 7186719695723710580, guid: 4453369da48419543a60cd1f7a544c9c, type: 3}
     Anchor:
@@ -105,6 +196,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 0
       bAtHome: 0
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -121,6 +213,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Sustain: 8
     Prefab: {fileID: 5254741692078500218, guid: 96e48b06a21cd3e4688b7a46b94938dd, type: 3}
     Anchor:
@@ -130,6 +223,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 0
       bAtHome: 0
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -146,6 +240,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Sustain: 4
     Prefab: {fileID: 3245837502974904584, guid: 83529543b476ea549820da1f04c06a28, type: 3}
     Anchor:
@@ -155,6 +250,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 0
       bAtHome: 0
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -171,6 +267,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Sustain: 2
     Prefab: {fileID: 148925793567281943, guid: c0bda0dff8678e949b85427be179f843, type: 3}
     Anchor:
@@ -180,6 +277,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 0
       bAtHome: 0
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -196,6 +294,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Sustain: 2
     Prefab: {fileID: 306952306113323344, guid: 0c0b536f492608544901e4b93b7bd5b1, type: 3}
     Anchor:
@@ -205,6 +304,7 @@ MonoBehaviour:
       bFollow: 0
       bScaleWithBody: 0
       bAtHome: 1
+    bMuted: 0
     EndOnCue: 0
     EndEntry:
       Clips: []
@@ -221,6 +321,34 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
+  - Sustain: 7
+    Prefab: {fileID: 148925793567281943, guid: 3fa011ddd71d044479bc442d0b6c4f43, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 1
+      bScaleWithBody: 0
+      bAtHome: 0
+    bMuted: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
   AttackCues:
   - Note: 
     Windup:
@@ -238,6 +366,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -253,6 +382,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -268,6 +398,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -284,6 +415,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -299,6 +431,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -314,6 +447,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -330,6 +464,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -345,6 +480,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -360,6 +496,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -376,6 +513,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -391,6 +529,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -406,6 +545,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -422,6 +562,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -437,6 +578,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -452,6 +594,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -468,6 +611,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -483,6 +627,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -498,6 +643,57 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
+  - Note: "P07 \uC810\uD504 \uC18C\uACE0 \u2014 \uCC44\uAC00 \uBC14\uB2E5\uC5D0 \uB2FF\uC744
+      \uB54C \uCC29\uC9C0 \uCDA9\uACA9"
+    Windup:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+    Active:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 444903851749263728, guid: 50dbe1d9c842d824680dc601eb0b1e40, type: 3}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 1.3, y: 0.03, z: 1.6}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+    Recovery:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -514,6 +710,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -529,6 +726,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -544,6 +742,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -560,6 +759,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -575,6 +775,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -590,6 +791,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
   - Note: 
     Windup:
       Clips: []
@@ -606,6 +808,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Active:
       Clips: []
       Volume: 1
@@ -621,6 +824,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
+      bMuted: 0
     Recovery:
       Clips: []
       Volume: 1
@@ -636,52 +840,7 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.05
-  - Note: 
-    Windup:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
-      Anchor:
-        bUseBone: 0
-        Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
-        bFollow: 0
-        bScaleWithBody: 0
-        bAtHome: 0
-      MinInterval: 0.05
-    Active:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
-      Anchor:
-        bUseBone: 0
-        Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
-        bFollow: 0
-        bScaleWithBody: 0
-        bAtHome: 0
-      MinInterval: 0.05
-    Recovery:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
-      Anchor:
-        bUseBone: 0
-        Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
-        bFollow: 0
-        bScaleWithBody: 0
-        bAtHome: 0
-      MinInterval: 0.05
+      bMuted: 0
   ChainTrail:
     Prefab: {fileID: 8475491197590333196, guid: 4f4517fad0fa34f498b2e949d235ae9f, type: 3}
     bDuringWindup: 0

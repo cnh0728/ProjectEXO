@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57f6c5a3b63de2340a66cbc0aad2622a, type: 3}
+  m_Name: DA_LimbEcho_MiniBoss02
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.LimbEchoData
+  Chains:
+  - Note: "\uC704\uCABD \uC67C\uD314"
+    SourceUpper: 13
+    SourceLower: 15
+    Weight: 0.6
+    DelaySeconds: 0.12
+    SwayDegrees: 4
+    SwayPeriod: 2.4
+    SwayPhase: 0
+    LiftDegrees: -10
+    SwayAxis: {x: 0, y: 0, z: 1}
+  - Note: "\uC704\uCABD \uC624\uB978\uD314"
+    SourceUpper: 14
+    SourceLower: 16
+    Weight: 0.6
+    DelaySeconds: 0.12
+    SwayDegrees: 4
+    SwayPeriod: 2.4
+    SwayPhase: 0.5
+    LiftDegrees: 10
+    SwayAxis: {x: 0, y: 0, z: 1}
+  - Note: "\uC544\uB798\uCABD \uC67C\uD314"
+    SourceUpper: 13
+    SourceLower: 15
+    Weight: 0.2
+    DelaySeconds: 0.24
+    SwayDegrees: 5
+    SwayPeriod: 3.1
+    SwayPhase: 0.3
+    LiftDegrees: -35
+    SwayAxis: {x: 0, y: 0, z: 1}
+  - Note: "\uC544\uB798\uCABD \uC624\uB978\uD314"
+    SourceUpper: 14
+    SourceLower: 16
+    Weight: 0.2
+    DelaySeconds: 0.24
+    SwayDegrees: 5
+    SwayPeriod: 3.1
+    SwayPhase: 0.8
+    LiftDegrees: 40
+    SwayAxis: {x: 0, y: 0, z: 1}

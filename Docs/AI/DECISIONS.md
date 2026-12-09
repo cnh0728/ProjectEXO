@@ -171,6 +171,7 @@
 - [DEC-154](Decisions/EnemyMiniBoss02/DEC-154.md) 2026-12-05 상모 끈 4.5m(기획 3m와 다름)·P01~P03 내림 각
 - [DEC-155](Decisions/EnemyMiniBoss02/DEC-155.md) 2026-12-05 P04 판정을 착지로(1.95/.4/.25), 반격 불가 경고 미적용
 - [DEC-156](Decisions/EnemyMiniBoss02/DEC-156.md) 2026-12-05 P03 피해 쿨타임 0.45초·타당 피해 16 (기획 1초·24와 다름)
+- [DEC-175](Decisions/EnemyMiniBoss02/DEC-175.md) 2026-12-09 등장 컷씬: 줄타기 → 얼굴 → 프롭 → 뛰어내려 끈으로 땅 치기, 컷씬 때만 호스트가 보스를 줄 앞으로 옮김(2판), 컷씬 공용 확장(씬 기준점·박자 끈 곡선·시작 자리)
 
 ### 보스 공통 — `Decisions/EnemyBoss/`
 

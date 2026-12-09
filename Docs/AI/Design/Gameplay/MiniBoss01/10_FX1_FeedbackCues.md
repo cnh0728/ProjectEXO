@@ -170,3 +170,13 @@ Combat.Core                Combat.Data                         Gameplay (네트�
 9. 가면이 얼굴 앞에 제대로 붙어 있는지, 춤 동작이 어색하지 않은지 (AI가 판단할 수 없는 항목).
 10. (2인) 클라이언트 화면에서도 1~8이 같게 보인다. 흑백 세기는 각자 카메라 거리로 달라도 된다.
 11. 금군·훈련 보스의 동작이 이전과 같다 (연출 없음).
+
+### 임시로 끈 연출 (2026-12-09, 개발자 "돌진할 때 먼지·빨간 알갱이 임시로 삭제" → "둘 다 끄기")
+- **지금 꺼져 있는 것** (`DA_EnemyFeedback_MiniBoss01`, 연결·값은 그대로):
+  - 공격 판정 순간 발밑 먼지 — One Shots 1번(`AttackActive`, `PF_FX_JumpDust`) `Entry.bMuted`. 돌진뿐 아니라 모든 공격에서 꺼진다.
+  - 페이즈 2 발밑 붉은 입자 — Sustains 5번(`Enraged`, `PF_FX_Temp_EnragedGround`) `bMuted`.
+  - 그로기 중 머리 위 노란 점 — Sustains 3번(`Groggy`, `PF_FX_Temp_GroggyStars`) `bMuted` (같은 날 추가 지시 "그로기 별도 꺼주세요").
+  - 발밑 예고 고리 5칸 — [38_Telegraph_GroundRing.md](38_Telegraph_GroundRing.md) §3-8.
+- 방법: `FEnemyCueEntry.bMuted`(§5.38 3-8)에 더해 유지 연출 `FEnemySustainCue.bMuted` 추가(기본 꺼짐). `EnemyFeedbackPlayer.ApplySustains`가 켜진 줄을 켜지 않는다.
+- **되살리기:** 위 칸의 `bMuted` 체크 해제.
+- 검증: 컴파일·콘솔 Error 0, 연출 관련 EditMode 테스트 PASS(개수는 보고 참조). Play NOT RUN.

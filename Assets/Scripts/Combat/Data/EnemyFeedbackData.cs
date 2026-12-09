@@ -38,6 +38,8 @@ namespace ProjectEXO.Combat.Data
         [Header("제한")]
         [Tooltip("같은 큐가 이 간격(초) 안에 다시 오면 무시한다.")]
         public float MinInterval = 0.05f;
+        [Tooltip("켜면 이 칸의 소리·이펙트를 내지 않는다. 연결은 그대로 두고 잠시 끌 때 쓴다. 공격별 칸에서 켜도 공통 연출로 넘어가지 않는다.")]
+        public bool bMuted;
 
         public bool bHasSound => Clips != null && Clips.Length > 0;
         public bool bHasVfx => VfxPrefab != null;
@@ -57,6 +59,8 @@ namespace ProjectEXO.Combat.Data
         public EEnemySustain Sustain;
         public GameObject Prefab;
         public FEnemyCueAnchor Anchor;
+        [Tooltip("켜면 이 줄을 켜지 않는다. 연결은 그대로 두고 잠시 끌 때 쓴다.")]
+        public bool bMuted;
 
         [Tooltip("이 연출 큐가 나면 조건이 남아 있어도 이 줄을 끈다. 리셋되거나 전투 전 대기로 돌아가면 다시 켜진다. None = 쓰지 않음.")]
         public EEnemyCue EndOnCue = EEnemyCue.None;

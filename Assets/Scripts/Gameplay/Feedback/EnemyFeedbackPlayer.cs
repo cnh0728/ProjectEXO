@@ -257,7 +257,7 @@ namespace ProjectEXO.Gameplay
 
         private bool PlayEntry(FEnemyCueEntry Entry, float SinceLast, HumanBodyBones AtBone = HumanBodyBones.LastBone, bool bAtPoint = false, Vector3 Point = default)
         {
-            if (!Entry.bHasContent || SinceLast < Entry.MinInterval)
+            if (Entry.bMuted || !Entry.bHasContent || SinceLast < Entry.MinInterval)
             {
                 return false;
             }
@@ -379,7 +379,7 @@ namespace ProjectEXO.Gameplay
             for (int I = 0; I < Data.Sustains.Length && I < SustainOn.Length; I++)
             {
                 FEnemySustainCue Sustain = Data.Sustains[I];
-                bool bWant = Sustain != null && Sustain.Prefab != null && !SustainEnded[I] && EnemyCueRules.IsSustainActive(Sustain.Sustain, CurrentState, bEnraged);
+                bool bWant = Sustain != null && Sustain.Prefab != null && !Sustain.bMuted && !SustainEnded[I] && EnemyCueRules.IsSustainActive(Sustain.Sustain, CurrentState, bEnraged);
                 if (bWant == SustainOn[I])
                 {
                     continue;
