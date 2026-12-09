@@ -12,31 +12,46 @@ namespace ProjectEXO.Gameplay
         private readonly List<MeshRenderer> Shells = new List<MeshRenderer>(4);
         private MaterialPropertyBlock Block;
         private FPickupHighlightConfig Config;
+        private bool bBuilt;
         private bool bOn;
+        private bool bIdle;
         private float Phase;
         private bool bHasTint;
         private bool bSuperior;
         private Color ItemTint;
 
         public bool bIsOn => bOn;
+        public bool bIsIdleShown => bIdle && !bOn && Shells.Count > 0;
+        public bool bIdleRequested { get; private set; }
+
+        public void SetIdle(PickupHighlightData Data)
+        {
+            bIdleRequested = true;
+            EnsureBuilt(Data);
+            bIdle = Config != null && Config.IdleAlpha > 0f;
+            Apply();
+        }
 
         public void SetOn(bool bInOn, PickupHighlightData Data)
         {
-            if (bInOn && Shells.Count == 0)
-            {
-                bHasTint = TryGetComponent(out WorldItem World) && World.Item != null && World.Item.bAccessory;
-                bSuperior = bHasTint && World.Item.Tier == EItemTier.Superior;
-                ItemTint = bHasTint ? World.Item.TintColor : Color.white;
-                Build(Data);
-            }
-
+            if (bInOn) EnsureBuilt(Data);
             bOn = bInOn && Shells.Count > 0;
-            for (int I = 0; I < Shells.Count; I++)
+            if (bOn) Phase = 0f;
+            Apply();
+        }
+
+        private void EnsureBuilt(PickupHighlightData Data)
+        {
+            if (bBuilt)
             {
-                if (Shells[I] != null) Shells[I].enabled = bOn;
+                return;
             }
 
-            if (bOn) Phase = 0f;
+            bBuilt = true;
+            bHasTint = TryGetComponent(out WorldItem World) && World.Item != null && World.Item.bAccessory;
+            bSuperior = bHasTint && World.Item.Tier == EItemTier.Superior;
+            ItemTint = bHasTint ? World.Item.TintColor : Color.white;
+            Build(Data);
         }
 
         private void Build(PickupHighlightData Data)
@@ -59,7 +74,6 @@ namespace ProjectEXO.Gameplay
 
                 GameObject Shell = new GameObject(Source.name + "_Highlight");
                 Shell.transform.SetParent(Source.transform, false);
-                Shell.transform.localScale = Vector3.one * (bSuperior ? Config.SuperiorOutlineScale : Config.OutlineScale);
                 Shell.AddComponent<MeshFilter>().sharedMesh = Source.sharedMesh;
                 MeshRenderer Renderer = Shell.AddComponent<MeshRenderer>();
                 Renderer.sharedMaterial = Config.OutlineMaterial;
@@ -68,6 +82,20 @@ namespace ProjectEXO.Gameplay
                 Renderer.enabled = false;
                 Shells.Add(Renderer);
             }
+        }
+
+        private void Apply()
+        {
+            bool bVisible = bOn || (bIdle && Shells.Count > 0);
+            float Scale = Config == null ? 1f : bOn ? (bSuperior ? Config.SuperiorOutlineScale : Config.OutlineScale) : Config.IdleOutlineScale;
+            for (int I = 0; I < Shells.Count; I++)
+            {
+                if (Shells[I] == null) continue;
+                Shells[I].enabled = bVisible;
+                Shells[I].transform.localScale = Vector3.one * Scale;
+            }
+
+            if (bVisible && !bOn) SetTint(Config.IdleAlpha);
         }
 
         private void Update()
@@ -79,11 +107,14 @@ namespace ProjectEXO.Gameplay
 
             Phase += Time.deltaTime * (bSuperior ? Config.SuperiorPulseFrequency : Config.PulseFrequency) * Mathf.PI * 2f;
             float Wave = 0.5f + 0.5f * Mathf.Sin(Phase);
-            float Alpha = bSuperior ? Mathf.Lerp(Config.SuperiorAlphaMin, Config.SuperiorAlphaMax, Wave) : Mathf.Lerp(Config.AlphaMin, Config.AlphaMax, Wave);
+            SetTint(bSuperior ? Mathf.Lerp(Config.SuperiorAlphaMin, Config.SuperiorAlphaMax, Wave) : Mathf.Lerp(Config.AlphaMin, Config.AlphaMax, Wave));
+        }
+
+        private void SetTint(float Alpha)
+        {
             Color Source = bHasTint ? ItemTint : Config.Color;
             float Brightness = bSuperior ? Config.SuperiorBrightness : 1f;
-            Color Tint = new Color(Source.r * Brightness, Source.g * Brightness, Source.b * Brightness, Alpha);
-            Block.SetColor(BaseColorId, Tint);
+            Block.SetColor(BaseColorId, new Color(Source.r * Brightness, Source.g * Brightness, Source.b * Brightness, Alpha));
             for (int I = 0; I < Shells.Count; I++)
             {
                 if (Shells[I] != null) Shells[I].SetPropertyBlock(Block);

@@ -160,6 +160,7 @@ namespace ProjectEXO.Networking
                 case EMarkOutcome.MarkRefreshed:
                     MarkExpireServerTime.Value = NetworkManager.ServerTime.TimeAsFloat + Rules.MarkDuration;
                     MarkOwner.Value = (long)AttackerId;
+                    MarkSparkRpc(Msg.Point);
                     break;
                 case EMarkOutcome.CoopCompleted:
                     MarkOwner.Value = NoMarkOwner;

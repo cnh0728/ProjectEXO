@@ -103,6 +103,16 @@ namespace ProjectEXO.Networking
             CoopCompleted?.Invoke();
         }
 
+        // Separate from HitPointRpc so ranged weak-point marks spark even when ranged hits play no hit point.
+        [Rpc(SendTo.ClientsAndHost)]
+        private void MarkSparkRpc(Vector3 Point)
+        {
+            if (Feedback != null)
+            {
+                Feedback.NotifyMarkHit(Point);
+            }
+        }
+
         [Rpc(SendTo.ClientsAndHost)]
         private void HitPointRpc(FEnemyHitPointMessage Msg)
         {

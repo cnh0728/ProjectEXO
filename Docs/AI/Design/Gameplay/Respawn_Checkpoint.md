@@ -143,6 +143,7 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
   콘솔 게임 Error 0(테스트 주입 스크립트 자체 NullReference 1건 — 게임 코드 아님), Play 종료 뒤 씬 3개 더티 없음, Player 2 비활성화.
 
 ## 변경 이력
+- 2026-12-10: 부활 범위 원(URP 데칼 — `PC_Renderer`에 Decal 기능 Screen Space 추가)과 부활 중·완료 연출 (DEC-186). Gameplay `ReviveZoneVisual` + Networking `ReviveZoneDriver`, 데이터 `DA_ReviveVisual`. 컴파일 Error 0, `ReviveVisualDataTests` 3·`ReviveRulesTests` PASS, Play·2인 NOT RUN.
 - 2026-12-10: 동료 근접 부활 복원, 구역 입구 체크포인트 0~5, 보스 처치로 체크포인트를 켜지 않음 (DEC-176). 같은 날 2인 Play 검증 PASS(게스트 화면·실제 보스 처치 NOT RUN).
 - 2026-12-05: 전멸 리셋 직후 보스가 바로 다시 시작하던 문제 수정 (DEC-146). EditMode 958/958, 2인 Play PASS.
 - 2026-11-07: 부활 시 애니메이터가 Death에 머무는 문제 수정 — `PlayRevive`(Rebind)로 바로 선 상태. 컴파일·EditMode PASS, Play NOT RUN (개발자 확인 대기).

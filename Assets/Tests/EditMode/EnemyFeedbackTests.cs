@@ -9,10 +9,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-18 추가] DEC-070: 적 연출 큐 — 규칙(상태 → 연출 시점)과 데이터 ↔ 에셋 연결 검증 (DEC-027).
-    /// 재생기(MonoBehaviour)의 실제 재생·모습은 Play 체크리스트 (Enemy_MiniBoss01.md §5.10).
-    /// </summary>
     public sealed class EnemyFeedbackTests
     {
         private const string FeedbackPath = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss01.asset";
@@ -144,7 +140,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsTrue(bHasPreFight, "전투 전 대기 연출(가면·달빛)이 있어야 한다");
         }
 
-        /// <summary>연출 프리팹이 판정에 끼어들지 않게: 충돌체·리지드바디가 없어야 한다 (보스 자식으로 붙으면 피격 영역·이동을 건드린다).</summary>
+        // 보스 자식으로 붙는 연출에 충돌체·리지드바디가 있으면 피격 영역·이동을 건드린다
         private static void AssertVisualOnly(GameObject Prefab, string Label)
         {
             if (Prefab == null)
@@ -166,15 +162,39 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void ExistingEnemyPrefabs_HaveNoFeedbackPlayer()
+        public void SharedEnemyPrefab_HasNoFeedbackPlayer()
         {
-            // 공용 PF_Enemy와 금군(팀원 담당)은 이번 변경으로 동작·구성이 바뀌지 않는다
-            foreach (string Path in new[] { "Assets/Prefabs/PF_Enemy.prefab", "Assets/Prefabs/PF_Enemy_Mob01.prefab" })
+            GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Enemy.prefab");
+            Assert.IsNotNull(Prefab);
+            Assert.IsNull(Prefab.GetComponent<EnemyFeedbackPlayer>(), "공용 PF_Enemy에는 연출을 두지 않는다 (적별 베리언트에 둔다)");
+        }
+
+        [Test]
+        public void EveryEnemy_HasHitBlood_AndBossesHaveMarkSpark()
+        {
+            foreach (string Name in new[] { "Mob01", "MiniBoss01", "MiniBoss02", "FinalBoss" })
             {
-                GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Path);
-                Assert.IsNotNull(Prefab, Path);
-                Assert.IsNull(Prefab.GetComponent<EnemyFeedbackPlayer>(), Path);
+                GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/PF_Enemy_{Name}.prefab");
+                Assert.IsTrue(Prefab.TryGetComponent(out EnemyFeedbackPlayer Player), $"{Name}: EnemyFeedbackPlayer");
+                Assert.IsNotNull(Player.FeedbackData, $"{Name}: 연출 데이터");
+                Assert.IsNotNull(FindVfx(Player.FeedbackData, EEnemyCue.PlayerHit), $"{Name}: 타격 지점 피(PlayerHit)");
+                // 일반몹은 표식 규칙을 쓰지 않는다
+                if (Name != "Mob01") Assert.IsNotNull(FindVfx(Player.FeedbackData, EEnemyCue.MarkHit), $"{Name}: 표식 스파크(MarkHit)");
             }
+        }
+
+        private static GameObject FindVfx(EnemyFeedbackData Data, EEnemyCue Cue)
+        {
+            foreach (FEnemyOneShotCue OneShot in Data.OneShots)
+            {
+                if (OneShot != null && OneShot.Cue == Cue && OneShot.Entry != null && !OneShot.Entry.bMuted && OneShot.Entry.VfxPrefab != null)
+                {
+                    AssertVisualOnly(OneShot.Entry.VfxPrefab, Cue.ToString());
+                    return OneShot.Entry.VfxPrefab;
+                }
+            }
+
+            return null;
         }
 
         [Test]
@@ -342,9 +362,9 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-18 추가] 전투 전 대기 연출은 레벨 시작부터 켜져 있다 → 입자 연출은 멀리서 꺼지고 비용이 정해져 있어야 하며,
+        // 전투 전 대기 연출은 레벨 시작부터 켜져 있다 → 입자 연출은 멀리서 꺼지고 비용이 정해져 있어야 하며,
         // 되도록 불투명으로 만든다 (반투명은 장수 상한 32) — 흑백 화면 효과가 그 자리의 색을 깊이로 정한다 (Enemy_MiniBoss01.md §5.12).
-        // [2026-11-18 변경] "생성 반지름 ≤ 컬러 구역 반지름" 조건을 뺐다 — 개발자 결정으로 꽃잎 범위를 컬러 구역(4.3m)보다 넓은 7m로 넓혔다.
+        // "생성 반지름 ≤ 컬러 구역 반지름" 조건을 뺐다 — 개발자 결정으로 꽃잎 범위를 컬러 구역(4.3m)보다 넓은 7m로 넓혔다.
         [Test]
         public void MiniBoss01Feedback_PreFightParticles_AreCulledCappedAndOpaque()
         {
@@ -357,7 +377,7 @@ namespace ProjectEXO.Tests.EditMode
             int Checked = 0;
             foreach (FEnemySustainCue Sustain in Feedback.Sustains)
             {
-                // [2026-11-18 변경] DEC-072: 컷씬에서 꺼지는 전투 전 연출(PreFightOnly — 꽃잎)도 같은 조건을 지킨다
+                // DEC-072: 컷씬에서 꺼지는 전투 전 연출(PreFightOnly — 꽃잎)도 같은 조건을 지킨다
                 if (Sustain == null || (Sustain.Sustain != EEnemySustain.PreFight && Sustain.Sustain != EEnemySustain.PreFightOnly) || Sustain.Prefab == null)
                 {
                     continue;
@@ -381,7 +401,7 @@ namespace ProjectEXO.Tests.EditMode
                     ParticleSystemRenderer Renderer = Particles.GetComponent<ParticleSystemRenderer>();
                     Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, Renderer.shadowCastingMode, $"{Label}: 그림자를 드리운다");
                     Assert.IsNotNull(Renderer.sharedMaterial, $"{Label}: 머티리얼이 비어 있다");
-                    // [2026-11-18 변경] 반투명은 안개처럼 꼭 필요한 것만, 장수를 적게 (겹쳐 그리는 비용 — 큰 판이 화면을 여러 번 덮는다)
+                    // 반투명은 안개처럼 꼭 필요한 것만, 장수를 적게 (겹쳐 그리는 비용 — 큰 판이 화면을 여러 번 덮는다)
                     if (Renderer.sharedMaterial.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent)
                     {
                         Assert.LessOrEqual(Particles.main.maxParticles, MaxTransparentParticlesPerSystem, $"{Label}: 반투명 입자가 너무 많다 — 불투명으로 만들거나 장수를 줄인다");
@@ -397,9 +417,9 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void MiniBoss01Dust_ShowsAndHidesWithLotusPetals_AndIsSoftRound()
         {
-            // [2026-11-19 추가] 개발자 지적 "조명 같은 네모난 파티클" — 먼지가 텍스처 없는 불투명 사각형이었고 컷씬 내내 떠다녔다.
+            // 개발자 지적 "조명 같은 네모난 파티클" — 먼지가 텍스처 없는 불투명 사각형이었고 컷씬 내내 떠다녔다.
             // 개발자 지시 "연꽃 날릴 때 같이 나오고 사라질 때 같이 사라지게": 연꽃과 같은 유지 조건, 수명은 연꽃 이하, 둥근 텍스처
-            // [2026-11-19 변경] 개발자 지적 "왜 중간에 갑자기 나오고 금방 사라지냐, 연꽃이랑 주기가 같으면 그만" — 따로 뺀 먼지 프리팹의
+            // 개발자 지적 "왜 중간에 갑자기 나오고 금방 사라지냐, 연꽃이랑 주기가 같으면 그만" — 따로 뺀 먼지 프리팹의
             // 거리 컬링 크기가 1m로 잡혀 카메라 2.1m 안에서만 그려졌다. 먼지를 꽃잎 프리팹 안에 넣어 같은 켜짐·꺼짐·같은 거리 컬링을 쓴다
             EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
             GameObject Petals = null;
@@ -433,7 +453,7 @@ namespace ProjectEXO.Tests.EditMode
             float PetalLife = Petals.GetComponent<ParticleSystem>().main.startLifetime.constantMax;
             Assert.LessOrEqual(DustRenderer.GetComponent<ParticleSystem>().main.startLifetime.constantMax, PetalLife + 0.001f, "먼지가 연꽃보다 오래 남는다");
 
-            // [2026-11-19 추가] 개발자 지시 "아주 살짝 더 반짝반짝, 멀리서 거의 안 보임, 너무 키우면 못생김" — 크기·개수 대신 반짝임과 화면 최소 크기
+            // 개발자 지시 "아주 살짝 더 반짝반짝, 멀리서 거의 안 보임, 너무 키우면 못생김" — 크기·개수 대신 반짝임과 화면 최소 크기
             Assert.Greater(DustRenderer.minParticleSize, 0f, "멀리서 1픽셀 아래로 작아져 사라진다");
             ParticleSystem.ColorOverLifetimeModule Twinkle = DustRenderer.GetComponent<ParticleSystem>().colorOverLifetime;
             Assert.IsTrue(Twinkle.enabled, "반짝임(밝기 변화)이 꺼져 있다");
@@ -443,7 +463,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Greater(High - Low, 0.2f, "보이는 동안 밝기가 거의 변하지 않는다 (반짝이지 않음)");
         }
 
-        // [2026-11-18 추가] DEC-072: 무대 분위기 덮어쓰기 (아트 씬 조명·앰비언트·후처리를 실행 중에만 덮어쓴다)
+        // DEC-072: 무대 분위기 덮어쓰기 (아트 씬 조명·앰비언트·후처리를 실행 중에만 덮어쓴다)
         [Test]
         public void StageMood_LightFactor_BlendsFromOneToScale()
         {
@@ -482,22 +502,22 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(0f, Mood.PostVolume.weight, "평소 가중치 0 — 켜질 때만 컴포넌트가 올린다 (레벨 전체에 걸리는 값)");
         }
 
-        // [2026-11-18 추가] 개발자 지시 "연못을 포함한 구역 전체에 안개, 플레이할 때는 걷는다": 거리 안개 덮어쓰기 + 연못 물안개
+        // 개발자 지시 "연못을 포함한 구역 전체에 안개, 플레이할 때는 걷는다": 거리 안개 덮어쓰기 + 연못 물안개
         [Test]
         public void MiniBoss01StageMood_PullsDistanceFogCloser()
         {
             StageMoodData Mood = AssetDatabase.LoadAssetAtPath<StageMoodData>("Assets/Data/Feedback/DA_StageMood_MiniBoss01.asset");
             Assert.IsNotNull(Mood);
             Assert.IsTrue(Mood.bOverrideFog, "구역 전체 안개가 꺼져 있다");
-            Assert.GreaterOrEqual(Mood.FogStartDistance, 0f); // [2026-11-18 변경] 0m 시작을 허용한다 (카메라 앞부터 걸리게)
+            Assert.GreaterOrEqual(Mood.FogStartDistance, 0f); // 0m 시작을 허용한다 (카메라 앞부터 걸리게)
             Assert.Greater(Mood.FogEndDistance, Mood.FogStartDistance + 10f, "시작과 끝이 너무 붙으면 안개가 벽처럼 보인다");
-            // [2026-11-18 변경] 시작 거리는 0m에 가깝게 둔다 — 시작 거리 안쪽(카메라 앞 바닥)에 안개가 전혀 없으면 바닥과 연못 구역의 경계가 칼같이 보인다 (개발자 지적).
+            // 시작 거리는 0m에 가깝게 둔다 — 시작 거리 안쪽(카메라 앞 바닥)에 안개가 전혀 없으면 바닥과 연못 구역의 경계가 칼같이 보인다 (개발자 지적).
             Assert.LessOrEqual(Mood.FogStartDistance, 1f, "카메라 바로 앞부터 조금씩 걸려야 한다");
             float AtEngageRadius = (7f - Mood.FogStartDistance) / (Mood.FogEndDistance - Mood.FogStartDistance);
             Assert.Less(AtEngageRadius, 0.15f, "발동 반경(7m)에서 보는 보스가 안개에 15% 넘게 가려진다");
         }
 
-        // [2026-11-18 추가] 개발자 지시 "옅은 Exponential 안개, 밀도 0.005~0.01, 색은 석재 바닥의 어두운 부분에 맞춘다"
+        // 개발자 지시 "옅은 Exponential 안개, 밀도 0.005~0.01, 색은 석재 바닥의 어두운 부분에 맞춘다"
         [Test]
         public void StageMood_EquivalentFogDensity_MatchesLinearFogAtItsHalfPoint()
         {
@@ -512,7 +532,7 @@ namespace ProjectEXO.Tests.EditMode
         public void MiniBoss01StageMood_KeepsSceneFogMode_InDarkFloorTone()
         {
             StageMoodData Mood = AssetDatabase.LoadAssetAtPath<StageMoodData>("Assets/Data/Feedback/DA_StageMood_MiniBoss01.asset");
-            // [2026-11-18 변경] 개발자 결정 "선형으로 통일": 아트 씬이 선형인데 실행 중에 지수로 바꾸면 모든 머티리얼이 다른 셰이더 변형으로 갈아타
+            // 개발자 결정 "선형으로 통일": 아트 씬이 선형인데 실행 중에 지수로 바꾸면 모든 머티리얼이 다른 셰이더 변형으로 갈아타
             // 에디터에서는 컴파일되는 동안 화면이 청록색이 되고(개발자 Play에서 발생) 빌드에서는 끊김이 날 수 있다.
             Assert.IsFalse(Mood.bUseExponentialFog, "안개 방식을 실행 중에 바꾸지 않는다 (아트 씬과 같은 선형)");
             float Brightness = (Mood.FogColor.r + Mood.FogColor.g + Mood.FogColor.b) / 3f;
@@ -559,7 +579,7 @@ namespace ProjectEXO.Tests.EditMode
             Assert.GreaterOrEqual(Data.FadeStartDistance, Data.FadeFullDistance, "멀리서 시작해 가까이서 최대");
             Assert.GreaterOrEqual(Data.FadeInSeconds, 0f);
             Assert.GreaterOrEqual(Data.FadeOutSeconds, 0f);
-            // [2026-11-19 추가] 개발자 "보스 쪽이 더 따뜻하게" — 구역 안 색은 따뜻한 쪽(빨강 > 파랑), 새 에셋 기본값은 흰색(기존 동작 그대로)
+            // 개발자 "보스 쪽이 더 따뜻하게" — 구역 안 색은 따뜻한 쪽(빨강 > 파랑), 새 에셋 기본값은 흰색(기존 동작 그대로)
             Assert.Greater(Data.ZoneTint.r, Data.ZoneTint.b, "구역 안 색이 따뜻하지 않다");
             Assert.AreEqual(Color.white, ScriptableObject.CreateInstance<ColorZoneData>().ZoneTint, "기본값이 흰색이 아니면 다른 구역의 색이 바뀐다");
         }

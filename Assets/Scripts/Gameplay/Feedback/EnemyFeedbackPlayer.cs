@@ -166,6 +166,11 @@ namespace ProjectEXO.Gameplay
             Play(Cue, -1, HumanBodyBones.LastBone, true, WorldPosition);
         }
 
+        public void NotifyMarkHit(Vector3 WorldPosition)
+        {
+            Play(EEnemyCue.MarkHit, -1, HumanBodyBones.LastBone, true, WorldPosition);
+        }
+
         public void NotifyReset()
         {
             bEnraged = false;

@@ -23,6 +23,7 @@ namespace ProjectEXO.Combat.Core
         IntroLightShift = 18,
         IntroReveal = 19,
         IntroAccent = 20,
-        IntroBeat = 21
+        IntroBeat = 21,
+        MarkHit = 22
     }
 }

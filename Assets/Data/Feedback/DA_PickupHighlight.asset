@@ -19,3 +19,10 @@ MonoBehaviour:
     PulseFrequency: 1.2
     AlphaMin: 0.15
     AlphaMax: 0.55
+    IdleOutlineScale: 1.04
+    IdleAlpha: 0.35
+    SuperiorOutlineScale: 1.14
+    SuperiorPulseFrequency: 2
+    SuperiorAlphaMin: 0.3
+    SuperiorAlphaMax: 0.85
+    SuperiorBrightness: 1.4

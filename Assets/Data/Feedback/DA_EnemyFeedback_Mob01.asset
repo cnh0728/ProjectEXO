@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7226538a4ed95644d8cd6d33d552cd2c, type: 3}
+  m_Name: DA_EnemyFeedback_Mob01
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyFeedbackData
+  OneShots:
+  - Cue: 15
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 927986548265183455, guid: fa2ea7a401f184b429bd0ba775156839, type: 3}
+      VfxLifetime: 1.3
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.08
+      bMuted: 0
+  Sustains: []
+  AttackCues: []
+  ChainTrail:
+    Prefab: {fileID: 0}
+    bDuringWindup: 0
+    bDuringActive: 1
+    bDuringRecovery: 0
+    LingerSeconds: 0.15
+    GlowMaterial: {fileID: 0}
+    GlowFadeIn: 0.08
+    GlowFadeOut: 0.25
+  PlayerHitMaxDistance: 2.5
+  bRangedHitsPlayHitPoint: 0
+  AudioVoices: 3
+  SpatialBlend: 1
+  MinDistance: 3
+  MaxDistance: 40

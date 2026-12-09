@@ -8,30 +8,33 @@ namespace ProjectEXO.Tests.EditMode
     public sealed class WeaponTrailTests
     {
         [Test]
-        public void BladeWeaponPrefabs_HaveTrailBetweenBladeMarkers()
+        public void PlayerWeaponPrefabs_HaveNoSwingTrail()
         {
-            int Checked = 0;
             foreach (string Guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Weapons" }))
             {
                 GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(Guid));
-                Transform Base = null, Tip = null;
-                foreach (Transform Child in Prefab.GetComponentsInChildren<Transform>(true))
-                {
-                    if (Child.name == "BladeBase") Base = Child;
-                    else if (Child.name == "BladeTip") Tip = Child;
-                }
-
-                if (Base == null || Tip == null) continue;
-                Checked++;
-
-                WeaponTrailEmitter Trail = Prefab.GetComponentInChildren<WeaponTrailEmitter>(true);
-                Assert.IsNotNull(Trail, $"{Prefab.name}: 칼날 무기에 검기(WeaponTrailEmitter)가 없습니다.");
-                Vector3 Mid = (Base.position + Tip.position) * 0.5f;
-                Assert.Less(Vector3.Distance(Mid, Trail.transform.position), 0.05f, $"{Prefab.name}: 검기가 칼날 중점에 있지 않습니다.");
-                Assert.Greater(Vector3.Dot(Trail.transform.up, (Tip.position - Base.position).normalized), 0.99f, $"{Prefab.name}: 검기 Y축이 칼날 방향과 다릅니다.");
+                Assert.IsNull(Prefab.GetComponentInChildren<WeaponTrailEmitter>(true), $"{Prefab.name}: 플레이어 칼 트레일은 뺐다 (타격 위치 피로 대신)");
             }
+        }
 
-            Assert.Greater(Checked, 0, "칼날 마커가 있는 무기 프리팹이 없습니다.");
+        [Test]
+        public void EnemyPrefabs_HaveFaintWhiteTrail_UnderWeaponTrace()
+        {
+            Material White = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/VFX/Combat/Materials/M_FX_Trail_Slash_EnemyWhite.mat");
+            Assert.IsNotNull(White);
+            foreach (string Name in new[] { "Mob01", "MiniBoss01", "MiniBoss02", "FinalBoss" })
+            {
+                GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/PF_Enemy_{Name}.prefab");
+                WeaponTrailEmitter[] Emitters = Prefab.GetComponentsInChildren<WeaponTrailEmitter>(true);
+                Assert.AreEqual(1, Emitters.Length, $"{Name}: 무기 트레일 1개");
+                // 적은 PlayerCombatController가 없어 WeaponTrace 판정 창(Active)에만 켜진다
+                Assert.IsNotNull(Emitters[0].GetComponentInParent<WeaponTrace>(true), $"{Name}: 트레일이 WeaponTrace 아래에 있어야 판정 구간에만 켜진다");
+                foreach (TrailRenderer Trail in Emitters[0].GetComponentsInChildren<TrailRenderer>(true))
+                {
+                    Assert.AreSame(White, Trail.sharedMaterial, $"{Name}: 흰 트레일 머티리얼");
+                    Assert.LessOrEqual(Trail.colorGradient.alphaKeys[0].alpha, 0.5f, $"{Name}: 약하게");
+                }
+            }
         }
 
         [Test]

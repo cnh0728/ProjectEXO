@@ -16,6 +16,12 @@ namespace ProjectEXO.Combat.Data
         [Range(0f, 1f)] public float AlphaMin = 0.15f;
         [Range(0f, 1f)] public float AlphaMax = 0.55f;
 
+        [Header("상시 외곽선 (줍기 대상이 아닌 모든 드랍 템)")]
+        [Tooltip("상시 외곽선 껍데기 확대 배율. 줍기 외곽선(OutlineScale)보다 작게 해 더 얇게 보이게 한다. 메시 크기 기준이라 멀수록 작게 보인다.")]
+        public float IdleOutlineScale = 1.04f;
+        [Tooltip("상시 외곽선 투명도(깜빡이지 않음). 0이면 상시 외곽선을 끈다.")]
+        [Range(0f, 1f)] public float IdleAlpha = 0.35f;
+
         [Header("상급 아이템 (EItemTier.Superior)")]
         [Tooltip("상급 아이템 껍데기 확대 배율. 일반보다 크게 해 테두리를 두껍게.")]
         public float SuperiorOutlineScale = 1.14f;

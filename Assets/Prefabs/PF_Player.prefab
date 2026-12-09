@@ -22,6 +22,8 @@ GameObject:
   - component: {fileID: 8544146709347191046}
   - component: {fileID: 2905099401612338801}
   - component: {fileID: 2342587427640556491}
+  - component: {fileID: 7557907289036080848}
+  - component: {fileID: 543165815008800966}
   m_Layer: 0
   m_Name: PF_Player
   m_TagString: Untagged
@@ -468,6 +470,31 @@ MonoBehaviour:
   MaxDistance: 30
   BodyCenterHeight: 1.1
   LandMinAirTime: 0.3
+--- !u!114 &7557907289036080848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626000333137157575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3902304d15c20d4438857021e476da0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ReviveZoneVisual
+  Data: {fileID: 11400000, guid: f7361b06c66ecd241ac74f3866c79da6, type: 2}
+--- !u!114 &543165815008800966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626000333137157575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb84f85635df12843b8410ab294bb5bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.ReviveZoneDriver
 --- !u!1 &6455484572017348772
 GameObject:
   m_ObjectHideFlags: 0

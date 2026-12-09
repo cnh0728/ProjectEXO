@@ -286,6 +286,23 @@ MonoBehaviour:
         bAtHome: 0
       MinInterval: 0.2
       bMuted: 0
+  - Cue: 22
+    Entry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 7284701125384556576, guid: 5362163887e227d498aff37f85d7eca2, type: 3}
+      VfxLifetime: 1
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.1
+      bMuted: 0
   Sustains:
   - Sustain: 1
     Prefab: {fileID: 517380462684692074, guid: 8b8cd0e4e3e9fb347b0cdb255d18c0dd, type: 3}
