@@ -17,7 +17,7 @@ MonoBehaviour:
     MaxPosture: 100
     bUsesPosture: 1
     Rules:
-      MarkDuration: 6
+      MarkDuration: 12
       MarkCooldown: 8
       BasePostureDamage: 25
       PrimarySkillPostureBonus: 0.25
@@ -68,7 +68,7 @@ MonoBehaviour:
       HitRadius: 0.3
       HostTolerance: 0.25
       GlowRadius: 0.3
-      CycleSeconds: 30
+      CycleSeconds: 20
       ActiveSeconds: 10
       DamageMultiplier: 1.5
     Attacks:

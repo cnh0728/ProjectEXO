@@ -31,9 +31,9 @@ MonoBehaviour:
     HeavyChargeTime: 1
     HeavyChargedStaminaCost: 30
     HeavyChargedMultiplier: 2.5
-    HeavyWindup: 0
+    HeavyWindup: 0.15
     HeavyActive: 0.25
-    HeavyRecovery: 0.7
+    HeavyRecovery: 0.55
     ChargeMoveSpeedScale: 0.4
     bCanParryWhileCharging: 0
     bCanDodgeWhileCharging: 0

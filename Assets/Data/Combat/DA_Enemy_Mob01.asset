@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EnemyCombatData
   Values:
     DisplayName: "\uAE08\uAD70"
-    MaxHealth: 100
+    MaxHealth: 250
     MaxPosture: 0
     bUsesPosture: 0
     Rules:
-      MarkDuration: 6
+      MarkDuration: 12
       MarkCooldown: 8
       BasePostureDamage: 25
       PrimarySkillPostureBonus: 0.25
@@ -49,7 +49,7 @@ MonoBehaviour:
       FirstAttackIndex: 0
       HitstunDuration: 0.3
       FlinchPause: 0.1
-      GuardTriggerLightHits: 2
+      GuardTriggerLightHits: 4
       GuardStreakResetSeconds: 2
       GuardComboGapSeconds: 0.8
       GuardReleaseDelay: 0.5
@@ -86,6 +86,9 @@ MonoBehaviour:
       BackHitArcDegrees: 120
       WalkWithinRange: 5
       WalkSpeed: 2
+      CooldownStrafeSpeed: 0
+      CooldownStrafeProbeDistance: 3
+      CooldownStrafeSideHysteresis: 0.5
       EntryLungeRange: 5
       EntryLungeChance: 0.7
       DetourBlockedSpeedRatio: 0
@@ -173,7 +176,7 @@ MonoBehaviour:
       HitRadius: 0.3
       HostTolerance: 0.25
       GlowRadius: 0.3
-      CycleSeconds: 30
+      CycleSeconds: 20
       ActiveSeconds: 10
       DamageMultiplier: 1.5
     Attacks:
@@ -210,6 +213,8 @@ MonoBehaviour:
       Windup: 0.5
       Active: 0.2
       Recovery: 0.8
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 15
       Range: 2.5
       Knockback: 0
@@ -274,13 +279,15 @@ MonoBehaviour:
       BlocksNext: 
       ChainMotion: {fileID: 0}
       Name: Mob01_A02
-      AnimatorTrigger: Attack0
-      Clip: {fileID: 0}
+      AnimatorTrigger: Attack2
+      Clip: {fileID: -623603649343465320, guid: 73505f66500511241b9b4952223e2298, type: 3}
       ClipName: 
       bParryable: 1
       Windup: 0.5
       Active: 0.2
-      Recovery: 1.2
+      Recovery: 1.28
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 10.5
       Range: 2.5
       Knockback: 1
@@ -297,7 +304,10 @@ MonoBehaviour:
       HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.4
-      HitStartTimes: []
+      HitStartTimes:
+      - 0.47
+      - 0.83
+      - 1.2
       LungeDistance: 0
       LungeCurve:
         serializedVersion: 2
@@ -345,13 +355,15 @@ MonoBehaviour:
       BlocksNext: 
       ChainMotion: {fileID: 0}
       Name: Mob01_A03
-      AnimatorTrigger: Attack0
-      Clip: {fileID: 0}
+      AnimatorTrigger: Attack2
+      Clip: {fileID: -623603649343465320, guid: 73505f66500511241b9b4952223e2298, type: 3}
       ClipName: 
       bParryable: 1
       Windup: 0.5
       Active: 0.2
-      Recovery: 1
+      Recovery: 1.28
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 12
       Range: 2.5
       Knockback: 1
@@ -368,7 +380,10 @@ MonoBehaviour:
       HitStunOverride: 0
       HitCount: 3
       HitInterval: 0.3
-      HitStartTimes: []
+      HitStartTimes:
+      - 0.47
+      - 0.83
+      - 1.2
       LungeDistance: 0
       LungeCurve:
         serializedVersion: 2
@@ -423,6 +438,8 @@ MonoBehaviour:
       Windup: 0.6
       Active: 0.6
       Recovery: 1.5
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 18
       Range: 8
       Knockback: 1.5
@@ -494,6 +511,8 @@ MonoBehaviour:
       Windup: 0.8
       Active: 0.6
       Recovery: 1.8
+      LeadClipSeconds: 0
+      LeadSpeed: 0.5
       Damage: 22.5
       Range: 8
       Knockback: 2

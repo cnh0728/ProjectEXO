@@ -56,5 +56,27 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(1, MeshCloths);
             Assert.AreEqual(1, Springs);
         }
+
+        [Test]
+        public void MultiHitAttacks_Mob01Data_PlayMatchingMultiHitClip()
+        {
+            var Controller = (UnityEditor.Animations.AnimatorController)Prefab.transform.Find("SK_Mob01").GetComponent<Animator>().runtimeAnimatorController;
+            var Data = AssetDatabase.LoadAssetAtPath<ProjectEXO.Combat.Data.EnemyCombatData>("Assets/Data/Combat/DA_Enemy_Mob01.asset");
+            foreach (ProjectEXO.Combat.Data.FEnemyAttackDefinition A in Data.Config.Attacks)
+            {
+                if (A.Hits < 2) continue;
+                // 3연타 공격이 1타 클립(Attack0)을 재생하던 문제 재발 방지
+                Assert.IsNotNull(A.Clip, A.Name);
+                Assert.IsTrue(A.bUsesHitStartTimes, A.Name + ": 타격 시점이 클립에 맞춰져 있어야 한다");
+                Assert.Less(A.GetHitStart(A.Hits - 1), A.Clip.length, A.Name);
+                Motion StateMotion = null;
+                foreach (UnityEditor.Animations.ChildAnimatorState S in Controller.layers[0].stateMachine.states)
+                {
+                    if (S.state.name == A.AnimatorTrigger) StateMotion = S.state.motion;
+                }
+
+                Assert.AreSame(A.Clip, StateMotion, A.Name + ": 상태 '" + A.AnimatorTrigger + "'의 클립");
+            }
+        }
     }
 }

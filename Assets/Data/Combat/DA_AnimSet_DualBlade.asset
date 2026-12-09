@@ -38,7 +38,7 @@ MonoBehaviour:
   - Action: 4
     Clip: {fileID: 7400000, guid: ffd5c17efe1a0d0449b4946f2f8ff2d5, type: 2}
     bUseRootMotion: 1
-    RootMotionScale: 1
+    RootMotionScale: 1.6
     bStopAtTarget: 1
     TrailStart: 0
     TrailEnd: 1
