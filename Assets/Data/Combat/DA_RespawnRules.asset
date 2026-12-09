@@ -17,3 +17,6 @@ MonoBehaviour:
     RestartFadeSeconds: 0.5
     bRefillConsumablesOnRevive: 1
     bResetEnemiesOnCheckpointRespawn: 1
+    ReviveRadius: 3
+    ReviveSeconds: 4
+    ReviveHealthRatio: 0.5

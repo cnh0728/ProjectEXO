@@ -42,6 +42,12 @@ MonoBehaviour:
   SpectateSize: {x: 300, y: 48}
   SpectateFontSize: 30
   SpectateColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  RevivedFormat: "\uB3D9\uB8CC\uAC00 \uAE68\uC6B0\uB294 \uC911 {0}%"
+  ReviverFormat: "\uB3D9\uB8CC\uB97C \uAE68\uC6B0\uB294 \uC911 {0}%"
+  RevivePosition: {x: 710, y: 640}
+  ReviveSize: {x: 500, y: 44}
+  ReviveFontSize: 30
+  ReviveColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
   DefeatText: "\uD1F4\uB9C8 \uC131\uACF5"
   DefeatPosition: {x: 724, y: 411}
   DefeatSize: {x: 472, y: 145}

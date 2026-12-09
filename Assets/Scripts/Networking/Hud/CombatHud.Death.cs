@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking.Hud
 {
-    // UI 명세서 12 사망 · 13 전멸 · 14 보스 격파 (DEC-161). 판정은 호스트(PartyRespawnManager), 여기서는 보여 주기만 한다.
+    // UI 명세서 12 사망 · 13 전멸 · 14 보스 격파 (DEC-161), 동료 부활 게이지 (DEC-176). 판정은 호스트(PartyRespawnManager), 여기서는 보여 주기만 한다.
     public sealed partial class CombatHud
     {
         [Header("사망·전멸·보스 격파 (12~14장)")]
@@ -128,6 +128,8 @@ namespace ProjectEXO.Networking.Hud
                 && ProjectEXO.Networking.Flow.GameFlowController.Instance.SetRestartCover(LoadingAlpha);
 
             byte Mask = Party != null ? Party.WipeReadyMask.Value : (byte)0;
+            bool bReviver = !bLocalDead && Partner != null && Partner.bIsDead;
+            byte RevivePercent = bCinematic ? (byte)0 : (bLocalDead ? Local.RevivePercent.Value : (bReviver ? Partner.RevivePercent.Value : (byte)0));
             FDeathScreenFrame Frame = new FDeathScreenFrame
             {
                 Screen = Screen,
@@ -137,6 +139,8 @@ namespace ProjectEXO.Networking.Hud
                 bPartnerReady = Partner != null && PartyDeathRules.IsReady(Mask, Partner.Slot),
                 DefeatAlpha = ScreenFade.Alpha(Now - DefeatStartedAt, D.DefeatSeconds, D.DefeatFadeSeconds),
                 LoadingAlpha = bFlowCover ? 0f : LoadingAlpha,
+                RevivePercent = RevivePercent,
+                bReviver = bReviver,
             };
             DeathView.Apply(in Frame);
         }

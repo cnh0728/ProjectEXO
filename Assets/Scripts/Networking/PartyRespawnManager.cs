@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace ProjectEXO.Networking
 {
-    // 사망·전멸·체크포인트 (UI 명세서 12·13장, DEC-161). 동료가 살리는 부활은 없다: 쓰러진 사람은 다음 체크포인트가 열릴 때 복귀하고, 둘 다 쓰러지면 둘이 부활하기를 눌러 재도전한다.
+    // 사망·동료 부활·전멸·체크포인트 (UI 명세서 12·13장, DEC-161·DEC-176). 쓰러진 사람은 동료가 근처에 머물면 그 자리에서, 아니면 다음 구역 체크포인트가 열릴 때 복귀한다. 둘 다 쓰러지면 둘이 부활하기를 눌러 재도전한다.
     public sealed class PartyRespawnManager : NetworkBehaviour
     {
         public static PartyRespawnManager Instance { get; private set; }
@@ -95,8 +95,52 @@ namespace ProjectEXO.Networking
             }
             else if (!bWiped && bWipeDeclared)
             {
-                // 보스 격파로 체크포인트 복귀가 먼저 일어나면 격파가 이긴다 (14-7).
+                // 체크포인트 복귀가 전멸 화면보다 먼저 일어나면 복귀가 이긴다 (14-7).
                 ServerClearWipe();
+            }
+
+            bool bPlaying = Gate != null && Gate.bIsStarted && !bWipeDeclared;
+            ServerTickRevive(bPlaying ? Time.deltaTime : 0f, bPlaying);
+            if (bPlaying) ServerTickCheckpointEntry();
+        }
+
+        private void ServerTickRevive(float DeltaSeconds, bool bCanRevive)
+        {
+            FReviveRuleConfig Cfg = Config;
+            for (int I = 0; I < Players.Count; I++)
+            {
+                NetworkPlayer Downed = Players[I];
+                if (!Downed.bIsDead || !bCanRevive)
+                {
+                    if (Downed.ServerReviveProgress != 0f) Downed.ServerSetReviveProgress(0f);
+                    continue;
+                }
+
+                bool bNear = false;
+                Vector3 DownedPosition = Downed.transform.position;
+                for (int J = 0; J < Players.Count; J++)
+                {
+                    if (J != I && !Players[J].bIsDead && ReviveRules.IsInRange((Players[J].transform.position - DownedPosition).sqrMagnitude, Cfg.ReviveRadius))
+                    {
+                        bNear = true;
+                        break;
+                    }
+                }
+
+                float Progress = ReviveRules.TickProgress(Downed.ServerReviveProgress, bNear, DeltaSeconds, Cfg.ReviveSeconds);
+                if (ReviveRules.IsComplete(Progress)) Downed.ServerReviveInPlace(Cfg.ReviveHealthRatio);
+                else Downed.ServerSetReviveProgress(Progress);
+            }
+        }
+
+        // 살아 있는 사람 한 명이 다음 구역 입구에 들어오면 그 체크포인트가 켜진다 (보스 처치로는 켜지 않는다, DEC-176).
+        private void ServerTickCheckpointEntry()
+        {
+            for (int I = 0; I < Players.Count; I++)
+            {
+                if (Players[I].bIsDead) continue;
+                int Entered = Checkpoint.FindEnteredAfter(Players[I].transform.position, ActiveCheckpointIndex.Value);
+                if (Entered >= 0) ServerActivateCheckpoint(Entered);
             }
         }
 

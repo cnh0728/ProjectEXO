@@ -50,6 +50,16 @@ namespace ProjectEXO.Combat.Data
         [Min(1f)] public float SpectateFontSize = 30f;
         public Color SpectateColor = new Color32(0xE8, 0xDF, 0xCC, 0xFF);
 
+        [Header("동료 부활 게이지 (DEC-176)")]
+        [Tooltip("쓰러진 사람 화면. {0} = 0~100.")]
+        public string RevivedFormat = "동료가 깨우는 중 {0}%";
+        [Tooltip("살리는 사람 화면. {0} = 0~100.")]
+        public string ReviverFormat = "동료를 깨우는 중 {0}%";
+        public Vector2 RevivePosition = new Vector2(710f, 640f);
+        public Vector2 ReviveSize = new Vector2(500f, 44f);
+        [Min(1f)] public float ReviveFontSize = 30f;
+        public Color ReviveColor = new Color32(0xE8, 0xDF, 0xCC, 0xFF);
+
         [Header("보스 격파 (BDF)")]
         public string DefeatText = "퇴마 성공";
         public Vector2 DefeatPosition = new Vector2(724f, 411f);

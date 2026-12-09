@@ -11,12 +11,13 @@ related_code:
   - Assets/Scripts/Gameplay/Checkpoint.cs
   - Assets/Scripts/Networking/PartyRespawnManager.cs
   - Assets/Scripts/Networking/NetworkPlayer.cs
+  - Assets/Scripts/Networking/NetworkPlayer.Revive.cs
   - Assets/Scripts/Networking/NetworkEnemy.cs
   - Assets/Scripts/Networking/CombatDebugHud.cs
   - Assets/Data/Combat/DA_RespawnRules.asset
   - Assets/Scenes/LV_NetSpike.unity
   - Assets/Tests/EditMode/ReviveRulesTests.cs
-related_decisions: [DEC-018]
+related_decisions: [DEC-018, DEC-161, DEC-176]
 last_verified: 2026-11-01
 read_when:
   - "플레이어 사망·동료 부활·전멸 재시작·체크포인트를 수정할 때"
@@ -103,7 +104,46 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 
 - **남은 위험:** 보스 타겟 선택은 구역 밖 플레이어도 후보에 넣는다. 전투 중 한 명이 구역 밖으로 나가는 경우(디버그 부활 등)에는 보스가 그 플레이어를 쫓아 구역 끝에 머물 수 있다 — 구역 잠금 때문에 일반 플레이에서는 드물다.
 
+## 10. 근접 부활 복원·구역 입구 체크포인트 (DEC-176, 2026-12-10)
+- **부활:** DEC-161에서 지웠던 동료 근접 부활을 되살렸다. 호스트 `PartyRespawnManager.ServerTickRevive`가 매 프레임 쓰러진 사람마다 산 동료와의 제곱 거리를 `ReviveRules.IsInRange`(3m)로 보고 `TickProgress`(4초, 벗어나면 0)로 게이지를 채운다. 다 차면 `NetworkPlayer.ServerReviveInPlace`가 `RespawnPosition` = 지금 자리, HP 50%로 세운다(소유자 쪽 정리는 기존 `OnHealthChanged` 0 → 양수 경로). 물약은 채우지 않는다. 전멸 선언 뒤·세션 시작 전에는 게이지 0.
+- **동기화:** `NetworkPlayer.RevivePercent`(byte, 서버 쓰기) — 1% 바뀔 때만 보낸다(4초 동안 최대 100회 × 1바이트 + 헤더). 서버만 float 원값(`ServerReviveProgress`)을 가진다.
+- **표시:** `DeathScreenView`의 문구 한 줄. 쓰러진 쪽 "동료가 깨우는 중 n%", 살리는 쪽 "동료를 깨우는 중 n%". 퍼센트가 바뀔 때만 문자열을 만든다. 문구·위치·색은 `DA_DeathScreen`(`Revived*`/`Reviver*`/`Revive*`). 튜토리얼 안내는 DEC-177.
+- **체크포인트:** `Checkpoint.EntrySize`(로컬 박스, 0이면 진입으로 안 켬) + `Checkpoint.FindEnteredAfter`. 호스트가 산 플레이어 위치로 지금보다 큰 번호의 입구를 찾아 `ServerActivateCheckpoint` → 쓰러진 동료 복귀(12-5). 물리 트리거를 쓰지 않는다(클라이언트 플레이어는 호스트에서 NetworkTransform으로만 움직여 트리거가 믿을 수 없음, 체크포인트 6개 × 2명 비교).
+- **배치 (`LV_Game_Gyeongbokgung`)** — 입구 박스 14×8×6m, 앞(+Z) = 진행 방향:
+
+| 번호 | 이름 | 위치 | 회전 Y | 게이트 |
+|---|---|---|---|---|
+| 0 | Checkpoint_0_Start | 그대로 | — | 시작(진입 영역 없음) |
+| 1 | Checkpoint_1_Z02 | (0.6, 1.25, 61) | 0 | G01 안쪽 |
+| 2 | Checkpoint_2_Z03 | (-68, 0.16, 108) | 270 | G02 안쪽 |
+| 3 | Checkpoint_3_Z04 | (-120.3, 0.08, 153) | 0 | G03 안쪽 |
+| 4 | Checkpoint_4_Z05 | (-89, 0.14, 241) | 90 | G04 안쪽, 미니보스2 구역(-82부터) 밖 |
+| 5 | Checkpoint_5_Z06 | (-20, 3.16, 241) | 90 | 최종보스 문(-15.4) 앞, 구역 밖 |
+
+  두 번째 슬롯(오른쪽 2.5m)까지 NavMesh 위인지 확인함. 기존 1·2번(옛 "미니보스 뒤")은 이름·위치를 바꿔 재사용, 3~5번은 복제. 미니보스2의 `CheckpointIndexOnDeath` 2 → -1(미니보스1·최종보스는 원래 -1).
+- **위험:** 예전 이어하기 저장의 체크포인트 번호 뜻이 바뀐다(1 = 미니보스1 뒤 → Z02 입구). 이어하기가 1번 이상이면 튜토리얼·보스 안내를 건너뛴다(`MaxStartCheckpointIndex` 0) — Z02·Z03 입구에서 이어하면 미니보스1 안내도 안 나온다.
+
+- **Play 2인 검증 (2026-12-10, 개발자 지시 "너가 테스트해줘", MPPM 클론 게스트, 호스트 권한으로 HP·위치 조작, `LV_DEV_Gyeongbokgung`):**
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 3m 안 4초 → 그 자리 HP 50 부활 | PASS | 1.5m에서 0.5초마다 12→25→37→49%, 6m로 벗어나자 0, 2.5m로 돌아와 4초 뒤 HP 50, 시신 자리 (1.3, 0.2, -42) 그대로 |
+| 벗어나면 게이지 0 | PASS | 위 49% → 0 |
+| 물약 수 그대로 | PASS | 부활 전후 인벤토리 (슬롯1·2 각 10×2, 11×2, 2×5) 같음 |
+| 부활 뒤 게스트 상태 | PASS | 호스트에서 본 게스트 `Idle`, 애니메이터 Locomotion |
+| 살리는 쪽 화면 문구 | PASS | 호스트 `ReviveText` "동료를 깨우는 중 50%" |
+| 쓰러진 쪽(게스트) 화면 문구 | NOT RUN | 클론 화면은 AI가 못 봄 |
+| 입구 진입 0→1→3→4→5, 한 명만 들어가도 | PASS | 호스트만 G01 안쪽 박스 → `cp=1`, Z04 → 3, Z05 → 4, Z06 → 5 (Z03 2번은 건너뛰고 3번으로 들어가도 켜짐) |
+| 입구 진입 시 쓰러진 동료 복귀 | PASS | 시작점에 쓰러진 게스트가 `cp=1` 순간 (3.0, 1.3, 61.1) HP 100 |
+| 뒤로 안 감 | PASS | `cp=3`에서 Z02 박스로 돌아가도 3 유지 |
+| 전멸 → 마지막 입구에서 재시작, 둘째 슬롯 2.5m | PASS | `cp=3` 전멸 → (-120.3, 0.1, 153)·(-117.8, 0.1, 153); `cp=5` 전멸 → (-20, 3.15, 241)·(-20, 3.15, 238.5) |
+| 둘 다 쓰러지면 게이지 없이 전멸 흐름 | PASS | `wipe=True` → 3초 뒤 `wipeShown`, 둘 다 준비 → 재시작 |
+| 보스 처치로 체크포인트 안 바뀜 | 데이터만 PASS | 보스 3종 `CheckpointIndexOnDeath` -1(씬 값). 실제 보스 처치는 NOT RUN |
+
+  콘솔 게임 Error 0(테스트 주입 스크립트 자체 NullReference 1건 — 게임 코드 아님), Play 종료 뒤 씬 3개 더티 없음, Player 2 비활성화.
+
 ## 변경 이력
+- 2026-12-10: 동료 근접 부활 복원, 구역 입구 체크포인트 0~5, 보스 처치로 체크포인트를 켜지 않음 (DEC-176). 같은 날 2인 Play 검증 PASS(게스트 화면·실제 보스 처치 NOT RUN).
 - 2026-12-05: 전멸 리셋 직후 보스가 바로 다시 시작하던 문제 수정 (DEC-146). EditMode 958/958, 2인 Play PASS.
 - 2026-11-07: 부활 시 애니메이터가 Death에 머무는 문제 수정 — `PlayRevive`(Rebind)로 바로 선 상태. 컴파일·EditMode PASS, Play NOT RUN (개발자 확인 대기).
 - 2026-11-01: 최초 구현 (DEC-018). EditMode PASS.

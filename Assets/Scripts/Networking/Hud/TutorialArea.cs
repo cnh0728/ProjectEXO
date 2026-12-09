@@ -20,9 +20,12 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private GameObject Marker;
         [Tooltip("전투 단계 약점 요소 동안 담당 금군 가슴에 붙여 보여 줄 약점 표시 (엄폐물 영역만).")]
         [SerializeField] private GameObject WeakPointMarker;
+        [Tooltip("이 문이 열리면 '문으로 가세요' 요소를 완료한다 (문 영역만). 비우면 영역에 들어갈 때 완료.")]
+        [SerializeField] private ProjectEXO.Gameplay.ProximityDoor Door;
 
         public ETutorialArea AreaKind => Kind;
         public NetworkEnemy Mob => TutorialMob;
+        public ProjectEXO.Gameplay.ProximityDoor GateDoor => Door;
         public GameObject WeakPoint => WeakPointMarker;
 
         private void OnEnable()

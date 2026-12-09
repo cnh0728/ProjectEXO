@@ -194,6 +194,13 @@ namespace ProjectEXO.Combat.Data
         public string CoopHintPartnerText = "동료가 만든 표시를 특수 공격으로 이어받으세요";
         [Min(0.5f)] public float CoopHintSeconds = 3f;
 
+        [Header("동료 깨우기 안내 (DEC-176)")]
+        [Tooltip("살아 있는 내 화면에서 동료가 처음 쓰러질 때 튜토리얼 창에 한 번 띄운다.")]
+        public string ReviveHintTitle = "동료 깨우기";
+        [Tooltip("{0} = 부활 반경(m), {1} = 머무는 시간(초). 값은 DA_RespawnRules.")]
+        public string ReviveHintFormat = "쓰러진 동료 곁 {0}m 안에 {1}초 머물면 동료가 일어납니다";
+        [Min(0.5f)] public float ReviveHintSeconds = 5f;
+
         [Header("소리 (비우면 소리 없음)")]
         [Tooltip("새 단계(그룹)가 시작될 때.")]
         public AudioClip AppearClip;

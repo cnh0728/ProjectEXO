@@ -25,6 +25,7 @@ namespace ProjectEXO.Combat.Core
         InventoryClosed = 26,
         MenuOpened = 27,
         StatusOpened = 28,
-        StatusClosed = 29
+        StatusClosed = 29,
+        DoorOpened = 30
     }
 }

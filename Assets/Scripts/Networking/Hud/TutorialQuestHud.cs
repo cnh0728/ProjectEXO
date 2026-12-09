@@ -150,6 +150,7 @@ namespace ProjectEXO.Networking.Hud
             {
                 EndCombatPresentation();
                 TickCoopHint(Now);
+                TickReviveHint(Now);
                 return;
             }
 
@@ -234,6 +235,15 @@ namespace ProjectEXO.Networking.Hud
                     if (Mob == null || (bBellPlaced && PlanarDistance(Mob.transform.position, BellPosition) <= Data.LureArriveDistance))
                     {
                         Report(ETutorialCondition.LureArrived);
+                    }
+                    break;
+                }
+                case ETutorialCondition.DoorOpened:
+                {
+                    TutorialArea DoorArea = TutorialArea.Find(ETutorialArea.Door, BoundPlayer.Slot);
+                    if (DoorArea == null || (DoorArea.GateDoor != null ? DoorArea.GateDoor.IsOpen : DoorArea.Contains(Position)))
+                    {
+                        Report(ETutorialCondition.DoorOpened);
                     }
                     break;
                 }

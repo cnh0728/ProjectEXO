@@ -2,7 +2,7 @@ using System;
 
 namespace ProjectEXO.Combat.Core
 {
-    // 사망·전멸·체크포인트 수치 (UI 명세서 12·13장, DEC-161). 동료가 살려 주는 부활은 없다.
+    // 사망·동료 부활·전멸·체크포인트 수치 (DEC-161·DEC-176).
     [Serializable]
     public sealed class FReviveRuleConfig
     {
@@ -12,5 +12,9 @@ namespace ProjectEXO.Combat.Core
         public float RestartFadeSeconds = 0.5f;
         public bool bRefillConsumablesOnRevive = true;
         public bool bResetEnemiesOnCheckpointRespawn = true;
+        // 살아 있는 동료가 쓰러진 사람의 이 반경 안에 ReviveSeconds 동안 머물면 그 자리에서 일어난다. 반경을 벗어나면 게이지는 0.
+        public float ReviveRadius = 3f;
+        public float ReviveSeconds = 4f;
+        public float ReviveHealthRatio = 0.5f;
     }
 }

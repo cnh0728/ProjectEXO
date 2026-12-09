@@ -30,6 +30,7 @@ namespace ProjectEXO.Networking.Hud
         {
             bModalDone = true;
             bCoopHintDone = true;
+            bReviveHintDone = true;
         }
 
         private void TickBossModal(int Slot, Vector3 Position)
@@ -78,7 +79,7 @@ namespace ProjectEXO.Networking.Hud
                 Panel.Hide();
             }
 
-            if (bCoopHintDone) return;
+            if (bCoopHintDone || ReviveHintUntil >= 0f) return;
             NetworkEnemy Boss = FindMarkedBoss();
             if (Boss == null) return;
 

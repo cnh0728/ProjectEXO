@@ -152,6 +152,7 @@ Transform:
   - {fileID: 1953195863}
   - {fileID: 1384681209}
   - {fileID: 726772101}
+  - {fileID: 1055011425}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &16754184
@@ -2282,6 +2283,7 @@ MonoBehaviour:
   Index: 0
   SpawnPoints: []
   SpawnSpacing: 2.5
+  EntrySize: {x: 0, y: 0, z: 0}
 --- !u!4 &101181504
 Transform:
   m_ObjectHideFlags: 0
@@ -2940,6 +2942,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bf92dbe237d1241b3dd6d6a561e26a, type: 3}
+--- !u!1 &134786350
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 134786352}
+  - component: {fileID: 134786351}
+  m_Layer: 0
+  m_Name: Checkpoint_3_Z04
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &134786351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134786350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98834fa27ec79d0459479d58da1c9574, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.Checkpoint
+  Index: 3
+  SpawnPoints: []
+  SpawnSpacing: 2.5
+  EntrySize: {x: 14, y: 8, z: 6}
+--- !u!4 &134786352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134786350}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -120.3, y: 0.08, z: 153}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &140683006
 GameObject:
   m_ObjectHideFlags: 0
@@ -3674,7 +3724,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7746326658708198752, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
       propertyPath: serializeData2.initData.localHash
-      value: 64691
+      value: 65480
       objectReference: {fileID: 0}
     - target: {fileID: 7746326658708198752, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
       propertyPath: serializeData2.initData.clothTransformRecord.position.x
@@ -8027,6 +8077,7 @@ MonoBehaviour:
   TutorialMob: {fileID: 1610821694}
   Marker: {fileID: 431488585}
   WeakPointMarker: {fileID: 2086981188}
+  Door: {fileID: 0}
 --- !u!1 &740630105
 GameObject:
   m_ObjectHideFlags: 0
@@ -10606,7 +10657,7 @@ GameObject:
   - component: {fileID: 897726546}
   - component: {fileID: 897726545}
   m_Layer: 0
-  m_Name: Checkpoint_1_AfterMiniBoss
+  m_Name: Checkpoint_1_Z02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10627,6 +10678,7 @@ MonoBehaviour:
   Index: 1
   SpawnPoints: []
   SpawnSpacing: 2.5
+  EntrySize: {x: 14, y: 8, z: 6}
 --- !u!4 &897726546
 Transform:
   m_ObjectHideFlags: 0
@@ -10636,7 +10688,7 @@ Transform:
   m_GameObject: {fileID: 897726544}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.2, z: 12}
+  m_LocalPosition: {x: 0.6, y: 1.25, z: 61}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10898,7 +10950,7 @@ GameObject:
   - component: {fileID: 958561524}
   - component: {fileID: 958561523}
   m_Layer: 0
-  m_Name: Checkpoint_2_AfterMiniBoss2
+  m_Name: Checkpoint_2_Z03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10919,6 +10971,7 @@ MonoBehaviour:
   Index: 2
   SpawnPoints: []
   SpawnSpacing: 2.5
+  EntrySize: {x: 14, y: 8, z: 6}
 --- !u!4 &958561524
 Transform:
   m_ObjectHideFlags: 0
@@ -10927,8 +10980,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 958561522}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -43, y: 0.2, z: 246}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: -0.7071068}
+  m_LocalPosition: {x: -68, y: 0.16, z: 108}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12900,6 +12953,57 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bf92dbe237d1241b3dd6d6a561e26a, type: 3}
+--- !u!1 &1055011424
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1055011425}
+  - component: {fileID: 1055011426}
+  m_Layer: 0
+  m_Name: Tutorial_Door
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1055011425
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1055011424}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.6182351, y: 2, z: 52.7379}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 11294614}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1055011426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1055011424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a544b2272afd9ef4db56c00775cd8bd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.TutorialArea
+  Kind: 4
+  PlayerSlot: 0
+  Size: {x: 16, y: 6, z: 8}
+  TutorialMob: {fileID: 0}
+  Marker: {fileID: 0}
+  WeakPointMarker: {fileID: 0}
+  Door: {fileID: 147211201}
 --- !u!4 &1062222405 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7162520734179519824, guid: c0e0fa1dad28a3c4288b862138b8c8d4, type: 3}
@@ -14214,6 +14318,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1255917510}
   m_Mesh: {fileID: 4300000, guid: c64f876ffe8e84a47aa24c1d5976cbf3, type: 2}
+--- !u!1 &1267173210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1267173212}
+  - component: {fileID: 1267173211}
+  m_Layer: 0
+  m_Name: Checkpoint_5_Z06
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1267173211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267173210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98834fa27ec79d0459479d58da1c9574, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.Checkpoint
+  Index: 5
+  SpawnPoints: []
+  SpawnSpacing: 2.5
+  EntrySize: {x: 14, y: 8, z: 6}
+--- !u!4 &1267173212
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267173210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -20, y: 3.16, z: 241}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1269422372 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6994280044258186712, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -14784,6 +14936,7 @@ MonoBehaviour:
   TutorialMob: {fileID: 1968037611}
   Marker: {fileID: 813328285}
   WeakPointMarker: {fileID: 587726351}
+  Door: {fileID: 0}
 --- !u!1001 &1386962913
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14896,6 +15049,7 @@ MonoBehaviour:
   TutorialMob: {fileID: 0}
   Marker: {fileID: 0}
   WeakPointMarker: {fileID: 0}
+  Door: {fileID: 0}
 --- !u!1 &1390219102
 GameObject:
   m_ObjectHideFlags: 0
@@ -19189,6 +19343,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6503322375593840818, guid: fb43a6e20ceeb184bbccc20d36fb80b3, type: 3}
   m_PrefabInstance: {fileID: 1461388389}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1506627919
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1506627921}
+  - component: {fileID: 1506627920}
+  m_Layer: 0
+  m_Name: Checkpoint_4_Z05
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1506627920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1506627919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98834fa27ec79d0459479d58da1c9574, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.Checkpoint
+  Index: 4
+  SpawnPoints: []
+  SpawnSpacing: 2.5
+  EntrySize: {x: 14, y: 8, z: 6}
+--- !u!4 &1506627921
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1506627919}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -89, y: 0.14, z: 241}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1506730581 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3245306162983119891, guid: e3590ec554104bf47bbc0f66488c17d1, type: 3}
@@ -19412,7 +19614,7 @@ PrefabInstance:
       objectReference: {fileID: 64023241}
     - target: {fileID: 5802890135028061900, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
       propertyPath: CheckpointIndexOnDeath
-      value: 2
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 6740264981764738776, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
       propertyPath: m_InScenePlaced
@@ -26914,7 +27116,8 @@ MonoBehaviour:
   StartingItems:
   - {fileID: 11400000, guid: 53f6629e4dd96524ab91286bad60c1a6, type: 2}
   - {fileID: 11400000, guid: 9277244fb1daaf743bfac0cd0ea3bff9, type: 2}
-  StartingItemCount: 1
+  - {fileID: 11400000, guid: da8b493043434d8478f00a9e141c7815, type: 2}
+  StartingItemCount: 5
   LootSlots: 20
 --- !u!114 &1812629858
 MonoBehaviour:
@@ -32629,6 +32832,7 @@ MonoBehaviour:
   TutorialMob: {fileID: 0}
   Marker: {fileID: 0}
   WeakPointMarker: {fileID: 0}
+  Door: {fileID: 0}
 --- !u!1 &1955121112
 GameObject:
   m_ObjectHideFlags: 0
@@ -33874,6 +34078,9 @@ SceneRoots:
   - {fileID: 1033321604}
   - {fileID: 740630107}
   - {fileID: 958561524}
+  - {fileID: 134786352}
+  - {fileID: 1506627921}
+  - {fileID: 1267173212}
   - {fileID: 1444850103}
   - {fileID: 11294614}
   - {fileID: 910106701}

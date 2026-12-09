@@ -247,5 +247,21 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsFalse(string.IsNullOrWhiteSpace(Data.CoopHintPartnerText), "동료 문구");
             Assert.AreNotEqual(Data.CoopHintMakerText, Data.CoopHintPartnerText, "두 사람 문구는 달라야 한다");
         }
+
+        [Test]
+        public void Data_ReviveHintAndDoorStep_AreFilled()
+        {
+            TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
+            Assert.IsNotNull(Data, DataPath);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(Data.ReviveHintTitle), "동료 깨우기 안내 제목");
+            StringAssert.Contains("{0}", Data.ReviveHintFormat, "반경 자리");
+            StringAssert.Contains("{1}", Data.ReviveHintFormat, "시간 자리");
+            Assert.DoesNotThrow(() => string.Format(Data.ReviveHintFormat, 3f, 4f));
+
+            FTutorialGroup Last = Data.Groups[Data.Groups.Length - 1];
+            FTutorialStep LastStep = Last.Steps[Last.Steps.Length - 1];
+            Assert.AreEqual(ETutorialCondition.DoorOpened, LastStep.Condition, "마지막 요소는 흥례문으로 가기 (그 뒤 FinishText)");
+            Assert.AreEqual(ETutorialMobAction.Release, LastStep.Mob.Action);
+        }
     }
 }

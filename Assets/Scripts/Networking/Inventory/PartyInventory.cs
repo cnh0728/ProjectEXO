@@ -17,7 +17,7 @@ namespace ProjectEXO.Networking
 
         [Tooltip("아이템 ID 조회용 카탈로그 (DA_ItemCatalog). 호스트와 클라이언트가 같은 에셋을 참조한다.")]
         [SerializeField] private ItemCatalogData Catalog;
-        [Tooltip("플레이어가 처음 들어올 때 보장하는 기본 보유 아이템 (쌍검·활). 이어하기에서도 항상 보장된다.")]
+        [Tooltip("플레이어가 처음 들어올 때 보장하는 기본 보유 아이템 (쌍검·활·회복 물약, DEC-177). 이어하기에서도 항상 보장된다.")]
         [SerializeField] private ItemData[] StartingItems = Array.Empty<ItemData>();
         [Tooltip("시작 아이템을 플레이어마다 몇 개씩 보장할지 (개인 인벤토리, DEC-102). 아이템의 MaxStack을 넘지 않는다.")]
         [SerializeField] private int StartingItemCount = 1;

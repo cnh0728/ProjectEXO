@@ -16,6 +16,8 @@ namespace ProjectEXO.Networking.Hud
         public bool bPartnerReady;
         public float DefeatAlpha;
         public float LoadingAlpha;
+        public byte RevivePercent;
+        public bool bReviver;
     }
 
     // UI 명세서 12 사망 · 13 전멸 · 14 보스 격파 화면. 값이 바뀔 때만 UI를 건드려 캔버스 재빌드를 줄인다.
@@ -35,6 +37,7 @@ namespace ProjectEXO.Networking.Hud
         private readonly Image DefeatOverlay;
         private readonly CanvasGroup DefeatGroup;
         private readonly Image LoadingCover;
+        private readonly TextMeshProUGUI ReviveText;
 
         private EDeathScreen LastScreen = (EDeathScreen)255;
         private float LastOverlay = -1f;
@@ -43,6 +46,7 @@ namespace ProjectEXO.Networking.Hud
         private int LastButtonState = -1;
         private bool bLastPartnerReady;
         private bool bCanvasOn = true;
+        private int LastRevive = -1;
 
         public bool bIsValid => Canvas != null;
 
@@ -84,6 +88,9 @@ namespace ProjectEXO.Networking.Hud
             DefeatGroup.blocksRaycasts = false;
             TextMeshProUGUI DefeatText = CreateText(HudWidgets.CreateTopLeftRect(DefeatRect, "Text", Figma(Data.DefeatPosition), Data.DefeatSize), BigFont, Data.DefeatFontSize, Data.DefeatColor, true);
             if (DefeatText != null) DefeatText.text = Data.DefeatText;
+
+            ReviveText = CreateText(HudWidgets.CreateTopLeftRect(Root, "Revive", Figma(Data.RevivePosition), Data.ReviveSize), TextFont, Data.ReviveFontSize, Data.ReviveColor, false);
+            if (ReviveText != null) ReviveText.gameObject.SetActive(false);
 
             LoadingCover = HudWidgets.AddImage(HudWidgets.CreateStretchRect(Root, "Loading"), Data.LoadingColor);
 
@@ -135,13 +142,14 @@ namespace ProjectEXO.Networking.Hud
                 LastButtonState = -1;
             }
 
-            bool bAnyVisible = Frame.Screen != EDeathScreen.None || Frame.OverlayAlpha > 0f || Frame.DefeatAlpha > 0f || Frame.LoadingAlpha > 0f;
+            bool bAnyVisible = Frame.Screen != EDeathScreen.None || Frame.OverlayAlpha > 0f || Frame.DefeatAlpha > 0f || Frame.LoadingAlpha > 0f || Frame.RevivePercent > 0;
             if (bAnyVisible != bCanvasOn)
             {
                 bCanvasOn = bAnyVisible;
                 Canvas.enabled = bAnyVisible;
             }
 
+            ApplyRevive(in Frame);
             if (!bAnyVisible) return;
 
             if (Frame.OverlayAlpha != LastOverlay)
@@ -189,6 +197,16 @@ namespace ProjectEXO.Networking.Hud
                 bLastPartnerReady = bPartnerReady;
                 PartnerReady.gameObject.SetActive(bPartnerReady);
             }
+        }
+
+        // 퍼센트가 바뀔 때만 문자열을 만든다.
+        private void ApplyRevive(in FDeathScreenFrame Frame)
+        {
+            int Key = Frame.RevivePercent == 0 ? 0 : (Frame.bReviver ? 1000 : 0) + Frame.RevivePercent;
+            if (ReviveText == null || Key == LastRevive) return;
+            LastRevive = Key;
+            ReviveText.gameObject.SetActive(Key != 0);
+            if (Key != 0) ReviveText.text = string.Format(Frame.bReviver ? Data.ReviverFormat : Data.RevivedFormat, Frame.RevivePercent);
         }
 
         // 13-4 동료 대기: 눌린 모습으로 멈추고 더 누를 수 없다.

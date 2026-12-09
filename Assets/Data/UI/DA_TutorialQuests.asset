@@ -166,7 +166,7 @@ MonoBehaviour:
       Mob:
         Action: 5
         AttackIndex: 3
-        Interval: 4
+        Interval: 4.7
         Distance: 6
         bCoopDone: 0
         bKillable: 0
@@ -379,6 +379,27 @@ MonoBehaviour:
         bCoopDone: 0
         bKillable: 0
     bCombat: 0
+  - Id: TUT07
+    Title: "\uCD9C\uBC1C"
+    Steps:
+    - Keys: []
+      Description: "\uC55E\uC5D0 \uBCF4\uC774\uB294 \uBB38\uC73C\uB85C \uAC00\uC138\uC694"
+      PartialDescription: 
+      Condition: 30
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 0
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    bCombat: 0
   MaxStartCheckpointIndex: 0
   StartArea: 1
   CancelArea: 2
@@ -415,7 +436,7 @@ MonoBehaviour:
   PanelLeft: 35
   PanelWidth: 420
   Padding: {x: 24, y: 20}
-  PanelSprite: {fileID: 0}
+  PanelSprite: {fileID: 21300000, guid: dd4a044f8d4444f468fd56270a2a2f41, type: 3}
   PanelColor: {r: 0.05490196, g: 0.050980393, b: 0.047058824, a: 0.9411765}
   TitleFontSize: 26
   TitleColor: {r: 0.84705883, g: 0.8156863, b: 0.7529412, a: 1}
@@ -452,7 +473,7 @@ MonoBehaviour:
     \uB3D9\uB8CC\uAC00 \uD2B9\uC218 \uACF5\uACA9\uC73C\uB85C \uD45C\uC2DC\uB97C \uC774\uC5B4\uBC1B\uC73C\uBA74
     \uD0DC\uC138\uAC00 \uAE4E\uC774\uACE0, \uD0DC\uC138\uAC00 \uBAA8\uB450 \uAE4E\uC774\uBA74
     \uBCF4\uC2A4\uAC00 \uBB34\uB108\uC838 \uD070 \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4.\n4.
-    \uBCF4\uC2A4\uC758 \uC57D\uC810\uC740 30\uCD08\uB9C8\uB2E4 \uBE5B\uB0A9\uB2C8\uB2E4.
+    \uBCF4\uC2A4\uC758 \uC57D\uC810\uC740 20\uCD08\uB9C8\uB2E4 \uBE5B\uB0A9\uB2C8\uB2E4.
     \uBE5B\uB0A0 \uB54C \uD65C\uB85C \uB9DE\uD788\uC138\uC694.\n5. \uC5F0\uACC4\uC5D0
     \uC8FC\uC2A4\uD0AC\uC744 \uC4F0\uBA74 \uD0DC\uC138\uAC00 \uB354 \uB9CE\uC774
     \uAE4E\uC785\uB2C8\uB2E4."
@@ -481,6 +502,10 @@ MonoBehaviour:
   CoopHintPartnerText: "\uB3D9\uB8CC\uAC00 \uB9CC\uB4E0 \uD45C\uC2DC\uB97C \uD2B9\uC218
     \uACF5\uACA9\uC73C\uB85C \uC774\uC5B4\uBC1B\uC73C\uC138\uC694"
   CoopHintSeconds: 3
+  ReviveHintTitle: "\uB3D9\uB8CC \uAE68\uC6B0\uAE30"
+  ReviveHintFormat: "\uC4F0\uB7EC\uC9C4 \uB3D9\uB8CC \uACC1 {0}m \uC548\uC5D0 {1}\uCD08
+    \uBA38\uBB3C\uBA74 \uB3D9\uB8CC\uAC00 \uC77C\uC5B4\uB0A9\uB2C8\uB2E4"
+  ReviveHintSeconds: 5
   AppearClip: {fileID: 8300000, guid: a1a1ee042c67d214e8a834f0062c660e, type: 3}
   AppearVolume: 0.6
   CompleteClip: {fileID: 8300000, guid: ac7c560302530174cb7815b0098e66f6, type: 3}

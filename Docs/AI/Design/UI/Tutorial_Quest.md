@@ -17,7 +17,8 @@ related_code:
   - Assets/Scripts/Networking/NetworkPlayer.Tutorial.cs
   - Assets/Scripts/Gameplay/Enemy/EnemyBrain.Scripted.cs
   - Assets/Scripts/Gameplay/Player/PlayerCombatController.Assist.cs
-related_decisions: [DEC-143, DEC-145, DEC-172]
+  - Assets/Scripts/Networking/Hud/TutorialQuestHud.Revive.cs
+related_decisions: [DEC-143, DEC-145, DEC-172, DEC-177]
 last_verified: 2026-12-04
 read_when:
   - "튜토리얼 단계·문구·순서를 바꾸거나 새 조건을 추가할 때"
@@ -54,7 +55,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 - **시작:** 내 플레이어가 `StartArea`(GateG01 종류, 오브젝트 `Tutorial_G01`) 영역에 들어가면 첫 안내를 띄운다. DEC-172부터 이 영역이 시작 지점을 감싸므로 스폰하자마자 시작한다. 활성 체크포인트가 `MaxStartCheckpointIndex`(0)보다 크면 튜토리얼을 띄우지 않는다.
 - **취소:** `CancelArea`(G02) 영역에 들어가면 남은 안내를 완료 처리하고 창을 닫는다(기획 3-3).
 - **건너뛰기:** 안내가 떠 있을 때 `SkipBinding`(F1)을 `SkipHoldSeconds`(1초) 누르면 남은 안내를 모두 완료 처리한다.
-- **완료:** 체크와 `CompleteText`, 완료음을 보여준 뒤 `CompleteHoldSeconds`(0.8초) 후 다음 안내로 넘어간다. 새 그룹이 시작될 때는 등장음을 낸다. 마지막 요소를 마치면 `FinishText`("사냥을 시작하세요")를 `FinishSeconds`(3초) 보여주고 닫는다.
+- **완료:** 체크와 `CompleteText`, 완료음을 보여준 뒤 `CompleteHoldSeconds`(0.8초) 후 다음 안내로 넘어간다. 새 그룹이 시작될 때는 등장음을 낸다. 마지막 요소(TUT07 "앞에 보이는 문으로 가세요")를 마치면 `FinishText`("사냥을 시작하세요")를 `FinishSeconds`(3초) 보여주고 닫는다.
 - **숨김:** `GameplayInputLock`(컷씬)이나 인벤토리·ESC 메뉴가 열려 있는 동안 창을 끈다(`LocalUiFocus.bAnyPanelOpen`). 진행은 유지된다.
 - **각자 진행:** 판정은 모두 내 화면에서 한다. A단계에는 네트워크 메시지가 없다.
 - **이미 채운 조건:** 앉아 있는 채로 TUT01-1이 시작되면 바로 완료한다(기획 3-6). 엄폐물 영역은 매 프레임 확인한다.
@@ -88,6 +89,25 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
   - 열린 채 컷씬 잠금이 걸리면 모달을 숨겼다가 끝나면 다시 보인다. 세션이 끝나거나 HUD가 꺼지면 열림 상태를 푼다.
   - 첫 연계 안내: 튜토리얼이 끝난 뒤, `NetworkEnemy.Registry`에서 `BossHealthBarSource`가 붙은 적에 연계 표시(`bHasMark`)가 처음 생기면 왼쪽 창에 "협동 연계" + 한 줄을 `CoopHintSeconds`(3초) 띄운다. `MarkOwner`가 내 클라이언트 ID면 "동료가 표시를 이어받을 차례입니다", 아니면 "동료가 만든 표시를 특수 공격으로 이어받으세요". 이미 동기화되는 표시 값만 읽어 새 네트워크 메시지는 없다.
   - 이어하기(시작 체크포인트 > `MaxStartCheckpointIndex`)면 튜토리얼처럼 둘 다 띄우지 않는다.
+
+### DEC-177 조정 (2026-12-10)
+- **돌진 제자리 재시도:** `Attack` 행동에서 공격 동작이 재생되는 동안 제자리(`TutorialHoldPoint`)를 현재 위치로 계속 갱신한다(`NetworkEnemy.Tutorial.cs`). 돌진이 끝난 자리에 서서 다음 공격을 한다. TUT03-4 `Interval` 4 → 4.7초(A04 돌진 2.7초 + 쉬는 2초). 간격은 여전히 공격 시작부터 센다.
+- **TUT07 출발:** 조건 `DoorOpened`(30). HUD가 `ETutorialArea.Door`(4) 영역을 찾아, 그 영역의 `Door`(`ProximityDoor`)가 열려 있으면 완료한다. 문 참조가 비면 영역 안에 들어갈 때, 영역이 없으면 바로 완료한다(막히지 않게). 문은 피어마다 동기화된 플레이어 위치로 여닫으므로 동료가 먼저 열어도 완료된다.
+- **동료 깨우기 안내 (`TutorialQuestHud.Revive.cs`):** 튜토리얼이 끝난 뒤, 살아 있는 내 화면에서 동료가 처음 쓰러지면 `ReviveHintTitle`·`ReviveHintFormat`({0} = `DA_RespawnRules.ReviveRadius`, {1} = `ReviveSeconds`)을 `ReviveHintSeconds`(5초) 한 번 띄운다. 첫 연계 안내가 떠 있으면 기다리고, 이 안내가 떠 있는 동안에는 첫 연계 안내가 기다린다. 이어하기면 띄우지 않는다(`SkipBossGuides`). 부활 규칙·게이지 화면은 DEC-176(`Respawn_Checkpoint.md`·`Death_Wipe_Defeat.md`).
+
+### DEC-177 1인 Play (2026-12-10, 개발자 승인 1회 "AI가 1인 확인", LV_DEV_Gyeongbokgung 호스트 단독)
+튜토리얼 단계는 트래커 `StepIndex`를 직접 옮겨 건너뛰었다. 금군 위치·문 상태·창 글자는 매 프레임 기록기로 쟀다.
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 시작 물약 | PASS | 스폰 직후(0.02초) 내 슬롯 물약 5 |
+| TUT03-4 돌진 뒤 제자리 | PASS | 1차 돌진 9.6초 (−3.7, −36.0) 시작 → 12.3초 (−1.4, −41.5)에서 끝. 그 자리에 그대로 서 있고 되돌아가지 않음 |
+| 돌진 끝 → 다음 돌진 2초 | PASS | 2차 돌진 14.3초 시작(끝난 뒤 2.0초), 같은 자리에서 |
+| TUT07 창 | PASS | "출발 / 앞에 보이는 문으로 가세요" |
+| 흥례문 열림 → 완료 → 마무리 | PASS | 흥례문 남쪽 4m로 옮기자 0.33초에 문 열림, 0.36초 "완료", 1.17초 "사냥을 시작하세요" + 트래커 끝 |
+| 동료 깨우기 안내 | NOT RUN | 동료가 필요하다(2인) |
+| 콘솔 Error / 씬 dirty | 0 / 없음 | 종료 뒤 |
+| EditMode 전체 (2026-12-10) | 1265/1271 PASS | 새 `Data_ReviveHintAndDoorStep_AreFilled` 포함 튜토리얼 테스트 PASS. 실패 6건은 이번 변경과 무관: `Data_GroupsAreComplete`(체크인된 원본부터 `PanelSprite` 비어 있음 → 같은 날 `T_UI_Button01` 연결, `TutorialQuestTests` 13/13 PASS), `MobRulesTests` NavMesh 에셋 이름(테스트는 `NavMesh-LV_Game_Gyeongbokgung.asset`, 실제는 `NavMesh-NavMeshSurface.asset`), `MiniBoss02DataTests` 체크포인트 이름(다른 작업이 `Checkpoint_*_Z0N`으로 바꿈), `LV_NetSpike` 2건, 카메라 구멍 셰이더 변형 1건 |
+- 시험용 순간이동을 y 0.4로 해서 흥례문 문턱 바닥(y ≈ 1.2) 안에 들어가 플레이어가 떨어졌다. 시험 방법 문제이고, 문 판정은 그 전에 끝났다.
 
 ### 튜토리얼 금군 (호스트, B단계)
 - **진행 보고:** 각 플레이어는 현재 단계 번호를 `NetworkPlayer.ReportTutorialStepRpc(byte)`(소유자 → 호스트)로 보낸다. 바뀔 때만 보내고, 끝나거나 건너뛰면 255를 보낸다.
@@ -133,6 +153,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 | | 2 | ESC | 메뉴를 여세요 | MenuOpened |
 | | 3 | 좌클릭 | 스테이터스를 누르세요 (메뉴 안 말풍선) | StatusOpened |
 | | 4 | — | 오른쪽 상대 사주에서 동료가 잘하는 스킬을 확인하세요 (스테이터스 안 말풍선) | StatusClosed |
+| TUT07 출발 (DEC-177) | 1 | — | 앞에 보이는 문으로 가세요 | DoorOpened (`Tutorial_Door`의 문 `Gate_G01`이 열리면) |
 
 말풍선: 너비 `BubbleWidth`(400), 칸과 거리 `BubbleGap`(14), 화면 아래 가운데에 놓을 때 아래 여백 `BubbleBottomOffset`(72), 테두리 `HighlightColor`(#F2C94C)·`HighlightThickness`(4), 가리킬 칸이 없으면 오른쪽 아래에서 `BubbleFallbackOffset`(40, 120). 아래 공간이 모자라면 칸 위에 띄운다.
 
@@ -147,6 +168,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 | Tutorial_G02 | GateG02 | 누구나 | (−67, 2, 108) / 3 × 6 × 10 | 유화문 문틀(x −63.8) 서쪽 Z03 쪽 |
 | Tutorial_Cover_Host | Cover | 1 (호스트) | (−16, 1, −31), Y 180 / 3 × 3 × 1.5 | 엄폐물 `CV_Z01_TutHost`(수레, (−16, 0, −28.55), Y 180)의 남쪽(스폰 쪽) 면에서 1.25m. 금군 `Mob01_Z01_Tut_Host`, 바닥 표시 Marker, 약점 표시 WeakPoint |
 | Tutorial_Cover_Guest | Cover | 2 (참가자) | (14, 1, −31), Y 180 / 3 × 3 × 1.5 | 엄폐물 `CV_Z01_TutGuest`((14, 0, −28.55), Y 180) 남쪽 면에서 1.25m. 금군 `Mob01_Z01_Tut_Guest` |
+| Tutorial_Door (DEC-177) | Door | 누구나 | (0.62, 2, 52.74) / 16 × 6 × 8 (흥례문 `Gate_G01` (0.62, 0, 56.74) 남쪽 4m) | `Door` = `Gates_Proximity/Gate_G01`. 문 참조가 있으면 영역 크기는 쓰지 않는다 |
 
 | 튜토리얼 금군 (DEC-172) | 정찰 시작 / B | 비고 |
 |---|---|---|

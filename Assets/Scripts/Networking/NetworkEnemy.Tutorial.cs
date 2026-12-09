@@ -190,6 +190,8 @@ namespace ProjectEXO.Networking
                         break;
                     }
 
+                    // A lunge ends far from where it started; stay there instead of walking back before the next try.
+                    if (Playback.bIsPlaying) bTutorialHasHold = false;
                     HoldHere(ref Order, Me, ToPlayer);
                     ServerTryTutorialAttack(Now, ToPlayer);
                     break;

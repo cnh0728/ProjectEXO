@@ -100,6 +100,7 @@
 - [DEC-044](Decisions/Animation/DEC-044.md) 2026-11-06 상하체 분리·방향별 이동 블렌드
 - [DEC-045](Decisions/Animation/DEC-045.md) 2026-11-06 상체 충전 레이어·충전 이벤트 동기화·활 왼손
 - [DEC-173](Decisions/Animation/DEC-173.md) 2026-12-09 플레이어 모델 SK_Hero_Musa(Humanoid), 머리 위 구 대신 오행 옷 색, 앉기 대기 상체 숙임, 방울 Root Y
+- [DEC-181](Decisions/Animation/DEC-181.md) 2026-12-10 앉기 둥근 등 20°, 활 달리기 덜 숙임, 무기 본 고정 각도(무사 모델), 활 패링 양손 잡기, 앉기 대기 팔, 무사 화살통
 - 관련: [DEC-009](Decisions/WeaponControls/DEC-009.md) Hero 에셋 이동·전투 구현 방식, [DEC-043](Decisions/Bow/DEC-043.md) 활 애니메이션 세트 (궁수 클립), [DEC-046](Decisions/Bow/DEC-046.md) 쌍검 달리기 루프 튐·활 척추 보정·활 메시·시위, [DEC-048](Decisions/Bow/DEC-048.md) 활 당기는 손 IK, [DEC-051](Decisions/CombatRules/DEC-051.md) 넉백·그로기 게이지·점프 기력, [DEC-074](Decisions/EnemyMiniBoss01/DEC-074.md) 등장 연출 묶음 3: 가면·관절 꺾임·조명, [DEC-076](Decisions/EnemyMiniBoss01/DEC-076.md) 본 체인 흔들림 SpringChain
 
 ### 사운드·이펙트·피격 연출 — `Decisions/Feedback/`
@@ -110,6 +111,7 @@
 - [DEC-080](Decisions/Feedback/DEC-080.md) 2026-11-20 기준 소리 하나 + 피치·필터 대역으로 무거움/가벼움
 - [DEC-081](Decisions/Feedback/DEC-081.md) 2026-11-20 전투·이동 효과음 큐 10개 + 무기별 연출 큐 데이터
 - [DEC-082](Decisions/Feedback/DEC-082.md) 2026-11-20 아트 전투 이펙트(검기·히트·패링) 게임 연결
+- [DEC-180](Decisions/Feedback/DEC-180.md) 2026-12-10 칼 트레일 제거·적 흰 트레일·타격 피·표식 스파크·드랍 템 상시 외곽선
 - 관련: [DEC-034](Decisions/Inventory/DEC-034.md) 줍기 아이템 테두리 강조 [임시], [DEC-036](Decisions/Project/DEC-036.md) VARCO Sound 플러그인 (로컬 전용·제거됨), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-078](Decisions/EnemyMiniBoss01/DEC-078.md) 적 연출 큐 구조 + 미니보스 1 임시 연출
 
 ### 일반몹 금군 — `Decisions/EnemyMob01/`
@@ -177,6 +179,7 @@
 
 - [DEC-113](Decisions/EnemyBoss/DEC-113.md) 2026-11-30 보스 규칙 상속 구조 — 보스별 파일 분리
 - [DEC-146](Decisions/EnemyBoss/DEC-146.md) 2026-12-05 전멸 리셋 뒤 보스는 전투 구역이 한 번 비어야 다시 시작
+- [DEC-182](Decisions/EnemyBoss/DEC-182.md) 2026-12-10 미니보스 2 상급 보상·미니보스 약점 전신 무작위·미니보스 1 재도전 컷씬 없음·넋 미니보스 정식 모델·연희 넋·공격 중간 느린 구간
 
 ### 최종보스 — `Decisions/EnemyFinalBoss/`
 
@@ -195,6 +198,7 @@
 - [DEC-170](Decisions/EnemyFinalBoss/DEC-170.md) 2026-12-07 최종보스 몸 1.5배(공격 범위 그대로), 근정전 1.5배(DEC-169 크기 대체), 오프닝 등장은 정면샷·카메라 벽 당김, 마무리 차렷, 공통 회피 4m
 - [DEC-171](Decisions/EnemyFinalBoss/DEC-171.md) 2026-12-08 적 공격 준비동작(클립 앞부분 느리게, `LeadClipSeconds`·`LeadSpeed`), 국무 5연격 첫 동작에 적용, 나비 유도 완화, 등장 춤 절반
 - [DEC-174](Decisions/EnemyFinalBoss/DEC-174.md) 2026-12-09 공격 사이 쿨타임에 타겟 기준 횡이동, 가까운 벽 반대쪽
+- [DEC-184](Decisions/EnemyFinalBoss/DEC-184.md) 2026-12-10 1 → 2페이즈 각성 연출 5초(컷·Blender 각성 클립·기운 폭발), 재도전 2초 짧은 폭발, 2페이즈 붉은 기운·눈빛 유지
 - 관련: [DEC-132](Decisions/ParryGuard/DEC-132.md) 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불, [DEC-133](Decisions/Network/DEC-133.md) 적 투사체 호스트 발사·위치 동기화, [DEC-134](Decisions/Network/DEC-134.md) 적 투사체 발사만 호스트·각 피어 비행
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
@@ -210,13 +214,15 @@
 - [DEC-102](Decisions/Inventory/DEC-102.md) 2026-11-27 인벤토리 개인 소유 전환 (DEC-023·054 대체)
 - [DEC-103](Decisions/Inventory/DEC-103.md) 2026-11-27 장신구 구조·체감 중첩·착용자 보정·구간 대체 규칙
 - [DEC-105](Decisions/Inventory/DEC-105.md) 2026-11-27 미니보스 보상: 보스 자리 드랍·상급 15종·지급 기록 저장 (Version 4)
+- [DEC-178](Decisions/Inventory/DEC-178.md) 2026-12-10 장신구 장착 칸 최대 3칸
 - 관련: [DEC-010](Decisions/WeaponControls/DEC-010.md) 조작 키·장비·락온·작업 절차, [DEC-094](Decisions/UI/DEC-094.md) 퀵슬롯 1칸 (회복약·R)
 
 ### 사망·부활·저장 — `Decisions/Progression/`
 
 - [DEC-007](Decisions/Progression/DEC-007.md) 2026-10-30 표식 쿨타임 개인 적용 외 (전투·저장·진행)
-- [DEC-018](Decisions/Progression/DEC-018.md) 2026-11-01 사망·부활·체크포인트 규칙 (①③ 동료 부활·리필 → DEC-161로 대체)
+- [DEC-018](Decisions/Progression/DEC-018.md) 2026-11-01 사망·부활·체크포인트 규칙 (①③ 동료 부활·리필 → DEC-161로 대체, ① 부활은 DEC-176으로 복원)
 - [DEC-019](Decisions/Progression/DEC-019.md) 2026-11-01 체크포인트 스냅샷 JSON
+- [DEC-176](Decisions/Progression/DEC-176.md) 2026-12-10 동료 근접 부활 복원(3m·4초·HP 50%), 구역 입구 체크포인트(보스 처치로는 안 켬), 금군 HP 250·막기 4대·3연타 클립, 표식 12초, 약점 20초, 강공격 전진
 - 관련: [DEC-006](Decisions/CombatRules/DEC-006.md) 표식 쿨타임·패링 불가 공격·체크포인트
 
 ### UI·HUD — `Decisions/UI/`
@@ -236,6 +242,10 @@
 - [DEC-166](Decisions/UI/DEC-166.md) 2026-12-07 UI 명세서 4B: 로딩 뒤 다이얼로그·사주 확인(둘 다 준비해야 시작), 오행 색 명세값으로 교체
 - [DEC-167](Decisions/UI/DEC-167.md) 2026-12-07 UI 명세서 5단계: 인벤토리·스테이터스 명세대로 교체, 창을 연 채 플레이, 보관함 개수 기준 20칸
 - [DEC-172](Decisions/UI/DEC-172.md) 2026-12-09 튜토리얼을 스폰 장소에서 시작: Z01 전용 엄폐물·튜토리얼 금군(튜토리얼 뒤 퇴장), Z02 금군 반납
+- [DEC-177](Decisions/UI/DEC-177.md) 2026-12-10 튜토리얼 마무리 조정: 돌진 제자리 재시도·흥례문 안내·물약 5개 시작·시작 대사 제거·동료 깨우기 안내
+- [DEC-179](Decisions/UI/DEC-179.md) 2026-12-10 게임 중 ESC 설정 = 메인 메뉴 설정 패널 재사용 (설정 위 타이틀 겹침 수정)
+- [DEC-183](Decisions/UI/DEC-183.md) 2026-12-10 인트로 시네마틱: 게임 씬 먼 곳의 침전 세트 프리팹 + 기획안 컷·대사, 대사·스킵 같이 보기 (DEC-166 ②·DEC-177 ④ 대체)
+- [DEC-185](Decisions/UI/DEC-185.md) 2026-12-10 ESC 메뉴(스테이터스 포함)가 열린 동안 이동·전투 입력 차단, 인벤토리는 플레이 가능 유지 (DEC-167 일부 대체)
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`
