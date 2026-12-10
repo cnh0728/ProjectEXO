@@ -19,6 +19,10 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("1920×1080 기준 상태 문구 칸 (연결 끊김 안내 등). 명세에 없어 버튼 아래에 둔다.")]
         public Rect StatusRect = new Rect(560f, 893f, 800f, 40f);
 
+        [Header("로비·끝 화면 (DEC-189)")]
+        [Tooltip("DA_LobbyUi. 비우면 로비·끝 화면은 씬에 만들어진 예전 모양 그대로다.")]
+        public LobbyUiData Lobby;
+
         [Header("로딩 화면 (UI 명세서 7장)")]
         public Sprite LoadingBackground;
         public string LoadingText = "불러오는 중";

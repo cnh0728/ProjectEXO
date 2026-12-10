@@ -201,3 +201,5 @@ CombatHud (MonoBehaviour, 씬 오브젝트 "CombatHud")
 - 범위 밖: 내 표식 쿨타임(8초) 표시 — 호스트만 가진 값이라 동기화가 더 필요하다. 연계 성공 순간 연출.
 - 변경 파일: `Networking/Hud/CoopMarkIndicator.cs`(신규), `Networking/Hud/CombatHud.cs`, `Networking/NetworkEnemy.cs`.
 - 검증: 컴파일 Error 0, EditMode 632/632 PASS. Play(위치·남은 시간·색·2인 소유자 구분) NOT RUN.
+
+- 2026-12-11 DEC-188 확장: 위험 테두리 #E03A2E → #C8322A, 경고 알림 글자 → #D2524C, 알림 글자 흰색 → #D8D4CC, 기력 깜빡임·협동 연결 강조 → #E4E0DA. 협동 연결 분홍·하늘은 기획 확인 전이라 그대로.

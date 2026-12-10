@@ -29,11 +29,11 @@ MonoBehaviour:
   PlayerFramePosition: {x: 0, y: 46.5}
   PlayerFrameSize: {x: 673, y: 183.5}
   DangerRatio: 0.3
-  DangerFrameColor: {r: 0.8784314, g: 0.22745098, b: 0.18039216, a: 1}
+  DangerFrameColor: {r: 0.78431373, g: 0.19607843, b: 0.16470588, a: 1}
   DangerBlinkPeriod: 0.8
   ShortBlinkSeconds: 0.3
   ShortBlinkCount: 2
-  ShortBlinkColor: {r: 0.9490196, g: 0.9254902, b: 0.8627451, a: 1}
+  ShortBlinkColor: {r: 0.89411765, g: 0.87843137, b: 0.85490196, a: 1}
   MobBarSize: {x: 280, y: 16}
   MobHeadOffset: 2.1
   MobMaxDistance: 40
@@ -46,7 +46,7 @@ MonoBehaviour:
   LinkPartnerColor: {r: 0.55, g: 0.86, b: 0.95, a: 1}
   LinkMineText: "내 표식"
   LinkPartnerText: "동료 표식"
-  LinkHighlightColor: {r: 0.95686275, g: 0.91764706, b: 0.8156863, a: 0.9019608}
+  LinkHighlightColor: {r: 0.89411765, g: 0.87843137, b: 0.85490196, a: 0.9}
   LinkHighlightScale: 1.22
   LinkAppearScale: 1.35
   LinkAppearSeconds: 0.15
@@ -66,8 +66,8 @@ MonoBehaviour:
   ToastFadeSeconds: 0.2
   ToastFontSize: 24
   ToastBackColor: {r: 0.047058824, g: 0.043137256, b: 0.039215688, a: 0.78431374}
-  ToastTextColor: {r: 1, g: 1, b: 1, a: 1}
-  ToastAlertColor: {r: 0.8784314, g: 0.2901961, b: 0.24313726, a: 1}
+  ToastTextColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
+  ToastAlertColor: {r: 0.82352941, g: 0.32156863, b: 0.29803922, a: 1}
   AllyDownText: "\uB3D9\uB8CC\uAC00 \uC4F0\uB7EC\uC84C\uC2B5\uB2C8\uB2E4."
   ItemPickupFormat: "{0}{1} \uC5BB\uC5C8\uC2B5\uB2C8\uB2E4."
   InventoryFullText: "\uC778\uBCA4\uD1A0\uB9AC \uC2AC\uB86F\uC774 \uAF49 \uCC3C\uC2B5\uB2C8\uB2E4."

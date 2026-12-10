@@ -83,6 +83,7 @@ namespace ProjectEXO.Gameplay
             GameplayInputLock.SkipPressed += OnSkipPressed;
             bLocked = true;
             CinematicScreen.Begin(Data.Screen);
+            CinematicScreen.SetLocalSkip(true);
             bScreenHeld = true;
             LocalUiFocus.SetInventoryOpen(false);
 

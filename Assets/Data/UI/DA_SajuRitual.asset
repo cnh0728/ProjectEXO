@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9d22be90c7ee2478813428d37128b4, type: 3}
+  m_Name: DA_SajuRitual
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Flow.SajuRitualData
+  PaperSprite: {fileID: 21300000, guid: 00d11cff6315faa449c25b416af955a7, type: 3}
+  BurnMaterial: {fileID: 2100000, guid: a0474c35c855b254f811ad9d0afbfa7a, type: 2}
+  PaperTint: {r: 0.7, g: 0.66, b: 0.62, a: 1}
+  PaperHeight: 640
+  PaperOffset: {x: 0, y: 50}
+  Ignition: {x: 0.78, y: 0.02}
+  NoiseScale: 5
+  NoiseAmount: 0.35
+  GlowWidth: 0.012
+  CharWidth: 0.03
+  ScorchWidth: 0.12
+  BrushFont: {fileID: 11400000, guid: 74640d718067ddb44afa5258d0038005, type: 2}
+  HanjaFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
+  PaperHeader: "\u71D2 \u7D19"
+  PaperHeaderSize: 32
+  PaperHeaderPosition: {x: 0, y: 256}
+  YearSuffix: "\uB144"
+  MonthSuffix: "\uC6D4"
+  DaySuffix: "\uC77C \uC0DD"
+  PaperFooter: "\uC774 \uBAB8\uC758 \uBA85\uC744 \uACE0\uD558\uB098\uC774\uB2E4"
+  PaperFooterSize: 33
+  PaperFooterPosition: {x: 0, y: -201}
+  DigitSize: 84
+  SuffixSize: 50
+  YearFieldPosition: {x: -41, y: 87}
+  YearFieldSize: {x: 190, y: 100}
+  YearSuffixPosition: {x: 86, y: 80}
+  MonthFieldPosition: {x: -124, y: -64}
+  DayFieldPosition: {x: 41, y: -64}
+  ShortFieldSize: {x: 100, y: 100}
+  MonthSuffixPosition: {x: -58, y: -71}
+  DaySuffixPosition: {x: 125, y: -71}
+  UnderlineThickness: 2
+  CaretHeight: 60
+  CaretWidth: 2
+  CaretOffsetY: 4
+  CaretGap: 6
+  CaretBlinkSeconds: 0.5
+  FreshInk: {r: 0.16470589, g: 0.03529412, b: 0.02745098, a: 1}
+  PrintedInk: {r: 0.16470589, g: 0.11372549, b: 0.0627451, a: 0.92156863}
+  FreshInkHot: {r: 1, g: 0.54901963, b: 0.18039216, a: 1}
+  PrintedInkHot: {r: 0.8, g: 0.32156864, b: 0.09803922, a: 1}
+  FreshInkHeatLead: 0.07
+  PrintedInkHeatLead: 0.035
+  InkBurnDelay: 0.012
+  TitleSize: 40
+  TitlePosition: {x: 0, y: 420}
+  EyebrowSize: 22
+  EyebrowPosition: {x: 0, y: 470}
+  Guide: "\uD0DC\uC5B4\uB09C \uB0A0(\uC591\uB825)\uC744 \uC801\uC5B4 \uC0AC\uB974\uBA74
+    \uADF8\uB0A0\uC758 \uC77C\uC8FC\uAC00 \uB4DC\uB7EC\uB09C\uB2E4.  \uB098\uBA38\uC9C0
+    \uC5EC\uC12F \uAE00\uC790\uB294 \uD558\uB298\uC774 \uC815\uD55C\uB2E4."
+  GuideSize: 22
+  GuidePosition: {x: 0, y: -305}
+  InvalidDate: "\uADF8\uB7F0 \uB0A0\uC740 \uC5C6\uB2E4.  \uB2E4\uC2DC \uC801\uC73C\uB77C."
+  InvalidColor: {r: 0.6901961, g: 0.22745098, b: 0.1882353, a: 1}
+  InvalidFlashSeconds: 0.8
+  InvalidPosition: {x: 0, y: -340}
+  SkipHint: "Esc  \uAC74\uB108\uB6F4\uB2E4"
+  SkipHintSize: 20
+  SkipHintPosition: {x: 0, y: -500}
+  HintColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  SubmitPosition: {x: 0, y: -405}
+  SubmitSize: {x: 300, y: 90}
+  RandomPosition: {x: -330, y: -405}
+  BackPosition: {x: 330, y: -405}
+  SecondaryButtonSize: 24
+  SecondaryColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  SecondaryHoverColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  GlyphSize: 180
+  StemGlyphPosition: {x: -100, y: 80}
+  BranchGlyphPosition: {x: 100, y: 80}
+  BranchDimAlpha: 0.3
+  StemHighlightScale: 1.12
+  GlyphGlowColor: {r: 0.8784314, g: 0.4, b: 0.11764706, a: 0.3764706}
+  GlyphGlowSize: {x: 620, y: 360}
+  DayLineFormat: "\uADF8\uB300\uAC00 \uB09C \uB0A0\uC740 {0}\uC77C\uC774\uB77C."
+  FateDayLineFormat: "\uD558\uB298\uC774 \uC815\uD55C \uB0A0\uC740 {0}\uC77C\uC774\uB77C."
+  StemLineFormat: "\uB0A0\uC758 \uBA38\uB9AC {0}({1}),  {2}\uC758 \uAE30\uC6B4\uC774\uB2E4."
+  ElementPhrases:
+  - "\uB098\uBB34(\u6728)"
+  - "\uBD88(\u706B)"
+  - "\uD759(\u571F)"
+  - "\uC1E0(\u91D1)"
+  - "\uBB3C(\u6C34)"
+  ElementOmens:
+  - "\uB098\uBB34\uC758 \uAE30\uC6B4\uC774 \uACE7\uC73C\uB2C8 \uCE7C\uC744 \uACE7\uAC8C
+    \uD718\uB450\uB974\uB77C"
+  - "\uBD88\uC758 \uAE30\uC6B4\uC774 \uC0AC\uB098\uC6B0\uB2C8 \uD798\uC744 \uC2E4\uC5B4
+    \uB0B4\uB9AC\uCE58\uB77C"
+  - "\uD759\uC758 \uAE30\uC6B4\uC774 \uC9D9\uC73C\uB2C8 \uBA40\uB9AC\uC11C \uC3D8\uB77C"
+  - "\uC1E0\uC758 \uAE30\uC6B4\uC774 \uB2E8\uB2E8\uD558\uB2C8 \uBC1B\uC544\uC11C
+    \uB418\uCE58\uB77C"
+  - "\uBB3C\uC758 \uAE30\uC6B4\uC774 \uD750\uB974\uB2C8 \uD758\uB824 \uD53C\uD558\uBA70
+    \uBCA0\uB77C"
+  LineSize: 34
+  OmenSize: 46
+  DayLinePosition: {x: 0, y: -70}
+  StemLinePosition: {x: 0, y: -130}
+  OmenPosition: {x: 0, y: -220}
+  LineColor: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
+  OmenColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  WhyLineFormat: "{0}  \u2192  {1}\u65E5  \u2192  {2}({3})  \u2192  {4}"
+  DateFormat: '{0}.{1}.{2}'
+  FateDate: "\uD558\uB298\uC774 \uC815\uD55C \uB0A0"
+  WhyLineSizePercent: 72
+  WhyLineColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  IgniteSeconds: 0.5
+  IgniteProgress: 0.12
+  BurnSeconds: 2.4
+  AfterBurnSeconds: 0.25
+  GlyphRevealSeconds: 0.9
+  DayLineDelay: 0.3
+  StemLineDelay: 1.3
+  OmenDelay: 1.3
+  LineFadeSeconds: 0.45
+  HoldSeconds: 2.2
+  EmberSprite: {fileID: 21300000, guid: ff644136bbc7c03498f9484370ce3b5c, type: 3}
+  AshSprite: {fileID: 21300000, guid: 70c016725f5ad7d4eb302f07504f81ec, type: 3}
+  SmokeSprite: {fileID: 21300000, guid: 30b50bf9448e23c43ba3e1d3ba824341, type: 3}
+  MaxEmbers: 64
+  MaxAsh: 16
+  MaxSmoke: 6
+  EmberSeeds: 160
+  AshEvery: 5
+  EmberLife: {x: 0.8, y: 1.4}
+  EmberRise: {x: 120, y: 230}
+  EmberSize: {x: 6, y: 13}
+  EmberSway: 18
+  EmberCore: {r: 1, g: 0.8156863, b: 0.5411765, a: 1}
+  EmberGlow: {r: 0.8784314, g: 0.4, b: 0.11764706, a: 1}
+  AshLife: {x: 1.4, y: 2}
+  AshRise: {x: 50, y: 95}
+  AshSize: {x: 10, y: 17}
+  AshColor: {r: 0.09019608, g: 0.0627451, b: 0.039215688, a: 0.84705883}
+  SmokeInterval: 0.35
+  SmokeLife: 2.5
+  SmokeSize: {x: 120, y: 280}
+  SmokeRise: 45
+  SmokeColor: {r: 0.2901961, g: 0.26666668, b: 0.24313726, a: 0.1882353}
+  GatherStrength: 3.5
+  GatherBurst: 28
+  HeatGlowColor: {r: 0.8235294, g: 0.3764706, b: 0.11764706, a: 0.37254903}
+  HeatGlowSize: {x: 1520, y: 1280}
+  IgniteClip: {fileID: 0}
+  BurnClip: {fileID: 0}
+  RevealClip: {fileID: 0}
+  OmenClip: {fileID: 0}
+  InvalidClip: {fileID: 0}

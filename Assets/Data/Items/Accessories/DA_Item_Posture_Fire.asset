@@ -42,4 +42,4 @@ MonoBehaviour:
       Condition: 4
       ConditionSkill: 0
     DropWeight: 1
-    TintColor: {r: 0.8666667, g: 0.36078432, b: 0.36078432, a: 1}
+    TintColor: {r: 0.6901961, g: 0.2901961, b: 0.23529412, a: 1}

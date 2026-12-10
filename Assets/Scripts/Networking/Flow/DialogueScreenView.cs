@@ -23,8 +23,7 @@ namespace ProjectEXO.Networking.Flow
         private readonly TextMeshProUGUI Speaker;
         private readonly TextMeshProUGUI Line;
         private readonly GameObject Divider;
-        private readonly GameObject SkipHint;
-        private readonly GameObject SkipWaitingHint;
+        private readonly SkipHintWidget SkipHint;
         private readonly InputAction AdvanceAction;
         private readonly InputAction SkipAction;
         private float ShownAt;
@@ -61,16 +60,7 @@ namespace ProjectEXO.Networking.Flow
                 Line.alignment = TextAlignmentOptions.Top;
             }
 
-            RectTransform HintBox = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(RootRect, "SkipHintBox"), Data.SkipHintRect);
-            SkipHint = HintBox.gameObject;
-            if (Common != null)
-            {
-                UiWidgets.CreateKeyHint(HintBox, "SkipHint", Data.SkipKey, Data.SkipText, new Vector2(0f, 0.5f), Vector2.zero, false, Common, Font);
-                RectTransform WaitBox = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(RootRect, "SkipWaitingHintBox"), Data.SkipHintRect);
-                UiWidgets.CreateKeyHint(WaitBox, "SkipWaitingHint", Data.SkipKey, Data.SkipWaitingText, new Vector2(1f, 0.5f), Vector2.zero, true, Common, Font);
-                SkipWaitingHint = WaitBox.gameObject;
-                SkipWaitingHint.SetActive(false);
-            }
+            SkipHint = new SkipHintWidget(RootRect, Data, Common, Font);
 
             AdvanceAction = CreateAction("IntroDialogueAdvance", Data.AdvanceBindings);
             SkipAction = CreateAction("IntroDialogueSkip", Data.SkipBindings);
@@ -110,8 +100,7 @@ namespace ProjectEXO.Networking.Flow
 
         public void SetSkipWaiting(bool bWaitingForPartner)
         {
-            SkipHint.SetActive(!bWaitingForPartner);
-            if (SkipWaitingHint != null) SkipWaitingHint.SetActive(bWaitingForPartner);
+            SkipHint.Show(bWaitingForPartner);
         }
 
         public void ShowWaiting()
@@ -119,8 +108,7 @@ namespace ProjectEXO.Networking.Flow
             bWaiting = true;
             Root.SetActive(true);
             Group.alpha = 1f;
-            SkipHint.SetActive(false);
-            if (SkipWaitingHint != null) SkipWaitingHint.SetActive(false);
+            SkipHint.Hide();
             if (Speaker != null) Speaker.text = string.Empty;
             Divider.SetActive(false);
             if (Line != null) Line.text = Data.WaitingText;

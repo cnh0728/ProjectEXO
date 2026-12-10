@@ -8,7 +8,8 @@ namespace ProjectEXO.Networking.Flow
 {
     public sealed partial class GameFlowController
     {
-        private const string PrefNickname = "Settings.Nickname";
+        // Names used to persist across runs; the key is cleared so an old name never comes back (DEC-190).
+        private const string PrefLegacyNickname = "Settings.Nickname";
         private const string PrefVolume = "Settings.Volume";
         private const string PrefFullscreen = "Settings.Fullscreen";
         private const string PrefResolutionWidth = "Settings.ResolutionWidth";
@@ -43,7 +44,8 @@ namespace ProjectEXO.Networking.Flow
 
         private void LoadSettings()
         {
-            View.Nickname.SetTextWithoutNotify(PlayerPrefs.GetString(PrefNickname, string.Empty));
+            PlayerPrefs.DeleteKey(PrefLegacyNickname);
+            View.Nickname.SetTextWithoutNotify(string.Empty);
             View.Volume.SetValueWithoutNotify(PlayerPrefs.GetFloat(PrefVolume, 1f));
             View.Fullscreen.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1);
             BuildResolutionOptions(PlayerPrefs.GetInt(PrefResolutionWidth, Screen.width), PlayerPrefs.GetInt(PrefResolutionHeight, Screen.height));
@@ -91,7 +93,6 @@ namespace ProjectEXO.Networking.Flow
 
         private void SaveSettings()
         {
-            PlayerPrefs.SetString(PrefNickname, View.Nickname.text);
             PlayerPrefs.SetFloat(PrefVolume, View.Volume.value);
             PlayerPrefs.SetInt(PrefFullscreen, View.Fullscreen.isOn ? 1 : 0);
             if (View.WaterTessellation.interactable) PlayerPrefs.SetInt(PrefWaterTessellation, View.WaterTessellation.isOn ? 1 : 0);
@@ -104,6 +105,12 @@ namespace ProjectEXO.Networking.Flow
 
             PlayerPrefs.Save();
             ApplySettings();
+        }
+
+        private void ClearNickname()
+        {
+            View.Nickname.SetTextWithoutNotify(string.Empty);
+            LocalPlayerProfile.RequestedNickname = string.Empty;
         }
 
         private void ApplySettings()

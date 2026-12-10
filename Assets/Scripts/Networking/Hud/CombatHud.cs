@@ -48,23 +48,17 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField, Min(1f)] private float LockOnPopScale = 1.4f;
         [SerializeField, Min(0f)] private float LockOnPopSeconds = 0.12f;
 
-        [Tooltip("연계 표식·건너뛰기 표시 글꼴. 한글이 들어 있는 TMP 폰트(KR_Sans SDF).")]
+        [Tooltip("연계 표식 글꼴. 한글이 들어 있는 TMP 폰트(KR_Sans SDF).")]
         [SerializeField] private TMP_FontAsset MarkFont;
 
         [Header("컷씬 레터박스")]
         [SerializeField] private int LetterboxSortingOrder = 100;
         private LetterboxLayer Letterbox;
 
-        [Header("컷씬 건너뛰기 동의 표시 (오른쪽 아래)")]
+        [Header("컷씬 스킵 안내 (인트로 대사와 같은 모양·자리, DEC-194)")]
         [SerializeField] private int SkipVoteSortingOrder = 101;
-        [SerializeField] private string SkipVoteText = "건너뛰기";
-        [SerializeField] private float SkipVoteFontSize = 22f;
-        [SerializeField] private float SkipVoteSlotSize = 30f;
-        [SerializeField] private float SkipVoteSlotGap = 8f;
-        [Tooltip("화면 오른쪽 아래 모서리에서 떨어진 거리(px, 1920×1080 기준).")]
-        [SerializeField] private Vector2 SkipVoteMargin = new Vector2(48f, 36f);
-        [SerializeField] private Color SkipVoteBoxColor = new Color(1f, 1f, 1f, 0.85f);
-        [SerializeField] private Color SkipVoteCheckColor = new Color(0.55f, 0.95f, 0.6f, 1f);
+        [Tooltip("DA_IntroUi: 스킵 안내의 자리·키·문구를 인트로 대사와 함께 쓴다.")]
+        [SerializeField] private IntroUiData SkipHintSource;
         private SkipVoteIndicator SkipVotes;
 
         private Canvas RootCanvas;
@@ -109,6 +103,7 @@ namespace ProjectEXO.Networking.Hud
 
         private void OnDestroy()
         {
+            SkipVotes?.Dispose();
             ClearBindings();
         }
 
@@ -181,8 +176,8 @@ namespace ProjectEXO.Networking.Hud
             Crosshair = new AimCrosshair(CanvasRect, CrosshairDotSize, CrosshairColor, CrosshairRingDiameter, CrosshairRingThickness, CrosshairRingColor, CrosshairChargeColor);
             Toasts = new HudToastStack(CanvasRect, Data, TextFont);
             Letterbox = new LetterboxLayer(transform, LetterboxSortingOrder);
-            SkipVotes = new SkipVoteIndicator(transform, ReferenceResolution, SkipVoteSortingOrder, MarkFont, SkipVoteText, SkipVoteFontSize,
-                SkipVoteSlotSize, SkipVoteSlotGap, SkipVoteMargin, SkipVoteBoxColor, SkipVoteCheckColor, TextColor);
+            if (SkipHintSource == null) Debug.LogError($"[{nameof(CombatHud)}] {nameof(SkipHintSource)}(DA_IntroUi)가 비어 보스 컷씬에 스킵 안내가 없다.", this);
+            SkipVotes = new SkipVoteIndicator(transform, ReferenceResolution, SkipVoteSortingOrder, SkipHintSource, UiCommon, TextFont);
             BuildDeathScreens();
         }
 

@@ -90,3 +90,5 @@ read_when:
 
 ## 재시작 로딩 (2026-12-06, DEC-162 ⑤)
 메인 메뉴를 거쳐 들어온 게임이면 전멸 재시작의 검은 덮개 대신 로딩 화면 배경(`DA_StartFlowUi.LoadingBackground`)이 막대 없이 같은 알파로 덮인다(`CombatHud.Death` → `GameFlowController.SetRestartCover`). HUD가 꺼질 때 덮개를 0으로 되돌린다. `GameFlowController`가 없는 개발 씬은 예전 검은 덮개. 자세한 내용은 `Start_Loading.md`.
+
+- 2026-12-11 DEC-188 확장: 안내 글자 3개 크림 → 회백 #D8D4CC. 사망 제목 #C8322A와 "퇴마 성공" 흰색은 그대로(흰색은 명세 수치 테스트 `DeathScreenTests.Data_MatchesSpecNumbers`가 지킴).

@@ -132,11 +132,7 @@ namespace ProjectEXO.Networking.Flow
         private void BindView()
         {
             View.Play.onClick.AddListener(OnPlayClicked);
-            if (View.Saju != null)
-            {
-                View.Saju.Confirmed += () => SetState(EGameFlowState.Lobby);
-                View.Saju.Cancelled += View.RestoreTitle;
-            }
+            BindLobbySaju();
 
             View.Quit.onClick.AddListener(OnQuitClicked);
             View.Host.onClick.AddListener(() => RunSession(() => Service.CreateAsync()));
@@ -171,21 +167,19 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            if (View.Saju == null)
-            {
-                SetState(EGameFlowState.Lobby);
-                return;
-            }
-
-            if (!View.Saju.bIsOpen)
-            {
-                View.Saju.Open();
-            }
+            // The chart is written in the lobby once both players are in (DEC-192).
+            SetState(EGameFlowState.Lobby);
         }
 
         private void SetState(EGameFlowState NewState)
         {
             if (StateValue == EGameFlowState.Intro && NewState != EGameFlowState.Intro) FinishIntro();
+            if (NewState == EGameFlowState.Lobby && StateValue != EGameFlowState.Lobby)
+            {
+                ClearNickname();
+                ResetLobbySaju();
+            }
+
             StateValue = NewState;
             View.ShowPanel(NewState);
             if (NewState != EGameFlowState.InGame)
@@ -204,7 +198,7 @@ namespace ProjectEXO.Networking.Flow
 
         private int ConnectedCount => Manager != null && Manager.IsServer ? Manager.ConnectedClientsIds.Count : 0;
 
-        private bool CanHostStart() => Manager != null && Manager.IsHost && ConnectedCount >= MinPlayersToStart;
+        private bool CanHostStart() => Manager != null && Manager.IsHost && ConnectedCount >= MinPlayersToStart && bAllSajuConfirmed;
 
         private void RefreshLobby()
         {
@@ -213,18 +207,11 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            string Status = Service.State switch
-            {
-                ESessionState.Failed => $"실패: {Service.LastError}",
-                ESessionState.Creating => "방을 만드는 중…",
-                ESessionState.Joining => "참가하는 중…",
-                ESessionState.Hosting => CanHostStart() ? "모두 모였습니다. 시작할 수 있습니다." : $"친구를 기다리는 중 ({ConnectedCount}/{MinPlayersToStart})",
-                ESessionState.Joined => "참가 완료. 호스트가 시작하길 기다리는 중…",
-                _ => string.Empty
-            };
+            string Status = LobbySajuStatus(LobbyScreenStyle.StatusText(View.LobbyText, Service.State, Service.LastError, CanHostStart(), ConnectedCount, MinPlayersToStart));
 
             bool bIsHost = Manager != null && Manager.IsHost;
             View.SetLobby(Service.bIsInSession, bIsHost, Service.JoinCode, Status, bIsHost && CanHostStart() && !bBusy, !bBusy);
+            RefreshLobbySaju();
         }
 
         private void HandleSessionStateChanged(ISessionService InService)
@@ -276,6 +263,7 @@ namespace ProjectEXO.Networking.Flow
 
         private void HandleClientStarted()
         {
+            SajuRelay.Attach();
             if (Manager.SceneManager != null)
             {
                 Manager.SceneManager.OnSceneEvent += HandleSceneEvent;
@@ -284,6 +272,8 @@ namespace ProjectEXO.Networking.Flow
 
         private void HandleClientStopped(bool bWasHost)
         {
+            SajuRelay.Detach();
+            bSajuAutoOpened = false;
             if (Manager.SceneManager != null)
             {
                 Manager.SceneManager.OnSceneEvent -= HandleSceneEvent;
@@ -297,12 +287,12 @@ namespace ProjectEXO.Networking.Flow
             if (!bWasHost && (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading || StateValue == EGameFlowState.Intro))
             {
                 HideLoading();
-                View.SetEndingMessage("호스트와의 연결이 끊어졌습니다.\n메인 화면으로 돌아갑니다.");
+                View.SetEnding(true);
                 SetState(EGameFlowState.Disconnected);
             }
             else if (StateValue != EGameFlowState.Ending)
             {
-                ReturnToMainMenu("연결이 끊어졌습니다.");
+                ReturnToMainMenu(View.LobbyText.MainDisconnectedStatus);
             }
         }
 
@@ -376,6 +366,7 @@ namespace ProjectEXO.Networking.Flow
 
         private void HandleConnectionEvent(NetworkManager InManager, ConnectionEventData Data)
         {
+            if (Manager != null && Manager.IsServer) SajuRelay.Broadcast();
             RefreshLobby();
         }
 
@@ -384,7 +375,7 @@ namespace ProjectEXO.Networking.Flow
             if (StateValue == EGameFlowState.InGame || StateValue == EGameFlowState.Loading || StateValue == EGameFlowState.Intro)
             {
                 HideLoading();
-                View.SetEndingMessage(null);
+                View.SetEnding(false);
                 SetState(EGameFlowState.Ending);
             }
         }

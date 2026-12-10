@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 276119d761d66a14280da714c0a7c071, type: 3}
+  m_Name: DA_LobbyUi
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.LobbyUiData
+  Background: {fileID: 21300000, guid: 11d4e7e0ebe59814696c325c4d091ee7, type: 3}
+  BackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  Vignette: {fileID: 21300000, guid: a8b11bbe9896abb489a255556514d31b, type: 3}
+  VignetteColor: {r: 0, g: 0, b: 0, a: 0.85}
+  OrnamentLine: {fileID: 21300000, guid: 51fb8c51cb460884fbf765af91601037, type: 3}
+  OrnamentColor: {r: 0.3529412, g: 0.33333334, b: 0.32156864, a: 1}
+  OrnamentSize: {x: 520, y: 2}
+  AccentColor: {r: 0.6392157, g: 0.14901961, b: 0.14901961, a: 1}
+  AccentSize: 12
+  ColumnWidth: 960
+  SajuBackdrop: {fileID: 21300000, guid: 11d4e7e0ebe59814696c325c4d091ee7, type: 3}
+  SajuBackdropColor: {r: 1, g: 1, b: 1, a: 1}
+  Eyebrow: "\u540C \u884C"
+  EyebrowFontSize: 22
+  EyebrowColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  Title: "\uB3D9\uD589\uC744 \uCCAD\uD558\uB77C"
+  TitleFontSize: 54
+  TitleColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  CodeLabel: "\uBD80\uC801 \uAE00\uC790"
+  HostCodeHint: " \u2014 \uB3D9\uD589\uC5D0\uAC8C \uC54C\uB824 \uC8FC\uB77C"
+  LabelFontSize: 20
+  LabelColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  StatusFontSize: 22
+  StatusColor: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
+  CodeCellSprite: {fileID: 21300000, guid: 97c59319c5bf96a4299811a7b6f11c96, type: 3}
+  CodeCellFrameColor: {r: 0.3529412, g: 0.33333334, b: 0.32156864, a: 0.8}
+  CodeCellBackColor: {r: 0.08235294, g: 0.07450981, b: 0.07450981, a: 0.9019608}
+  CodeCellSize: {x: 68, y: 82}
+  CodeCellGap: 14
+  CodeFontSize: 42
+  CodeColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  InputTextColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  InputPlaceholderColor: {r: 0.56078434, g: 0.5411765, b: 0.5176471, a: 1}
+  InputLineColor: {r: 0.3529412, g: 0.33333334, b: 0.32156864, a: 1}
+  InputLineThickness: 2
+  InputFontSize: 30
+  PlaceholderFontSize: 24
+  NameLabel: "\uC774\uB984"
+  NamePlaceholder: "\uBE44\uC6CC \uB450\uBA74 \uC790\uB3D9\uC73C\uB85C \uC815\uD55C\uB2E4"
+  NameFieldWidth: 340
+  JoinPlaceholder: ______
+  CodeFieldWidth: 240
+  CodeCharacterSpacing: 30
+  ChoiceSize: {x: 960, y: 270}
+  ChoiceOffset: 250
+  HostMark: "\u958B"
+  HostDesc: "\uC0C8 \uAD7F\uD310\uC744 \uCC28\uB9AC\uACE0\n\uBD80\uC801 \uAE00\uC790\uB97C
+    \uBC1B\uB294\uB2E4"
+  JoinMark: "\u5165"
+  JoinDesc: "\uBC1B\uC740 \uBD80\uC801 \uAE00\uC790\uB97C \uC801\uC73C\uB77C"
+  OrMark: "\u6216"
+  MarkFontSize: 34
+  DescFontSize: 20
+  MarkColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  DescColor: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
+  ChoiceDividerColor: {r: 0.22745098, g: 0.21176471, b: 0.20392157, a: 1}
+  LeaveFontSize: 22
+  LeaveColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}
+  LeaveHoverColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  LeaveGap: 48
+  HostLabel: "\uAD7F\uD310\uC744 \uC5F0\uB2E4"
+  JoinLabel: "\uAD7F\uD310\uC5D0 \uB4E0\uB2E4"
+  StartLabel: "\uAD7F\uC744 \uC62C\uB9B0\uB2E4"
+  LeaveLabel: "\u2039  \uBB3C\uB7EC\uB09C\uB2E4"
+  CreatingStatus: "\uAD7F\uD310\uC744 \uCC28\uB9AC\uB294 \uC911\u2026"
+  JoiningStatus: "\uAD7F\uD310\uC73C\uB85C \uB4DC\uB294 \uC911\u2026"
+  WaitingFormat: "\uB3D9\uD589\uC744 \uAE30\uB2E4\uB9AC\uB294 \uC911 ({0}/{1})"
+  ReadyStatus: "\uB450 \uBC15\uC218\uAC00 \uBAA8\uC600\uB2E4. \uAD7F\uC744 \uC62C\uB9B4
+    \uC218 \uC788\uB2E4."
+  JoinedStatus: "\uAD7F\uD310\uC5D0 \uB4E4\uC5C8\uB2E4. \uD310\uC744 \uC5F0 \uC774\uAC00
+    \uAD7F\uC744 \uC62C\uB9AC\uAE38 \uAE30\uB2E4\uB9B0\uB2E4\u2026"
+  FailedFormat: "\uBD80\uB984\uC774 \uB2FF\uC9C0 \uC54A\uC558\uB2E4 \u2014 {0}"
+  OwnSajuPendingStatus: "\uBA85\uC2DD\uC744 \uACE0\uD574\uC57C \uAD7F\uC744 \uC62C\uB9B4
+    \uC218 \uC788\uB2E4."
+  PartnerSajuPendingStatus: "\uB3D9\uD589\uC774 \uBA85\uC2DD\uC744 \uACE0\uD558\uB294
+    \uC911\u2026"
+  PartnerSajuFormat: "\uB3D9\uD589\uC758 \uC77C\uC8FC   {0}"
+  PartnerSajuFontSize: 30
+  SajuWriteLabel: "\uBA85\uC2DD\uC744 \uACE0\uD558\uB77C"
+  SajuRewriteLabel: "\uB2E4\uC2DC \uACE0\uD55C\uB2E4"
+  EndingSeal: {fileID: 21300000, guid: 32efaf5c28868b14fb8d527c5b7cf006, type: 3}
+  DisconnectSeal: {fileID: 21300000, guid: 1925c175267a5394e8664fe616b9b37c, type: 3}
+  SealColor: {r: 0.3529412, g: 0.11764706, b: 0.105882354, a: 0.8509804}
+  SealSize: {x: 150, y: 150}
+  EndTitleFontSize: 44
+  EndBodyFontSize: 28
+  EndBodyColor: {r: 0.7882353, g: 0.77254903, b: 0.74509805, a: 1}
+  EndingTitle: "\uB10B\uC744 \uBAA8\uC154 \uC654\uB2E4"
+  EndingBody: "\uB450 \uC0AC\uB78C\uC758 \uAE38\uC740 \uC5EC\uAE30\uC11C \uD55C \uBC88
+    \uBA48\uCD98\uB2E4.\n\uAD7F\uD310\uC744 \uAC70\uB450\uACE0 \uCC98\uC74C \uC790\uB9AC\uB85C
+    \uB3CC\uC544\uAC04\uB2E4."
+  DisconnectTitle: "\uAD7F\uD310\uC774 \uD769\uC5B4\uC84C\uB2E4"
+  DisconnectBody: "\uD310\uC744 \uC5F0 \uC774\uC640\uC758 \uC778\uC5F0\uC774 \uB04A\uC5B4\uC84C\uB2E4.\n\uCC98\uC74C
+    \uC790\uB9AC\uB85C \uB3CC\uC544\uAC04\uB2E4."
+  ReturnLabel: "\uB3CC\uC544\uAC04\uB2E4"
+  MainDisconnectedStatus: "\uB3D9\uD589\uACFC\uC758 \uC778\uC5F0\uC774 \uB04A\uC5B4\uC84C\uB2E4."

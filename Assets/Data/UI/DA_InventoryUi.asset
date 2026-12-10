@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.InventoryUiData
   BackgroundSprite: {fileID: 21300000, guid: 11d4e7e0ebe59814696c325c4d091ee7, type: 3}
   BackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  TitleColor: {r: 0.84705883, g: 0.8156863, b: 0.7529412, a: 1}
-  BodyColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  TitleColor: {r: 0.8470588, g: 0.8313725, b: 0.8, a: 1}
+  BodyColor: {r: 0.7882353, g: 0.772549, b: 0.745098, a: 1}
   StatusLayout:
     GlyphPosition: {x: 221, y: 220}
     GlyphCellSize: 67
@@ -39,19 +39,19 @@ MonoBehaviour:
     ValueFontSize: 22
   StatusStyle:
     CellSprite: {fileID: 21300000, guid: 97c59319c5bf96a4299811a7b6f11c96, type: 3}
-    CellFrameColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.54901963}
-    CellBackColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.6}
-    GlyphReadingColor: {r: 0.6117647, g: 0.5764706, b: 0.52156866, a: 1}
+    CellFrameColor: {r: 0.3529412, g: 0.3333333, b: 0.3215686, a: 0.8}
+    CellBackColor: {r: 0.08235294, g: 0.0745098, b: 0.0745098, a: 0.9}
+    GlyphReadingColor: {r: 0.5215686, g: 0.5019608, b: 0.4784314, a: 1}
     LockSprite: {fileID: 21300000, guid: ea000d1dc59465e48be89910d9cf1559, type: 3}
     LockSize: {x: 24, y: 24}
-    LockColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.54901963}
-    EmptyTextColor: {r: 0.7137255, g: 0.64705884, b: 0.54509807, a: 1}
+    LockColor: {r: 0.3529412, g: 0.3333333, b: 0.3215686, a: 0.8}
+    EmptyTextColor: {r: 0.5215686, g: 0.5019608, b: 0.4784314, a: 1}
     EmptyFontSize: 16
-    BarTrackColor: {r: 0.5411765, g: 0.5176471, b: 0.48235294, a: 0.5019608}
+    BarTrackColor: {r: 0.227451, g: 0.2117647, b: 0.2039216, a: 1}
     BonusAlpha: 0.45
     LossHatchSprite: {fileID: 21300000, guid: 1b21cc2d3809446499c73f72343f3588, type: 3}
-    LossColor: {r: 0.22745098, g: 0.2, b: 0.1764706, a: 1}
-    PrimaryOutlineColor: {r: 0.9490196, g: 0.7882353, b: 0.29803923, a: 1}
+    LossColor: {r: 0.1647059, g: 0.1490196, b: 0.1411765, a: 1}
+    PrimaryOutlineColor: {r: 0.7882353, g: 0.772549, b: 0.745098, a: 1}
     PrimaryOutlineWidth: 3
     BarTweenSeconds: 0.25
   HealthLabelPosition: {x: 210, y: 523}
@@ -63,7 +63,7 @@ MonoBehaviour:
   PrimaryLabelPosition: {x: 210, y: 570}
   PrimaryTagSize: {x: 72, y: 32}
   PrimaryTagSprite: {fileID: 21300000, guid: 86f3f02c387e7c643a97637facef1c33, type: 3}
-  PrimaryTagColor: {r: 0.7137255, g: 0.64705884, b: 0.54509807, a: 0.7019608}
+  PrimaryTagColor: {r: 0.5215686, g: 0.5019608, b: 0.4784314, a: 1}
   PrimaryTagFontSize: 18
   PrimaryValueGap: 14
   PrimaryValueWidth: 240
@@ -75,17 +75,17 @@ MonoBehaviour:
   UnownedAlpha: 0.35
   PotionCountFormat: '{0}'
   CountFontSize: 18
-  SelectedFrameColor: {r: 0.6901961, g: 0.22745098, b: 0.19607843, a: 1}
+  SelectedFrameColor: {r: 0.6392157, g: 0.1490196, b: 0.1490196, a: 1}
   StoragePosition: {x: 736, y: 412}
   StorageCellSize: 80
   StorageCellGap: 12
   StorageColumns: 5
   StorageCellCount: 20
-  HoverFrameColor: {r: 0.6901961, g: 0.22745098, b: 0.19607843, a: 1}
+  HoverFrameColor: {r: 0.5411765, g: 0.5176471, b: 0.4862745, a: 1}
   EquippedMark: "\uC7A5\uCC29"
   EquippedMarkSize: {x: 33, y: 18}
-  EquippedMarkColor: {r: 0.6901961, g: 0.22745098, b: 0.19607843, a: 1}
-  EquippedMarkTextColor: {r: 0.9490196, g: 0.9254902, b: 0.8784314, a: 1}
+  EquippedMarkColor: {r: 0.6392157, g: 0.1490196, b: 0.1490196, a: 1}
+  EquippedMarkTextColor: {r: 0.9098039, g: 0.8627451, b: 0.8156863, a: 1}
   EquippedMarkFontSize: 12
   InfoNamePosition: {x: 1294, y: 412}
   InfoNameSize: {x: 285, y: 40}
@@ -95,7 +95,7 @@ MonoBehaviour:
   InfoBodyFontSize: 18
   InfoEffectPosition: {x: 1294, y: 596}
   InfoEffectSize: {x: 485, y: 160}
-  InfoEffectColor: {r: 0.7137255, g: 0.64705884, b: 0.54509807, a: 1}
+  InfoEffectColor: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
   InfoIconPosition: {x: 1594, y: 400}
   InfoIconSize: 185
   NoticePosition: {x: 660, y: 826}
@@ -103,7 +103,7 @@ MonoBehaviour:
   SlotsFullText: "\uC7A5\uCC29\uD560 \uC218 \uC788\uB294 \uCD5C\uB300 \uC544\uC774\uD15C
     \uAC1C\uC218\uB97C \uCD08\uACFC\uD558\uC600\uC2B5\uB2C8\uB2E4."
   NoticeSeconds: 3
-  NoticeBackColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.8}
+  NoticeBackColor: {r: 0.05490196, g: 0.05098039, b: 0.05098039, a: 0.85}
   NoticeFontSize: 22
   DropEquippedConfirmText: "\uC7A5\uCC29 \uC911\uC778 \uC544\uC774\uD15C\uC785\uB2C8\uB2E4.
     \uBC84\uB9AC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"

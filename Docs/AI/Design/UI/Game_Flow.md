@@ -67,7 +67,7 @@ LV_MainMenu (빌드 0, 부팅 씬)                         LV_Game_Gyeongbokgung
 |---|---|---|
 | 입력 | 양력 연/월/일 드롭다운(연도 범위·기본값은 `DA_SajuUi`, 그 달에 없는 날은 목록에서 빠짐). "고한다" = 일주는 생년월일·나머지 무작위, "운명에 맡긴다" = 전부 무작위, "돌아간다" = 메인. 태어난 시·성별·음력 없음 | `SajuSetupView.OnSubmitBirthDate/OnLeaveToFate/RebuildDayOptions` |
 | 결과 (기획안 9장 순서) | ① 일간·주스킬 한 줄 ② 스킬 5종 배율(소수 둘째 자리, 주스킬은 금색 + "주스킬") ③ 8글자, 왼쪽부터 시/일/월/연. 글자마다 오행 색 판 + 한자 + "한글 · 오행 이름"(색만으로 구분하지 않음, 판마다 밝은 테두리 — 水의 흑색 판 대비). 일주는 금박 테두리, 생년월일에서 왔으면 "본명(本命)". 음양·계산 과정·오행 분포 막대·효과 요약 없음 | `SajuSetupView.ShowResult` |
-| 확정 | "확인"(붉은 낙관) → 도장 찍히는 크기 연출 → `LocalPlayerProfile.ConfirmedSajuChart` + PlayerPrefs `Saju.ConfirmedChart`(8글자 값만, **생년월일은 저장하지 않음**) → 로비. 다음에 "게임 시작"을 누르면 결과 창이 바로 뜨고 "다시 입력"으로 입력 창에 간다 | `OnConfirm`, `TryGetConfirmedChart` |
+| 확정 | "확인"(붉은 낙관) → 도장 찍히는 크기 연출 → `LocalPlayerProfile.ConfirmedSajuChart` + PlayerPrefs `Saju.ConfirmedChart`(8글자 값만, **생년월일은 저장하지 않음**) → 로비. 다음에 "게임 시작"을 누르면 결과 창이 바로 뜨고 "다시 입력"으로 입력 창에 간다. **[2026-12-11 대체, DEC-190] PlayerPrefs에 저장하지 않고 "게임 시작"마다 입력 창부터 연다. 예전 저장 값은 창을 열 때 지운다** | `OnConfirm`, `Open` |
 | 로비 | 제목 아래에 내 일주·일간 오행·주스킬 한 줄 (`LobbySajuText`). **동료의 일주는 로비에서 보이지 않는다** — 플레이어 오브젝트가 레벨 로드 뒤에 스폰돼 로비에는 명식을 실어 보낼 곳이 없다(§6) | `GameFlowController.SetState`, `BuildLobbySummary` |
 | 연출 | 열고 닫을 때 CanvasGroup 페이드(`FadeSeconds` 0.5s), 효과음 자리 2개(`OpenClip`·`ConfirmClip`, 비어 있음). 타임스탬프 비교만 쓴다(코루틴 없음, `Time.unscaledTime`) | `SajuSetupView.Update` |
 
@@ -275,3 +275,42 @@ LV_MainMenu (빌드 0, 부팅 씬)                         LV_Game_Gyeongbokgung
 
 ## 씬 빌더 변경 (2026-11-14, DEC-065)
 `ProjectEXO/Flow/Build Game Flow Scenes`는 LV_MainMenu·빌드 목록·로딩 글귀만 만든다. LV_Game은 더 이상 LV_DEV에서 복사하지 않는다 — LV_Game이 단일 출처이고 LV_DEV가 그것을 Additive로 부른다(`Design/Networking/NetSpike_SessionMovement.md` §3.2). LV_Game의 게이트 값(2인 규칙)·LevelEndTrigger는 씬에 저장된 그대로 유지한다.
+
+## 로비·끝 화면 톤 (2026-12-11, DEC-189)
+로비·엔딩·연결 끊김·설정 패널의 모양과 문구는 실행 중에 `DA_LobbyUi`로 덧입힌다. 끊김 알림은 `SetEnding(true)`로 바뀌었다 → `Design/UI/Lobby_Ending.md`.
+
+## 명식 입력 소지 의식 (2026-12-11, DEC-191)
+
+`DA_SajuUi.Ritual`이 있으면 §2.1의 날짜 드롭다운 대신 소지 종이에 날을 적고 태운다. 설계: `Design/UI/Saju_Sozi_Ritual.md`.
+
+## 명식을 로비에서 적기 (2026-12-11, DEC-192)
+
+§2.1의 "메인 → 명식 → 로비"가 **메인 → 로비 → (둘이 모이면) 각자 명식 → 둘 다 확정 → 호스트 시작**으로 바뀌었다. 로비 명식 메시지 `LobbySajuRelay`(`EXO.LobbySaju`)는 "누가 확정했나"와 동료 일주 표시에만 쓴다. 게임 안 명식 전송(`SubmitSajuChartRpc`)은 그대로다. 코드는 `GameFlowController.LobbySaju.cs`, 화면은 `LobbyScreenStyle.SetSaju`(동료 일주 줄, "명식을 고하라"/"다시 고한다" 글자 버튼)에 있다.
+
+Play 체크리스트 (2인, NOT RUN):
+1. 메인 "게임 시작"을 누르면 바로 로비로 간다.
+2. 혼자일 때는 명식 창이 열리지 않는다.
+3. 둘이 모이면 두 화면 모두에서 소지 창이 열린다.
+4. 한쪽만 확정하면 상태 줄에 기다리는 이유가 나오고, 시작 버튼이 꺼져 있다.
+5. 확정한 쪽 로비에 동료 일주가 오행 색으로 보인다.
+6. 둘 다 확정하면 시작 버튼이 켜진다.
+7. "다시 고한다"를 누르면 시작 버튼이 다시 꺼진다.
+8. "돌아간다"로 창을 닫은 뒤 "명식을 고하라"로 다시 열 수 있다.
+9. 참가자가 나갔다 다시 들어오면 명단이 맞다.
+10. 게임에 들어간 뒤 사주 확인 대화가 확정한 명식을 쓴다.
+
+2인 Play 결과 (2026-12-11, AI가 MPPM으로 실행, UGS Relay):
+- PASS: 1, 2, 3, 4, 5, 6, 7, 10. 게임 안 `SajuChartValue`가 로비에서 확정한 값과 같았다(호스트 2152793634, 참가자 2684381329). 두 에디터 모두 Error 0.
+- FAIL: 8. 명식 창이 페이드로 닫히기 전에 로비를 한 번만 갱신해서, 닫힌 뒤 "명식을 고하라"/"다시 고한다" 버튼이 숨은 채로 남는다. "돌아간다"로 닫으면 다시 열 방법이 없다. 갱신을 직접 불러 주면 다시 열렸다.
+- FAIL(화면): 소지 종이가 탄 뒤 입력칸의 선택 영역(주황 반투명 네모)이 남는다. TMP는 `DeactivateInputField()`에 `clearSelection`이 없으면 선택 영역을 그대로 둔다. 포커스를 받을 때 글자 전체가 선택되는 것도 원인이다.
+- NOT RUN: 9 (나갔다 다시 들어오기).
+
+수정 (2026-12-11, 개발자 승인 "두 개 다 고쳐"):
+- 8번: `SajuSetupView.Hidden`(창이 실제로 꺼질 때, `OnDisable`)에 로비 갱신을 붙였다. 예전 `Cancelled` 연결은 뺐다. 이제 페이드가 끝난 뒤에 버튼이 다시 보인다.
+- 네모: 숫자 칸은 포커스 때 전체 선택을 하지 않고(`onFocusSelectAll = false`), 입력을 끌 때 선택 영역도 지운다(`DeactivateInputField(true)`).
+- 2인 Play 재확인: NOT RUN.
+
+2인 Play 재확인 (2026-12-11, AI가 MPPM으로 실행, UGS Relay, 두 에디터 Error 0):
+- PASS 8: 호스트가 "돌아간다"로 닫으면 창이 사라진 뒤 "명식을 고하라"가 나온다. 참가자가 확정하면 창이 사라진 뒤 "다시 고한다"가 나온다(상대 쪽 변화가 없어도 나옴).
+- PASS 9: 참가자가 나가면 호스트 쪽은 명단 1명, 시작 꺼짐, "동행을 기다리는 중 (1/2)"이 된다. 다시 들어오면 새 번호(2)에 확정 없음으로 잡히고(예전 1번과 그 확정은 사라짐) 참가자 창이 다시 저절로 열린다. 호스트는 이미 닫았으므로 버튼만 보인다.
+- 네모: 1차 수정(`DeactivateInputField(true)`)은 부족했다. 버튼 클릭으로 칸 선택이 먼저 풀린 상태에서는 TMP가 아무것도 하지 않고 돌아가서(`m_AllowInput` false) 선택 영역이 남는다. 그래서 `ReleaseSelection()`을 함께 부르고, 입력을 끈 동안에는 선택 색을 투명하게 했다(한 프레임 늦게 다시 켜지는 칸 대비). 편집기 미리보기 씬에서 그 상황을 재현해 `m_SelectionStillActive`가 True → False가 되는 것을 확인했다. 실제 화면 재확인: NOT RUN.

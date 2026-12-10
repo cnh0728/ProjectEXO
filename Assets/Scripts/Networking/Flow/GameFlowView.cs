@@ -86,16 +86,22 @@ namespace ProjectEXO.Networking.Flow
         public Button Return => ReturnButton;
         // Null when the scene has no chart screen; Play then goes straight to the lobby.
         public SajuSetupView Saju => SajuSetup;
+        public event Action SajuRequested;
         public UiConfirmPopup QuitPopup { get; private set; }
         public string QuitConfirmMessage => QuitConfirmText;
         public StartFlowUiData StartFlow => StartFlowUi;
         public IntroUiData Intro => IntroUi;
+        // Falls back to a default instance so lobby and ending copy keep one source even without DA_LobbyUi.
+        public LobbyUiData LobbyText => StartFlowUi != null && StartFlowUi.Lobby != null ? StartFlowUi.Lobby : (FallbackLobby ??= ScriptableObject.CreateInstance<LobbyUiData>());
         public DialogueScreenView DialogueScreen { get; private set; }
         public SajuCheckView SajuCheckScreen { get; private set; }
         public IntroFadeView IntroFade { get; private set; }
 
         private TitleScreenView TitleScreen;
         private LoadingScreenView LoadingScreen;
+        private LobbyEndingStyle LobbyStyle;
+        private LobbyScreenStyle LobbyScreen;
+        private LobbyUiData FallbackLobby;
 
         private void Awake()
         {
@@ -110,7 +116,29 @@ namespace ProjectEXO.Networking.Flow
             UiWidgets.StyleButton01(QuitButton, UiCommon, ButtonFont);
             QuitPopup = UiConfirmPopup.Create(MainMenuPanel.transform, UiCommon, ButtonFont);
             BuildStartFlow();
+            BuildLobbyStyle();
             BuildIntro();
+        }
+
+        private void BuildLobbyStyle()
+        {
+            if (StartFlowUi == null || StartFlowUi.Lobby == null)
+            {
+                Debug.LogError($"{nameof(GameFlowView)}: {nameof(StartFlowUiData.Lobby)}(DA_LobbyUi) is not assigned on DA_StartFlowUi; the lobby and ending keep the scene-built look.", this);
+                return;
+            }
+
+            Transform Backdrop = SajuSetup != null ? SajuSetup.transform.Find("Backdrop") : null;
+            LobbyStyle = new LobbyEndingStyle(StartFlowUi.Lobby, UiCommon, ButtonFont, new[] { LobbyPanel, EndingPanel, SettingsPanel },
+                Backdrop != null ? Backdrop.GetComponent<Image>() : null, ReturnButton, SettingsCloseButton, SettingsPanel, EndingText);
+            LobbyScreen = new LobbyScreenStyle(StartFlowUi.Lobby, UiCommon, ButtonFont, HostButton, JoinButton, StartButton, LeaveButton,
+                NicknameInput, JoinCodeInput, JoinCodeText, LobbyStatusText);
+            LobbyScreen.SajuButton.onClick.AddListener(() => SajuRequested?.Invoke());
+        }
+
+        public void SetLobbySaju(string PartnerLine, string ButtonLabel, bool bShowButton)
+        {
+            LobbyScreen?.SetSaju(PartnerLine, ButtonLabel, bShowButton);
         }
 
         private void BuildIntro()
@@ -123,6 +151,7 @@ namespace ProjectEXO.Networking.Flow
 
             if (SajuUi == null) Debug.LogError($"{nameof(GameFlowView)}: {nameof(SajuUi)}(DA_SajuUi) is not assigned; the chart check shows no element colours or letters.", this);
             DialogueScreen = new DialogueScreenView(transform, IntroUi, UiCommon, ButtonFont);
+            if (SajuSetup != null) SajuSetup.UseSkipHint(IntroUi, UiCommon, ButtonFont);
             SajuCheckScreen = new SajuCheckView(transform, IntroUi, SajuUi, UiCommon, ButtonFont);
             IntroFade = new IntroFadeView(transform, IntroUi.SortingOrder + 1);
         }
@@ -203,12 +232,15 @@ namespace ProjectEXO.Networking.Flow
             }
         }
 
-        private string DefaultEndingText;
-
-        public void SetEndingMessage(string Message)
+        public void SetEnding(bool bDisconnected)
         {
-            DefaultEndingText ??= EndingText.text;
-            EndingText.text = Message ?? DefaultEndingText;
+            if (LobbyStyle != null)
+            {
+                LobbyStyle.SetEnding(bDisconnected);
+                return;
+            }
+
+            EndingText.text = bDisconnected ? LobbyText.DisconnectBody : LobbyText.EndingBody;
         }
 
         public void SetSettingsOpen(bool bOpen)
@@ -275,12 +307,13 @@ namespace ProjectEXO.Networking.Flow
             JoinCodeText.gameObject.SetActive(bInSession);
             StartButton.gameObject.SetActive(bInSession && bIsHost);
 
-            JoinCodeText.text = bInSession ? $"참가 코드   {JoinCodeValue}" : string.Empty;
+            if (LobbyScreen == null) JoinCodeText.text = bInSession ? $"{LobbyText.CodeLabel}   {JoinCodeValue}" : string.Empty;
             LobbyStatusText.text = Status ?? string.Empty;
             HostButton.interactable = bInteractable;
             JoinButton.interactable = bInteractable;
             LeaveButton.interactable = bInteractable;
             StartButton.interactable = bCanStart;
+            LobbyScreen?.SetSession(bInSession, bIsHost, JoinCodeValue, bInteractable);
         }
 
         private static void ToggleCinematic(PlayableDirector Director, bool bPlay)

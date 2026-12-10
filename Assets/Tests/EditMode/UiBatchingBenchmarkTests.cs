@@ -101,6 +101,7 @@ namespace ProjectEXO.Tests.EditMode
                 HudFields.FindProperty("Data").objectReferenceValue = Load<HudData>("Assets/Data/UI/DA_Hud.asset");
                 HudFields.FindProperty("UiCommon").objectReferenceValue = Load<UiCommonData>("Assets/Data/UI/DA_UiCommon.asset");
                 HudFields.FindProperty("TextFont").objectReferenceValue = Load<ScriptableObject>("Assets/Art/UI/Fonts/KR_Serif SDF.asset");
+                HudFields.FindProperty("SkipHintSource").objectReferenceValue = Load<IntroUiData>("Assets/Data/UI/DA_IntroUi.asset");
                 HudFields.ApplyModifiedPropertiesWithoutUndo();
                 MethodInfo Build = typeof(CombatHud).GetMethod("Build", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(Build, Is.Not.Null, "CombatHud.Build를 찾지 못했다");

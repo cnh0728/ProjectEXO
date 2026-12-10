@@ -19,6 +19,8 @@ namespace ProjectEXO.Gameplay
         // 건너뛰기를 누른 사람 수 / 접속한 사람 수 (호스트가 알려 준 값)
         public static int SkipVotes { get; private set; }
         public static int SkipNeeded { get; private set; }
+        // A cutscene each player skips alone (boss finisher) shows the skip hint without votes.
+        public static bool bLocalSkip { get; private set; }
 
         public static void Begin(FCinematicScreenConfig InConfig)
         {
@@ -54,10 +56,16 @@ namespace ProjectEXO.Gameplay
             SkipNeeded = Mathf.Max(0, Needed);
         }
 
+        public static void SetLocalSkip(bool bValue)
+        {
+            bLocalSkip = bValue;
+        }
+
         private static void ClearSkipVotes()
         {
             SkipVotes = 0;
             SkipNeeded = 0;
+            bLocalSkip = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

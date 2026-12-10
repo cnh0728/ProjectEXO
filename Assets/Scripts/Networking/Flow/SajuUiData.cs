@@ -11,11 +11,11 @@ namespace ProjectEXO.Networking.Flow
         //       ② 약한 표시는 색을 바꾸지 않고 같은 색의 불투명도를 낮춘다 (글자 수 0, 배율 1 미만).
         //       ③ 금색 UI 포인트는 쓰지 않는다 — 土 색과 헷갈린다. 강조가 필요하면 인장 적색만.
         [Header("오행 색 (순서: 목, 화, 토, 금, 수)")]
-        [Tooltip("UI 명세서 3-4 오행 색 (사주 확인 그림 기준, DEC-166): 木 초록 #59B359 · 火 빨강 #DD5C5C · 土 갈색 #A6877C · 金 노랑 #D7C64B · 水 파랑 #5C89DD. 모든 화면 공통.")]
+        [Tooltip("먹을 섞은 안료 색 (DEC-193, DEC-166의 밝은 색 대체): 木 이끼 #6F8C5E · 火 진사 #B04A3C · 土 황토 #9A6E4C · 金 바랜 놋 #B8AC7A · 水 쪽 #557497. 모든 화면 공통.")]
         public Color[] ElementGlyphColors =
         {
-            new Color32(0x59, 0xB3, 0x59, 0xFF), new Color32(0xDD, 0x5C, 0x5C, 0xFF), new Color32(0xA6, 0x87, 0x7C, 0xFF),
-            new Color32(0xD7, 0xC6, 0x4B, 0xFF), new Color32(0x5C, 0x89, 0xDD, 0xFF)
+            new Color32(0x6F, 0x8C, 0x5E, 0xFF), new Color32(0xB0, 0x4A, 0x3C, 0xFF), new Color32(0x9A, 0x6E, 0x4C, 0xFF),
+            new Color32(0xB8, 0xAC, 0x7A, 0xFF), new Color32(0x55, 0x74, 0x97, 0xFF)
         };
         [Tooltip("명식에 글자가 하나도 없는 오행의 라벨 불투명도 (색은 그대로).")]
         [Range(0f, 1f)] public float AbsentElementAlpha = 0.35f;
@@ -30,8 +30,8 @@ namespace ProjectEXO.Networking.Flow
         [Tooltip("본문·보조 글자. 金의 백색과 구분되도록 낮춘 따뜻한 회색.")] public Color BodyText = new Color32(0x9C, 0x93, 0x85, 0xFF);
         [Tooltip("테두리·구분선·차트 그리드.")] public Color LineColor = new Color32(0x4A, 0x44, 0x3B, 0xFF);
         [Tooltip("인장 적색. 금색 대신 쓰는 유일한 강조 색 (일주 기둥 테두리 등).")] public Color SealRed = new Color32(0x9E, 0x2B, 0x25, 0xFF);
-        [Tooltip("오행 분포 차트의 다각형 면 (특정 오행 색을 쓰지 않는다).")] public Color RadarFillColor = new Color32(0xE4, 0xE0, 0xD6, 0x1F);
-        [Tooltip("오행 분포 차트의 다각형 테두리.")] public Color RadarOutlineColor = new Color32(0xE4, 0xE0, 0xD6, 0x80);
+        [Tooltip("오행 분포 차트의 다각형 면 (특정 오행 색을 쓰지 않는다).")] public Color RadarFillColor = new Color32(0x6E, 0x1E, 0x18, 0x46);
+        [Tooltip("오행 분포 차트의 다각형 테두리.")] public Color RadarOutlineColor = new Color32(0x8A, 0x2A, 0x22, 0xAA);
 
         [Header("오행 배율 막대 (사주 확인·인벤토리·스테이터스 공통)")]
         [Tooltip("막대가 꽉 차는 배율. 다섯 줄 모두 같은 기준, 넘으면 막대만 끝에서 자른다 (UI 명세서 10-4, 미결정 5 해결값 2.81).")]
@@ -107,6 +107,37 @@ namespace ProjectEXO.Networking.Flow
         public string ConfirmLabel = "확인";
         public string ReinputLabel = "다시 입력";
 
+        // 비워 두면 씬에 놓인 그대로(슬롯 상자) 보인다.
+        [Header("결과 창 — 부적 꾸밈 (DEC-193)")]
+        [Tooltip("네 기둥 바탕의 찢기고 그을린 부적 종이. 일주 기둥의 붉은 테두리는 이것이 있으면 숨긴다.")]
+        public Sprite TalismanSprite;
+        public Color TalismanTint = Color.white;
+        [Tooltip("부적 위 기둥 제목 (종이가 어두워 본문색보다 밝게).")]
+        public Color TalismanTitleColor = new Color32(0xB8, 0xAE, 0x9A, 0xFF);
+        [Tooltip("일주 꼬리표 대신 일주 부적 오른쪽 위에 찍히는 인장 바탕 (흰 그림, 색은 SealColor).")]
+        public Sprite SealSprite;
+        public Color SealColor = new Color32(0x9E, 0x2B, 0x25, 0xD9);
+        public Color SealTextColor = new Color32(0xE6, 0xD2, 0xC0, 0xFF);
+        public Vector2 SealSize = new Vector2(64f, 84f);
+        [Tooltip("일주 부적 오른쪽 위 모서리에서 인장 중심까지 (캔버스 단위).")]
+        public Vector2 SealOffset = new Vector2(-12f, -6f);
+        [Tooltip("인장 기울기(도). 양수 = 반시계.")]
+        public float SealAngle = -7f;
+        public float SealFontSize = 28f;
+        [Tooltip("일주가 무작위일 때 인장 글자 (세로 두 글자).")]
+        public string DaySealText = "日\n主";
+        [Tooltip("일주가 생년월일에서 왔을 때 인장 글자.")]
+        public string BirthDaySealText = "本\n命";
+        [Tooltip("일간 요약 줄의 상자 대신 위아래 붓선 (흰 그림, 색은 StripRuleColor).")]
+        public Sprite StripRuleSprite;
+        public Color StripRuleColor = new Color32(0x6E, 0x1E, 0x18, 0x96);
+        [Tooltip("'다시 입력'의 상자 대신 밑줄 (흰 그림, 색은 ReinputRuleColor).")]
+        public Sprite ReinputRuleSprite;
+        public Color ReinputRuleColor = new Color32(0x4A, 0x44, 0x3B, 0xFF);
+        public Color ReinputTextColor = new Color32(0x9C, 0x93, 0x85, 0xFF);
+        [Tooltip("오행 분포 차트 격자 (부적 꾸밈일 때만 덮어쓴다).")]
+        public Color TalismanRadarGridColor = new Color(1f, 1f, 1f, 0.06f);
+
         [Header("연출")]
         [Tooltip("먹이 번지듯 화면이 열리고 닫히는 시간(초).")]
         [Min(0f)] public float FadeSeconds = 0.5f;
@@ -114,6 +145,10 @@ namespace ProjectEXO.Networking.Flow
         [Min(0f)] public float StampSeconds = 0.35f;
         [Tooltip("도장이 찍히기 시작할 때의 크기 배율 (1로 줄어든다).")]
         [Min(1f)] public float StampStartScale = 1.6f;
+
+        [Header("소지 의식 (비워 두면 예전 드롭다운 입력)")]
+        [Tooltip("DA_SajuRitual: 날을 적은 종이가 타서 일주가 드러나는 연출 (DEC-191).")]
+        public SajuRitualData Ritual;
 
         [Header("효과음 자리 (비워 두면 소리 없음)")]
         [Tooltip("창이 열릴 때 (붓 소리).")] public AudioClip OpenClip;

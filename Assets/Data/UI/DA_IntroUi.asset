@@ -30,7 +30,7 @@ MonoBehaviour:
     width: 1920
     height: 463
   BackgroundSprite: {fileID: 21300000, guid: 1edeaa2938e4fd34d81e21ce3dcb2b04, type: 3}
-  BackgroundColor: {r: 0.043137256, g: 0.039215688, b: 0.03529412, a: 0.9019608}
+  BackgroundColor: {r: 0.05490196, g: 0.05098039, b: 0.05098039, a: 0.92}
   FadeInSeconds: 0.3
   SpeakerRect:
     serializedVersion: 2
@@ -39,7 +39,7 @@ MonoBehaviour:
     width: 600
     height: 39
   SpeakerFontSize: 30
-  SpeakerColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  SpeakerColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
   DividerRect:
     serializedVersion: 2
     x: 720
@@ -47,7 +47,7 @@ MonoBehaviour:
     width: 480
     height: 2
   DividerSprite: {fileID: 21300000, guid: 51fb8c51cb460884fbf765af91601037, type: 3}
-  DividerColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.54901963}
+  DividerColor: {r: 0.35294118, g: 0.33333333, b: 0.32156863, a: 0.9}
   TextRect:
     serializedVersion: 2
     x: 375
@@ -55,7 +55,7 @@ MonoBehaviour:
     width: 1170
     height: 140
   TextFontSize: 30
-  TextColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  TextColor: {r: 0.78823529, g: 0.77254902, b: 0.74509804, a: 1}
   SkipHintRect:
     serializedVersion: 2
     x: 1669
@@ -74,8 +74,8 @@ MonoBehaviour:
   MyPanelPosition: {x: 1068, y: 112}
   PartnerPanelPosition: {x: 264, y: 112}
   ShadeSprite: {fileID: 21300000, guid: 5e738f8230788c1439a780a7e0ce748b, type: 3}
-  ShadeWidth: 1150
-  ShadeColor: {r: 0.043137256, g: 0.039215688, b: 0.03529412, a: 0.8509804}
+  ShadeWidth: 1300
+  ShadeColor: {r: 0.05490196, g: 0.05098039, b: 0.05098039, a: 0.92}
   ShadeFadeSeconds: 0.2
   TitleRect:
     serializedVersion: 2
@@ -84,7 +84,7 @@ MonoBehaviour:
     width: 370
     height: 67
   TitleFontSize: 52
-  TitleColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 1}
+  TitleColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
   MyTitle: "\uB0B4 \uC0AC\uC8FC"
   PartnerTitle: "\uC0C1\uB300 \uC0AC\uC8FC"
   ElementRect:
@@ -102,13 +102,13 @@ MonoBehaviour:
     height: 43
   SkillLabel: "\uC8FC\uC2A4\uD0AC"
   InfoFontSize: 30
-  InfoLabelColor: {r: 0.6117647, g: 0.5764706, b: 0.52156866, a: 1}
+  InfoLabelColor: {r: 0.52156863, g: 0.50196078, b: 0.47843137, a: 1}
   CellOrigin: {x: 0, y: 158}
   CellSize: {x: 120, y: 112}
   CellGap: {x: 36, y: 36}
   CellSprite: {fileID: 21300000, guid: 97c59319c5bf96a4299811a7b6f11c96, type: 3}
-  CellFrameColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.34901962}
-  CellFillColor: {r: 0.043137256, g: 0.039215688, b: 0.03529412, a: 0.4509804}
+  CellFrameColor: {r: 0.35294118, g: 0.33333333, b: 0.32156863, a: 0.8}
+  CellFillColor: {r: 0.08235294, g: 0.0745098, b: 0.0745098, a: 0.9}
   DayStemFrameScale: 0.4
   DayStemFrameOutset: 12
   HanjaFontSize: 64
@@ -120,10 +120,10 @@ MonoBehaviour:
   BarX: 60
   BarSize: {x: 527, y: 16}
   BarHanjaFontSize: 30
-  BarTrackColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.12156863}
+  BarTrackColor: {r: 0.22745098, g: 0.21176471, b: 0.20392157, a: 1}
   BarGlowSprite: {fileID: 21300000, guid: 4d064f4e2392ed448bdfd7dfe656ba84, type: 3}
   GlowPadding: 16
-  GlowAlpha: 0.75
+  GlowAlpha: 0.45
   BarFillSeconds: 0.4
   SwitchButtonPosition: {x: 0, y: 794}
   ReadyButtonPosition: {x: 310, y: 794}

@@ -55,19 +55,19 @@ MonoBehaviour:
     ValueFontSize: 22
   PanelStyle:
     CellSprite: {fileID: 21300000, guid: 97c59319c5bf96a4299811a7b6f11c96, type: 3}
-    CellFrameColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.54901963}
-    CellBackColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.6}
-    GlyphReadingColor: {r: 0.6117647, g: 0.5764706, b: 0.52156866, a: 1}
+    CellFrameColor: {r: 0.3529412, g: 0.3333333, b: 0.3215686, a: 0.8}
+    CellBackColor: {r: 0.08235294, g: 0.0745098, b: 0.0745098, a: 0.9}
+    GlyphReadingColor: {r: 0.5215686, g: 0.5019608, b: 0.4784314, a: 1}
     LockSprite: {fileID: 21300000, guid: ea000d1dc59465e48be89910d9cf1559, type: 3}
     LockSize: {x: 24, y: 24}
-    LockColor: {r: 0.9098039, g: 0.8745098, b: 0.8, a: 0.54901963}
-    EmptyTextColor: {r: 0.7137255, g: 0.64705884, b: 0.54509807, a: 1}
+    LockColor: {r: 0.3529412, g: 0.3333333, b: 0.3215686, a: 0.8}
+    EmptyTextColor: {r: 0.5215686, g: 0.5019608, b: 0.4784314, a: 1}
     EmptyFontSize: 16
-    BarTrackColor: {r: 0.5411765, g: 0.5176471, b: 0.48235294, a: 0.5019608}
+    BarTrackColor: {r: 0.227451, g: 0.2117647, b: 0.2039216, a: 1}
     BonusAlpha: 0.45
     LossHatchSprite: {fileID: 21300000, guid: 1b21cc2d3809446499c73f72343f3588, type: 3}
-    LossColor: {r: 0.22745098, g: 0.2, b: 0.1764706, a: 1}
-    PrimaryOutlineColor: {r: 0.9490196, g: 0.7882353, b: 0.29803923, a: 1}
+    LossColor: {r: 0.1647059, g: 0.1490196, b: 0.1411765, a: 1}
+    PrimaryOutlineColor: {r: 0.7882353, g: 0.772549, b: 0.745098, a: 1}
     PrimaryOutlineWidth: 3
     BarTweenSeconds: 0.25
   MyTitle: "\uB0B4 \uC0AC\uC8FC"
@@ -81,9 +81,9 @@ MonoBehaviour:
   HeaderHeight: 29
   TitleFontSize: 40
   BodyFontSize: 22
-  TitleColor: {r: 0.84705883, g: 0.8156863, b: 0.7529412, a: 1}
-  BodyColor: {r: 0.6117647, g: 0.5764706, b: 0.52156866, a: 1}
-  DownedTagColor: {r: 0.6901961, g: 0.22745098, b: 0.19607843, a: 1}
+  TitleColor: {r: 0.8470588, g: 0.8313725, b: 0.8, a: 1}
+  BodyColor: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
+  DownedTagColor: {r: 0.6392157, g: 0.1490196, b: 0.1490196, a: 1}
   GaugeBoxPosition: {x: 8, y: 419}
   GaugeBoxSize: {x: 432, y: 94}
   GaugeLabelWidth: 64
@@ -95,8 +95,8 @@ MonoBehaviour:
   StaminaLabel: "\uAE30\uB825"
   GaugeValueFormat: '{0} / {1}'
   GaugeValueFontSize: 16
-  GaugeBoxColor: {r: 0.078431375, g: 0.07058824, b: 0.06666667, a: 0.6}
+  GaugeBoxColor: {r: 0.08235294, g: 0.0745098, b: 0.0745098, a: 0.9}
   HealthColor: {r: 0.7529412, g: 0.2901961, b: 0.27058825, a: 1}
   StaminaColor: {r: 0.29411766, g: 0.5529412, b: 0.7411765, a: 1}
-  BarBackColor: {r: 0.22745098, g: 0.21568628, b: 0.2, a: 1}
-  GaugeValueColor: {r: 0.9490196, g: 0.9254902, b: 0.8784314, a: 1}
+  BarBackColor: {r: 0.227451, g: 0.2117647, b: 0.2039216, a: 1}
+  GaugeValueColor: {r: 0.8941176, g: 0.8784314, b: 0.854902, a: 1}

@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: DA_SajuUi
   m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Flow.SajuUiData
   ElementGlyphColors:
-  - {r: 0.34901962, g: 0.7019608, b: 0.34901962, a: 1}
-  - {r: 0.8666667, g: 0.36078432, b: 0.36078432, a: 1}
-  - {r: 0.6509804, g: 0.5294118, b: 0.4862745, a: 1}
-  - {r: 0.84313726, g: 0.7764706, b: 0.29411766, a: 1}
-  - {r: 0.36078432, g: 0.5372549, b: 0.8666667, a: 1}
+  - {r: 0.43529412, g: 0.54901963, b: 0.36862746, a: 1}
+  - {r: 0.6901961, g: 0.2901961, b: 0.23529412, a: 1}
+  - {r: 0.6039216, g: 0.43137255, b: 0.29803923, a: 1}
+  - {r: 0.72156864, g: 0.6745098, b: 0.47843137, a: 1}
+  - {r: 0.33333334, g: 0.45490196, b: 0.5921569, a: 1}
   AbsentElementAlpha: 0.35
   WeakMultiplierAlpha: 0.55
   PrimaryLabelScale: 1.15
   InkBlack: {r: 0.105882354, g: 0.101960786, b: 0.09411765, a: 1}
-  TitleText: {r: 0.84705883, g: 0.8156863, b: 0.7529412, a: 1}
-  BodyText: {r: 0.6117647, g: 0.5764706, b: 0.52156866, a: 1}
+  TitleText: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  BodyText: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
   LineColor: {r: 0.2901961, g: 0.26666668, b: 0.23137255, a: 1}
-  SealRed: {r: 0.61960787, g: 0.16862746, b: 0.14509805, a: 1}
-  RadarFillColor: {r: 0.89411765, g: 0.8784314, b: 0.8392157, a: 0.12156863}
-  RadarOutlineColor: {r: 0.89411765, g: 0.8784314, b: 0.8392157, a: 0.5019608}
+  SealRed: {r: 0.6392157, g: 0.14901961, b: 0.14901961, a: 1}
+  RadarFillColor: {r: 0.43137255, g: 0.11764706, b: 0.09411765, a: 0.27450982}
+  RadarOutlineColor: {r: 0.5411765, g: 0.16470589, b: 0.13333334, a: 0.6666667}
+  MultiplierBarMax: 2.81
+  BarValueFormat: 0.00
   ElementHanja:
   - "\u6728"
   - "\u706B"
@@ -134,8 +136,27 @@ MonoBehaviour:
   RadarUnfoldSeconds: 0.4
   ConfirmLabel: "\uD655\uC778"
   ReinputLabel: "\uB2E4\uC2DC \uC785\uB825"
+  TalismanSprite: {fileID: 21300000, guid: a59c1f6bb4e75ae429f0caa150085873, type: 3}
+  TalismanTint: {r: 1, g: 1, b: 1, a: 1}
+  TalismanTitleColor: {r: 0.72156864, g: 0.68235296, b: 0.6039216, a: 1}
+  SealSprite: {fileID: 21300000, guid: 17c1bca2f226ddd468be9ea8e5955fb9, type: 3}
+  SealColor: {r: 0.61960787, g: 0.16862746, b: 0.14509805, a: 0.8509804}
+  SealTextColor: {r: 0.9019608, g: 0.8235294, b: 0.7529412, a: 1}
+  SealSize: {x: 64, y: 84}
+  SealOffset: {x: -12, y: -6}
+  SealAngle: -7
+  SealFontSize: 28
+  DaySealText: "\u65E5\n\u4E3B"
+  BirthDaySealText: "\u672C\n\u547D"
+  StripRuleSprite: {fileID: 21300000, guid: 74bf4a69b6b711c478a46a220e8bf635, type: 3}
+  StripRuleColor: {r: 0.43137255, g: 0.11764706, b: 0.09411765, a: 0.5882353}
+  ReinputRuleSprite: {fileID: 21300000, guid: 0d09f5f0b297cca48890b517b0394387, type: 3}
+  ReinputRuleColor: {r: 0.2901961, g: 0.26666668, b: 0.23137255, a: 1}
+  ReinputTextColor: {r: 0.6117647, g: 0.5764706, b: 0.52156866, a: 1}
+  TalismanRadarGridColor: {r: 1, g: 1, b: 1, a: 0.06}
   FadeSeconds: 0.5
   StampSeconds: 0.35
   StampStartScale: 1.6
+  Ritual: {fileID: 11400000, guid: f14e77cdf5d845a4abfcd059875602ed, type: 2}
   OpenClip: {fileID: 0}
   ConfirmClip: {fileID: 0}

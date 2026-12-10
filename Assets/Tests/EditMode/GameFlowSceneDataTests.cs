@@ -125,8 +125,8 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Ui.DefaultYear, Is.InRange(Ui.MinYear, MaxYear));
             Assert.That(Ui.ResolveMaxYear(2026), Is.EqualTo(Ui.MaxYear > 0 ? Ui.MaxYear : 2026), "MaxYear가 0 이하면 현재 연도까지");
             Assert.That(Ui.ResolveMaxYear(Ui.MinYear - 50), Is.GreaterThanOrEqualTo(Ui.MinYear), "시계가 잘못돼도 범위가 뒤집히지 않는다");
-            // UI 명세서 3-4 오행 색 (DEC-166). 밸런스 수치가 아니라 약속된 값이라 그대로 고정한다.
-            string[] Expected = { "59B359", "DD5C5C", "A6877C", "D7C64B", "5C89DD" };
+            // 먹을 섞은 안료 색 (DEC-193, DEC-166 대체). 밸런스 수치가 아니라 약속된 값이라 그대로 고정한다.
+            string[] Expected = { "6F8C5E", "B04A3C", "9A6E4C", "B8AC7A", "557497" };
             for (int I = 0; I < 5; I++)
             {
                 Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(Ui.ElementGlyphColors[I]), Is.EqualTo(Expected[I]), $"오행 {I} 색 토큰");
@@ -147,6 +147,32 @@ namespace ProjectEXO.Tests.EditMode
                 // [2026-11-11 변경] 어두운 판 위의 색 글자: 글자색이 먹빛 바탕보다 충분히 밝아야 읽힌다 (水를 흑색 그대로 쓰면 안 보인다)
                 float Glyph = Ui.ElementGlyphColors[I].grayscale;
                 Assert.That(Glyph - Ui.InkBlack.grayscale, Is.GreaterThan(0.25f), $"오행 {I}: 글자색이 바탕과 너무 가깝다 (밝기 {Glyph:0.00})");
+            }
+        }
+
+        [Test]
+        public void SajuUiData_TalismanStyle_HasArt_AndElementColorsStayApart()
+        {
+            SajuUiData Ui = AssetDatabase.LoadAssetAtPath<SajuUiData>(SajuUiPath);
+            Assert.That(Ui, Is.Not.Null);
+            Assert.That(Ui.TalismanSprite, Is.Not.Null, "부적 종이 그림");
+            Assert.That(Ui.SealSprite, Is.Not.Null, "일주 인장 그림");
+            Assert.That(Ui.StripRuleSprite, Is.Not.Null, "일간 요약 줄 붓선");
+            Assert.That(Ui.ReinputRuleSprite, Is.Not.Null, "다시 입력 밑줄");
+            Assert.That(Ui.DaySealText, Is.Not.Empty);
+            Assert.That(Ui.BirthDaySealText, Is.Not.Empty);
+            Assert.That(Ui.SealSize.x, Is.GreaterThan(0f));
+            Assert.That(Ui.SealSize.y, Is.GreaterThan(0f));
+
+            // Muted pigments drift toward each other; keep every pair far enough apart to tell at a glance.
+            for (int A = 0; A < 5; A++)
+            {
+                for (int B = A + 1; B < 5; B++)
+                {
+                    UnityEngine.Color Ca = Ui.ElementGlyphColors[A], Cb = Ui.ElementGlyphColors[B];
+                    float Distance = new UnityEngine.Vector3(Ca.r - Cb.r, Ca.g - Cb.g, Ca.b - Cb.b).magnitude;
+                    Assert.That(Distance, Is.GreaterThan(0.12f), $"오행 {A}·{B} 색이 너무 비슷하다 ({Distance:0.000})");
+                }
             }
         }
 
@@ -205,7 +231,7 @@ namespace ProjectEXO.Tests.EditMode
                 foreach (string S in Group) Text.Append(S);
             }
 
-            Text.Append(Ui.InputEyebrow).Append(Ui.InputTitle).Append(Ui.ResultEyebrow).Append(Ui.ResultTitle).Append(Ui.DayPillarTag).Append(Ui.BirthDayPillarBadge);
+            Text.Append(Ui.InputEyebrow).Append(Ui.InputTitle).Append(Ui.ResultEyebrow).Append(Ui.ResultTitle).Append(Ui.DayPillarTag).Append(Ui.BirthDayPillarBadge).Append(Ui.DaySealText).Append(Ui.BirthDaySealText);
             // 차트 문구: 형식 문자열의 자리 표시({0} 등)를 뺀 글자 (× · □ — 등)
             foreach (string Format in new[] { Ui.ChartSectionTitle, Ui.AxisLabelFormat, Ui.MultiplierFormat, Ui.PrimaryMultiplierFormat })
             {

@@ -226,7 +226,7 @@ read_when:
 - 붉은 조명 아래에서 초록과 파랑이 묻히지 않게 명도를 높이거나 자체 발광으로 표현한다.
 
 ## 9. UI·이펙트 (레포 구현)
-- UI 톤: 한국풍(DEC-024). 수묵화 먹 번짐 마스크, 어두운 판 + 금색 강조, 얇은 구분선. 폰트는 Noto Serif KR / Noto Sans KR. 한지 질감은 아직 단색 판으로 대신한다 (`Design/UI/Game_Flow.md` §2.4, `Inventory_Shared.md`).
+- UI 톤: 한국풍(DEC-024). 2026-12-11부터 인벤토리·스테이터스·공용 팝업은 거의 검은 무채색 바탕 + 회백·회색 글자 + 주사색(#A32626) 강조 하나로 바꿨다(DEC-188, 멘토 피드백 "캐주얼하다"). 수묵화 먹 번짐 마스크, 얇은 구분선. 폰트는 Noto Serif KR / Noto Sans KR. 한지 질감은 아직 단색 판으로 대신한다 (`Design/UI/Game_Flow.md` §2.4, `Inventory_Shared.md`).
 - 오행 글자색: `DA_SajuUi.ElementGlyphColors` (오방색을 글자로 읽히게 밝힌 값. 水는 검정 대신 밝은 회청색).
 - 보스 HP 바: 빨강 #C93A2B → #A3201E 그라데이션. 사망하면 먹물 페이드 (`Design/UI/Boss_HealthBar.md`).
 - 전투 이펙트: 개발자가 준 레퍼런스 영상 기준의 테스트 버전이다(최종 아트 아님). 일반 검격은 은회색 붓질 궤적, 적중은 주황·흰 섬광 + 검붉은 피, 패링은 흰색에서 노란색으로 가는 별 섬광 (`Design/Gameplay/Combat_VFX_Test.md`, DEC-082).

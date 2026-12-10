@@ -27306,13 +27306,7 @@ MonoBehaviour:
   MarkFont: {fileID: 11400000, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}
   LetterboxSortingOrder: 100
   SkipVoteSortingOrder: 101
-  SkipVoteText: "\uAC74\uB108\uB6F0\uAE30"
-  SkipVoteFontSize: 22
-  SkipVoteSlotSize: 30
-  SkipVoteSlotGap: 8
-  SkipVoteMargin: {x: 48, y: 36}
-  SkipVoteBoxColor: {r: 1, g: 1, b: 1, a: 0.85}
-  SkipVoteCheckColor: {r: 0.55, g: 0.95, b: 0.6, a: 1}
+  SkipHintSource: {fileID: 11400000, guid: a9402bf9c5c08cb4387cb1e75e861593, type: 2}
 --- !u!4 &1820972341
 Transform:
   m_ObjectHideFlags: 0

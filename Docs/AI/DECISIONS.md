@@ -26,6 +26,7 @@
 - [DEC-022](Decisions/Network/DEC-022.md) 2026-11-02 닉네임·플레이어 슬롯 자동 지정·동기화
 - [DEC-049](Decisions/Network/DEC-049.md) 2026-11-07 레벨 = 시스템 씬 + 아트 씬 Additive
 - [DEC-057](Decisions/Network/DEC-057.md) 2026-11-08 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩)
+- [DEC-192](Decisions/Network/DEC-192.md) 2026-12-11 명식은 로비에서 둘이 모인 뒤 각자 적고, 둘 다 확정해야 시작 (로비 명식 메시지 `EXO.LobbySaju`)
 - [DEC-165](Decisions/Network/DEC-165.md) 2026-12-07 바닥(아트 씬) 준비 뒤에 플레이어 생성·플레이어/적 중력 시작 (메뉴 시작 시 맵 아래 낙하 수정)
 - [DEC-065](Decisions/Network/DEC-065.md) 2026-11-14 LV_DEV 부트스트랩 + LV_Game 단일 출처
 - [DEC-069](Decisions/Network/DEC-069.md) 2026-11-17 거리별 볼륨 보이스챗 (Vivox)
@@ -85,6 +86,8 @@
 
 - [DEC-050](Decisions/Saju/DEC-050.md) 2026-11-07 사주 스탯 기여 규칙·DA_SajuStat
 - [DEC-059](Decisions/Saju/DEC-059.md) 2026-11-11 명식 출처: 본명 일주 + 무작위 운
+- [DEC-190](Decisions/Saju/DEC-190.md) 2026-12-11 명식을 실행 사이에 남기지 않고 "게임 시작"마다 생년월일 입력 (DEC-059 ⑧ 저장 부분 대체)
+- [DEC-191](Decisions/Saju/DEC-191.md) 2026-12-11 명식 입력 = 소지 올리기: 날을 적은 종이가 타서 일주·일간·점사가 차례로 드러남, 결과 창 "왜" 한 줄
 - [DEC-104](Decisions/Saju/DEC-104.md) 2026-11-27 주스킬 전환: 장착 기운 포함 최고 배율 스킬 (일간 동점이면 일간)
 - 관련: [DEC-003](Decisions/CombatRules/DEC-003.md) 방어력 제외·일간 = 생년월일·임시 수치, [DEC-013](Decisions/CombatRules/DEC-013.md) 일간 임시식·패링 실패 규칙
 
@@ -248,6 +251,10 @@
 - [DEC-179](Decisions/UI/DEC-179.md) 2026-12-10 게임 중 ESC 설정 = 메인 메뉴 설정 패널 재사용 (설정 위 타이틀 겹침 수정)
 - [DEC-183](Decisions/UI/DEC-183.md) 2026-12-10 인트로 시네마틱: 게임 씬 먼 곳의 침전 세트 프리팹 + 기획안 컷·대사, 대사·스킵 같이 보기 (DEC-166 ②·DEC-177 ④ 대체)
 - [DEC-185](Decisions/UI/DEC-185.md) 2026-12-10 ESC 메뉴(스테이터스 포함)가 열린 동안 이동·전투 입력 차단, 인벤토리는 플레이 가능 유지 (DEC-167 일부 대체)
+- [DEC-188](Decisions/UI/DEC-188.md) 2026-12-11 인벤토리·스테이터스·공용 팝업 어두운 톤(무채색 바탕·회백 글자·주사색 강조), 대비 하한 테스트 — 대화·사주 확인·튜토리얼·사망·HUD·보스 이름·로딩까지 확장
+- [DEC-189](Decisions/UI/DEC-189.md) 2026-12-11 로비·끝 화면 굿판 톤: 검은 한지 바탕·붓 버튼·부적 글자 칸·끝 도장(終·斷), 문구를 `DA_LobbyUi`로
+- [DEC-193](Decisions/UI/DEC-193.md) 2026-12-11 명식 결과 창: 부적 기둥·일주 인장·붓선, 오행 색은 먹을 섞은 안료 색 (DEC-166 색 값 대체)
+- [DEC-194](Decisions/UI/DEC-194.md) 2026-12-11 스킵 안내 통일: 소지 의식·보스 컷씬도 인트로 대사와 같은 [ESC] 스킵하기(오른쪽 아래, `SkipHintWidget`)
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`
