@@ -25,7 +25,7 @@ namespace ProjectEXO.EditorTools
 
         [Serializable] private class PropEntry { public string id; public string asset; public bool existing; public float fromX; public float fromZ; public Vector3 pos; public float rotY; public bool setRot; public float scale; public bool active = true; }
         [Serializable] private class BoxEntry { public string id; public Vector3 center; public Vector3 size; public Color color; public float smoothness; public string material; public string shape; public Color emission; public float emissionIntensity; public bool hidden; }
-        [Serializable] private class StaticEntry { public string id; public string model; public string material; public string baseMap; public string normalMap; public string maskMap; public Vector3 pos; public float rotY; public float scale; public float smoothness; }
+        [Serializable] private class StaticEntry { public string id; public string model; public string material; public string baseMap; public string normalMap; public string maskMap; public Vector3 pos; public float rotY; public float scale; public float smoothness; public string faceMaterial; public string faceBaseMap; public string faceNormalMap; public float faceSmoothness; public int maxTextureSize; }
         [Serializable] private class LightEntry { public string id; public string attachTo; public float offsetY; public bool atCenter; public Vector3 pos; public Color color; public float intensity; public float range; public bool shadows; }
         [Serializable] private class CharEntry { public string id; public string model; public string bodyMat; public string clothesMat; public string bodyBC; public string bodyN; public string clothesBC; public string clothesN; public string controller; public string clipName; public string blendShape; public Vector3 pos; public float rotY; public float smoothness; public float scale; }
         [Serializable] private class HeroEntry { public string id; public string clothesMat; public string clothesBC; public Vector3 pos; public float rotY; }
@@ -493,6 +493,15 @@ namespace ProjectEXO.EditorTools
                 Mi.userData = ImportTag;
                 Mi.SaveAndReimport();
             }
+            AssetDatabase.ImportAsset(C.model, ImportAssetOptions.ForceUpdate);
+            if (C.maxTextureSize > 0)
+            {
+                foreach (string TexPath in new[] { C.baseMap, C.normalMap, C.maskMap })
+                {
+                    TextureImporter SizeTi = AssetImporter.GetAtPath(TexPath) as TextureImporter;
+                    if (SizeTi != null && SizeTi.maxTextureSize != C.maxTextureSize) { SizeTi.maxTextureSize = C.maxTextureSize; SizeTi.SaveAndReimport(); }
+                }
+            }
             SetNormalMap(C.normalMap);
             TextureImporter MaskTi = AssetImporter.GetAtPath(C.maskMap) as TextureImporter;
             if (MaskTi != null && MaskTi.sRGBTexture) { MaskTi.sRGBTexture = false; MaskTi.SaveAndReimport(); }
@@ -520,7 +529,25 @@ namespace ProjectEXO.EditorTools
             Go.transform.position = C.pos;
             Go.transform.rotation = Quaternion.Euler(0f, C.rotY, 0f);
             Go.transform.localScale = Vector3.one * (C.scale > 0f ? C.scale : 1f);
-            foreach (Renderer Rd in Go.GetComponentsInChildren<Renderer>(true)) Rd.sharedMaterial = Mat;
+            Material FaceMat = null;
+            if (!string.IsNullOrEmpty(C.faceMaterial))
+            {
+                SetNormalMap(C.faceNormalMap);
+                FaceMat = GetOrCreateLit(C.faceMaterial, Color.white, C.faceSmoothness, C.faceBaseMap, C.faceNormalMap, false);
+            }
+            foreach (Renderer Rd in Go.GetComponentsInChildren<Renderer>(true))
+            {
+                MeshFilter Mf = Rd.GetComponent<MeshFilter>();
+                Mesh Me = Mf != null ? Mf.sharedMesh : null;
+                if (FaceMat == null || Me == null || Me.subMeshCount < 2) { Rd.sharedMaterial = Mat; continue; }
+                // 얼굴 서브메쉬 = 범위가 가장 작은 것
+                int FaceIdx = 0; float Best = float.MaxValue;
+                for (int i = 0; i < Me.subMeshCount; i++) { float Sz = Me.GetSubMesh(i).bounds.size.magnitude; if (Sz < Best) { Best = Sz; FaceIdx = i; } }
+                Material[] Mats = new Material[Me.subMeshCount];
+                for (int i = 0; i < Mats.Length; i++) Mats[i] = i == FaceIdx ? FaceMat : Mat;
+                Rd.sharedMaterials = Mats;
+                R.log.Add($"STATIC {C.id} submeshes={Me.subMeshCount} faceIndex={FaceIdx} verts={Me.vertexCount}");
+            }
             Placed[C.id] = Go;
             Bounds B = WorldBounds(Go);
             R.log.Add($"STATIC {C.id} pos={Go.transform.position} rotY={C.rotY:F0} boundsMin={B.min} boundsMax={B.max}");
