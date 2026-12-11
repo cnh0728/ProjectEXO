@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 811582703609691173, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 897d91e02324ae947b052c962e4bc023, type: 2}
     - target: {fileID: 3866749999286549943, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.5433
@@ -60,10 +64,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4047472351487210119, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6058e016172ced2488bc3469513b01f5, type: 2}
+    - target: {fileID: 5218847270850201463, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e11f35ff690e80f4480284dad7093c76, type: 2}
     - target: {fileID: 5223539738184427420, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
       propertyPath: m_Name
       value: PF_FX_MB1_CoopBlood
       objectReference: {fileID: 0}
+    - target: {fileID: 7224753335923702043, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9b17eba2954bc284a93b2b19d006d8d3, type: 2}
+    - target: {fileID: 8133607600797298596, guid: 7dd8ef8d58ec1154c9424d79f98c09bc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 18dc54690591b4b42ae642bb3e2963a5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

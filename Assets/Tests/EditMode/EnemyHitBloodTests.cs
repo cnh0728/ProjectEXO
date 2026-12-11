@@ -94,6 +94,24 @@ namespace ProjectEXO.Tests.EditMode
             Assert.GreaterOrEqual(SumMaxParticles(Heavy.VfxPrefab), SumMaxParticles(Light.VfxPrefab) * 3);
         }
 
+        [TestCase(MiniBoss01Path)]
+        [TestCase(MiniBoss02Path)]
+        public void BossFeedback_PlayerAndCoopBlood_ShareBloodMaterials(string FeedbackPath)
+        {
+            EnemyFeedbackData Data = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
+            Assert.IsNotNull(Data, FeedbackPath);
+            GameObject Light = FindSingle(Data, EEnemyCue.PlayerHit).VfxPrefab;
+            GameObject Heavy = FindSingle(Data, EEnemyCue.CoopHit).VfxPrefab;
+
+            ParticleSystemRenderer[] HeavyRenderers = Heavy.GetComponentsInChildren<ParticleSystemRenderer>(true);
+            foreach (ParticleSystemRenderer LightRenderer in Light.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            {
+                ParticleSystemRenderer Match = System.Array.Find(HeavyRenderers, R => R.name == LightRenderer.name || (R.transform.parent == null && LightRenderer.transform.parent == null));
+                Assert.IsNotNull(Match, $"{Heavy.name}에 {LightRenderer.name}가 없다");
+                Assert.AreSame(LightRenderer.sharedMaterial, Match.sharedMaterial, $"{LightRenderer.name}: 평소 피와 협동 피의 피 색이 갈라졌다");
+            }
+        }
+
         private static FEnemyCueEntry FindSingle(EnemyFeedbackData Data, EEnemyCue Cue)
         {
             FEnemyCueEntry Found = null;
