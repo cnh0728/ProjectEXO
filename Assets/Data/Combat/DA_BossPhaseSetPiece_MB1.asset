@@ -73,5 +73,5 @@ MonoBehaviour:
       InSeconds: 0.6
       HoldSeconds: 0.2
       OutSeconds: 0.5
-      Color: {r: 0.92, g: 0.89, b: 0.84, a: 1}
+      Color: {r: 0, g: 0, b: 0, a: 1}
     MaxVoices: 4

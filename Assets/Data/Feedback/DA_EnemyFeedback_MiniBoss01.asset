@@ -165,7 +165,7 @@ MonoBehaviour:
         bScaleWithBody: 1
         bAtHome: 0
       MinInterval: 0.05
-      bMuted: 0
+      bMuted: 1
   - Cue: 14
     Entry:
       Clips: []
@@ -421,7 +421,7 @@ MonoBehaviour:
       bFollow: 1
       bScaleWithBody: 1
       bAtHome: 0
-    bMuted: 0
+    bMuted: 1
     EndOnCue: 0
     EndEntry:
       Clips: []

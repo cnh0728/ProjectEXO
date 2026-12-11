@@ -75,7 +75,7 @@ MonoBehaviour:
   OutroLinkSeconds: 1
   WhiteFadeSeconds: 1
   WhiteClearSeconds: 0.6
-  FadeColor: {r: 1, g: 1, b: 1, a: 1}
+  FadeColor: {r: 0, g: 0, b: 0, a: 1}
   FlickerAmount: 0.12
   FlickerSpeed: 6
   CandleOutCurve:

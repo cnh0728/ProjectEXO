@@ -85,8 +85,8 @@ Combat.Core                Combat.Data                         Gameplay (네트�
 | 전투 중 (유지) | `PF_FX_Temp_FightLight` 붉은 점 조명 | 전투가 시작된 자리 위 3m에 고정 — [2026-11-18 변경] 보스를 따라가지 않는다 (개발자 지적) |
 | 공격 판정 시작 | 기존 `PF_FX_JumpDust` | 발밑 |
 | 그로기 (유지) | `PF_FX_Temp_GroggyStars` 노란 구슬 | 루트 위 2.65m, 보스를 따라감 — [2026-11-18 변경] 머리 뼈 기준이었으나 머리와 함께 돌아서 바꿈 |
-| 페이즈 전환 중 (유지, 2초) | `PF_FX_Temp_PhaseChangeAura` 붉은 입자가 몸으로 모임 | 루트 위 1.2m |
-| 페이즈 전환 끝 | `PF_FX_Temp_PhaseChangeBurst` (`PF_FX_PerfectDodge`를 붉게·2배로 한 사본) | 루트 위 1.2m |
+| 페이즈 전환 중 (유지, 2초) | `PF_FX_Temp_PhaseChangeAura` 붉은 입자가 몸으로 모임 | 루트 위 1.2m — **2026-12-11 개발자 지시로 끔**(`DA_EnemyFeedback_MiniBoss01` `bMuted`, 참조는 남김) |
+| 페이즈 전환 끝 | `PF_FX_Temp_PhaseChangeBurst` (`PF_FX_PerfectDodge`를 붉게·2배로 한 사본) | 루트 위 1.2m — **2026-12-11 개발자 지시로 끔**(`bMuted`, 참조는 남김) |
 | 페이즈 2 (유지) | `PF_FX_Temp_EnragedGround` 발밑 붉은 입자 | 발밑 |
 | 사망 | `PF_FX_Temp_Death` 흩어지는 입자 | 루트 위 1.2m |
 | 공격 준비·빈틈, 피격, 그로기 진입·해제, 전환 시작 | 비어 있음 (자리만) | — |
