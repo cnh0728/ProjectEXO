@@ -115,7 +115,7 @@ MonoBehaviour:
   LineColor: {r: 0.627451, g: 0.6039216, b: 0.5764706, a: 1}
   OmenColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
   WhyLineFormat: "{0}  \u2192  {1}\u65E5  \u2192  {2}({3})  \u2192  {4}"
-  DateFormat: '{0}.{1}.{2}'
+  DateFormat: "\uADF8\uB300\uAC00 \uB09C \uB0A0"
   FateDate: "\uD558\uB298\uC774 \uC815\uD55C \uB0A0"
   WhyLineSizePercent: 72
   WhyLineColor: {r: 0.52156866, g: 0.5019608, b: 0.47843137, a: 1}

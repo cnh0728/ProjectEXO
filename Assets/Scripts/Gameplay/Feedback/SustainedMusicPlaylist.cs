@@ -2,11 +2,12 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    // 유지 연출 줄이 켜지면 곡 목록을 처음부터 이어 틀고, 꺼지면 줄여서 멈춘다. 마지막 곡이 끝나면 반복하지 않는다
     public sealed class SustainedMusicPlaylist : MonoBehaviour, ISustainedCueVisual
     {
-        [Tooltip("순서대로 이어 트는 곡. 마지막 곡이 끝나면 조용해진다.")]
+        [Tooltip("순서대로 이어 트는 곡. 반복을 끄면 마지막 곡이 끝난 뒤 조용해진다.")]
         [SerializeField] private AudioClip[] Tracks = new AudioClip[0];
+        [Tooltip("켜면 마지막 곡 뒤에 첫 곡으로 겹쳐 넘어가 계속 튼다. 곡이 하나면 같은 곡이 겹치므로 클립을 Streaming으로 두지 않는다.")]
+        [SerializeField] private bool bLoop;
         [Range(0f, 1f)] [SerializeField] private float Volume = 0.5f;
         [Tooltip("전투가 시작될 때 0에서 Volume까지 커지는 시간(초).")]
         [SerializeField] private float FadeInSeconds = 3f;
@@ -23,6 +24,7 @@ namespace ProjectEXO.Gameplay
         private bool bEnding;
 
         public AudioClip[] TrackList => Tracks;
+        public bool bLoops => bLoop;
 
         private void Awake()
         {
@@ -58,6 +60,12 @@ namespace ProjectEXO.Gameplay
             return bHasNext && PlayTime >= ClipLength - Mathf.Max(0f, Crossfade);
         }
 
+        public static int GetNextTrack(int Current, int Count, bool bInLoop)
+        {
+            if (Current + 1 < Count) return Current + 1;
+            return bInLoop && Count > 0 ? 0 : -1;
+        }
+
         public static float StepGain(float Current, float Target, float Seconds, float DeltaTime)
         {
             return Seconds > 0f ? Mathf.MoveTowards(Current, Target, DeltaTime / Seconds) : Target;
@@ -76,10 +84,11 @@ namespace ProjectEXO.Gameplay
             }
 
             AudioSource Current = Sources[CurrentSource];
-            if (Current.isPlaying && Current.clip != null && ShouldStartNext(Current.time, Current.clip.length, CrossfadeSeconds, TrackIndex + 1 < Tracks.Length))
+            int NextTrack = GetNextTrack(TrackIndex, Tracks.Length, bLoop);
+            if (Current.isPlaying && Current.clip != null && ShouldStartNext(Current.time, Current.clip.length, CrossfadeSeconds, NextTrack >= 0))
             {
                 CurrentSource = 1 - CurrentSource;
-                StartTrack(TrackIndex + 1, CurrentSource, 0f);
+                StartTrack(NextTrack, CurrentSource, 0f);
             }
 
             for (int I = 0; I < Sources.Length; I++)

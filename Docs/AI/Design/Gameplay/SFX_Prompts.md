@@ -128,6 +128,8 @@
 | ①′ | `AMB_MB1_PondNight` | 전투 전 대기 환경음 (유지 연출 `PreFight` 줄에 반복 재생 프리팹) | `Quiet night ambience by a palace pond, gentle water lapping, soft wind through wooden eaves, distant crickets, calm and slightly eerie, seamless loop, ten seconds, no music, no voice` |
 
 ### 미니보스 2 — 상모 화랭이 (상모, 소고, 엽전)
+**2026-12-13 생성·연결 완료 (Play NOT RUN).** 실제 파일 이름·연결은 아래 표가 아니라 [MiniBoss02/22_Sound.md](MiniBoss02/22_Sound.md)가 최신이다.
+
 전투
 | 구분 | 파일 이름 | 쓰임 | 프롬프트 |
 |---|---|---|---|
@@ -142,7 +144,7 @@
 | ① | `SFX_MB2_ChaseStep` | 추적 중거리·원거리 (Active) | `Fast running footsteps closing in on stone, three quick steps with cloth rustle and faint jingling coins, short, no music, no voice` |
 | ① | `SFX_MB2_Windup` | 공격 예고 (Windup 공통) | `A short tense warning cue, a dry rattle of a small drum and a tightening cloth creak, unsettling, single, short, no music, no voice` |
 | ①′ | `SFX_MB2_FightStart` | 전투 시작 (`FightStart`) | `A single loud Korean kkwaenggwari small gong strike with a ringing metallic tail, single, about one second, no music, no voice` |
-| ①′ | `SFX_MB2_SangmoHit` | 상모 끈이 플레이어를 때림 (`PlayerHit`) | `A long cloth ribbon whipping into a body, sharp lash crack with a soft fabric slap, single, short, no music, no voice` |
+| ② | `SFX_MB2_SangmoHit` | 상모 끈이 플레이어를 때림 (`PlayerHit`는 플레이어가 보스를 때린 큐라 쓸 수 없음 — 큐 추가 필요) | `A long cloth ribbon whipping into a body, sharp lash crack with a soft fabric slap, single, short, no music, no voice` |
 | ①′ | `SFX_MB2_Hurt` (변형 2) | 피격 (`Hit`) | `A ghostly man's short muffled grunt of pain, hollow and choked with a faint eerie echo, single, very short, no music` |
 | ①′ | `SFX_MB2_Death` | 사망 (`Death`) | `A ghostly man's long exhausted dying groan fading out, a small hand drum dropping and rolling on stone, a few coins scattering, about three seconds, no music` |
 

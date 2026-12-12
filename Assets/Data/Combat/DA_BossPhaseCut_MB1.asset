@@ -166,8 +166,8 @@ MonoBehaviour:
       EndDistance: 3
       StartFieldOfView: 42
       EndFieldOfView: 36
-      ShakeStrength: 0
-      ShakeEndStrength: 0
+      ShakeStrength: 1
+      ShakeEndStrength: 1.2
     - Note: "\uCC29\uC9C0 \u2014 \uBCF4\uC2A4 \uC815\uBA74 \uB0AE\uC740 \uAC01\uB3C4"
       StartSeconds: 8
       BlendSeconds: 0
@@ -187,7 +187,7 @@ MonoBehaviour:
       EndDistance: 3.8
       StartFieldOfView: 38
       EndFieldOfView: 34
-      ShakeStrength: 0.6
+      ShakeStrength: 1.2
       ShakeEndStrength: 0
     - Note: "\uD50C\uB808\uC774\uC5B4 \uC2DC\uC810 \uBCF5\uADC0"
       StartSeconds: 9

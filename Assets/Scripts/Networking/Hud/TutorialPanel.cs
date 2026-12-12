@@ -33,7 +33,7 @@ namespace ProjectEXO.Networking.Hud
 
         public bool bVisible => Root.gameObject.activeSelf;
 
-        public TutorialPanel(RectTransform Canvas, TutorialQuestData InData, TMP_FontAsset InFont)
+        public TutorialPanel(RectTransform Canvas, TutorialQuestData InData, TMP_FontAsset TitleFont, TMP_FontAsset InFont)
         {
             Data = InData;
             Font = InFont;
@@ -41,10 +41,10 @@ namespace ProjectEXO.Networking.Hud
             Root = HudWidgets.CreateRect(Canvas, "TutorialPanel", LeftMiddle, LeftMiddle, LeftMiddle, new Vector2(Data.PanelLeft, 0f), new Vector2(Data.PanelWidth, 100f));
             AddBackground(Root, Data);
 
-            Title = AddText(Root, "Title", Data.TitleFontSize, Data.TitleColor, TextAlignmentOptions.MidlineLeft);
-            Subtitle = AddText(Root, "Subtitle", Data.TitleFontSize, Data.PrimaryColor, TextAlignmentOptions.MidlineLeft);
+            Title = AddText(Root, "Title", TitleFont, Data.TitleFontSize, Data.TitleColor, false);
+            Subtitle = AddText(Root, "Subtitle", TitleFont, Data.TitleFontSize, Data.PrimaryColor, false);
             DotRow = HudWidgets.CreateRect(Root, "Dots", Vector2.one, Vector2.one, Vector2.one, Vector2.zero, Vector2.zero);
-            Body = AddText(Root, "Body", Data.BodyFontSize, Data.BodyColor, TextAlignmentOptions.MidlineLeft);
+            Body = AddText(Root, "Body", Font, Data.BodyFontSize, Data.BodyColor, Data.bBoldBody);
             Body.textWrappingMode = TextWrappingModes.Normal;
 
             CheckRow = HudWidgets.CreateTopLeftRect(Root, "Check", Vector2.zero, Vector2.zero);
@@ -52,7 +52,7 @@ namespace ProjectEXO.Networking.Hud
             Image IconImage = HudWidgets.AddImage(Icon, Data.CheckColor);
             IconImage.sprite = Data.CheckSprite;
             IconImage.preserveAspect = true;
-            CheckText = AddText(CheckRow, "Text", Data.BodyFontSize * 0.85f, Data.CheckColor, TextAlignmentOptions.MidlineLeft);
+            CheckText = AddText(CheckRow, "Text", Font, Data.BodyFontSize * 0.85f, Data.CheckColor, Data.bBoldBody);
             RectTransform CheckTextRect = CheckText.rectTransform;
             CheckTextRect.anchorMin = Vector2.zero;
             CheckTextRect.anchorMax = Vector2.one;
@@ -69,10 +69,11 @@ namespace ProjectEXO.Networking.Hud
             Back.type = Data.PanelSprite != null && Data.PanelSprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
         }
 
-        private TextMeshProUGUI AddText(RectTransform Parent, string Name, float Size, Color Color, TextAlignmentOptions Alignment)
+        private static TextMeshProUGUI AddText(RectTransform Parent, string Name, TMP_FontAsset TextFont, float Size, Color Color, bool bBold)
         {
-            TextMeshProUGUI Result = HudWidgets.AddText(HudWidgets.CreateTopLeftRect(Parent, Name, Vector2.zero, Vector2.zero), Size, Color, Alignment, 0f);
-            if (Font != null) Result.font = Font;
+            TextMeshProUGUI Result = HudWidgets.AddText(HudWidgets.CreateTopLeftRect(Parent, Name, Vector2.zero, Vector2.zero), Size, Color, TextAlignmentOptions.MidlineLeft, 0f);
+            if (TextFont != null) Result.font = TextFont;
+            if (bBold) Result.fontStyle = FontStyles.Bold;
             return Result;
         }
 

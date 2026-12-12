@@ -6,6 +6,8 @@ namespace ProjectEXO.Combat.Core
         GateG01 = 1,
         GateG02 = 2,
         Cover = 3,
-        Door = 4
+        Door = 4,
+        MiniBoss02Entry = 5,
+        FinalBossEntry = 6
     }
 }

@@ -226,3 +226,30 @@ NOT RUN: 2인(동료가 BR01 보상 줍기, 2인일 때 2개 드랍, 상대 주�
 - **범위 밖 (위험으로 남김):** 이어하기 때 `EquippedAccessories` 복원(같은 스폰 시점의 NetworkList 변경)은 고치지 않았다.
 
 NOT RUN: 실제 타격으로 태세 감소 0명/1명 차이, 이어하기 실제 복원, 상급 빛 색·맥동 눈 확인.
+
+## 11. 상급 보상 빛 기둥 (2026-12-12, 개발자 승인 A안)
+
+**이유:** 개발자 Play 캡처에서 미니보스 2 상급 드랍이 얇은 외곽선만 보여 어두운 경회루 전장에서 거의 안 보였다. 외곽선은 손바닥만 한 패 메시를 1.14배 키운 껍데기라 어두운 곳에서 한계가 있다(미니보스 1도 같은 코드).
+
+**구현:**
+- `FPickupHighlightConfig`에 `SuperiorBeacon*` 항목(프리팹·HDR 세기 3·투명도 0.6·맥동 0.6Hz/최저 0.7·바닥 찾기 3m) 추가. 값은 `DA_PickupHighlight`.
+- `PickupHighlight`가 상급(`EItemTier.Superior`) 아이템을 처음 표시할 때 `PF_FX_ItemGlow_Superior`를 자식으로 붙인다. 아래로 한 번 레이캐스트해 바닥 높이를 잡고, `LateUpdate`에서 아이템의 떠다님·회전과 상관없이 바닥에 똑바로 세운다. 색 = 아이템 오행색 × 세기(HDR, 블룸으로 번짐). 줍으면 아이템과 함께 사라진다. 각 화면 로컬 연출이라 동기화 없음.
+- 일반몹 드랍(일반 등급)은 그대로. 상급은 미니보스 보상에서만 나오므로 미니보스 1·2 보상 모두 적용.
+
+**에셋 (`Assets/Art/VFX/Shared/ItemGlow/`, 임시 아트 — 코드 생성):**
+| 에셋 | 내용 |
+|---|---|
+| `PF_FX_ItemGlow_Superior` | `Pillar`(십자 세로판 2장, 높이 2.5m·폭 0.7m) + `Ground`(바닥 원 1.4m). 그림자·프로브 끔, 충돌체 없음 |
+| `SM_FX_ItemGlow_PillarCross` | 십자 세로판 메시 (정점 8, 삼각형 4) |
+| `M_FX_ItemGlow_Pillar`·`M_FX_ItemGlow_Ground` | URP Unlit 투명 가산(SrcAlpha·One), 양면, ZWrite 끔 |
+| `T_FX_ItemGlow_Pillar` 64×256, `T_FX_ItemGlow_Ground` 128×128 | 세로 그라데이션·가로 가우스 / 원형 감쇠 (알파만) |
+
+**비용:** 상급 아이템 하나당 렌더러 2개(그리기 최대 2회), 실시간 조명·그림자·파티클 없음. 바닥에 동시에 있는 상급은 2인 기준 최대 2개라 추가 그리기 최대 4회. 생성 시 레이캐스트 1회, 매 프레임 위치 갱신·PropertyBlock 1회(아이템당).
+
+**변경 파일:** `Combat/Data/PickupHighlightData.cs`, `Gameplay/Items/PickupHighlight.cs`, `Tests/EditMode/PickupHighlightDataTests.cs`(`SuperiorBeacon_IsAssigned_AndHasNoColliders`), `Assets/Data/Feedback/DA_PickupHighlight.asset`.
+
+**검증:** 컴파일 Error 0 PASS. EditMode `PickupHighlightDataTests`·`AccessoryItemDataTests`·`BossRewardRulesTests` 15/15 PASS. Play: 아래 기록.
+
+**임시 아트:** 빛 기둥 전체(정식은 기획 `VFX_ItemGlow_Superior` 파티클, 확장). 밝기·높이는 데이터·프리팹에서 조정.
+
+**위험:** 블룸이 강한 구역에서는 과하게 번질 수 있다 → `SuperiorBeaconIntensity`로 조정. 지붕·처마 밑처럼 바로 위가 막힌 곳에서는 기둥이 천장을 뚫고 보일 수 있다.

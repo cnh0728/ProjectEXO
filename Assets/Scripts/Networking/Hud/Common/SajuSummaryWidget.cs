@@ -47,6 +47,7 @@ namespace ProjectEXO.Networking.Hud
             public RectTransform Loss;
             public Image BaseImage;
             public Image BonusImage;
+            public Image LossImage;
             public GameObject Outline;
             public TextMeshProUGUI Value;
             public FElementBarSegments Shown;
@@ -152,30 +153,49 @@ namespace ProjectEXO.Networking.Hud
             for (int I = 0; I < Bars.Length; I++)
             {
                 EFiveElement Element = ElementBarRules.RowOrder[I];
-                FBar Bar = Bars[I];
-                FElementBarSegments Target = ElementBarRules.Split(Base.Get(Element), Total.Get(Element), Max);
-                if (!Same(Target, Bar.Target))
-                {
-                    Bar.From = Bar.Shown;
-                    Bar.Target = Target;
-                    bChanged = true;
-                }
-
-                Color ElementTint = ElementColor(Element);
-                SetText(Bar.Hanja, SajuUi != null ? SajuUi.GetElementHanja(Element) : Element.ToString(), ElementTint);
-                SetText(Bar.Value, Total.Get(Element).ToString(Format), ElementTint);
-                Bar.BaseImage.color = ElementTint;
-                Bar.BonusImage.color = new Color(ElementTint.r, ElementTint.g, ElementTint.b, ElementTint.a * Style.BonusAlpha);
-                if (Bar.Outline.activeSelf != (Element == PrimaryElement)) Bar.Outline.SetActive(Element == PrimaryElement);
-                Bars[I] = Bar;
+                bChanged |= SetBar(I, Base.Get(Element), Total.Get(Element), Max, Format);
             }
 
             if (bChanged) TweenStartedAt = Now;
         }
 
+        private bool SetBar(int Index, float Base, float Total, float Max, string Format)
+        {
+            EFiveElement Element = ElementBarRules.RowOrder[Index];
+            FBar Bar = Bars[Index];
+            FElementBarSegments Target = ElementBarRules.Split(Base, Total, Max);
+            bool bChanged = !Same(Target, Bar.Target);
+            if (bChanged)
+            {
+                Bar.From = Bar.Shown;
+                Bar.Target = Target;
+            }
+
+            Color ElementTint = ElementColor(Element);
+            SetText(Bar.Hanja, SajuUi != null ? SajuUi.GetElementHanja(Element) : Element.ToString(), ElementTint);
+            SetText(Bar.Value, Total.ToString(Format), ElementTint);
+            Bar.BaseImage.color = ElementTint;
+            Bar.BonusImage.color = Faded(ElementTint, Style.BonusAlpha);
+            if (Style.Brush.bEnabled) Bar.LossImage.color = Faded(ElementTint, Style.Brush.LossAlpha);
+            if (Bar.Outline.activeSelf != (Element == PrimaryElement)) Bar.Outline.SetActive(Element == PrimaryElement);
+            Bars[Index] = Bar;
+            return bChanged;
+        }
+
+        private static Color Faded(Color Tint, float Alpha) => new Color(Tint.r, Tint.g, Tint.b, Tint.a * Alpha);
+
         private void ApplyBar(int Index)
         {
             FBar Bar = Bars[Index];
+            if (Style.Brush.bEnabled)
+            {
+                float Width = Layout.BarSize.x;
+                BrushBar.SetEnd(Bar.Base, Bar.Shown.BaseEnd, Width, Style.Brush);
+                BrushBar.SetEnd(Bar.Bonus, Bar.Shown.BonusEnd > Bar.Shown.BaseEnd ? Bar.Shown.BonusEnd : 0f, Width, Style.Brush);
+                BrushBar.SetEnd(Bar.Loss, Bar.Shown.LossEnd > Bar.Shown.BonusEnd ? Bar.Shown.LossEnd : 0f, Width, Style.Brush);
+                return;
+            }
+
             SetSpan(Bar.Base, 0f, Bar.Shown.BaseEnd);
             SetSpan(Bar.Bonus, Bar.Shown.BaseEnd, Bar.Shown.BonusEnd);
             SetSpan(Bar.Loss, Bar.Shown.BonusEnd, Bar.Shown.LossEnd);
@@ -243,18 +263,17 @@ namespace ProjectEXO.Networking.Hud
 
             float BarY = Y + (RowHeight - Layout.BarSize.y) * 0.5f;
             float BarX = Layout.BarsPosition.x + Layout.BarOffsetX;
-            float W = Style.PrimaryOutlineWidth;
-            RectTransform OutlineRoot = HudWidgets.CreateTopLeftRect(Parent, "Primary" + Row, new Vector2(BarX - W, -(BarY - W)), Layout.BarSize + new Vector2(W * 2f, W * 2f));
-            Edge(OutlineRoot, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, W));
-            Edge(OutlineRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, W));
-            Edge(OutlineRoot, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(W, 0f));
-            Edge(OutlineRoot, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(W, 0f));
-            OutlineRoot.gameObject.SetActive(false);
+            FBrushBarStyle Brush = Style.Brush;
+            RectTransform OutlineRoot = CreateOutline(Parent, Row, new Vector2(BarX, BarY));
 
             RectTransform Track = HudWidgets.CreateTopLeftRect(Parent, "Bar" + Row, new Vector2(BarX, -BarY), Layout.BarSize);
-            HudWidgets.AddImage(Track, Style.BarTrackColor);
+            BrushBar.AddTrack(Track, Style.BarTrackColor, Brush);
             RectTransform Loss = Span(Track, "Loss", out Image LossImage, Style.LossColor);
-            if (Style.LossHatchSprite != null)
+            if (Brush.bEnabled)
+            {
+                BrushBar.SetSliced(LossImage, Brush.DrySprite != null ? Brush.DrySprite : Brush.FillSprite);
+            }
+            else if (Style.LossHatchSprite != null)
             {
                 LossImage.sprite = Style.LossHatchSprite;
                 LossImage.type = Image.Type.Tiled;
@@ -262,11 +281,35 @@ namespace ProjectEXO.Networking.Hud
 
             RectTransform Bonus = Span(Track, "Bonus", out Image BonusImage, Color.white);
             RectTransform Base = Span(Track, "Base", out Image BaseImage, Color.white);
+            BrushBar.SetSliced(BonusImage, Brush.FillSprite);
+            BrushBar.SetSliced(BaseImage, Brush.FillSprite);
 
             RectTransform ValueRect = HudWidgets.CreateTopLeftRect(Parent, "Value" + Row, new Vector2(Layout.BarsPosition.x + Layout.ValueOffsetX, -Y), new Vector2(Layout.ValueWidth, RowHeight));
             TextMeshProUGUI Value = HudWidgets.AddText(ValueRect, Layout.ValueFontSize, Color.white, TextAlignmentOptions.MidlineLeft, 0f);
             SetFont(Value, Font);
-            return new FBar { Hanja = Hanja, Base = Base, Bonus = Bonus, Loss = Loss, BaseImage = BaseImage, BonusImage = BonusImage, Outline = OutlineRoot.gameObject, Value = Value };
+            return new FBar { Hanja = Hanja, Base = Base, Bonus = Bonus, Loss = Loss, BaseImage = BaseImage, BonusImage = BonusImage, LossImage = LossImage, Outline = OutlineRoot.gameObject, Value = Value };
+        }
+
+        private RectTransform CreateOutline(RectTransform Parent, int Row, Vector2 BarTopLeft)
+        {
+            bool bBrush = Style.Brush.bEnabled && Style.Brush.FrameSprite != null;
+            float W = Style.PrimaryOutlineWidth;
+            Vector2 Padding = bBrush ? Style.Brush.FramePadding : new Vector2(W, W);
+            RectTransform Root = HudWidgets.CreateTopLeftRect(Parent, "Primary" + Row, new Vector2(BarTopLeft.x - Padding.x, -(BarTopLeft.y - Padding.y)), Layout.BarSize + Padding * 2f);
+            if (bBrush)
+            {
+                BrushBar.AddSliced(Root, Style.PrimaryOutlineColor, Style.Brush.FrameSprite);
+            }
+            else
+            {
+                Edge(Root, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, W));
+                Edge(Root, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, W));
+                Edge(Root, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(W, 0f));
+                Edge(Root, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(W, 0f));
+            }
+
+            Root.gameObject.SetActive(false);
+            return Root;
         }
 
         private void Edge(RectTransform Parent, Vector2 AnchorMin, Vector2 AnchorMax, Vector2 Size)

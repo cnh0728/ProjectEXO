@@ -1046,8 +1046,8 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
+      VfxPrefab: {fileID: 2790611008975000458, guid: 9ee9c9d77a87d5b4a8fe5e88b893ac0d, type: 3}
+      VfxLifetime: 1
       Anchor:
         bUseBone: 0
         Bone: 0
@@ -1095,8 +1095,8 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
+      VfxPrefab: {fileID: 365651887495526185, guid: fd2a9b2be3ebf004b9a48379e9b594cd, type: 3}
+      VfxLifetime: 1
       Anchor:
         bUseBone: 0
         Bone: 0
@@ -1144,7 +1144,7 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
+      VfxPrefab: {fileID: 3648892938261553288, guid: 6da0d1809ed2fd840a960759eff7486f, type: 3}
       VfxLifetime: 1.5
       Anchor:
         bUseBone: 0
@@ -1193,7 +1193,7 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
+      VfxPrefab: {fileID: 4820802900072375909, guid: e116482d6e99b3b41b37d9af9a0bf574, type: 3}
       VfxLifetime: 1.5
       Anchor:
         bUseBone: 0
@@ -1242,8 +1242,8 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
+      VfxPrefab: {fileID: 238827834232340586, guid: 5bfcc827803850d4d9291a950d953d6b, type: 3}
+      VfxLifetime: 1
       Anchor:
         bUseBone: 0
         Bone: 0
@@ -1291,7 +1291,7 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
+      VfxPrefab: {fileID: 5011616683127294073, guid: ff7c70eaffebf73448940ef63fca3714, type: 3}
       VfxLifetime: 1.5
       Anchor:
         bUseBone: 0
@@ -1389,7 +1389,7 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
+      VfxPrefab: {fileID: 4370533909429061657, guid: b7b84f81f479c4c4e90b311b1324967e, type: 3}
       VfxLifetime: 1.5
       Anchor:
         bUseBone: 0

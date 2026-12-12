@@ -126,6 +126,8 @@ namespace ProjectEXO.Combat.Data
         public float TitleFontSize = 18f;
         public Color TitleColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
         public float BodyFontSize = 22f;
+        [Tooltip("설명 글을 굵게 (왼쪽 창·말풍선·보스 안내 창). 본명조·본고딕 가변 글꼴이 가장 가는 굵기로 들어가 있어 필요하다.")]
+        public bool bBoldBody = true;
         public Color BodyColor = Color.white;
         public float KeyFontSize = 20f;
         public float KeyHeight = 48f;
@@ -159,31 +161,61 @@ namespace ProjectEXO.Combat.Data
         public string FinishText = "사냥을 시작하세요";
         [Min(0f)] public float FinishSeconds = 3f;
 
-        [Header("보스 전 모달 (TUT06)")]
-        [Tooltip("CancelArea(G02)를 처음 지날 때 한 번 띄운다.")]
-        public string ModalTitle = "함께 무너뜨리기";
-        [Tooltip("태세 게이지와 연계 표시가 함께 보이는 게임 화면 캡처. 비우면 그림 칸 없이 그린다.")]
-        public Sprite ModalImage;
-        [TextArea(5, 10)] public string ModalBody = "";
+        [Header("보스 안내 창 (TUT06, DEC-197)")]
+        [Tooltip("보스별 안내. 각자 정한 영역에 처음 들어갈 때 한 번 띄운다.")]
+        public BossGuideData[] BossGuides = Array.Empty<BossGuideData>();
+        [Tooltip("마지막 장의 버튼 문구. 누르면 닫힌다.")]
         public string ModalConfirmLabel = "확인";
-        [Tooltip("확인 버튼과 같은 Input System 바인딩. Esc는 넣지 않는다 (습관적으로 눌러 안 읽고 닫히지 않게).")]
+        [Tooltip("마지막 장이 아닐 때의 버튼 문구. 누르면 다음 장으로 넘어간다.")]
+        public string ModalNextLabel = "다음";
+        [Tooltip("확인·다음 버튼과 같은 Input System 바인딩. Esc는 넣지 않는다 (습관적으로 눌러 안 읽고 닫히지 않게).")]
         public string[] ModalConfirmBindings = { "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Keyboard>/space", "<Gamepad>/buttonSouth" };
+        public string[] ModalPreviousBindings = { "<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/leftShoulder" };
+        public string[] ModalNextBindings = { "<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/rightShoulder" };
+        [Tooltip("화살표 아래 키 상자 글자.")]
+        public string ModalPreviousKey = "A";
+        public string ModalNextKey = "D";
         [Tooltip("튜토리얼 말풍선(11) 위.")]
         public int ModalSortingOrder = 12;
-        public float ModalWidth = 1200f;
-        public Vector2 ModalPadding = new Vector2(40f, 40f);
-        public Vector2 ModalImageSize = new Vector2(640f, 360f);
-        [Tooltip("제목·그림·본문·버튼 사이 간격.")]
-        public float ModalGap = 28f;
+        public Sprite ModalWindowSprite;
+        public Vector2 ModalWindowSize = new Vector2(1240f, 912f);
+        [Tooltip("창 위 끝에서 제목까지 (금줄 아래).")]
+        public float ModalTopPadding = 44f;
+        [Tooltip("제목·머리띠·그림·점·본문·버튼 사이 간격.")]
+        public float ModalGap = 12f;
+        public float ModalTextWidth = 1080f;
         public Color ModalDimColor = new Color(0f, 0f, 0f, 0.5f);
-        public Color ModalColor = new Color32(0x3A, 0x3A, 0x3A, 0xF8);
+        [Tooltip("창 그림의 바탕색과 같은 값. 창 그림이 비었을 때 쓰고, 글자 대비 검사 기준이 된다.")]
+        public Color ModalColor = new Color32(0x0E, 0x0D, 0x0C, 0xFF);
         public float ModalTitleFontSize = 36f;
         public Color ModalTitleColor = Color.white;
-        public float ModalBodyFontSize = 22f;
+        public Sprite ModalTagSprite;
+        public Vector2 ModalTagSize = new Vector2(398f, 56f);
+        public float ModalTagFontSize = 26f;
+        [Tooltip("설명 그림을 두르는 액자 (9분할).")]
+        public Sprite ModalFrameSprite;
+        [Tooltip("그림 바깥으로 나오는 액자 두께.")]
+        public float ModalFrameThickness = 14f;
+        public Vector2 ModalImageSize = new Vector2(800f, 450f);
+        [Tooltip("장수 점 사이 간격. 점 그림·크기는 왼쪽 창과 같다.")]
+        public float ModalDotGap = 10f;
+        public float ModalBodyFontSize = 24f;
         public Color ModalBodyColor = Color.white;
         [Tooltip("본문 줄 사이 간격 (TMP lineSpacing, em 1/100).")]
         public float ModalBodyLineSpacing = 30f;
+        [Tooltip("본문 칸 높이 (3줄 기준). 장을 넘겨도 버튼 자리가 움직이지 않는다.")]
+        public float ModalBodyHeight = 112f;
         public Vector2 ModalButtonSize = new Vector2(278f, 62f);
+        public float ModalButtonFontSize = 38f;
+        [Tooltip("오른쪽을 가리키는 화살표. 왼쪽은 뒤집어 쓴다.")]
+        public Sprite ModalArrowSprite;
+        public Vector2 ModalArrowSize = new Vector2(50f, 80f);
+        [Tooltip("창 가운데에서 화살표까지 가로 거리.")]
+        public float ModalArrowOffset = 500f;
+        public Color ModalArrowColor = new Color(1f, 1f, 1f, 0.8f);
+        public Color ModalArrowHoverColor = Color.white;
+        public Color ModalArrowDisabledColor = new Color(1f, 1f, 1f, 0.15f);
+        public float ModalKeySize = 40f;
 
         [Header("첫 연계 안내 (TUT06)")]
         [Tooltip("보스(BossHealthBarSource)에 연계 표시가 처음 생길 때 튜토리얼 창에 한 번 띄운다.")]

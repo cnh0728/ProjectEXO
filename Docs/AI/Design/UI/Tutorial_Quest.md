@@ -18,7 +18,7 @@ related_code:
   - Assets/Scripts/Gameplay/Enemy/EnemyBrain.Scripted.cs
   - Assets/Scripts/Gameplay/Player/PlayerCombatController.Assist.cs
   - Assets/Scripts/Networking/Hud/TutorialQuestHud.Revive.cs
-related_decisions: [DEC-143, DEC-145, DEC-172, DEC-177]
+related_decisions: [DEC-143, DEC-145, DEC-172, DEC-177, DEC-197]
 last_verified: 2026-12-04
 read_when:
   - "튜토리얼 단계·문구·순서를 바꾸거나 새 조건을 추가할 때"
@@ -84,11 +84,9 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
   - 스테이터스 닫기(`StatusClosed`): 스테이터스가 열려 있는 동안 화면 아래 가운데 말풍선(`BubbleBottomOffset` 72) + 상대 사주 칸 노란 테두리(피그마 TUT05-4). Esc나 "ESC 돌아가기"로 닫으면 완료. 앞 요소 완료 체크 중에 이미 닫았으면 이 요소는 시작하자마자 완료된다.
   - 메뉴가 열려 있고 메뉴 요소가 아니면(예: TUT03 중에 메뉴를 염) 말풍선을 띄우지 않는다. 완료 체크·마무리 문구는 인벤토리 때와 같이 오른쪽 아래 말풍선으로 보인다.
 - **TUT06 (보스 전 모달, `TutorialQuestHud.Modal.cs`):** 트래커 단계가 아니라 따로 도는 두 안내다. 둘 다 내 화면에만, 세션당 한 번이다(HUD 인스턴스 필드, 전멸·부활해도 남는다).
-  - 모달: 내 플레이어가 `CancelArea`(G02)에 처음 들어가면 띄운다. TUT01~05를 끝냈든, F1로 건너뛰었든, 진행 중이든 상관없다(기획 9-6). 그때 인벤토리·메뉴가 열려 있거나 컷씬 잠금 중이면 닫힌 뒤에 띄운다. 화면 가운데 창(제목 / 설명 그림 / 본문 5줄 / 확인), 뒤는 반투명 검정. 게임은 멈추지 않는다.
-  - 열린 동안 `LocalUiFocus.bModalOpen`이 켜져 인벤토리·메뉴와 같은 방식으로 이동·전투·줍기를 막고 커서를 푼다. Tab·Esc는 무시한다. 확인 버튼 클릭이나 `ModalConfirmBindings`(Enter·숫자패드 Enter·Space·패드 A)로만 닫는다. 닫는 프레임의 키·클릭은 전투 입력으로 넘기지 않는다(`bModalClosedThisFrame`).
-  - 열린 채 컷씬 잠금이 걸리면 모달을 숨겼다가 끝나면 다시 보인다. 세션이 끝나거나 HUD가 꺼지면 열림 상태를 푼다.
+  - 보스 전 모달은 DEC-197(2026-12-13)에서 보스 3종의 여러 장 안내 창으로 바뀌었다. 동작·문구·검증은 `Boss_Guide.md`에 있다. 아래 TUT06 모달 검증 기록과 체크리스트 1~5는 바뀌기 전 것이다.
   - 첫 연계 안내: 튜토리얼이 끝난 뒤, `NetworkEnemy.Registry`에서 `BossHealthBarSource`가 붙은 적에 연계 표시(`bHasMark`)가 처음 생기면 왼쪽 창에 "협동 연계" + 한 줄을 `CoopHintSeconds`(3초) 띄운다. `MarkOwner`가 내 클라이언트 ID면 "동료가 표시를 이어받을 차례입니다", 아니면 "동료가 만든 표시를 특수 공격으로 이어받으세요". 이미 동기화되는 표시 값만 읽어 새 네트워크 메시지는 없다.
-  - 이어하기(시작 체크포인트 > `MaxStartCheckpointIndex`)면 튜토리얼처럼 둘 다 띄우지 않는다.
+  - 이어하기(시작 체크포인트 > `MaxStartCheckpointIndex`)면 첫 연계 안내를 띄우지 않는다.
 
 ### DEC-177 조정 (2026-12-10)
 - **돌진 제자리 재시도:** `Attack` 행동에서 공격 동작이 재생되는 동안 제자리(`TutorialHoldPoint`)를 현재 위치로 계속 갱신한다(`NetworkEnemy.Tutorial.cs`). 돌진이 끝난 자리에 서서 다음 공격을 한다. TUT03-4 `Interval` 4 → 4.7초(A04 돌진 2.7초 + 쉬는 2초). 간격은 여전히 공격 시작부터 센다.
@@ -130,7 +128,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 - **약점 표시:** 엄폐물 영역의 `WeakPointMarker`(임시 주황 구)를 5번 요소 동안 내 화면에서만 내 금군 가슴 뼈 위치에 띄운다. 보스 약점 셰이더는 몹 프리팹 변경이 필요해 쓰지 않았다.
 
 ## 5. 데이터 `Assets/Data/UI/DA_TutorialQuests.asset`
-`Groups[]`(Id·Title·Steps[]), `Steps[]`(Keys[]·Description·PartialDescription·Condition·Target)에 더해 창 모양, 시간, 문구, 소리를 모두 여기에 둔다. 글꼴(`KR_Sans SDF`)과 AudioSource는 씬 컴포넌트가 가진다. 새 요소를 추가하려면 데이터에 항목만 넣으면 된다. 새 **종류**의 조건은 `ETutorialCondition` 값과 HUD 판정 한 곳이 필요하다.
+`Groups[]`(Id·Title·Steps[]), `Steps[]`(Keys[]·Description·PartialDescription·Condition·Target)에 더해 창 모양, 시간, 문구, 소리를 모두 여기에 둔다. 글꼴(제목 `TitleFont` = `KR_Deogon SDF`, 본문 `BodyFont` = `KR_Serif SDF` 굵게, DEC-197 8항)과 AudioSource는 씬 컴포넌트가 가진다. 새 요소를 추가하려면 데이터에 항목만 넣으면 된다. 새 **종류**의 조건은 `ETutorialCondition` 값과 HUD 판정 한 곳이 필요하다.
 
 | 그룹 | 요소 | 키 | 안내 | 조건 |
 |---|---|---|---|---|
@@ -157,7 +155,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 
 말풍선: 너비 `BubbleWidth`(400), 칸과 거리 `BubbleGap`(14), 화면 아래 가운데에 놓을 때 아래 여백 `BubbleBottomOffset`(72), 테두리 `HighlightColor`(#F2C94C)·`HighlightThickness`(4), 가리킬 칸이 없으면 오른쪽 아래에서 `BubbleFallbackOffset`(40, 120). 아래 공간이 모자라면 칸 위에 띄운다.
 
-모달·첫 연계(TUT06): 제목 `ModalTitle`, 그림 `ModalImage`(비우면 그림 칸 없이 그린다, 640 × 360), 본문 `ModalBody`(한 문자열, 줄바꿈으로 5줄), 버튼 `ModalConfirmLabel`·278 × 62, 너비 1200(높이는 내용에 맞춤), 정렬 `ModalSortingOrder` 12(말풍선 11 위), 배경 #3A3A3A, 뒤 가림 검정 50%. 첫 연계 문구 `CoopHintTitle`·`CoopHintMakerText`·`CoopHintPartnerText`, 시간 `CoopHintSeconds` 3. 본문 1번은 기획의 "체력 아래에"를 실제 화면에 맞춰 "체력 **위에**"로 바꿨다(태세 게이지는 HP 위, `Boss_HealthBar.md` §10, 2026-12-06 결정).
+첫 연계(TUT06): 문구 `CoopHintTitle`·`CoopHintMakerText`·`CoopHintPartnerText`, 시간 `CoopHintSeconds` 3. 보스 안내 창의 `Modal*` 값은 `Boss_Guide.md`.
 
 창: X 35, 세로 가운데, 너비 420, 여백 24·20, 배경 #505050, 단계 이름 18, 안내 22(흰색), 키 상자 높이 48(흰 바탕·검은 굵은 글자), 점 13px. 키가 하나면 키 상자 오른쪽에 안내 문구를 놓고, 둘 이상이면 키 줄 아래에 안내 문구를 놓는다.
 
@@ -195,8 +193,7 @@ TutorialQuestHud (LV_Game 루트, AudioSource 동반)
 | 키 상자 | 2026-12-09: ESC 메뉴 키 표시와 같은 `DA_UiCommon` 키 스프라이트·색 (`UiWidgets.AddKeyFace`) | 정식 (공용 부품) |
 | 인벤토리·메뉴 안 말풍선·칸 강조 테두리 | 코드 생성 uGUI(창과 같은 배경색, 45° 돌린 사각형 꼬리, 노란 테두리 4줄) | **임시** |
 | ESC 메뉴·스테이터스 화면 | 코드 생성 uGUI (`Game_Menu.md` §6) | **임시** |
-| TUT06 모달 틀·확인 버튼 | 코드 생성 uGUI. 2026-12-09: 창은 ESC 메뉴 색(#0E0D0C), 확인 버튼은 ESC 메뉴와 같은 Button01 (`UiWidgets.CreateButton01`) | 버튼 정식(공용 부품), 창 **임시** |
-| TUT06 설명 그림 `Assets/Art/UI/Sprites/T_UI_TutorialCoopGuide.png` (640 × 360, Sprite, 밉맵 없음) | 1인 Play 게임 화면 캡처(2026-12-06): 미니보스 1 전투, 디버그로 넣은 내 연계 표시 + 태세 65% + HP. 개발용 IMGUI 창은 끄고 찍었다. 원본 게임 창이 작아(1187 × 514, ×2 확대 캡처) 해상도가 낮다 | **임시** (1080p에서 다시 찍기) |
+| TUT06 보스 안내 창·설명 그림 | `Boss_Guide.md` §5 | — |
 | `SFX_UI_TutorialAppear`·`SFX_UI_TutorialComplete` | DEC-143에서 만든 것을 재사용 | **임시 — 청취 확인 필요** |
 - **2026-12-09 ESC 메뉴 톤 맞춤 (개발자 지시 "튜토리얼 UI 너무 날것"):** 왼쪽 창·말풍선 바탕을 회색에서 ESC 메뉴 검갈색 `#0E0D0C`(알파 F0)으로, 제목 `#D8D0C0`·본문 `#E8DFCC` 크림색으로 바꿨다. 모달은 창 `#0E0D0C`·덮개 `DA_UiCommon.PopupDimColor`. `DA_TutorialQuests.UiCommon`(= `DA_UiCommon`)을 새로 두고 키 상자와 확인 버튼을 공용 부품으로 그린다. 지운 필드: `KeyBackColor`·`KeyTextColor`·`ModalButtonColor`·`ModalButtonHoverColor`·`ModalButtonFontSize`·`ModalButtonTextColor`. `UiCommon`이 비면 튜토리얼 HUD가 Error를 내고 꺼진다(`TutorialQuestTests.Data_GroupsAreComplete`가 검사). 강조 노랑·완료 초록·진행도 점은 그대로. 컴파일 Error 0, EditMode 1181/1184(실패 3개 무관). Play 확인 NOT RUN.
 - **2026-12-09 창 바탕 스프라이트 (개발자 지시):** 왼쪽 창·인벤토리 말풍선 바탕을 단색 사각형에서 `T_UI_Button01`(ESC 메뉴 버튼과 같은 흰 붓 획, 좌우 72px만 9-slice)에 `PanelColor`를 곱해 그린다. 데이터 `DA_TutorialQuests.PanelSprite`, 코드 `TutorialPanel.AddBackground`(말풍선도 같이 씀). 말풍선 꼬리와 보스 전 모달 창은 단색 그대로. 위아래 테두리가 없어 창이 높아지면 끝부분이 세로로 늘어난다. Play 확인 NOT RUN.

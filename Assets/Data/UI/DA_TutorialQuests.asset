@@ -431,30 +431,31 @@ MonoBehaviour:
   PrimaryTag: "\uC8FC\uC2A4\uD0AC"
   PrimaryNote: "\uB0B4 \uC8FC\uC2A4\uD0AC\uC785\uB2C8\uB2E4. \uC5F0\uACC4\uC5D0 \uC4F0\uBA74
     \uD0DC\uC138\uAC00 \uB354 \uB9CE\uC774 \uAE4E\uC785\uB2C8\uB2E4"
-  PrimaryColor: {r: 0.82352941, g: 0.32156863, b: 0.29803922, a: 1}
+  PrimaryColor: {r: 0.8235294, g: 0.32156864, b: 0.29803923, a: 1}
   UiCommon: {fileID: 11400000, guid: 2c737d09bc25bfc4388dab8b4688011d, type: 2}
   PanelLeft: 35
   PanelWidth: 420
   Padding: {x: 24, y: 20}
   PanelSprite: {fileID: 21300000, guid: dd4a044f8d4444f468fd56270a2a2f41, type: 3}
   PanelColor: {r: 0.05490196, g: 0.050980393, b: 0.047058824, a: 0.9411765}
-  TitleFontSize: 26
-  TitleColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
+  TitleFontSize: 32
+  TitleColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
   BodyFontSize: 17
-  BodyColor: {r: 0.78823529, g: 0.77254902, b: 0.74509804, a: 1}
+  bBoldBody: 1
+  BodyColor: {r: 0.7882353, g: 0.77254903, b: 0.74509805, a: 1}
   KeyFontSize: 20
   KeyHeight: 48
   DotFilled: {fileID: 21300000, guid: 570ec0e471de3bd4cad6ae5c501ab9c8, type: 3}
   DotEmpty: {fileID: 21300000, guid: e6f58976773995c419097164e67dff6c, type: 3}
   DotSize: 13
   CheckSprite: {fileID: 21300000, guid: cd364bc1c6c4c3a449ad9256b4b61bdf, type: 3}
-  CheckColor: {r: 0.78823529, g: 0.77254902, b: 0.74509804, a: 1}
+  CheckColor: {r: 0.7882353, g: 0.77254903, b: 0.74509805, a: 1}
   BubbleSortingOrder: 11
   BubbleWidth: 400
   BubbleGap: 14
   BubbleFallbackOffset: {x: 40, y: 120}
   BubbleBottomOffset: 72
-  HighlightColor: {r: 0.63921569, g: 0.14901961, b: 0.14901961, a: 1}
+  HighlightColor: {r: 0.6392157, g: 0.14901961, b: 0.14901961, a: 1}
   HighlightThickness: 4
   InventoryCombatText: "\uC2F8\uC6B0\uB294 \uC911\uC5D0\uB294 \uC7A5\uCC29\uD560
     \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"
@@ -462,40 +463,57 @@ MonoBehaviour:
   CompleteHoldSeconds: 0.8
   FinishText: "\uC0AC\uB0E5\uC744 \uC2DC\uC791\uD558\uC138\uC694"
   FinishSeconds: 3
-  ModalTitle: "\uD568\uAED8 \uBB34\uB108\uB728\uB9AC\uAE30"
-  ModalImage: {fileID: 21300000, guid: c7c0f85907d323348a016c87afd3d181, type: 3}
-  ModalBody: "1. \uBCF4\uC2A4\uC5D0\uAC8C\uB294 \uCCB4\uB825 \uC704\uC5D0 \uD0DC\uC138
-    \uAC8C\uC774\uC9C0\uAC00 \uC788\uC2B5\uB2C8\uB2E4. \uD0DC\uC138\uB294 \uD611\uB3D9
-    \uC5F0\uACC4\uB85C\uB9CC \uAE4E\uC785\uB2C8\uB2E4.\n2. \uD55C \uC0AC\uB78C\uC774
-    \uD2B9\uC218 \uACF5\uACA9\uC5D0 \uC131\uACF5\uD558\uBA74 \uBCF4\uC2A4\uC5D0\uAC8C
-    \uC5F0\uACC4 \uD45C\uC2DC\uAC00 \uC0DD\uAE41\uB2C8\uB2E4. \uD45C\uC2DC\uB294
-    \uB3D9\uB8CC\uB9CC \uC774\uC5B4\uBC1B\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n3.
-    \uB3D9\uB8CC\uAC00 \uD2B9\uC218 \uACF5\uACA9\uC73C\uB85C \uD45C\uC2DC\uB97C \uC774\uC5B4\uBC1B\uC73C\uBA74
-    \uD0DC\uC138\uAC00 \uAE4E\uC774\uACE0, \uD0DC\uC138\uAC00 \uBAA8\uB450 \uAE4E\uC774\uBA74
-    \uBCF4\uC2A4\uAC00 \uBB34\uB108\uC838 \uD070 \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4.\n4.
-    \uBCF4\uC2A4\uC758 \uC57D\uC810\uC740 20\uCD08\uB9C8\uB2E4 \uBE5B\uB0A9\uB2C8\uB2E4.
-    \uBE5B\uB0A0 \uB54C \uD65C\uB85C \uB9DE\uD788\uC138\uC694.\n5. \uC5F0\uACC4\uC5D0
-    \uC8FC\uC2A4\uD0AC\uC744 \uC4F0\uBA74 \uD0DC\uC138\uAC00 \uB354 \uB9CE\uC774
-    \uAE4E\uC785\uB2C8\uB2E4."
+  BossGuides:
+  - {fileID: 11400000, guid: 9f26702ef21dafd4e9ec232ee497dc05, type: 2}
+  - {fileID: 11400000, guid: ac60ea439f3e1704eb28712e94a8e208, type: 2}
+  - {fileID: 11400000, guid: e28c7772ddc758145b59bfdb0c456e67, type: 2}
   ModalConfirmLabel: "\uD655\uC778"
+  ModalNextLabel: "\uB2E4\uC74C"
   ModalConfirmBindings:
   - <Keyboard>/enter
   - <Keyboard>/numpadEnter
   - <Keyboard>/space
   - <Gamepad>/buttonSouth
+  ModalPreviousBindings:
+  - <Keyboard>/a
+  - <Keyboard>/leftArrow
+  - <Gamepad>/leftShoulder
+  ModalNextBindings:
+  - <Keyboard>/d
+  - <Keyboard>/rightArrow
+  - <Gamepad>/rightShoulder
+  ModalPreviousKey: A
+  ModalNextKey: D
   ModalSortingOrder: 12
-  ModalWidth: 1200
-  ModalPadding: {x: 40, y: 40}
-  ModalImageSize: {x: 640, y: 360}
-  ModalGap: 28
+  ModalWindowSprite: {fileID: 21300000, guid: 72a23861909c9494c9849d7e7b9c12dc, type: 3}
+  ModalWindowSize: {x: 1240, y: 912}
+  ModalTopPadding: 30
+  ModalGap: 14
+  ModalTextWidth: 1080
   ModalDimColor: {r: 0, g: 0, b: 0, a: 0.627451}
   ModalColor: {r: 0.05490196, g: 0.050980393, b: 0.047058824, a: 0.972549}
-  ModalTitleFontSize: 36
-  ModalTitleColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
-  ModalBodyFontSize: 22
-  ModalBodyColor: {r: 0.78823529, g: 0.77254902, b: 0.74509804, a: 1}
-  ModalBodyLineSpacing: 30
+  ModalTitleFontSize: 58
+  ModalTitleColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
+  ModalTagSprite: {fileID: 21300000, guid: ac76b858f28c2d24e91a66a287003449, type: 3}
+  ModalTagSize: {x: 398, y: 56}
+  ModalTagFontSize: 36
+  ModalFrameSprite: {fileID: 21300000, guid: f670a2d30a3db4f43bce7154fdaa4000, type: 3}
+  ModalFrameThickness: 14
+  ModalImageSize: {x: 800, y: 450}
+  ModalDotGap: 10
+  ModalBodyFontSize: 24
+  ModalBodyColor: {r: 0.7882353, g: 0.77254903, b: 0.74509805, a: 1}
+  ModalBodyLineSpacing: 0
+  ModalBodyHeight: 104
   ModalButtonSize: {x: 278, y: 62}
+  ModalButtonFontSize: 38
+  ModalArrowSprite: {fileID: 21300000, guid: 83cff31821cb77247b0089af8eb1bd56, type: 3}
+  ModalArrowSize: {x: 50, y: 80}
+  ModalArrowOffset: 500
+  ModalArrowColor: {r: 1, g: 1, b: 1, a: 0.8}
+  ModalArrowHoverColor: {r: 1, g: 1, b: 1, a: 1}
+  ModalArrowDisabledColor: {r: 1, g: 1, b: 1, a: 0.15}
+  ModalKeySize: 40
   CoopHintTitle: "\uD611\uB3D9 \uC5F0\uACC4"
   CoopHintMakerText: "\uB3D9\uB8CC\uAC00 \uD45C\uC2DC\uB97C \uC774\uC5B4\uBC1B\uC744
     \uCC28\uB840\uC785\uB2C8\uB2E4"

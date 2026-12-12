@@ -63,6 +63,13 @@ MonoBehaviour:
     LockColor: {r: 0.3529412, g: 0.3333333, b: 0.3215686, a: 0.8}
     EmptyTextColor: {r: 0.5215686, g: 0.5019608, b: 0.4784314, a: 1}
     EmptyFontSize: 16
+    Brush:
+      FillSprite: {fileID: 21300000, guid: 1f57ae6f7b1361a42adb6c7cc221a9e9, type: 3}
+      DrySprite: {fileID: 21300000, guid: 2ecf0b2f52d289c4d978ea1cf8ca6d86, type: 3}
+      FrameSprite: {fileID: 21300000, guid: 72e62bf6b88d7a04b92ac8458cf6e302, type: 3}
+      Overhang: {x: 8, y: 1}
+      FramePadding: {x: 8, y: 8}
+      LossAlpha: 0.43
     BarTrackColor: {r: 0.227451, g: 0.2117647, b: 0.2039216, a: 1}
     BonusAlpha: 0.45
     LossHatchSprite: {fileID: 21300000, guid: 1b21cc2d3809446499c73f72343f3588, type: 3}

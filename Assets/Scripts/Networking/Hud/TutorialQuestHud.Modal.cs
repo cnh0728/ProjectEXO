@@ -1,74 +1,145 @@
+using ProjectEXO.Combat.Core;
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
-using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Hud
 {
-    // TUT06 (기획 9장): the boss rules modal at the first G02 pass and the first co-op mark line during the boss fight. Local only, once per session.
+    // Local only, once per session per boss (DEC-197).
     public sealed partial class TutorialQuestHud
     {
-        private Canvas ModalCanvas;
+        private BossGuideWindow GuideWindow;
         private InputAction ModalConfirmAction;
-        private bool bModalPending;
-        private bool bModalDone;
+        private InputAction ModalPreviousAction;
+        private InputAction ModalNextAction;
+        private bool[] bGuideDone;
+        private int PendingGuide = -1;
+        private int GuidePage;
         private bool bCoopHintDone;
         private float CoopHintUntil = -1f;
 
         private void InitModal()
         {
-            ModalConfirmAction = new InputAction("TutorialModalConfirm", InputActionType.Button);
-            foreach (string Binding in Data.ModalConfirmBindings) ModalConfirmAction.AddBinding(Binding);
-            BuildModal();
-            ModalCanvas.enabled = false;
+            ModalConfirmAction = CreateModalAction("BossGuideConfirm", Data.ModalConfirmBindings);
+            ModalPreviousAction = CreateModalAction("BossGuidePrevious", Data.ModalPreviousBindings);
+            ModalNextAction = CreateModalAction("BossGuideNext", Data.ModalNextBindings);
+            bGuideDone = new bool[Data.BossGuides.Length];
+            GuideWindow = new BossGuideWindow(transform, Data, TitleFont, BodyFont, () => TurnPage(-1), () => TurnPage(1), ConfirmPage);
         }
 
-        // A continued run (checkpoint past the start) skips the boss guides as it skips the rest of the tutorial.
-        private void SkipBossGuides()
+        private static InputAction CreateModalAction(string Name, string[] Bindings)
         {
-            bModalDone = true;
+            InputAction Result = new InputAction(Name, InputActionType.Button);
+            foreach (string Binding in Bindings) Result.AddBinding(Binding);
+            return Result;
+        }
+
+        // Boss guides stay on in a continued run: they depend on whether that boss is still alive, not on the checkpoint.
+        private void SkipFirstTimeHints()
+        {
             bCoopHintDone = true;
             bReviveHintDone = true;
         }
 
         private void TickBossModal(int Slot, Vector3 Position)
         {
-            if (bModalDone) return;
-            if (!bModalPending && InArea(Data.CancelArea, Slot, Position)) bModalPending = true;
+            if (PendingGuide < 0) PendingGuide = FindGuideToShow(Slot, Position);
+            if (PendingGuide < 0) return;
 
             // Spectating has no death-screen flag, so the local down state is checked directly.
             bool bLocalDown = BoundPlayer != null && BoundPlayer.bIsDead;
             if (!LocalUiFocus.bModalOpen)
             {
                 // Waits for the inventory or menu to close and for any cutscene to end.
-                if (!bModalPending || bLocalDown || LocalUiFocus.bAnyPanelOpen || GameplayInputLock.bLocked) return;
+                if (bLocalDown || LocalUiFocus.bAnyPanelOpen || GameplayInputLock.bLocked) return;
                 LocalUiFocus.SetModalOpen(true);
-                ModalConfirmAction.Enable();
+                SetModalActions(true);
+                GuidePage = 0;
+                GuideWindow.Show(Data.BossGuides[PendingGuide], GuidePage);
             }
 
             // Hidden, not closed, while down so the guide comes back after the restart.
-            ModalCanvas.enabled = !GameplayInputLock.bLocked && !bLocalDown;
-            if (ModalCanvas.enabled && ModalConfirmAction.WasPressedThisFrame()) CloseModal();
+            GuideWindow.bVisible = !GameplayInputLock.bLocked && !bLocalDown;
+            if (!GuideWindow.bVisible) return;
+            if (ModalConfirmAction.WasPressedThisFrame()) ConfirmPage();
+            else if (ModalNextAction.WasPressedThisFrame()) TurnPage(1);
+            else if (ModalPreviousAction.WasPressedThisFrame()) TurnPage(-1);
         }
 
-        private void CloseModal()
+        private int FindGuideToShow(int Slot, Vector3 Position)
         {
-            if (!LocalUiFocus.bModalOpen) return;
-            bModalDone = true;
-            ModalCanvas.enabled = false;
-            ModalConfirmAction.Disable();
-            LocalUiFocus.SetModalOpen(false);
+            for (int I = 0; I < bGuideDone.Length; I++)
+            {
+                if (!bGuideDone[I] && InArea(Data.BossGuides[I].Area, Slot, Position) && IsBossAlive(Data.BossGuides[I].Boss)) return I;
+            }
+
+            return -1;
         }
 
-        // Session end or teardown while the modal is up: release the shared panel state so the cursor and input come back.
+        private static bool IsBossAlive(EnemyCombatData Boss)
+        {
+            foreach (NetworkEnemy Enemy in NetworkEnemy.Registry)
+            {
+                if (Enemy != null && ReferenceEquals(Enemy.Config, Boss.Config)) return Enemy.State != EEnemyState.Dead;
+            }
+
+            return false;
+        }
+
+        private void TurnPage(int Direction)
+        {
+            if (PendingGuide < 0) return;
+            int Target = Mathf.Clamp(GuidePage + Direction, 0, Data.BossGuides[PendingGuide].Pages.Length - 1);
+            if (Target == GuidePage) return;
+            GuidePage = Target;
+            GuideWindow.Show(Data.BossGuides[PendingGuide], GuidePage);
+        }
+
+        private void ConfirmPage()
+        {
+            if (PendingGuide < 0) return;
+            if (GuidePage < Data.BossGuides[PendingGuide].Pages.Length - 1)
+            {
+                TurnPage(1);
+                return;
+            }
+
+            bGuideDone[PendingGuide] = true;
+            PendingGuide = -1;
+            ReleaseModal();
+        }
+
+        // Also runs on session end or teardown while the guide is up, so the cursor and input come back.
         private void ReleaseModal()
         {
-            if (ModalCanvas == null || !LocalUiFocus.bModalOpen) return;
-            ModalCanvas.enabled = false;
-            ModalConfirmAction.Disable();
+            if (GuideWindow == null || !LocalUiFocus.bModalOpen) return;
+            GuideWindow.bVisible = false;
+            SetModalActions(false);
             LocalUiFocus.SetModalOpen(false);
+        }
+
+        private void SetModalActions(bool bEnabled)
+        {
+            if (bEnabled)
+            {
+                ModalConfirmAction.Enable();
+                ModalPreviousAction.Enable();
+                ModalNextAction.Enable();
+                return;
+            }
+
+            ModalConfirmAction.Disable();
+            ModalPreviousAction.Disable();
+            ModalNextAction.Disable();
+        }
+
+        private void DisposeModal()
+        {
+            ModalConfirmAction?.Dispose();
+            ModalPreviousAction?.Dispose();
+            ModalNextAction?.Dispose();
         }
 
         private void TickCoopHint(float Now)
@@ -99,62 +170,6 @@ namespace ProjectEXO.Networking.Hud
             }
 
             return null;
-        }
-
-        private void BuildModal()
-        {
-            ModalCanvas = HudWidgets.CreateOverlayCanvas(transform, "TutorialModalCanvas", new Vector2(1920f, 1080f), Data.ModalSortingOrder);
-            ModalCanvas.gameObject.AddComponent<GraphicRaycaster>();
-            RectTransform CanvasRect = (RectTransform)ModalCanvas.transform;
-            HudWidgets.AddImage(HudWidgets.CreateStretchRect(CanvasRect, "Dim"), Data.ModalDimColor).raycastTarget = true;
-
-            Vector2 Center = new Vector2(0.5f, 0.5f);
-            RectTransform Window = HudWidgets.CreateRect(CanvasRect, "Window", Center, Center, Center, Vector2.zero, Vector2.zero);
-            HudWidgets.AddImage(Window, Data.ModalColor).raycastTarget = true;
-
-            float Inner = Data.ModalWidth - Data.ModalPadding.x * 2f;
-            float Y = Data.ModalPadding.y;
-            float TitleHeight = Data.ModalTitleFontSize * 1.4f;
-            TextMeshProUGUI Title = AddModalText(Window, "Title", Data.ModalTitleFontSize, Data.ModalTitleColor, TextAlignmentOptions.Center, Y, Inner, TitleHeight);
-            Title.text = Data.ModalTitle;
-            Title.fontStyle = FontStyles.Bold;
-            Y += TitleHeight + Data.ModalGap;
-
-            if (Data.ModalImage != null)
-            {
-                RectTransform Picture = HudWidgets.CreateRect(Window, "Picture", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Y), Data.ModalImageSize);
-                Image PictureImage = HudWidgets.AddImage(Picture, Color.white);
-                PictureImage.sprite = Data.ModalImage;
-                PictureImage.preserveAspect = true;
-                Y += Data.ModalImageSize.y + Data.ModalGap;
-            }
-
-            TextMeshProUGUI Body = AddModalText(Window, "Body", Data.ModalBodyFontSize, Data.ModalBodyColor, TextAlignmentOptions.TopLeft, Y, Inner, 0f);
-            Body.textWrappingMode = TextWrappingModes.Normal;
-            Body.lineSpacing = Data.ModalBodyLineSpacing;
-            Body.text = Data.ModalBody;
-            float BodyHeight = Body.GetPreferredValues(Body.text, Inner, 0f).y;
-            Body.rectTransform.sizeDelta = new Vector2(Inner, BodyHeight);
-            Y += BodyHeight + Data.ModalGap;
-
-            Button Confirm = UiWidgets.CreateButton01(Window, "Confirm", Data.ModalConfirmLabel, Data.UiCommon, BodyFont);
-            RectTransform ButtonRect = (RectTransform)Confirm.transform;
-            ButtonRect.anchorMin = ButtonRect.anchorMax = ButtonRect.pivot = new Vector2(0.5f, 1f);
-            ButtonRect.anchoredPosition = new Vector2(0f, -Y);
-            ButtonRect.sizeDelta = Data.ModalButtonSize;
-            Confirm.onClick.AddListener(CloseModal);
-            Y += Data.ModalButtonSize.y + Data.ModalPadding.y;
-
-            Window.sizeDelta = new Vector2(Data.ModalWidth, Y);
-        }
-
-        private TextMeshProUGUI AddModalText(RectTransform Window, string Name, float Size, Color Color, TextAlignmentOptions Alignment, float Top, float Width, float Height)
-        {
-            Vector2 TopCenter = new Vector2(0.5f, 1f);
-            RectTransform Rect = HudWidgets.CreateRect(Window, Name, TopCenter, TopCenter, TopCenter, new Vector2(0f, -Top), new Vector2(Width, Height));
-            TextMeshProUGUI Result = HudWidgets.AddText(Rect, Size, Color, Alignment, 0f);
-            if (BodyFont != null) Result.font = BodyFont;
-            return Result;
         }
     }
 }

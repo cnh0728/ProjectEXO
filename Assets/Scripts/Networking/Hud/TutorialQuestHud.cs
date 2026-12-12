@@ -11,6 +11,8 @@ namespace ProjectEXO.Networking.Hud
     public sealed partial class TutorialQuestHud : MonoBehaviour
     {
         [SerializeField] private TutorialQuestData Data;
+        [Tooltip("제목·머리띠·버튼 글꼴. 비우면 BodyFont를 쓴다.")]
+        [SerializeField] private TMP_FontAsset TitleFont;
         [SerializeField] private TMP_FontAsset BodyFont;
         [SerializeField] private AudioSource Audio;
         [Tooltip("HUD 0 위, 퀵슬롯 4·보스바 5·인벤토리 10 아래.")]
@@ -70,10 +72,11 @@ namespace ProjectEXO.Networking.Hud
                 }
             }
 
+            if (TitleFont == null) TitleFont = BodyFont;
             Tracker = new TutorialQuestTracker(Conditions, Targets);
             InitCombat(Total);
             HudCanvas = HudWidgets.CreateOverlayCanvas(transform, "TutorialCanvas", new Vector2(1920f, 1080f), SortingOrder);
-            Panel = new TutorialPanel((RectTransform)HudCanvas.transform, Data, BodyFont);
+            Panel = new TutorialPanel((RectTransform)HudCanvas.transform, Data, TitleFont, BodyFont);
             InitInventory();
             InitModal();
             HudCanvas.enabled = false;
@@ -99,7 +102,7 @@ namespace ProjectEXO.Networking.Hud
         private void OnDestroy()
         {
             SkipAction?.Dispose();
-            ModalConfirmAction?.Dispose();
+            DisposeModal();
         }
 
         private void Update()
@@ -127,7 +130,7 @@ namespace ProjectEXO.Networking.Hud
                 if (Party.ActiveCheckpointIndex.Value > Data.MaxStartCheckpointIndex)
                 {
                     Tracker.FinishAll();
-                    SkipBossGuides();
+                    SkipFirstTimeHints();
                 }
             }
 

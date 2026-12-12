@@ -34,6 +34,7 @@ read_when:
   - "무기별 피니셔 클립을 바꿀 때 (DA_AnimSet_*)"
 ---
 
+> 2026-12-12 DEC-195: 사망 뒤 몸이 입자로 분해되어 사라진다 — `Design/Gameplay/Boss_DeathDissolve.md`. 같은 날 `FinisherImpact` 큐의 임시 사망 입자 `PF_FX_Temp_Death` 연결을 비웠다(개발자 결정, 큐는 북 소리 자리로 남음). 테스트 `MiniBoss01_DeathEffect_MovedToFinisherImpact` → `MiniBoss01_HasNoEffectOnDeathCue`(임팩트 큐 연출 필수 조건 삭제).
 > 2026-12-06 DEC-161: 컷신 뒤 "살이 풀리다" 배너는 꺼졌고 UI 명세서 14장 "퇴마 성공" 화면이 대신 뜬다 (`Design/UI/Death_Wipe_Defeat.md`). 아래 배너 설명은 코드가 남아 있어 기록으로 둔다.
 
 # 보스 막타 컷씬 + 사망 연출(먹 번짐·자막)

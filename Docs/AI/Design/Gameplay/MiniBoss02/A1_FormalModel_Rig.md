@@ -249,6 +249,17 @@
 - 컷 계산은 진입 컷씬의 `BossIntroShotRules`·`BossIntroCameraDirector.BlendPose/GetBasis`를 재사용. 데이터 `BossPhaseCutData`(`Combat/Data`).
 - 보스 데이터 `DA_Enemy_MiniBoss02` 페이즈 전환 시간 `TransitionDuration` 2 → 4초(**기획 수치 변경**, 개발자 승인 "둘 다 권장안대로"). 전환 중 보스는 원래대로 공격하지 않고 피해를 받지 않는다. MB2 애니메이터에는 전환 동작이 없어 4초 동안 대기 자세.
 
+#### 10-3b. 건너뛰기 (2026-12-12, DEC-196)
+개발자 지시 "페이즈2때 컷씬 스킵할수있는 버튼 다른거랑 똑같이 통일해서 넣어주셈"(미니보스 2만). 위 DEC-148의 "건너뛰기 없음"을 바꾼다.
+- `DA_Enemy_MiniBoss02` 페이즈 설정 `SkipAllowedAfter` −1 → 0.5초. 코드 변경 없음(미니보스 1 페이즈 전환과 같은 공용 경로). 안내 표시·키·전원 동의는 등장 컷씬과 같다(DEC-194, DEC-116).
+- 건너뛰면 호스트가 전환을 즉시 끝낸다 → `PhaseChange` 상태가 끝나 `BossPhaseCutSustain`이 꺼지며 카메라·조작 잠금·레터박스를 되돌린다. 0.7초 복귀 보간 없이 바로 돌아온다.
+- 검증: `MiniBoss02DataTests.PhaseTwoCut_CanBeSkipped_LikeTheIntroCutscene`. Play NOT RUN.
+- Play 체크리스트: 전환 중 등장 컷씬과 같은 자리에 스킵 안내가 뜨는지 / 1인은 한 번 눌러 바로 넘어가는지, 2인은 한 명만 누르면 대기 표시가 뜨고 둘 다 눌러야 넘어가는지 / 넘어간 뒤 카메라가 튀지 않는지, 페이즈 2 외형(텍스처)이 제대로 바뀌어 있는지 / 바로 P04가 나오는지.
+
+#### 10-3a. 붉은 알갱이 제거 (2026-12-12, 개발자 지시 "빨간색 알갱이 파티클 없애주세요", "붉은 알갱이 이펙트도 없애줘")
+- 같은 날 첫 샷을 확대(거리 2.6→2.0m, 화각 34→28°, 플레이어 숨김)했다가 개발자 지시("컷씬 거리는 그냥 되돌려주세요")로 되돌렸다. 컷 값은 위 표 그대로다.
+- `DA_EnemyFeedback_MiniBoss02`에서 미니보스 1과 같이 쓰던 임시 붉은 파티클 3개를 뺌: 유지 연출 `PhaseChange`의 `PF_FX_Temp_PhaseChangeAura` 줄 삭제, 유지 연출 `Enraged`의 `PF_FX_Temp_EnragedGround` 줄 삭제, 단발 `PhaseChangeEnd`의 `PF_FX_Temp_PhaseChangeBurst` 참조 비움. 프리팹 파일과 미니보스 1 데이터는 그대로.
+- 페이즈 2 표시는 이제 몸 텍스처(`PhaseTwoLook`)·컷·전투 분위기만 남는다. 발밑 격노 표시가 없다.
 ### 10-4. 텍스처 번짐
 - 셰이더 `Assets/Art/Shaders/Character/SH_CH_LitPhaseBlend.shader`(+ `SH_CH_LitPhaseBlendInput.hlsl`) = URP 17.3 Lit 복사본에 `_PhaseBlendMap`·`_PhaseBlendNoise`·`_PhaseBlend`·경계 폭·경계 색(핏빛)만 더함. 노이즈 낮은 곳부터 P2로 바뀌고 경계 띠가 붉게 어두워진다. `// shortcut:` URP를 올리면 원본과 다시 맞춰야 한다.
 - 머티리얼 `M_MB2_Yeonhui_PhaseBlend` = `M_MB2_Yeonhui` 값 복사 + P2 BC + 노이즈 `Art/VFX/Blood/Textures/T_FX_Noise_02`(타일 4).

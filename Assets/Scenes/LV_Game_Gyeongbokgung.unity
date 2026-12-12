@@ -153,6 +153,8 @@ Transform:
   - {fileID: 1384681209}
   - {fileID: 726772101}
   - {fileID: 1055011425}
+  - {fileID: 849870161}
+  - {fileID: 473646992}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &16754184
@@ -1932,7 +1934,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.TutorialQuestHud
   Data: {fileID: 11400000, guid: 680d32a000db82a42a560c7441d9f04d, type: 2}
-  BodyFont: {fileID: 11400000, guid: 7d8b07c7694b4dc47baccedb44f2a537, type: 2}
+  TitleFont: {fileID: 11400000, guid: 74640d718067ddb44afa5258d0038005, type: 2}
+  BodyFont: {fileID: 11400000, guid: a315984508ae6b94ea8fc7cb66fac26e, type: 2}
   Audio: {fileID: 65328824}
   SortingOrder: 3
 --- !u!82 &65328824
@@ -4817,6 +4820,57 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 045813fb1df326845a8fd96414d85aeb, type: 3}
+--- !u!1 &473646991
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 473646992}
+  - component: {fileID: 473646993}
+  m_Layer: 0
+  m_Name: Guide_FinalBoss
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &473646992
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473646991}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -20, y: 5.5, z: 241}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 11294614}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &473646993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473646991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a544b2272afd9ef4db56c00775cd8bd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.TutorialArea
+  Kind: 6
+  PlayerSlot: 0
+  Size: {x: 8, y: 6, z: 14}
+  TutorialMob: {fileID: 0}
+  Marker: {fileID: 0}
+  WeakPointMarker: {fileID: 0}
+  Door: {fileID: 0}
 --- !u!1001 &473749322
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10488,6 +10542,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1632948504212626987, guid: 62d6e5be9549df54880334b25bac8b5d, type: 3}
   m_PrefabInstance: {fileID: 847601307}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &849870160
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 849870161}
+  - component: {fileID: 849870162}
+  m_Layer: 0
+  m_Name: Guide_MiniBoss02
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &849870161
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 849870160}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -88, y: 3, z: 239}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 11294614}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &849870162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 849870160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a544b2272afd9ef4db56c00775cd8bd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.Hud.TutorialArea
+  Kind: 5
+  PlayerSlot: 0
+  Size: {x: 6, y: 8, z: 28}
+  TutorialMob: {fileID: 0}
+  Marker: {fileID: 0}
+  WeakPointMarker: {fileID: 0}
+  Door: {fileID: 0}
 --- !u!4 &863126586 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2332867535217849479, guid: 045813fb1df326845a8fd96414d85aeb, type: 3}

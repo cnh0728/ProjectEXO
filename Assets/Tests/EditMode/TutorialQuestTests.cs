@@ -231,10 +231,9 @@ namespace ProjectEXO.Tests.EditMode
         {
             TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
             Assert.IsNotNull(Data, DataPath);
-            Assert.AreNotEqual(ETutorialArea.None, Data.CancelArea, "모달은 CancelArea(G02)를 처음 지날 때 뜬다");
-            Assert.IsFalse(string.IsNullOrWhiteSpace(Data.ModalTitle), "모달 제목");
-            Assert.IsFalse(string.IsNullOrWhiteSpace(Data.ModalBody), "모달 본문");
+            Assert.AreNotEqual(ETutorialArea.None, Data.CancelArea, "G02를 지나면 남은 안내를 닫는다");
             Assert.IsFalse(string.IsNullOrWhiteSpace(Data.ModalConfirmLabel), "확인 버튼 문구");
+            Assert.IsFalse(string.IsNullOrWhiteSpace(Data.ModalNextLabel), "다음 버튼 문구");
             Assert.Greater(Data.ModalConfirmBindings.Length, 0, "확인 키 바인딩");
             foreach (string Binding in Data.ModalConfirmBindings)
             {

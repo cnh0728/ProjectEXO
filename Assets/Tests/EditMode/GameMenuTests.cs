@@ -64,6 +64,12 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(3, Data.PanelLayout.AccessoryCount);
             Assert.IsNotNull(Data.PanelStyle.CellSprite, "칸 테두리 스프라이트");
             Assert.IsNotNull(Data.PanelStyle.LockSprite, "자물쇠 스프라이트");
+            foreach (UnityEngine.Sprite Brush in new[] { Data.PanelStyle.Brush.FillSprite, Data.PanelStyle.Brush.DrySprite, Data.PanelStyle.Brush.FrameSprite })
+            {
+                Assert.IsNotNull(Brush, "붓획 막대 스프라이트");
+                Assert.Greater(Brush.border.x, 0f, Brush.name + " 왼쪽 9분할");
+                Assert.Greater(Brush.border.z, 0f, Brush.name + " 오른쪽 9분할");
+            }
         }
     }
 }

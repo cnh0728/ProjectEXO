@@ -70,6 +70,7 @@ namespace ProjectEXO.Networking.Hud
             private readonly RectTransform StaminaFill;
             private readonly TextMeshProUGUI HealthValue;
             private readonly TextMeshProUGUI StaminaValue;
+            private FBrushBarStyle Brush => Data.PanelStyle.Brush;
             private bool bHadPlayer;
 
             public StatusPanel(RectTransform Parent, string Name, Vector2 Position, bool bMirror, string Title, GameMenuData InData, SajuUiData InSajuUi, TMP_FontAsset Font)
@@ -129,13 +130,15 @@ namespace ProjectEXO.Networking.Hud
                 if (Player.CombatController == null) return;
                 FPlayerCombatConfig Config = Player.CombatController.CombatConfig;
                 float Health = Mathf.Max(0f, Player.Health.Value);
-                SetGauge(HealthFill, HealthValue, Health, Config.MaxHealth);
-                SetGauge(StaminaFill, StaminaValue, Player.StaminaRatio * Config.MaxStamina, Config.MaxStamina);
+                SetGauge(HealthFill, HealthValue, Data.HealthBarSize.x, Health, Config.MaxHealth);
+                SetGauge(StaminaFill, StaminaValue, Data.StaminaBarSize.x, Player.StaminaRatio * Config.MaxStamina, Config.MaxStamina);
             }
 
-            private void SetGauge(RectTransform Fill, TextMeshProUGUI Value, float Current, float Max)
+            private void SetGauge(RectTransform Fill, TextMeshProUGUI Value, float BarWidth, float Current, float Max)
             {
-                Fill.anchorMax = new Vector2(Max > 0f ? Mathf.Clamp01(Current / Max) : 0f, 1f);
+                float Ratio = Max > 0f ? Mathf.Clamp01(Current / Max) : 0f;
+                if (Brush.bEnabled) BrushBar.SetEnd(Fill, Ratio, BarWidth, Brush);
+                else Fill.anchorMax = new Vector2(Ratio, 1f);
                 Set(Value, string.Format(Data.GaugeValueFormat, Mathf.CeilToInt(Current), Mathf.RoundToInt(Max)));
             }
 
@@ -149,9 +152,9 @@ namespace ProjectEXO.Networking.Hud
                 Set(LabelText, Label);
 
                 RectTransform Track = HudWidgets.CreateTopLeftRect(Box, Name, new Vector2(Data.GaugeLabelWidth, -Top), BarSize);
-                HudWidgets.AddImage(Track, Data.BarBackColor);
+                BrushBar.AddTrack(Track, Data.BarBackColor, Brush);
                 RectTransform Fill = HudWidgets.CreateStretchRect(Track, "Fill");
-                HudWidgets.AddImage(Fill, FillColor);
+                BrushBar.AddSliced(Fill, FillColor, Brush.FillSprite);
                 Value = HudWidgets.CreateLabel(Track, "Value", Data.GaugeValueFontSize, Data.GaugeValueColor, TextAlignmentOptions.Center, 0f);
                 if (Value != null && Font != null) Value.font = Font;
                 return Fill;

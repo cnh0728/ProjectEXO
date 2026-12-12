@@ -85,7 +85,76 @@ namespace ProjectEXO.Tests.EditMode
             Assert.That(Screen, Is.Not.Null, "InventoryScreen이 만들어지지 않았다 (DA_InventoryUi 연결 확인)");
             Screen.gameObject.SetActive(true);
             Screen.GetComponent<CanvasGroup>().alpha = 1f;
+            ShowSampleBars(View);
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Root);
+        }
+
+        // Rows cover plain, primary + gain, loss, near-empty and near-full bars.
+        private static void ShowSampleBars(InventoryView View)
+        {
+            const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+            ShowSampleBars(typeof(InventoryView).GetField("Summary", Private).GetValue(View));
+        }
+
+        private static void ShowSampleBars(object Summary)
+        {
+            const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(SajuSummaryWidget).GetProperty("PrimaryElement").GetSetMethod(true).Invoke(Summary, new object[] { ProjectEXO.Combat.Core.EFiveElement.Fire });
+            MethodInfo SetBar = typeof(SajuSummaryWidget).GetMethod("SetBar", Private);
+            Assert.That(SetBar, Is.Not.Null, "SajuSummaryWidget.SetBar를 찾지 못했다");
+            float[] Base = { 0.95f, 1.75f, 1.45f, 0.35f, 2.75f };
+            float[] Total = { 0.95f, 2.25f, 1f, 0.35f, 2.75f };
+            for (int I = 0; I < Base.Length; I++) SetBar.Invoke(Summary, new object[] { I, Base[I], Total[I], 2.81f, "0.00" });
+            ((SajuSummaryWidget)Summary).Tick(0f);
+        }
+
+        [UnityTest]
+        public IEnumerator StatusScreen_WithSampleGauges_ReportsBatchCount()
+        {
+            const string ProbeName = "__UiBatchProbe_Status";
+            const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+            GameMenuData Data = Load<GameMenuData>("Assets/Data/UI/DA_GameMenu.asset");
+            GameObject CanvasObject = new GameObject(ProbeName, typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+            UnityEngine.UI.CanvasScaler Scaler = CanvasObject.GetComponent<UnityEngine.UI.CanvasScaler>();
+            Scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            Scaler.referenceResolution = Data.ReferenceResolution;
+            Camera ProbeCamera = CreateProbeCamera();
+            FProfilerState Saved = BeginProfiler();
+            try
+            {
+                StatusView View = (StatusView)System.Activator.CreateInstance(typeof(StatusView), CanvasObject.transform, Data, Load<ProjectEXO.Networking.Flow.SajuUiData>("Assets/Data/UI/DA_SajuUi.asset"), Load<ScriptableObject>("Assets/Art/UI/Fonts/KR_Serif SDF.asset"));
+                View.SetOpen(true);
+                foreach (string Side in new[] { "Mine", "Partner" })
+                {
+                    object Panel = typeof(StatusView).GetField(Side, Private).GetValue(View);
+                    System.Type PanelType = Panel.GetType();
+                    ShowSampleBars(PanelType.GetField("Summary", Private).GetValue(Panel));
+                    MethodInfo SetGauge = PanelType.GetMethod("SetGauge", Private);
+                    Assert.That(SetGauge, Is.Not.Null, "StatusPanel.SetGauge를 찾지 못했다");
+                    SetGauge.Invoke(Panel, new[] { PanelType.GetField("HealthFill", Private).GetValue(Panel), PanelType.GetField("HealthValue", Private).GetValue(Panel), Data.HealthBarSize.x, 72f, 100f });
+                    SetGauge.Invoke(Panel, new[] { PanelType.GetField("StaminaFill", Private).GetValue(Panel), PanelType.GetField("StaminaValue", Private).GetValue(Panel), Data.StaminaBarSize.x, Side == "Mine" ? 100f : 0f, 100f });
+                    ((Behaviour)PanelType.GetField("EmptyText", Private).GetValue(Panel)).enabled = false;
+                }
+
+                AttachToCamera(CanvasObject.GetComponent<Canvas>(), ProbeCamera);
+                for (int I = 0; I < SettleFrames; I++)
+                {
+                    RenderOnce(ProbeCamera);
+                    yield return null;
+                }
+
+                FBatchReport Report = ReadBatchReport(ProbeName);
+                SavePng(ProbeCamera, "Status");
+                if (!Report.bFound) Assert.Inconclusive("Profiler UI 데이터에서 스테이터스 Canvas를 찾지 못했다 (측정 불가)");
+                Debug.Log($"[UiBatchingBenchmark] Status open: batches={Report.TotalBatches} verts={Report.Vertices}\n{Report.Detail}");
+                Assert.That(Report.TotalBatches, Is.GreaterThan(0));
+            }
+            finally
+            {
+                EndProfiler(Saved);
+                DestroyProbeCamera(ProbeCamera);
+                Object.DestroyImmediate(CanvasObject);
+            }
         }
 
         [UnityTest]

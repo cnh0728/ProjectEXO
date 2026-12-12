@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef0f628b1c4d60a4784f42a4a02c23cf, type: 3}
+  m_Name: DA_BossGuide_MiniBoss02
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.BossGuideData
+  Boss: {fileID: 11400000, guid: 00e18c842225fc449b69d59676d74b2d, type: 2}
+  Area: 5
+  Title: "\uC0C1\uBAA8 \uD654\uB7AD\uC774"
+  Pages:
+  - Category: "\uC0C1\uBAA8"
+    Image: {fileID: 21300000, guid: 5d6dc7747389f4c49bbf587e9638db21, type: 3}
+    Body: "\uC0C1\uBAA8\uB97C \uB3CC\uB9AC\uB294 \uACF5\uACA9\uC740 \uD295\uACA8\uB0BC
+      \uC218 \uC5C6\uACE0, \uB9C9\uC73C\uBA74 \uAC00\uB4DC\uAC00 \uD480\uB9BD\uB2C8\uB2E4.\n\uB048\uC774
+      \uAE38\uAC8C \uBED7\uC2B5\uB2C8\uB2E4. \uBA40\uB9AC \uBB3C\uB7EC\uB098\uAC70\uB098
+      \uB2FF\uB294 \uC21C\uAC04 \uD53C\uD558\uC138\uC694."
+  - Category: "\uC18C\uACE0"
+    Image: {fileID: 21300000, guid: eac2ff957fc28a94f8e9c27a8bc86096, type: 3}
+    Body: "\uC18C\uACE0\uB97C \uD718\uB450\uB974\uB294 \uACF5\uACA9\uC740 \uD295\uACA8\uB0BC
+      \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uACBD\uACE0 \uD45C\uC2DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.
+      \uC0C1\uBAA8\uC778\uC9C0 \uC18C\uACE0\uC778\uC9C0 \uB3D9\uC791\uC744 \uBCF4\uACE0
+      \uACE0\uB974\uC138\uC694."
+  - Category: "\uAC70\uC138\uC9C0\uB294 \uC7A5\uB2E8"
+    Image: {fileID: 21300000, guid: 1bdf7d538f8d6094aa2bb7d814d684e1, type: 3}
+    Body: "\uCCB4\uB825\uC774 \uC904\uBA74 \uACF5\uACA9\uC774 \uBE68\uB77C\uC9C0\uACE0,
+      \uB192\uC774 \uB6F0\uC5B4\uC62C\uB77C \uB36E\uCE69\uB2C8\uB2E4.\n\uB545\uC5D0
+      \uB0B4\uB824\uC549\uB294 \uC21C\uAC04 \uD53C\uD558\uC138\uC694."

@@ -18,7 +18,7 @@
 | 3 | MiniBoss02 두뇌 (M01 물러나기 막힘, P03·P04·P07 곡선 이동, 페이즈 2 첫 공격 P04는 데이터) | **implemented** ([03](MiniBoss02/03_Stage3_Brain.md)) |
 | 4 | `DA_Enemy_MiniBoss02`·`PF_Enemy_MiniBoss02`·임시 모델/클립·페이즈 VFX·체력바 이름 | **implemented** ([04](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md)) |
 | 5 | 근정전 앞마당 배치 (구역·G04 닫힘·재도전·CP03, G05 열림은 보류) | **implemented** ([05](MiniBoss02/05_Stage5_Placement.md)) |
-| 6 | 연출·사운드 | 진행 중 — 피아식별 조명 implemented ([08](MiniBoss02/08_CharacterReadLights.md)). 상모 끈 끝 궤적 implemented·Play 확인, 끈 위 흐르는 빛 implemented·Play 미확인 ([09](MiniBoss02/09_FX_SangmoTrail.md)). 엽전 이펙트 에셋은 만들어 둠, 연결 안 함 ([07](MiniBoss02/07_FX_CoinRain.md)). 전투 분위기(흙·황토빛) implemented·Play 미확인 ([10](MiniBoss02/10_FightMood_Earth.md)). 등장 컷씬·분위기 조명·무대 프롭은 계획 단계 |
+| 6 | 연출·사운드 | 진행 중 — 피아식별 조명 implemented ([08](MiniBoss02/08_CharacterReadLights.md)). 상모 끈 끝 궤적 implemented·Play 확인, 끈 위 흐르는 빛 implemented·Play 미확인 ([09](MiniBoss02/09_FX_SangmoTrail.md)). 엽전 터짐은 P04 착지에 연결 implemented·Play 미확인, 엽전 비는 연결 안 함 ([07](MiniBoss02/07_FX_CoinRain.md)). 전투 분위기(흙·황토빛) implemented·Play 미확인 ([10](MiniBoss02/10_FightMood_Earth.md)). 등장 컷씬·분위기 조명·무대 프롭은 계획 단계 |
 | 7 | (선택) 최종보스 넋 소환에 재인 추가 | 대기 |
 
 ## 문서 지도
@@ -30,7 +30,7 @@
 | 4 | [04_Stage4_Data_Prefab_TempArt.md](MiniBoss02/04_Stage4_Data_Prefab_TempArt.md) | 4단계 — 생성 도구, 임시값 표, 프리팹 구조, 임시 아트, Play 체크리스트 |
 | 5 | [05_Stage5_Placement.md](MiniBoss02/05_Stage5_Placement.md) | 5단계 — 근정전 앞마당 배치·문·체크포인트 |
 | 6 | [06_HitTrace_Accuracy.md](MiniBoss02/06_HitTrace_Accuracy.md) | 공격 판정 정확도 — 측정 방법·전후 표, 상모 끈 4.5m·내림 각, P04 착지 판정, P03 쿨타임 (DEC-153~156) |
-| 7 | [07_FX_CoinRain.md](MiniBoss02/07_FX_CoinRain.md) | 엽전 이펙트(비·터짐) 에셋 — 임시 텍스처, 연결 방법, 측정 |
+| 7 | [07_FX_CoinRain.md](MiniBoss02/07_FX_CoinRain.md) | 엽전 이펙트(비·터짐) 에셋 — 임시 텍스처, 연결 방법, 측정, P04 착지 연결 |
 | 8 | [08_CharacterReadLights.md](MiniBoss02/08_CharacterReadLights.md) | 피아식별 조명 — MB1 구조 재사용, 보스 값·측정 전후 표 |
 | 9 | [09_FX_SangmoTrail.md](MiniBoss02/09_FX_SangmoTrail.md) | 상모 끈 궤적 — Vefects Earth 트레일, 켜는 시점·위치, 임시값·비용 |
 | 10 | [10_FightMood_Earth.md](MiniBoss02/10_FightMood_Earth.md) | 전투 분위기 — 흙(土) 황토빛, StageMoodOverride 재사용, 측정·체크리스트 |
@@ -44,4 +44,6 @@
 | 18 | [18_HitBlood.md](MiniBoss02/18_HitBlood.md) | 타격 피 — 미니보스 1 피 프리팹 그대로 연결, 임시값·체크리스트 |
 | 19 | [19_Intro_RopeCutscene.md](MiniBoss02/19_Intro_RopeCutscene.md) | 등장 컷씬(줄타기) — 흐름·시각, 보스 시작 위치, 씬 기준점·끈 곡선·줄 처짐, 임시값·체크리스트 |
 | 20 | [20_ExtraArms_LimbEcho.md](MiniBoss02/20_ExtraArms_LimbEcho.md) | 추가 팔 움직임 — 기본 팔 따라 하기 + 흔들림 |
+| 21 | [21_Rope_ArcWave.md](MiniBoss02/21_Rope_ArcWave.md) | 상모 끈 뿌리~중간 호·물결 — 지연 분배 곡선, 수식 물결, 임시값·판정 전후 표 |
+| 22 | [22_Sound.md](MiniBoss02/22_Sound.md) | 배경음악·효과음 — 연결 표, 반복 재생, 임시값, Play 체크리스트 (implemented, 개발자 Play 확인 2026-12-13, 2인 NOT RUN) |
 | A1 | [A1_FormalModel_Rig.md](MiniBoss02/A1_FormalModel_Rig.md) | 정식 모델(연희 원혼) — 리깅·얼굴 셰이프 키·페이즈 2 텍스처·프리팹 교체 |

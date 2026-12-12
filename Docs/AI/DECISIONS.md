@@ -177,12 +177,15 @@
 - [DEC-155](Decisions/EnemyMiniBoss02/DEC-155.md) 2026-12-05 P04 판정을 착지로(1.95/.4/.25), 반격 불가 경고 미적용
 - [DEC-156](Decisions/EnemyMiniBoss02/DEC-156.md) 2026-12-05 P03 피해 쿨타임 0.45초·타당 피해 16 (기획 1초·24와 다름)
 - [DEC-175](Decisions/EnemyMiniBoss02/DEC-175.md) 2026-12-09 등장 컷씬: 줄타기 → 얼굴 → 프롭 → 뛰어내려 끈으로 땅 치기, 컷씬 때만 호스트가 보스를 줄 앞으로 옮김(2판), 컷씬 공용 확장(씬 기준점·박자 끈 곡선·시작 자리)
+- [DEC-196](Decisions/EnemyMiniBoss02/DEC-196.md) 2026-12-12 페이즈 2 컷도 건너뛰기 가능(전원 동의·같은 안내) — DEC-148 "건너뛰기 없음" 변경
+- [DEC-198](Decisions/EnemyMiniBoss02/DEC-198.md) 2026-12-13 배경음악 2곡(페이즈별·반복)·효과음 연결
 
 ### 보스 공통 — `Decisions/EnemyBoss/`
 
 - [DEC-113](Decisions/EnemyBoss/DEC-113.md) 2026-11-30 보스 규칙 상속 구조 — 보스별 파일 분리
 - [DEC-146](Decisions/EnemyBoss/DEC-146.md) 2026-12-05 전멸 리셋 뒤 보스는 전투 구역이 한 번 비어야 다시 시작
 - [DEC-182](Decisions/EnemyBoss/DEC-182.md) 2026-12-10 미니보스 2 상급 보상·미니보스 약점 전신 무작위·미니보스 1 재도전 컷씬 없음·넋 미니보스 정식 모델·연희 넋·공격 중간 느린 구간
+- [DEC-195](Decisions/EnemyBoss/DEC-195.md) 2026-12-12 보스 사망 연출 — 몸 표면에서 입자로 분해되어 사라짐 (미니보스 1·2, 최종보스)
 
 ### 최종보스 — `Decisions/EnemyFinalBoss/`
 
@@ -255,6 +258,8 @@
 - [DEC-189](Decisions/UI/DEC-189.md) 2026-12-11 로비·끝 화면 굿판 톤: 검은 한지 바탕·붓 버튼·부적 글자 칸·끝 도장(終·斷), 문구를 `DA_LobbyUi`로
 - [DEC-193](Decisions/UI/DEC-193.md) 2026-12-11 명식 결과 창: 부적 기둥·일주 인장·붓선, 오행 색은 먹을 섞은 안료 색 (DEC-166 색 값 대체)
 - [DEC-194](Decisions/UI/DEC-194.md) 2026-12-11 스킵 안내 통일: 소지 의식·보스 컷씬도 인트로 대사와 같은 [ESC] 스킵하기(오른쪽 아래, `SkipHintWidget`)
+- [DEC-197](Decisions/UI/DEC-197.md) 2026-12-13 보스 안내 창: 미니보스 1·2·최종보스에 연결, 카테고리 한 장씩 넘기기 (DEC-145 TUT06 모달 대체)
+- [DEC-199](Decisions/UI/DEC-199.md) 2026-12-13 인벤토리·스테이터스 막대: 단색 사각형 대신 먹 붓획 (DEC-167 빗금 부분 대체)
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

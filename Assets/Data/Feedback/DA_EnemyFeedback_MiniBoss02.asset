@@ -15,8 +15,9 @@ MonoBehaviour:
   OneShots:
   - Cue: 8
     Entry:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 8e5429e71f8470f4f90afc3993c9d44f, type: 3}
+      Volume: 0.9
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -32,8 +33,9 @@ MonoBehaviour:
       bMuted: 0
   - Cue: 9
     Entry:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: bd09d1d9cb0e02d468a6a436fd084de7, type: 3}
+      Volume: 0.9
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -83,8 +85,11 @@ MonoBehaviour:
       bMuted: 0
   - Cue: 21
     Entry:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 6a6e620b291922343bfb4063faa809a6, type: 3}
+      - {fileID: 8300000, guid: df38c0dc82b230f4c857bd1d4828daa4, type: 3}
+      - {fileID: 8300000, guid: f136351eef0964b4084fa99b7ce8a4d3, type: 3}
+      Volume: 0.8
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -100,8 +105,9 @@ MonoBehaviour:
       bMuted: 0
   - Cue: 20
     Entry:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: fd4782497a88a034d9659b30c154fd99, type: 3}
+      Volume: 0.8
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -117,10 +123,11 @@ MonoBehaviour:
       bMuted: 0
   - Cue: 19
     Entry:
-      Clips: []
+      Clips:
+      - {fileID: 8300000, guid: 95727d04c8904274fad9204f0181d346, type: 3}
       Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 444903851749263728, guid: 50dbe1d9c842d824680dc601eb0b1e40, type: 3}
       VfxLifetime: 1.5
       Anchor:
@@ -148,6 +155,97 @@ MonoBehaviour:
         bScaleWithBody: 0
         bAtHome: 0
       MinInterval: 0.1
+      bMuted: 0
+  - Cue: 5
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: b70c8e9f3db1c914fb0f2f853850b40a, type: 3}
+      Volume: 0.8
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+  - Cue: 4
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: 1de63dc60c189364da81cde2a0366d96, type: 3}
+      - {fileID: 8300000, guid: e575e765be927a24e9a19de0849121ca, type: 3}
+      Volume: 0.6
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.6
+      bMuted: 0
+  - Cue: 10
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: e14ab8cf9c0fdac43bcbb3727749d3f0, type: 3}
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+  - Cue: 6
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: 8718f1b0d2aa13c4d8b6af4081c33936, type: 3}
+      Volume: 0.8
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+  - Cue: 7
+    Entry:
+      Clips:
+      - {fileID: 8300000, guid: d262df45db12f3d4fa6be749e2f92eda, type: 3}
+      Volume: 0.7
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
       bMuted: 0
   Sustains:
   - Sustain: 8
@@ -312,11 +410,66 @@ MonoBehaviour:
         bAtHome: 0
       MinInterval: 0.05
       bMuted: 0
+  - Sustain: 2
+    Prefab: {fileID: 5409589765308951032, guid: 0e0eb63096a0b214b9d98af017e0aca2, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+      bScaleWithBody: 0
+      bAtHome: 0
+    bMuted: 0
+    EndOnCue: 8
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
+  - Sustain: 5
+    Prefab: {fileID: 5409589765308951032, guid: 1e8c466f878b3824497829d8663f7496, type: 3}
+    Anchor:
+      bUseBone: 0
+      Bone: 0
+      Offset: {x: 0, y: 0, z: 0}
+      bFollow: 0
+      bScaleWithBody: 0
+      bAtHome: 0
+    bMuted: 0
+    EndOnCue: 0
+    EndEntry:
+      Clips: []
+      Volume: 1
+      PitchMin: 0.95
+      PitchMax: 1.05
+      VfxPrefab: {fileID: 0}
+      VfxLifetime: 1.5
+      Anchor:
+        bUseBone: 0
+        Bone: 0
+        Offset: {x: 0, y: 0, z: 0}
+        bFollow: 0
+        bScaleWithBody: 0
+        bAtHome: 0
+      MinInterval: 0.05
+      bMuted: 0
   AttackCues:
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 5bd011429d1db734b83a58bf47a51404, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -331,10 +484,11 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      Clips:
+      - {fileID: 8300000, guid: 31db9f5f530db42428321d177998ae3f, type: 3}
+      Volume: 0.9
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 0}
       VfxLifetime: 1.5
       Anchor:
@@ -364,8 +518,9 @@ MonoBehaviour:
       bMuted: 0
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 5bd011429d1db734b83a58bf47a51404, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -380,10 +535,11 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      Clips:
+      - {fileID: 8300000, guid: 986153498512c304ba6d761468a7e4a3, type: 3}
+      Volume: 0.9
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 0}
       VfxLifetime: 1.5
       Anchor:
@@ -413,8 +569,9 @@ MonoBehaviour:
       bMuted: 0
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 5bd011429d1db734b83a58bf47a51404, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -429,10 +586,11 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      Clips:
+      - {fileID: 8300000, guid: e99fab7a20065d9419da7d83eec81d13, type: 3}
+      Volume: 0.9
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 0}
       VfxLifetime: 1.5
       Anchor:
@@ -460,12 +618,14 @@ MonoBehaviour:
         bAtHome: 0
       MinInterval: 0.05
       bMuted: 0
-  - Note: "P04 \uC810\uD504 \uC0C1\uBAA8 \u2014 \uCC29\uC9C0 \uD310\uC815 \uC2DC\uC791\uC5D0 \uC5FD\uC804 \uD130\uC9D0"
+  - Note: "P04 \uC810\uD504 \uC0C1\uBAA8 \u2014 \uCC29\uC9C0 \uD310\uC815 \uC2DC\uC791\uC5D0
+      \uC5FD\uC804 \uD130\uC9D0"
     Windup:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      Clips:
+      - {fileID: 8300000, guid: f9d85676ee715244eaba6de76a08ac1f, type: 3}
+      Volume: 0.9
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 0}
       VfxLifetime: 1.5
       Anchor:
@@ -478,8 +638,9 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 93a4f227150c1df4a8146ba5f0709e9f, type: 3}
+      Volume: 0.9
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 7441631053568717287, guid: df49131d58ad7ab4688d12d9e7aed6d3, type: 3}
@@ -511,8 +672,9 @@ MonoBehaviour:
       bMuted: 0
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 5bd011429d1db734b83a58bf47a51404, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -527,8 +689,9 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 4e521b51e669f0a4fba27e98bbf2a095, type: 3}
+      Volume: 0.9
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -560,8 +723,9 @@ MonoBehaviour:
       bMuted: 0
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 5bd011429d1db734b83a58bf47a51404, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -576,10 +740,11 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      Clips:
+      - {fileID: 8300000, guid: 27186e469362b53419aa6ef9264d33ac, type: 3}
+      Volume: 0.9
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 0}
       VfxLifetime: 1.5
       Anchor:
@@ -610,8 +775,9 @@ MonoBehaviour:
   - Note: "P07 \uC810\uD504 \uC18C\uACE0 \u2014 \uCC44\uAC00 \uBC14\uB2E5\uC5D0 \uB2FF\uC744
       \uB54C \uCC29\uC9C0 \uCDA9\uACA9"
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 5bd011429d1db734b83a58bf47a51404, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -626,10 +792,11 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
+      Clips:
+      - {fileID: 8300000, guid: 65b037e7af2b7da4ba1544897775dc0b, type: 3}
+      Volume: 0.9
+      PitchMin: 1
+      PitchMax: 1
       VfxPrefab: {fileID: 444903851749263728, guid: 50dbe1d9c842d824680dc601eb0b1e40, type: 3}
       VfxLifetime: 1.5
       Anchor:
@@ -675,8 +842,9 @@ MonoBehaviour:
       MinInterval: 0.05
       bMuted: 0
     Active:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 7e814d751cb281846bb17e6d91d1fc6f, type: 3}
+      Volume: 0.9
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -708,8 +876,9 @@ MonoBehaviour:
       bMuted: 0
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 1a73c0bb83da7d645b003aa953c5948d, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -757,8 +926,9 @@ MonoBehaviour:
       bMuted: 0
   - Note: 
     Windup:
-      Clips: []
-      Volume: 1
+      Clips:
+      - {fileID: 8300000, guid: 1a73c0bb83da7d645b003aa953c5948d, type: 3}
+      Volume: 0.7
       PitchMin: 0.95
       PitchMax: 1.05
       VfxPrefab: {fileID: 0}
@@ -815,7 +985,7 @@ MonoBehaviour:
     GlowFadeOut: 0.25
   PlayerHitMaxDistance: 2.5
   bRangedHitsPlayHitPoint: 0
-  AudioVoices: 3
+  AudioVoices: 6
   SpatialBlend: 1
   MinDistance: 3
   MaxDistance: 40

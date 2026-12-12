@@ -46,7 +46,21 @@
 | 컴파일 (Error 필터) | PASS |
 | 관련 EditMode (보상·약점·속도 규칙·최종보스 데이터·넋 프리팹·컷씬) | PASS (아래 보고 참고) |
 | EditMode 전체 | 1264개 중 무관 실패 6 (씬·셰이더 변형·튜토리얼 스프라이트 — 다른 진행 중 작업) |
-| Play: 넋 2종 소환·연희 상모 판정·3연격 느린 구간·미니보스 2 보상 드랍·재도전 컷씬 생략 | NOT RUN |
+| Play: 넋 2종 소환·연희 상모 판정·3연격 느린 구간·재도전 컷씬 생략 | NOT RUN |
+| Play 1인 호스트: 미니보스 2 보상 드랍 (2026-12-12, 개발자 요청 "확인부탁해", AI 실행 1회) | PASS — 아래 |
+
+### 미니보스 2 보상 Play 확인 (2026-12-12)
+방법: `LV_DEV_Gyeongbokgung` Play → 1인 호스트(일간 토) → 실행 중에만 `PF_Enemy_MiniBoss02`를 플레이어 앞 8m에 생성·Spawn(씬 저장 안 함) → 컷씬(Intro, 이 동안 피해 무시) 끝난 뒤 `ServerDebugDamage(0.3)` 4회로 처치(실제 HP 피해 → `ServerDie` 경로).
+
+| 항목 | 결과 |
+|---|---|
+| EditMode `AccessoryItemDataTests`·`BossRewardRulesTests` | PASS 13/13 |
+| 처치 → BR02 지급 기록 | PASS — `HasGrantedBossReward("BR02")` true, BR01 false |
+| 드랍 | PASS — `PF_Item_Qi_Fire_Superior` 1개(1인), 보스에서 1.4m, 네트워크 스폰됨. 색은 일간(토)이 아닌 무작위 |
+| 재지급 차단 | PASS — 같은 처치를 한 번 더 처리해도 상급 드랍 1개 그대로 |
+| 콘솔 Error | 5건, 모두 시험 방식 때문(전투 구역·컷 씬 기준점 없이 생성). 게임 코드 오류 없음. 종료 뒤 씬 더티 없음 |
+
+NOT RUN: 2인일 때 2개가 서로 다른 색으로 떨어지는지(EditMode `RandomDistinct_TwoRewardsHaveDifferentElements`로만 확인), 정식 씬 `LV_Game_Gyeongbokgung`의 실제 전투 구역에서 처치.
 
 ## Play 체크리스트
 1. 국무 페이즈 2 → 넋 여러 번 소환: 여령·연희 모두 정식 모델이 반투명으로 보이고, 연희 상모가 돌며 맞는지.

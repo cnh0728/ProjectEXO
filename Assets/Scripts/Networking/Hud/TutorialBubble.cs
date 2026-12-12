@@ -57,6 +57,7 @@ namespace ProjectEXO.Networking.Hud
             KeyText.fontStyle = FontStyles.Bold;
             Body = HudWidgets.AddText(HudWidgets.CreateTopLeftRect(Root, "Body", Vector2.zero, Vector2.zero), Data.BodyFontSize, Data.BodyColor, TextAlignmentOptions.MidlineLeft, 0f);
             Body.textWrappingMode = TextWrappingModes.Normal;
+            if (Data.bBoldBody) Body.fontStyle = FontStyles.Bold;
             if (Font != null) Body.font = Font;
 
             Hide();
