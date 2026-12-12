@@ -19,6 +19,11 @@ namespace ProjectEXO.Gameplay
         private bool bHasTint;
         private bool bSuperior;
         private Color ItemTint;
+        private Transform Beacon;
+        private Renderer[] BeaconRenderers;
+        private MaterialPropertyBlock BeaconBlock;
+        private float BeaconGroundY;
+        private float BeaconPhase;
 
         public bool bIsOn => bOn;
         public bool bIsIdleShown => bIdle && !bOn && Shells.Count > 0;
@@ -52,6 +57,51 @@ namespace ProjectEXO.Gameplay
             bSuperior = bHasTint && World.Item.Tier == EItemTier.Superior;
             ItemTint = bHasTint ? World.Item.TintColor : Color.white;
             Build(Data);
+            BuildBeacon();
+        }
+
+        private void BuildBeacon()
+        {
+            if (!bSuperior || Config == null || Config.SuperiorBeaconPrefab == null)
+            {
+                return;
+            }
+
+            Beacon = Instantiate(Config.SuperiorBeaconPrefab, transform).transform;
+            BeaconRenderers = Beacon.GetComponentsInChildren<Renderer>(true);
+            BeaconBlock = new MaterialPropertyBlock();
+            Vector3 Start = transform.position;
+            BeaconGroundY = Physics.Raycast(Start, Vector3.down, out RaycastHit Hit, Config.SuperiorBeaconGroundProbe, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? Hit.point.y
+                : Start.y;
+            SetBeaconTint(1f);
+        }
+
+        private void SetBeaconTint(float Strength)
+        {
+            float Intensity = Config.SuperiorBeaconIntensity * Strength;
+            BeaconBlock.SetColor(BaseColorId, new Color(ItemTint.r * Intensity, ItemTint.g * Intensity, ItemTint.b * Intensity, Config.SuperiorBeaconAlpha));
+            for (int I = 0; I < BeaconRenderers.Length; I++)
+            {
+                if (BeaconRenderers[I] != null) BeaconRenderers[I].SetPropertyBlock(BeaconBlock);
+            }
+        }
+
+        // 아이템 루트는 위아래로 떠다니고 돌기 때문에 기둥은 바닥에 똑바로 고정한다.
+        private void LateUpdate()
+        {
+            if (Beacon == null)
+            {
+                return;
+            }
+
+            Vector3 Position = transform.position;
+            Beacon.SetPositionAndRotation(new Vector3(Position.x, BeaconGroundY, Position.z), Quaternion.identity);
+            if (Config.SuperiorBeaconPulseFrequency > 0f)
+            {
+                BeaconPhase += Time.deltaTime * Config.SuperiorBeaconPulseFrequency * Mathf.PI * 2f;
+                SetBeaconTint(Mathf.Lerp(Config.SuperiorBeaconPulseMin, 1f, 0.5f + 0.5f * Mathf.Sin(BeaconPhase)));
+            }
         }
 
         private void Build(PickupHighlightData Data)

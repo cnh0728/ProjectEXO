@@ -163,18 +163,14 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01_DeathEffect_MovedToFinisherImpact()
+        public void MiniBoss01_HasNoEffectOnDeathCue()
         {
             EnemyFeedbackData Feedback = AssetDatabase.LoadAssetAtPath<EnemyFeedbackData>(FeedbackPath);
-            bool bHasImpact = false;
             foreach (FEnemyOneShotCue OneShot in Feedback.OneShots)
             {
                 if (OneShot == null) continue;
-                Assert.AreNotEqual(EEnemyCue.Death, OneShot.Cue, "사망 입자는 막타 임팩트에서 낸다 (Dead 순간이면 피니셔 시작 때 터진다)");
-                bHasImpact |= OneShot.Cue == EEnemyCue.FinisherImpact && OneShot.Entry != null && OneShot.Entry.bHasContent;
+                Assert.AreNotEqual(EEnemyCue.Death, OneShot.Cue, "Dead 순간 연출은 피니셔 시작 때 터진다 — 막타 임팩트나 사망 분해로 낸다");
             }
-
-            Assert.IsTrue(bHasImpact, "FinisherImpact 큐에 연출이 있어야 한다");
         }
 
         [Test]

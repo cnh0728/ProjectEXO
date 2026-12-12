@@ -2865,7 +2865,7 @@ PrefabInstance:
       objectReference: {fileID: 7819939018178463197}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.size
-      value: 22
+      value: 23
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].name
@@ -2928,6 +2928,10 @@ PrefabInstance:
       value: StrafeX
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[22].name
+      value: bPhaseChange
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].NameHash
       value: 1250320860
       objectReference: {fileID: 0}
@@ -2986,6 +2990,10 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[21].NameHash
       value: 772452860
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[22].NameHash
+      value: 1128437563
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].Synchronize
@@ -3048,6 +3056,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[22].Synchronize
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[7].ParameterType
       value: 9
       objectReference: {fileID: 0}
@@ -3106,6 +3118,10 @@ PrefabInstance:
     - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[21].ParameterType
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5087272397272063931, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      propertyPath: AnimatorParameterEntries.ParameterEntries.Array.data[22].ParameterType
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 5220664560760075330, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3242,6 +3258,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4047495944993491827}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8165664665626013671}
   m_SourcePrefab: {fileID: 100100000, guid: d45b5082854612d429b7865d93f933a6, type: 3}
 --- !u!114 &455586479379448236 stripped
 MonoBehaviour:
@@ -3346,6 +3365,22 @@ MonoBehaviour:
   Data: {fileID: 11400000, guid: 30132041be5f9c7479ae339d77beeff5, type: 2}
   BodyAnimator: {fileID: 7819939018178463197}
   ShotAnchors: []
+--- !u!114 &8165664665626013671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4367222145500985127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1edbe950db74c404f844e21946dc80a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossDeathDissolve
+  Data: {fileID: 11400000, guid: b0eb79df9745ece4aa49b3b87b247c24, type: 2}
+  Finisher: {fileID: 0}
+  AnimatorDriver: {fileID: 1343022582012939152}
+  Feedback: {fileID: 7871281726994312615}
 --- !u!114 &4747323257705944176 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5707519597107116623, guid: d45b5082854612d429b7865d93f933a6, type: 3}

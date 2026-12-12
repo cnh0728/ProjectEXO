@@ -434,7 +434,23 @@ namespace ProjectEXO.EditorTools
             Data.SlackDroop = 8f;
             Data.TautSpeed = 360f;
             Data.TimeLag = AnimationCurve.Constant(0f, Seconds, 0.07f);
+            ApplyArcWave(Data, CalmWaveAmplitude, CalmWaveSpeed);
             Data.Follow = new FChainBodyFollowConfig { HeadTilt = 14f, HeadTurn = 10f, HeadLead = 30f, SpineLean = 4f, SpineLead = 20f };
+        }
+
+        // 시각용 임시값 (기획에 없음, 2026-12-12 개발자 승인)
+        public const float CalmWaveAmplitude = 5f;
+        public const float CalmWaveSpeed = 1.2f;
+        public const float WaveLengthSegments = 4f;
+
+        // 지연을 앞쪽에서 빨리 쌓아 뿌리~중간이 휘게 한다 — 고르게 쌓으면 회전이 빠를 때 끝이 갈고리로 말린다
+        public static void ApplyArcWave(BoneChainMotionData Data, float Amplitude, float Speed)
+        {
+            Data.LagProfile = new AnimationCurve(new Keyframe(0f, 0f, 0f, 1.7f), new Keyframe(0.6f, 0.86f, 0.9f, 0.9f), new Keyframe(1f, 1f, 0f, 0f));
+            Data.WaveAmplitude = Amplitude;
+            Data.WaveLength = WaveLengthSegments;
+            Data.WaveSpeed = Speed;
+            Data.WaveShape = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.55f, 1f), new Keyframe(1f, 0.4f));
         }
 
         private static AnimationCurve Smoothed(Keyframe[] Keys)

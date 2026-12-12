@@ -31,6 +31,20 @@ namespace ProjectEXO.Combat.Data
         [Range(0f, 1f)] public float SuperiorAlphaMax = 0.85f;
         [Tooltip("상급 아이템 테두리 색 밝기 배율 (아이템 색에 곱한다).")]
         [Min(0f)] public float SuperiorBrightness = 1.4f;
+
+        [Header("상급 보상 빛 기둥")]
+        [Tooltip("상급 아이템이 바닥에 있는 동안 붙는 빛 기둥 프리팹 (PF_FX_ItemGlow_Superior). 비우면 기둥 없음.")]
+        public GameObject SuperiorBeaconPrefab;
+        [Tooltip("빛 기둥 색 세기 (아이템 색에 곱하는 HDR 배율). 클수록 블룸으로 번진다.")]
+        [Min(0f)] public float SuperiorBeaconIntensity = 3f;
+        [Tooltip("빛 기둥 투명도.")]
+        [Range(0f, 1f)] public float SuperiorBeaconAlpha = 0.6f;
+        [Tooltip("빛 기둥이 맥동하는 빠르기(Hz). 0이면 맥동 없음.")]
+        [Min(0f)] public float SuperiorBeaconPulseFrequency = 0.6f;
+        [Tooltip("맥동할 때 가장 어두운 순간의 세기 비율.")]
+        [Range(0f, 1f)] public float SuperiorBeaconPulseMin = 0.7f;
+        [Tooltip("빛 기둥 바닥을 찾을 때 아이템 아래로 내려 보는 거리(m).")]
+        [Min(0f)] public float SuperiorBeaconGroundProbe = 3f;
     }
 
     [CreateAssetMenu(fileName = "DA_PickupHighlight", menuName = "ProjectEXO/Feedback/Pickup Highlight Data")]

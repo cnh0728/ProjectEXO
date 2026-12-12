@@ -26,3 +26,9 @@ MonoBehaviour:
     SuperiorAlphaMin: 0.3
     SuperiorAlphaMax: 0.85
     SuperiorBrightness: 1.4
+    SuperiorBeaconPrefab: {fileID: 807770340069401368, guid: 9c71edc6396c91a45a5899518915951b, type: 3}
+    SuperiorBeaconIntensity: 3
+    SuperiorBeaconAlpha: 0.6
+    SuperiorBeaconPulseFrequency: 0.6
+    SuperiorBeaconPulseMin: 0.7
+    SuperiorBeaconGroundProbe: 3

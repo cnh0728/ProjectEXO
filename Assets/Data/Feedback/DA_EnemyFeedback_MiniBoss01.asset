@@ -172,7 +172,7 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 6586948398732779667, guid: 3f3d05e81f5a0e04eaca8f12b2964231, type: 3}
+      VfxPrefab: {fileID: 0}
       VfxLifetime: 3
       Anchor:
         bUseBone: 0

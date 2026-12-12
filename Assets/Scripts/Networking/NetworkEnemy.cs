@@ -106,7 +106,10 @@ namespace ProjectEXO.Networking
             }
 
             StateValue.OnValueChanged += OnStateChanged;
+            TryGetComponent(out DeathDissolve);
             ApplyStateVisuals((EEnemyState)StateValue.Value);
+            // 이미 죽은 보스를 나중에 받은 피어는 분해를 다시 보지 않고 바로 사라진 상태로 둔다
+            if (DeathDissolve != null && State == EEnemyState.Dead) DeathDissolve.CompleteImmediately();
 
             TryGetComponent(out Feedback);
             TryGetComponent(out AttackPause);

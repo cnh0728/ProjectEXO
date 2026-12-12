@@ -114,6 +114,62 @@ namespace ProjectEXO.Combat.Core
             }
         }
 
+        // 주기가 어긋난 물결을 하나 더 겹쳐 같은 모양이 되풀이되어 보이지 않게 한다
+        private const float WaveDetailRate = 1.7f;
+        private const float WaveDetailAmount = 0.5f;
+
+        // 뿌리에서 끝으로 흘러가는 물결이 Bone번째 구간을 옆·위로 흔드는 각(도). 시간값만 쓰므로 피어마다 같다.
+        public static void WaveAngles(float Time, int Bone, float Amplitude, float Length, float Speed, out float Side, out float Up)
+        {
+            Side = 0f;
+            Up = 0f;
+            if (Amplitude <= 0f || Length <= 0f)
+            {
+                return;
+            }
+
+            float Phase = (float)(2.0 * Math.PI) * (Speed * Time - Bone / Length);
+            float Scale = Amplitude / (1f + WaveDetailAmount);
+            Side = Scale * ((float)Math.Sin(Phase) + WaveDetailAmount * (float)Math.Sin(Phase * WaveDetailRate + 1.3f));
+            Up = Scale * ((float)Math.Cos(Phase) + WaveDetailAmount * (float)Math.Cos(Phase * WaveDetailRate + 2.9f));
+        }
+
+        public static void AddWave(ref float X, ref float Y, ref float Z, float SideDegrees, float UpDegrees)
+        {
+            if (SideDegrees == 0f && UpDegrees == 0f)
+            {
+                return;
+            }
+
+            // 옆 = 수직축 × 방향. 방향이 수직에 가까우면 옆을 정할 수 없어 오른쪽(+X)으로 둔다
+            float SX = Z, SZ = -X;
+            float SLength = (float)Math.Sqrt(SX * SX + SZ * SZ);
+            if (SLength < 1e-3f)
+            {
+                SX = 1f;
+                SZ = 0f;
+            }
+            else
+            {
+                SX /= SLength;
+                SZ /= SLength;
+            }
+
+            float UX = Y * SZ;
+            float UY = Z * SX - X * SZ;
+            float UZ = -Y * SX;
+
+            float TS = (float)Math.Tan(SideDegrees * DegToRad);
+            float TU = (float)Math.Tan(UpDegrees * DegToRad);
+            X += SX * TS + UX * TU;
+            Y += UY * TU;
+            Z += SZ * TS + UZ * TU;
+            float Length = (float)Math.Sqrt(X * X + Y * Y + Z * Z);
+            X /= Length;
+            Y /= Length;
+            Z /= Length;
+        }
+
         public static float BlendAlpha(float SinceSwitch, float BlendSeconds)
         {
             if (BlendSeconds <= 0f)

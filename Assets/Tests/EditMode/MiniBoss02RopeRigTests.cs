@@ -134,9 +134,13 @@ namespace ProjectEXO.Tests.EditMode
             Motion.Apply(11.3f);
             Vector3 First = Chain.GetBone(Chain.BoneCount - 1).position;
             Motion.Apply(11.3f + Idle.Duration);
+            Vector3 NextLoop = Chain.GetBone(Chain.BoneCount - 1).position;
+            Motion.Apply(11.3f);
             Vector3 Second = Chain.GetBone(Chain.BoneCount - 1).position;
 
             Assert.Less(Vector3.Distance(First, Second), 1e-3f);
+            // 물결은 반복 길이와 주기가 달라 다음 바퀴의 같은 시각이 물결 폭만큼만 다르다 (이음매 없이 흐르게 하려는 것)
+            Assert.Less(Vector3.Distance(First, NextLoop), 0.05f);
         }
 
         [Test]

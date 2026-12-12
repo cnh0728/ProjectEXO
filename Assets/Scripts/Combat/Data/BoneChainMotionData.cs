@@ -43,6 +43,19 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("시간(초) → 본 하나마다 늦게 따라오는 시간(초). 뿌리의 꺾임이 끝으로 물결처럼 전해져 채찍처럼 보인다. 0이면 끈 전체가 같은 시각 자세.")]
         public AnimationCurve TimeLag = AnimationCurve.Constant(0f, 1f, 0f);
 
+        [Tooltip("끈 위치(0 = 뿌리, 1 = 끝) → 지연이 그 위치까지 쌓인 비율(0~1). 직선이면 본마다 고르게 쌓인다. 앞쪽에서 빨리 쌓고 끝에서 평평하게 두면 뿌리~중간이 휘고 끝은 말리지 않는다.")]
+        public AnimationCurve LagProfile = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+
+        [Header("물결 — WaveAmplitude가 0이면 없음")]
+        [Tooltip("물결이 구간 방향을 흔드는 최대각(도).")]
+        [Min(0f)] public float WaveAmplitude;
+        [Tooltip("물결 하나의 길이(구간 수).")]
+        [Min(0.1f)] public float WaveLength = 4f;
+        [Tooltip("물결이 뿌리에서 끝으로 흐르는 빠르기(초당 물결 수).")]
+        public float WaveSpeed = 2f;
+        [Tooltip("끈 위치(0 = 뿌리, 1 = 끝) → 물결 세기(0~1). 뿌리는 0이어야 몸 따라가기와 어긋나지 않는다.")]
+        public AnimationCurve WaveShape = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.55f, 1f), new Keyframe(1f, 0.4f));
+
         [Header("느릴 때 처짐 — 0이면 끈은 곡선 방향 그대로 뻗는다")]
         [Tooltip("끈이 멈춰 있을 때 본 하나마다 수직 아래 쪽으로 더 꺾이는 각(도). 끝으로 갈수록 쌓여 늘어진다.")]
         [Min(0f)] public float SlackDroop;
@@ -72,12 +85,21 @@ namespace ProjectEXO.Combat.Data
             return ChainLength > 0f ? Mathf.Clamp(-(RootHeight - SlackClearance) / ChainLength, -1f, 1f) : -1f;
         }
 
-        public void Evaluate(float Time, int Bone, out float X, out float Y, out float Z, float SagFloorY = -1f)
+        // LastBone = 끈의 마지막 구간 번호. 0이면 끈 길이를 모르는 호출이라 지연은 본마다 고르게 쌓고 물결은 얹지 않는다.
+        public void Evaluate(float Time, int Bone, out float X, out float Y, out float Z, float SagFloorY = -1f, int LastBone = 0)
         {
+            float Along = LastBone > 0 ? Mathf.Clamp01((float)Bone / LastBone) : 0f;
             // 지연도 시간만으로 정해져 피어마다 같은 자세가 유지된다 (판정 위치 동일)
-            float Lag = TimeLag.Evaluate(BoneChainMotionRules.WrapTime(Time, Duration, bLoop)) * Bone;
+            float Lag = TimeLag.Evaluate(BoneChainMotionRules.WrapTime(Time, Duration, bLoop)) * (LastBone > 0 ? LagProfile.Evaluate(Along) * LastBone : Bone);
             float T = BoneChainMotionRules.WrapTime(Time - Lag, Duration, bLoop);
             BoneChainMotionRules.SegmentDirection(Angle.Evaluate(T), Bank.Evaluate(T), Lift.Evaluate(T), AngleLag.Evaluate(T), Droop.Evaluate(T), Bone, out X, out Y, out Z);
+            if (WaveAmplitude > 0f && LastBone > 0)
+            {
+                // 물결은 멈춘 끝 자세에서도 계속 흘러야 해서 되감지 않은 시간을 쓴다
+                BoneChainMotionRules.WaveAngles(Mathf.Max(0f, Time), Bone, WaveAmplitude * WaveShape.Evaluate(Along), WaveLength, WaveSpeed, out float Side, out float Up);
+                BoneChainMotionRules.AddWave(ref X, ref Y, ref Z, Side, Up);
+            }
+
             if (SlackDroop <= 0f || TautSpeed <= 0f)
             {
                 return;

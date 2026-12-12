@@ -33,6 +33,7 @@ namespace ProjectEXO.Networking
         }
 
         private readonly List<Renderer> HiddenRenderers = new List<Renderer>(8);
+        private BossDeathDissolve DeathDissolve;
 
         private bool IsHiddenBeforeFight(EEnemyState CurrentState) => Config != null && Config.bHiddenBeforeFight
             && (CurrentState == EEnemyState.PreFight || (CurrentState == EEnemyState.Intro && Intro != null && !Intro.bHasRevealed));
@@ -140,6 +141,8 @@ namespace ProjectEXO.Networking
             }
 
             AnimatorDriver?.SetGroggy(NewState == EEnemyState.Groggy);
+            // 분해로 꺼 둔 렌더러를 먼저 되켜야 아래 전투 전 숨김이 그것까지 기억한다
+            if (DeathDissolve != null) DeathDissolve.SetDead(NewState == EEnemyState.Dead);
             // 리셋 RPC와 상태 값 도착 순서가 바뀌어도 숨김이 이기도록 실제 현재 상태로 다시 맞춘다
             ApplyHiddenBeforeFight(State);
         }

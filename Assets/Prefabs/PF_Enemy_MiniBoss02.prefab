@@ -3347,6 +3347,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3013766771769101511}
+    - targetCorrespondingSourceObject: {fileID: 3625312950973831448, guid: d45b5082854612d429b7865d93f933a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3794748476937545471}
     - targetCorrespondingSourceObject: {fileID: 6019858971949961928, guid: d45b5082854612d429b7865d93f933a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1747577993941576624}
@@ -3534,6 +3537,22 @@ MonoBehaviour:
     Lower: {fileID: 520600058123338595}
   - Upper: {fileID: 8358006034494805735}
     Lower: {fileID: 2419054430640559990}
+--- !u!114 &3794748476937545471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394399610855171595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1edbe950db74c404f844e21946dc80a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossDeathDissolve
+  Data: {fileID: 11400000, guid: 1b1fed75f2bc24f4ca5b57aa6d38f1d3, type: 2}
+  Finisher: {fileID: 0}
+  AnimatorDriver: {fileID: 3116793103481608892}
+  Feedback: {fileID: 7806342060022830083}
 --- !u!114 &3116793103481608892 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2051266901468816815, guid: d45b5082854612d429b7865d93f933a6, type: 3}

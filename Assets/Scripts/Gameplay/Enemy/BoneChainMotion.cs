@@ -84,7 +84,7 @@ namespace ProjectEXO.Gameplay
                     continue;
                 }
 
-                Motion.Evaluate(MotionTime, Mathf.Min(I, Bones.Length - 2), out float X, out float Y, out float Z, SagFloor);
+                Motion.Evaluate(MotionTime, Mathf.Min(I, Bones.Length - 2), out float X, out float Y, out float Z, SagFloor, Bones.Length - 2);
                 Vector3 Direction = Basis * new Vector3(X, Y, Z);
                 Quaternion Target = Quaternion.LookRotation(Direction, Mathf.Abs(Vector3.Dot(Direction, Up)) > 0.99f ? Reference.forward : Up);
                 Bone.rotation = Alpha >= 1f ? Target : Quaternion.Slerp(BlendFrom[I], Target, Alpha);

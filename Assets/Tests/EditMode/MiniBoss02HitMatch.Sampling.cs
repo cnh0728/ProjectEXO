@@ -173,7 +173,7 @@ namespace ProjectEXO.Tests.EditMode
             float SagFloor = Motion.SagFloor(ProjectEXO.Gameplay.BoneChainMotion.HeightAbove(Rig.RopeBones[0], Rig.Root), ProjectEXO.Gameplay.BoneChainMotion.MeasureLength(Rig.RopeBones));
             for (int I = 0; I < Rig.RopeBones.Length; I++)
             {
-                Motion.Evaluate(AttackTime, Mathf.Min(I, Rig.RopeBones.Length - 2), out float X, out float Y, out float Z, SagFloor);
+                Motion.Evaluate(AttackTime, Mathf.Min(I, Rig.RopeBones.Length - 2), out float X, out float Y, out float Z, SagFloor, Rig.RopeBones.Length - 2);
                 Vector3 Direction = Basis * new Vector3(X, Y, Z);
                 Rig.RopeBones[I].rotation = Quaternion.LookRotation(Direction, Mathf.Abs(Vector3.Dot(Direction, Up)) > 0.99f ? Rig.Root.forward : Up);
             }

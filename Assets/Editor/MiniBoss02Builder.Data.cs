@@ -49,6 +49,10 @@ namespace ProjectEXO.EditorTools
             return new FChainBodyFollowConfig { HeadTilt = HeadTilt, HeadTurn = HeadTurn, HeadLead = HeadLead, SpineLean = SpineLean, SpineLeanLow = SpineLeanLow, SpineLead = SpineLead };
         }
 
+        // 시각용 임시값 (기획에 없음, 2026-12-12 개발자 승인)
+        public const float AttackWaveAmplitude = 8f;
+        public const float AttackWaveSpeed = 2.5f;
+
         // 공격 움직임 공통값. 채찍 느낌: 본당 시간 지연(TimeLag)으로 뿌리의 꺾임이 끝으로 전해지고, 처짐은 작게 (2026-12-01 개발자 승인).
         private static void ResetAttackMotion(BoneChainMotionData D, float Duration)
         {
@@ -64,7 +68,7 @@ namespace ProjectEXO.EditorTools
 
         // 회전각 180 = 등 뒤로 늘어뜨림. 공격 곡선의 시간은 공격 시작부터 (예고 → 판정 → 빈틈 순서와 맞춤).
         // 빠르게 돈 뒤 살짝 넘쳤다 돌아오는 키(오버슈트)가 끝까지 물결로 전해져 채찍처럼 보인다.
-        // 지연은 빠른 회전 구간에서 줄인다 — 회전 속도 × 지연만큼 본마다 말려 끝이 갈고리가 되기 때문 (끝까지 말림 30~45° 목표).
+        // 지연은 빠른 회전 구간에서 줄인다 — 회전 속도 × 지연만큼 말리기 때문 (뿌리~끝 45~55° 목표). 말림은 LagProfile로 뿌리~중간에 몰아 끝이 갈고리가 되지 않게 한다.
         public static void FillWalk(BoneChainMotionData D)
         {
             D.Duration = 1.2f;
@@ -78,6 +82,7 @@ namespace ProjectEXO.EditorTools
             D.SlackDroop = 6f;
             D.TautSpeed = 200f;
             D.TimeLag = AnimationCurve.Constant(0f, 1.2f, 0.06f);
+            SangmoRopeBuilder.ApplyArcWave(D, SangmoRopeBuilder.CalmWaveAmplitude, SangmoRopeBuilder.CalmWaveSpeed);
         }
 
         public static void FillSide(BoneChainMotionData D)
@@ -87,10 +92,11 @@ namespace ProjectEXO.EditorTools
             D.Bank = Keys(0f, 0f, 0.6f, 35f, 1.35f, 35f, 1.45f, -35f, 2.15f, -35f, 2.25f, 35f, 3.0f, 35f, 3.8f, 0f);
             // 기운 원의 낮은 쪽만 사람 높이로 내려온다 — 더 내리면 낮은 쪽 끝이 지면을 뚫는다 (DEC-143)
             D.Lift = Keys(0f, 10f, 0.6f, -12f, 3.0f, -12f, 3.8f, 10f);
-            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.008f, 3.0f, 0.008f, 3.2f, 0.03f, 3.8f, 0.03f);
+            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.014f, 3.0f, 0.014f, 3.2f, 0.03f, 3.8f, 0.03f);
             D.Follow = Follow(20f, 20f, 35f, 12f, 15f, 20f);
             D.SlackDroop = 9f;
             D.TautSpeed = 240f;
+            SangmoRopeBuilder.ApplyArcWave(D, AttackWaveAmplitude, AttackWaveSpeed);
         }
 
         public static void FillLow(BoneChainMotionData D)
@@ -100,11 +106,12 @@ namespace ProjectEXO.EditorTools
             // 끈이 4.5m라 앉은 자세(앵커 1.3m)에서 −15°면 끝이 지면에 닿는다 (DEC-143)
             D.Lift = Keys(0f, 10f, 0.4f, -14f, 0.6f, -10f, 2.2f, -10f, 2.6f, 15f, 3.1f, 10f);
             D.Droop = AnimationCurve.Constant(0f, 3.1f, 0.3f);
-            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.008f, 2.2f, 0.008f, 2.4f, 0.035f, 3.1f, 0.035f);
+            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.8f, 0.014f, 2.2f, 0.014f, 2.4f, 0.035f, 3.1f, 0.035f);
             // 앉은 자세는 앵커가 1.3m라 상체까지 기울이면 끈이 지면을 뚫는다
             D.Follow = Follow(12f, 15f, 35f, 3f, 0f, 20f);
             D.SlackDroop = 9f;
             D.TautSpeed = 240f;
+            SangmoRopeBuilder.ApplyArcWave(D, AttackWaveAmplitude, AttackWaveSpeed);
         }
 
         public static void FillSpin(BoneChainMotionData D)
@@ -113,10 +120,11 @@ namespace ProjectEXO.EditorTools
             D.Angle = Keys(0f, 180f, 0.4f, 180f, 2.65f, 1800f, 2.85f, 1830f, 3.15f, 1795f, 3.5f, 1800f);
             // 판정 창 동안 앵커가 2.2~3.0m라 이 각이어야 끝이 사람 높이에 들고 지면 위에 남는다 (DEC-143)
             D.Lift = Keys(0f, 10f, 0.4f, -42f, 2.65f, -42f, 3.05f, 10f);
-            D.TimeLag = Keys(0f, 0.03f, 0.4f, 0.03f, 0.6f, 0.006f, 2.65f, 0.006f, 2.8f, 0.035f, 3.5f, 0.035f);
+            D.TimeLag = Keys(0f, 0.03f, 0.4f, 0.03f, 0.6f, 0.01f, 2.65f, 0.01f, 2.8f, 0.035f, 3.5f, 0.035f);
             D.Follow = Follow(14f, 0f, 30f, 10f, 8f, 20f);
             D.SlackDroop = 9f;
             D.TautSpeed = 240f;
+            SangmoRopeBuilder.ApplyArcWave(D, AttackWaveAmplitude, AttackWaveSpeed);
         }
 
         public static void FillJump(BoneChainMotionData D)
@@ -126,10 +134,11 @@ namespace ProjectEXO.EditorTools
             D.Angle = Keys(0f, 180f, 0.6f, 180f, 2.35f, 1440f, 2.45f, 1465f, 2.6f, 1440f);
             D.Bank = Keys(0f, 0f, 0.6f, 0f, 1.1f, 60f, 1.6f, 0f);
             D.Lift = Keys(0f, 20f, 1.6f, 20f, 1.95f, -32f, 2.35f, -32f, 2.6f, 10f);
-            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.75f, 0.006f, 2.35f, 0.006f, 2.5f, 0.035f, 2.6f, 0.035f);
+            D.TimeLag = Keys(0f, 0.03f, 0.6f, 0.03f, 0.75f, 0.01f, 2.35f, 0.01f, 2.5f, 0.035f, 2.6f, 0.035f);
             D.Follow = Follow(16f, 0f, 30f, 8f, 10f, 20f);
             D.SlackDroop = 9f;
             D.TautSpeed = 240f;
+            SangmoRopeBuilder.ApplyArcWave(D, AttackWaveAmplitude, AttackWaveSpeed);
         }
 
         private static void EnsureMotions(out BoneChainMotionData Walk, out BoneChainMotionData Side, out BoneChainMotionData Low, out BoneChainMotionData Spin, out BoneChainMotionData Jump)

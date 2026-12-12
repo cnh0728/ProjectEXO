@@ -36,7 +36,7 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 7160617228067594744, guid: 2416698af6ffafd4b8b0a138b5c7059d, type: 3}
+      VfxPrefab: {fileID: 0}
       VfxLifetime: 1.5
       Anchor:
         bUseBone: 0
@@ -150,60 +150,6 @@ MonoBehaviour:
       MinInterval: 0.1
       bMuted: 0
   Sustains:
-  - Sustain: 4
-    Prefab: {fileID: 6974270454998332084, guid: 262e07385bd95f648ab19ef58d9e7627, type: 3}
-    Anchor:
-      bUseBone: 0
-      Bone: 0
-      Offset: {x: 0, y: 4.6731625, z: 0}
-      bFollow: 1
-      bScaleWithBody: 1
-      bAtHome: 0
-    bMuted: 0
-    EndOnCue: 0
-    EndEntry:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
-      Anchor:
-        bUseBone: 0
-        Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
-        bFollow: 0
-        bScaleWithBody: 0
-        bAtHome: 0
-      MinInterval: 0.05
-      bMuted: 0
-  - Sustain: 5
-    Prefab: {fileID: 6188694524662456960, guid: 073674e3b3fe93449a89ed63ebf7dd8f, type: 3}
-    Anchor:
-      bUseBone: 0
-      Bone: 0
-      Offset: {x: 0, y: 0.05, z: 0}
-      bFollow: 1
-      bScaleWithBody: 0
-      bAtHome: 0
-    bMuted: 0
-    EndOnCue: 0
-    EndEntry:
-      Clips: []
-      Volume: 1
-      PitchMin: 0.95
-      PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
-      Anchor:
-        bUseBone: 0
-        Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
-        bFollow: 0
-        bScaleWithBody: 0
-        bAtHome: 0
-      MinInterval: 0.05
-      bMuted: 0
   - Sustain: 8
     Prefab: {fileID: 7186719695723710580, guid: 4453369da48419543a60cd1f7a544c9c, type: 3}
     Anchor:
@@ -514,7 +460,7 @@ MonoBehaviour:
         bAtHome: 0
       MinInterval: 0.05
       bMuted: 0
-  - Note: 
+  - Note: "P04 \uC810\uD504 \uC0C1\uBAA8 \u2014 \uCC29\uC9C0 \uD310\uC815 \uC2DC\uC791\uC5D0 \uC5FD\uC804 \uD130\uC9D0"
     Windup:
       Clips: []
       Volume: 1
@@ -536,12 +482,12 @@ MonoBehaviour:
       Volume: 1
       PitchMin: 0.95
       PitchMax: 1.05
-      VfxPrefab: {fileID: 0}
-      VfxLifetime: 1.5
+      VfxPrefab: {fileID: 7441631053568717287, guid: df49131d58ad7ab4688d12d9e7aed6d3, type: 3}
+      VfxLifetime: 3.5
       Anchor:
         bUseBone: 0
         Bone: 0
-        Offset: {x: 0, y: 0, z: 0}
+        Offset: {x: 0, y: 0.02, z: 0}
         bFollow: 0
         bScaleWithBody: 0
         bAtHome: 0
