@@ -61,4 +61,5 @@
 | 21 | [21_Fix_SpiritAssets_ComboSlow.md](FinalBoss/21_Fix_SpiritAssets_ComboSlow.md) | 21 — 넋 정식 모델·연희 넋·빌더, 3연격 중간 느린 구간 계산, 미니보스 보상·약점·상모 측정·재도전 컷씬 |
 | 22 | [22_PhaseAwaken.md](FinalBoss/22_PhaseAwaken.md) | 22 — 1→2페이즈 각성 연출 시각표·재도전 짧은 폭발·데이터 위치·Blender 다듬기·임시 아트·Play 체크리스트 |
 | 23 | [23_SpiritFollow.md](FinalBoss/23_SpiritFollow.md) | 23 — 넋이 나타나는 동안 대상 따라가기, 연희 좌우 상모 제외, 재현 결과·Play 체크리스트 |
+| 24 | [24_FlashDash.md](FinalBoss/24_FlashDash.md) | 24 — 벽력일섬 돌진 시각표·경로 판정·패링 방향·Play 체크리스트 (DEC-208) |
 | 99 | [99_OpenIssues.md](FinalBoss/99_OpenIssues.md) | 나중에 할 일 (체크포인트·연출·구역) |

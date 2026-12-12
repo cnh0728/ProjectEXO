@@ -80,6 +80,7 @@
 - [DEC-043](Decisions/Bow/DEC-043.md) 2026-11-06 활 애니메이션 세트 (궁수 클립)
 - [DEC-046](Decisions/Bow/DEC-046.md) 2026-11-06 쌍검 달리기 루프 튐·활 척추 보정·활 메시·시위
 - [DEC-048](Decisions/Bow/DEC-048.md) 2026-11-07 활 당기는 손 IK
+- [DEC-200](Decisions/Bow/DEC-200.md) 2026-12-12 화살은 촉만 박힌 채 30초 동안 꽂혀 있는다
 - 관련: [DEC-012](Decisions/WeaponControls/DEC-012.md) 전투 입력: 원거리 락온 불가·공격 중 입력 제한, [DEC-014](Decisions/WeaponControls/DEC-014.md) 무기별 공격 로직 = 전략 패턴, [DEC-044](Decisions/Animation/DEC-044.md) 상하체 분리·방향별 이동 블렌드, [DEC-045](Decisions/Animation/DEC-045.md) 상체 충전 레이어·충전 이벤트 동기화·활 왼손, [DEC-047](Decisions/ParryGuard/DEC-047.md) 패링 전방 범위 60°·활 크기·시위·날개 휨
 
 ### 사주 — `Decisions/Saju/`
@@ -115,6 +116,11 @@
 - [DEC-081](Decisions/Feedback/DEC-081.md) 2026-11-20 전투·이동 효과음 큐 10개 + 무기별 연출 큐 데이터
 - [DEC-082](Decisions/Feedback/DEC-082.md) 2026-11-20 아트 전투 이펙트(검기·히트·패링) 게임 연결
 - [DEC-180](Decisions/Feedback/DEC-180.md) 2026-12-10 칼 트레일 제거·적 흰 트레일·타격 피·표식 스파크·드랍 템 상시 외곽선
+- [DEC-201](Decisions/Feedback/DEC-201.md) 2026-12-12 물 튀김 파티클 자체 제작 (시뮬레이션 플립북)
+- [DEC-203](Decisions/Feedback/DEC-203.md) 2026-12-13 정밀 회피 이펙트를 오행 색으로, 나머지는 이전 이펙트에 크기만 조정
+- [DEC-206](Decisions/Feedback/DEC-206.md) 2026-12-13 패링 후·정밀 회피 후 공격, 약점 명중 때 화면 슬로우 (시험 적용, 제거 순서 포함)
+- [DEC-211](Decisions/Feedback/DEC-211.md) 2026-12-12 표식·연계 스파크를 때린 사람의 오행 색으로
+- [DEC-212](Decisions/Feedback/DEC-212.md) 2026-12-12 타격·패링·퍼펙트 회피 스탑모션 (철회)
 - 관련: [DEC-034](Decisions/Inventory/DEC-034.md) 줍기 아이템 테두리 강조 [임시], [DEC-036](Decisions/Project/DEC-036.md) VARCO Sound 플러그인 (로컬 전용·제거됨), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-078](Decisions/EnemyMiniBoss01/DEC-078.md) 적 연출 큐 구조 + 미니보스 1 임시 연출
 
 ### 일반몹 금군 — `Decisions/EnemyMob01/`
@@ -206,6 +212,7 @@
 - [DEC-174](Decisions/EnemyFinalBoss/DEC-174.md) 2026-12-09 공격 사이 쿨타임에 타겟 기준 횡이동, 가까운 벽 반대쪽
 - [DEC-184](Decisions/EnemyFinalBoss/DEC-184.md) 2026-12-10 1 → 2페이즈 각성 연출 5초(컷·Blender 각성 클립·기운 폭발), 재도전 2초 짧은 폭발, 2페이즈 붉은 기운·눈빛 유지
 - [DEC-187](Decisions/EnemyFinalBoss/DEC-187.md) 2026-12-10 넋은 나타나는 동안 대상 따라감(소환 메시지에 대상 ID), 연희 넋 좌우 상모 제외
+- [DEC-208](Decisions/EnemyFinalBoss/DEC-208.md) 2026-12-12 돌진을 벽력일섬으로 (준비 자세 → 초고속 관통, 경로 판정, 패링·가드 가능)
 - 관련: [DEC-132](Decisions/ParryGuard/DEC-132.md) 나비 투사체 패링·가드 허용, 패링 성공 시 입력 기력 환불, [DEC-133](Decisions/Network/DEC-133.md) 적 투사체 호스트 발사·위치 동기화, [DEC-134](Decisions/Network/DEC-134.md) 적 투사체 발사만 호스트·각 피어 비행
 
 ### 아이템·인벤토리 — `Decisions/Inventory/`
@@ -258,8 +265,14 @@
 - [DEC-189](Decisions/UI/DEC-189.md) 2026-12-11 로비·끝 화면 굿판 톤: 검은 한지 바탕·붓 버튼·부적 글자 칸·끝 도장(終·斷), 문구를 `DA_LobbyUi`로
 - [DEC-193](Decisions/UI/DEC-193.md) 2026-12-11 명식 결과 창: 부적 기둥·일주 인장·붓선, 오행 색은 먹을 섞은 안료 색 (DEC-166 색 값 대체)
 - [DEC-194](Decisions/UI/DEC-194.md) 2026-12-11 스킵 안내 통일: 소지 의식·보스 컷씬도 인트로 대사와 같은 [ESC] 스킵하기(오른쪽 아래, `SkipHintWidget`)
+- [DEC-202](Decisions/UI/DEC-202.md) 2026-12-12 튜토리얼 맨 앞에 체력·기력 확인 안내
+- [DEC-204](Decisions/UI/DEC-204.md) 2026-12-13 인트로 장면 E: 근정전 어좌의 왕 3컷·페이드 전부 검은색·상궁의 보따리 대사 (DEC-183 ②⑤ 일부 대체)
+- [DEC-205](Decisions/UI/DEC-205.md) 2026-12-13 엔딩 시네마틱: 근정전 컷씬 → 수묵화 6장 → 타이틀 (DEC-107 왕 고개 드는 연출 대체)
+- [DEC-207](Decisions/UI/DEC-207.md) 2026-12-13 인트로 대화: 형제가 고개만 돌려 상궁을 보고 부탁 대사에 끄덕임
 - [DEC-197](Decisions/UI/DEC-197.md) 2026-12-13 보스 안내 창: 미니보스 1·2·최종보스에 연결, 카테고리 한 장씩 넘기기 (DEC-145 TUT06 모달 대체)
 - [DEC-199](Decisions/UI/DEC-199.md) 2026-12-13 인벤토리·스테이터스 막대: 단색 사각형 대신 먹 붓획 (DEC-167 빗금 부분 대체)
+- [DEC-209](Decisions/UI/DEC-209.md) 2026-12-12 왼쪽 위 체력·기력 바 제거, 기력은 캐릭터 옆 원형 게이지
+- [DEC-210](Decisions/UI/DEC-210.md) 2026-12-12 체력 = 따라다니는 오행주머니의 끈 길이
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

@@ -163,7 +163,7 @@ WaterRippleSystem (씬당 1개): LateUpdate 고정 스텝(1/60s, 프레임당 �
 | `Assets/Editor/FootstepEventBaker.cs` | 발소리 이벤트 베이크 메뉴 |
 | `Combat/Core/EFeedbackCue.cs` | `Footstep=7, FootstepWater=8, WaterSplash=9, WaterWade=10` |
 | `DA_PlayerFeedbackCues.asset` | 위 4개 항목 (사운드 비어 있음) |
-| `Assets/VFX/Player/PF_FX_WaterSplash_L/S.prefab` | 물보라 파티클 (`M_FX_ParticleSoft`) |
+| `Assets/VFX/Player/PF_FX_WaterSplash_L/S.prefab` | 물보라 파티클 (`M_FX_Water*`, DEC-201) |
 | `PF_Player.prefab`, `PF_Enemy.prefab` | `SK_Mannequin`에 `FootWaterEmitter` (적은 Feedback 없이 물결만. 같은 클립을 써서 수신기가 없으면 이벤트마다 에러) |
 | 이동 FBX 18개 `.meta` (`Hero/Models/DualBlade/Locomotion/A_Hero_DualBlade_Run_*`·`RunStrafe_*` 9, `Archer/Locomotion/A_Hero_Archer_Run01`·`8Way_Run_*` 9) | `Footstep` 이벤트 (클립당 왼발 1·오른발 1) |
 | `Assets/Tests/EditMode/FootContactMathTests.cs`, `WaterRippleDataTests.cs` | 판정 수학, DA 범위·안정 조건, 큐 항목, 프리팹 연결, Locomotion 클립 양발 이벤트 |

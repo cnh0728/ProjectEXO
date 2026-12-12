@@ -25,7 +25,8 @@ read_when:
 | 명세 | 내용 | 코드 |
 |---|---|---|
 | 공통 | 줄어든 구간 = 같은 색을 `LostLighten`만큼 옅게, 0.5초 유지 → 0.3초 줄어듦, 늘 때는 바로 | `UiGauge`(`BossGaugeDelayTracker`) |
-| E01·E02 | HP 35,60 · 620×36 / 기력 35,120 · 620×20. HP ≤ 30%면 테두리 붉게 깜빡임(0.8초 주기). 기력 부족 시 0.3초 간격 2번 깜빡임 | `CombatHud.UpdatePlayerGauges`, `PlayerCombatController.StaminaShort` |
+| E01 | **명세 바 제거 (DEC-210).** 체력 = 화면 기준 캐릭터 왼쪽(기력 원 아래) 오행주머니의 끈 길이(두 사람 모두 보임, 컷씬 중 숨김). 위치·따라오는 시간·흔들림은 `PF_HealthPouch` | `HealthPouch`, `NetworkPlayer.HealthPouch.cs`, `SH_CH_HealthPouch` |
+| E02 | **명세 바 제거 (DEC-209).** 기력 = 캐릭터 왼쪽 위(오행주머니 위)를 따라다니는 노란 원(지름 64px, 쓰면 나타나고 다 차면 0.6초 뒤 사라짐). 부족하면 0.3초 동안 2번 빨갛게 깜빡임. 수치는 `DA_Hud` `StaminaRing*` | `StaminaRing`, `PlayerCombatController.StaminaShort` |
 | E05·E06 | 보스 바 폭 1200·높이 80·아래 125. 이름 → HP(36) → 태세(20), 막대마다 테두리(`BarFrame`). 태세: 그로기 중 노란색으로 비웠다가 그로기 시간만큼 다시 참, 끝나면 0.5초 동안 목표까지 | `BossHealthBar.Posture.cs`, `BossHealthBarSource.PushPosture` |
 | E07 | 보스에게만. 락온 조준점 위치에 붙어 따라감(명세). **모양은 DEC-083 초안(DEC-164, 개발자 지시 — 명세 그림과 다름):** 지름 56 남은 시간 원(바탕 흰색 18%) + 가운데 마름모 18 + 아래 글자 14 "내 표식"/"동료 표식", 내 표식 벚꽃색·동료 표식 하늘색, 동료 표식이면 바깥 강조 고리 1.22배(미색 #F4EAD0, 명세). 등장 1.35배→1배 0.15초, 발화 = 1.8배로 커지며 0.25초 사라짐 | `CoopMarkIndicator`, `CombatHud.FindMarkedBoss` |
 | E08 | 머리 위 월드 UI, 폭 `MobBarWorldWidth` 1.2m(높이는 280×16 비율) — 멀수록 작아지고 벽에 가려짐 (2026-12-09 개발자 지시로 화면 고정 크기에서 변경), 전투 상태만(`HudVisibilityRules.IsMobBarVisible`), 40m 안 | `EnemyHealthBarLayer` |
@@ -50,7 +51,7 @@ read_when:
 ## 6. 임시 아트·임시값
 - 정식 그림(VARCO A안, 2026-12-06 개발자 선택, `AI_Asset_Sources.md` P24~P27): 게이지 테두리 `T_UI_GaugeFrame`·`T_UI_BossBarFrame`, 연계 고리 `T_UI_LinkRing`, 점 `T_UI_LinkDot`, 알림 상자 `T_UI_ToastBack`. 막대 채움은 단색 `T_UI_HudSolid`(그림 아님).
 - 보스 태세는 개발자 지시로 노란 계열 유지(2026-12-06): 채움 #E8B83A, 줄어든 구간 #F4DEA6. 그로기 중 색은 구분되게 주황 #E07A2E(임시값).
-- 명세에 없어 정한 값: 색(HP #B84A4A, 기력 #4B8DBD, 옅게 0.55, ), 위험 깜빡임 0.8초, 보스 이름 글자 26, 일반몹 머리 높이 2.1m·최대 거리 40m, 줍기 안내 높이 0.5m, 연계 표식 강조 1.22배·발화 1.8배.
+- 명세에 없어 정한 값: 색(HP #B84A4A, 기력 #F2CF3F, 옅게 0.55, ), 위험 깜빡임 0.8초, 보스 이름 글자 26, 일반몹 머리 높이 2.1m·최대 거리 40m, 줍기 안내 높이 0.5m, 연계 표식 강조 1.22배·발화 1.8배.
 
 ## 7. 검증
 - 컴파일 Error 0, EditMode 전체 1097/1097 PASS(2026-12-06), 이후 퀵슬롯 배치 테스트 추가 11/11 PASS.
@@ -120,3 +121,11 @@ read_when:
 - 데이터: `DA_Hud` `LinkMarkSize` 56, `LinkIconSize` 18, `LinkFontSize` 14, `LinkTrackColor`·`LinkMineColor`·`LinkPartnerColor`, `LinkMineText`·`LinkPartnerText`. 빠진 필드: `LinkRingSprite`·`LinkDotSprite`·`LinkDotSize`·`LinkColor`. 유지: `LinkHighlightColor`·`LinkHighlightScale`.
 - 원 그림은 조준점과 같은 코드 생성 고리(`AimCrosshair.GetRingSprite`), 글꼴은 `CombatHud.MarkFont`(KR_Sans SDF). `T_UI_LinkRing`·`T_UI_LinkDot`은 이제 쓰이지 않는다(삭제는 개발자 결정).
 - 검증: 컴파일 Error 0, EditMode 1135/1135 PASS. Play 화면 확인 NOT RUN.
+
+## 2026-12-12 체력·기력 표시 이동 (DEC-209·210)
+- 왼쪽 위 체력·기력 바와 통합 테두리를 없앴다. `HudData`에서 `HealthPosition/Size`, `StaminaPosition/Size`, `PlayerFrame*`, `Danger*`, `GaugeFrameSprite`, `FrameColor`를 지웠다. 바 테두리 그림 파일은 남아 있다(삭제는 개발자 결정).
+- 체력 값은 기존 동기화 값(`Health`)을 그대로 읽어 새 네트워크 값이 없다.
+- 검증: 컴파일 Error 0, EditMode PASS, 주머니 미리보기 렌더(체력 100·75·60·50·30·25·5%) 확인.
+- Play 1인(2026-12-12): 주머니·기력 원 표시, 체력 100→50에 끈이 절반으로, 기력이 다 차면 원이 사라짐 PASS. 달릴 때 끈이 수평으로 뜨던 문제는 `PF_HealthPouch` CordCloth 값으로 고쳤다(중력 3→7, 감쇠 0.06→0.08, 월드 관성 1→0.45, 로컬 관성 1→0.6). 같은 입력으로 다시 재 자연스럽게 늘어지는 것을 확인.
+- 2026-12-12 변경: 기력 원을 노란색·왼쪽 위로, 주머니 외곽선 제거. 미리보기 렌더로 주머니 바로 위에 겹치지 않게 놓이는 것 확인. Play 1인 PASS. 단, 기력 원은 화면 왼쪽 기준이고 주머니는 몸 왼쪽 기준이라 캐릭터가 카메라를 보고 서면 주머니가 화면 오른쪽으로 가서 둘이 떨어졌다 → 주머니도 화면 왼쪽 기준으로 바꿈(`HealthPouch.Place`, Play 1인 PASS).
+- 기력 부족 깜빡임·컷씬 숨김·2인은 NOT RUN.

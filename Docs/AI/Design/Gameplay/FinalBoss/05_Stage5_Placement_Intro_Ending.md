@@ -3,6 +3,8 @@
 상태: implemented (2026-11-28), 컴파일 Error 0, EditMode 749/749 PASS, **1인 Play PASS (11-28, 11-30 재확인 — 임시 왕이 단에 묻힘 발견)**, 2인 NOT RUN. 결정: DEC-107.
 
 > [2026-12-01 변경] 첫 만남은 등장 시네마틱([08](08_Stage8_IntroCinematic.md), DEC-116)으로 바뀌었다. 아래 "같은 순간" 대체 연출은 이제 **재도전(두 번째 만남부터)**에만 나온다. 붉은 조명은 연출 데이터 줄이 아니라 씬 오브젝트 `FinalBoss_FightLight_Red`(`FinalBoss_StageObjects`가 켬)다.
+>
+> [2026-12-13 변경] 처치 5초 뒤 화면은 `Design/UI/Ending_Cinematic.md`(DEC-205)로 바뀌었다. `FinalBoss_King_Temp`는 끄고 왕의 고개 듦 연출(`King_Head_Up`)은 뺐다. 어좌에는 아트 씬의 `PF_King_SeatedDead`가 앉아 있다.
 
 ## 흐름 (기획 7-1·7-5 "시네마틱을 만들지 못하면" 대체 연출)
 1. 전투 전(`PreFight`): 근정전 조명이 어둡고(`PF_FX_FB_StageMood_Dark`, 주변 조명 8%·앰비언트 35%), 국무는 **보이지 않는다**(렌더러·락온·피격 끔). 어좌에 임시 왕이 고개를 숙이고 앉아 있다.
