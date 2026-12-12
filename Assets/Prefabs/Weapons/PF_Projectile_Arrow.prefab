@@ -45,7 +45,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fefe59a19a9dd440ad059218e84b129, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.Projectile
-  StickSeconds: 3
+  StickSeconds: 30
+  BodyStickConfig:
+    bEnabled: 1
+    HeadDepth: 0.08
+    TorsoRadius: 0.14
+    LimbRadius: 0.055
+  Trails: []
+  Lingering: []
 --- !u!1001 &3862378441780917562
 PrefabInstance:
   m_ObjectHideFlags: 0

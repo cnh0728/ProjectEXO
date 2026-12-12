@@ -86,6 +86,7 @@ namespace ProjectEXO.Networking
 
         public override void OnNetworkSpawn()
         {
+            Feedback = GetComponent<PlayerFeedbackPlayer>();
             ApplyElementTint();
 
             if (IsServer)
@@ -97,8 +98,8 @@ namespace ProjectEXO.Networking
                 RespawnPosition.Value = GetSpawnPosition(OwnerClientId);
             }
 
+            BindHealthPouch();
             EquippedSlot.OnValueChanged += OnEquippedSlotChanged;
-            Feedback = GetComponent<PlayerFeedbackPlayer>();
             if (Equipment != null)
             {
                 Equipment.Equip(EquippedSlot.Value);
@@ -271,6 +272,8 @@ namespace ProjectEXO.Networking
                 ServerTickCombatState(Time.time);
                 ServerTickStealth(Time.deltaTime);
             }
+
+            if (IsSpawned && Pouch != null) Pouch.SetRatio(HealthRatio);
 
             if (!IsSpawned || !IsOwner)
             {

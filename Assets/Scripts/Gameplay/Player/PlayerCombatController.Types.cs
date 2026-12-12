@@ -48,9 +48,11 @@ namespace ProjectEXO.Gameplay
         public readonly Hurtbox Target;
         public readonly Vector3 Point;
         public readonly bool bEmpowered;
+        public readonly bool bComboFinisher;
 
-        public FAttackHitEvent(uint InAttackInstanceId, EPlayerSkill InSkill, byte InComboIndex, bool bInMarkCondition, byte InChargePercent, Hurtbox InTarget, Vector3 InPoint, bool bInEmpowered)
+        public FAttackHitEvent(uint InAttackInstanceId, EPlayerSkill InSkill, byte InComboIndex, bool bInMarkCondition, byte InChargePercent, Hurtbox InTarget, Vector3 InPoint, bool bInEmpowered, bool bInComboFinisher = false)
         {
+            bComboFinisher = bInComboFinisher;
             bEmpowered = bInEmpowered;
             AttackInstanceId = InAttackInstanceId;
             Skill = InSkill;

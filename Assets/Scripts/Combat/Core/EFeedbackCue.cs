@@ -23,6 +23,10 @@ namespace ProjectEXO.Combat.Core
         ArrowImpactWorld = 18,
         Land = 19,
         Revive = 20,
-        PlayerHurt = 21
+        PlayerHurt = 21,
+        EmpoweredHit = 22,
+        DodgeAttackHit = 23,
+        ComboFinisherHit = 24,
+        WeakPointHit = 25
     }
 }

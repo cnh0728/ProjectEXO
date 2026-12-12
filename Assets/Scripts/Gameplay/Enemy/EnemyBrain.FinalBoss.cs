@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace ProjectEXO.Gameplay
 {
-    // 최종보스(국무) 고유 동작: 넋 소환 요청, 막히지 않은 방향으로 물러나기, 공격 중 타겟 쪽 돌기.
+    // 최종보스(국무) 고유 동작: 넋 소환 요청, 막히지 않은 방향으로 물러나기, 공격 중 타겟 쪽 돌기, 뚫고 지나가는 돌진.
     public sealed partial class EnemyBrain
     {
         // 넋 소환처럼 보스 공격과 따로 도는 보조 행동. 호출자(호스트)가 소환체를 만든다.
@@ -49,7 +49,10 @@ namespace ProjectEXO.Gameplay
                 if (Brain.Config.Attacks[Index].Kind == EBossActionKind.Retreat)
                 {
                     Brain.RetreatDirection = Brain.RetreatDirectionCount > 0 ? Brain.RetreatDirections[UnityEngine.Random.Range(0, Brain.RetreatDirectionCount)] : -Brain.transform.forward;
+                    return;
                 }
+
+                Brain.BeginBossMove(Brain.Config.Attacks[Index], ToTarget, Distance);
             }
 
             public override Vector3 PlayingMotion(float Time, float DeltaTime, Transform Target, Vector3 ToTarget, float Distance)
@@ -60,7 +63,22 @@ namespace ProjectEXO.Gameplay
                     Brain.transform.rotation = Quaternion.RotateTowards(Brain.transform.rotation, Quaternion.LookRotation(ToTarget / Distance, Vector3.up), Brain.Config.RotationSpeedDegrees * DeltaTime);
                 }
 
-                return Playing != null && Playing.Kind == EBossActionKind.Retreat ? Brain.RetreatMotion(DeltaTime) : base.PlayingMotion(Time, DeltaTime, Target, ToTarget, Distance);
+                if (Playing != null && Playing.Kind == EBossActionKind.Retreat)
+                {
+                    return Brain.RetreatMotion(DeltaTime);
+                }
+
+                if (!Brain.bIsBossMoving)
+                {
+                    return base.PlayingMotion(Time, DeltaTime, Target, ToTarget, Distance);
+                }
+
+                if (Playing.bMoveToTarget && Target != null && Brain.Playback.GetElapsed(Time) < Playing.MoveAimUntil)
+                {
+                    Brain.BeginBossMove(Playing, ToTarget, Distance);
+                }
+
+                return Brain.BossMoveMotion(Time, DeltaTime);
             }
         }
 

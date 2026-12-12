@@ -43,6 +43,10 @@ MonoBehaviour:
       HeavySwing: 13
       Hit: 4
       HeavyHit: 14
+      EmpoweredHit: 22
+      DodgeAttackHit: 23
+      ComboFinisherHit: 24
+      WeakPointHit: 0
       Release: 0
     bCanParryCancelInRecovery: 1
     bCanParryCancelDuringAttack: 0

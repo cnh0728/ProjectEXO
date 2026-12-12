@@ -77,7 +77,7 @@ namespace ProjectEXO.Combat.Data
         [Min(1f)] public float GaugeValueFontSize = 16f;
         public Color GaugeBoxColor = new Color32(0x14, 0x12, 0x11, 0x99);
         public Color HealthColor = new Color32(0xC0, 0x4A, 0x45, 0xFF);
-        public Color StaminaColor = new Color32(0x4B, 0x8D, 0xBD, 0xFF);
+        public Color StaminaColor = new Color32(0xF2, 0xCF, 0x3F, 0xFF);
         public Color BarBackColor = new Color32(0x3A, 0x37, 0x33, 0xFF);
         public Color GaugeValueColor = new Color32(0xF2, 0xEC, 0xE0, 0xFF);
     }

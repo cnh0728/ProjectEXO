@@ -26,6 +26,8 @@ MonoBehaviour:
     LaunchForwardOffset: 0.4
     bCanParryWhileCharging: 1
     bCanDodgeWhileCharging: 1
+    bCanParryCancelInRecovery: 1
+    bCanParryCancelDuringAttack: 0
     CounterMultiplier: 0.8
     AimSwayDelayAfterFull: 0.3
     AimSwayRampTime: 0.6
@@ -43,6 +45,10 @@ MonoBehaviour:
       HeavySwing: 0
       Hit: 17
       HeavyHit: 0
+      EmpoweredHit: 22
+      DodgeAttackHit: 23
+      ComboFinisherHit: 0
+      WeakPointHit: 25
       Release: 16
     ProjectileGravity: 9.81
     ProjectileRadius: 0.08

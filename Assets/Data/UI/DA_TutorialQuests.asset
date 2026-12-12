@@ -13,6 +13,47 @@ MonoBehaviour:
   m_Name: DA_TutorialQuests
   m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.TutorialQuestData
   Groups:
+  - Id: TUT00
+    Title: "\uC0C1\uD0DC \uD655\uC778"
+    Steps:
+    - Keys: []
+      Description: "\uACC1\uC5D0 \uB72C \uC8FC\uBA38\uB2C8\uC758 \uB048\uC774 \uCCB4\uB825\uC785\uB2C8\uB2E4.\n\uB2E4\uCE58\uBA74
+        \uC9E7\uC544\uC9D1\uB2C8\uB2E4"
+      PartialDescription: 
+      Condition: 31
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 1
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - Shift
+      Description: "\uBAB8\uC744 \uD53C\uD574 \uBCF4\uC138\uC694. \uB178\uB780 \uC6D0\uC774
+        \uAE30\uB825\uC785\uB2C8\uB2E4. \uC26C\uBA74 \uB2E4\uC2DC \uCC39\uB2C8\uB2E4"
+      PartialDescription: 
+      Condition: 32
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      Mob:
+        Action: 1
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    bCombat: 0
   - Id: TUT01
     Title: "\uBAB8 \uC228\uAE30\uAE30"
     Steps:
@@ -405,6 +446,10 @@ MonoBehaviour:
   CancelArea: 2
   SkipBinding: <Keyboard>/f1
   SkipHoldSeconds: 1
+  HealthReadSeconds: 5
+  HealthDemoDelay: 1.5
+  HealthDemoSeconds: 1.5
+  HealthDemoRatio: 0.5
   LureArriveDistance: 2.5
   Assist:
     LightComboGraceBonus: 0.4

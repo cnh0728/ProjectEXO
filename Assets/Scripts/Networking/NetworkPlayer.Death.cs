@@ -19,6 +19,8 @@ namespace ProjectEXO.Networking
         public bool bSpectating { get; private set; }
         public NetworkPlayer SpectateTarget { get; private set; }
 
+        public float HealthRatio => Combat != null && Combat.CombatConfig.MaxHealth > 0f ? Mathf.Clamp01(Health.Value / Combat.CombatConfig.MaxHealth) : 0f;
+
         public float StaminaRatio
         {
             get

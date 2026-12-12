@@ -74,17 +74,18 @@ namespace ProjectEXO.Networking
         }
 
         // 맞은 사람이 판정했으니 다른 화면에 남은 같은 투사체도 끝낸다 (관통은 계속 난다)
-        private void ServerEndProjectile(uint InstanceId)
+        private void ServerEndProjectile(uint InstanceId, NetworkObjectReference StuckIn)
         {
-            EndProjectileRpc(InstanceId);
+            EndProjectileRpc(InstanceId, StuckIn);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void EndProjectileRpc(uint InstanceId)
+        private void EndProjectileRpc(uint InstanceId, NetworkObjectReference StuckIn)
         {
             if (LocalProjectiles.TryGetValue(InstanceId, out Projectile Shot) && Shot != null)
             {
-                Shot.ForceEnd();
+                if (StuckIn.TryGet(out NetworkObject Victim)) Shot.StickTo(Victim.transform);
+                else Shot.ForceEnd();
             }
         }
 

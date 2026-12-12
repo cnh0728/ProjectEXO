@@ -27,6 +27,7 @@ namespace ProjectEXO.Gameplay
         private int NextLaunchHit;
         private EnemyAreaStrike Area;
         private EnemyChainStrike ChainStrike;
+        private EnemyPassThrough PassThrough;
 
         public EEnemyAttackPhase Phase { get; private set; }
         public bool bIsPlaying => Phase != EEnemyAttackPhase.None;
@@ -77,6 +78,7 @@ namespace ProjectEXO.Gameplay
             Weapon?.EndWindow();
             Area?.End();
             ChainStrike?.End();
+            PassThrough?.End();
             OpenHit = -1;
         }
 
@@ -133,6 +135,11 @@ namespace ProjectEXO.Gameplay
                     {
                         Area ??= new EnemyAreaStrike(transform);
                         Area.Begin(Current, HitInstanceId, Knockback, bHitParryable);
+                        if (Current.bSweepsPath)
+                        {
+                            PassThrough ??= new EnemyPassThrough(GetComponent<CharacterController>());
+                            PassThrough.Begin(Current.MoveDistance);
+                        }
                     }
                     else
                     {

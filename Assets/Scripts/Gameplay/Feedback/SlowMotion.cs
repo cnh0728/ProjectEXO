@@ -18,6 +18,8 @@ namespace ProjectEXO.Gameplay
                 return;
             }
 
+            // 타격 슬로우 중의 배속을 되돌릴 값으로 기억하면 게임이 계속 느려진다
+            HitSlowMotion.Cancel();
             if (!bRunning)
             {
                 RestoreScale = Time.timeScale;

@@ -45,6 +45,10 @@ namespace ProjectEXO.Gameplay
             PlayAnim(EPlayerAnimAction.Death, 0f);
         }
 
+        private EIncomingAttackResult LastIncomingResult;
+
+        public bool WasHitBy(uint AttackInstanceId) => AttackInstanceId == LastJudgedIncomingId && LastIncomingResult == EIncomingAttackResult.Hit;
+
         private void OnStruck(FTraceHit Hit)
         {
             if (Hit.AttackerTeam != ECombatTeam.Enemy || State == EPlayerActionState.Dead)
@@ -59,13 +63,14 @@ namespace ProjectEXO.Gameplay
 
             LastJudgedIncomingId = Hit.AttackInstanceId;
             float Time = LastTickTime;
-            Vector3 AttackerPosition = Hit.AttackerRoot != null ? Hit.AttackerRoot.position : Hit.Point;
+            Vector3 AttackerPosition = Hit.AttackOrigin ?? (Hit.AttackerRoot != null ? Hit.AttackerRoot.position : Hit.Point);
             Vector3 ToAttacker = AttackerPosition - transform.position;
             Vector3 Forward = transform.forward;
             bool bFromParryArc = ParryRules.IsInParryArc(Forward.x, Forward.z, ToAttacker.x, ToAttacker.z, Config.ParryFrontArcDegrees);
             bool bFirstContactBlock = !Hit.bGuardable
                 && GuardFirstContactRules.CanBlock(Hit.bGuardBlocksFirstContact, State == EPlayerActionState.Guard, Hit.ContactGroup, LastGuardBlockedGroup);
             EIncomingAttackResult Result = JudgeIncoming(Hit.bParryable, Hit.bGuardable || bFirstContactBlock, bFromParryArc, Hit.AttackerRoot, Time, out bool bPrecise);
+            LastIncomingResult = Result;
             float GuardStamina = Stamina;
             bool bGuardBroken = false;
 

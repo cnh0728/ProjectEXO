@@ -95,12 +95,8 @@ namespace ProjectEXO.Tests.EditMode
         public void Data_MatchesSpecNumbers()
         {
             HudData Data = LoadData();
-            Assert.AreEqual(new Vector2(35f, 60f), Data.HealthPosition, "E01 위치");
-            // 두께는 개발자 조정(DEC-163): 명세 36·20 → 24·14, 간격도 같은 비율로 24 → 16.
-            Assert.AreEqual(new Vector2(620f, 24f), Data.HealthSize, "E01 크기");
-            Assert.AreEqual(new Vector2(35f, 100f), Data.StaminaPosition, "E02 위치");
-            Assert.AreEqual(new Vector2(620f, 14f), Data.StaminaSize, "E02 크기");
-            Assert.AreEqual(0.3f, Data.DangerRatio, 1e-5f, "HP 30% 이하 위험");
+            Assert.Greater(Data.StaminaRingSize, (Data.StaminaRingThickness + Data.StaminaRingBorder * 2f) * 2f, "E02 기력 원 가운데가 비어 있다");
+            Assert.Less(Data.StaminaRingOffset.x, 0f, "E02 캐릭터 왼쪽");
             Assert.AreEqual(0.5f, Data.LostHoldSeconds, 1e-5f);
             Assert.AreEqual(0.3f, Data.LostDrainSeconds, 1e-5f);
             Assert.AreEqual(new Vector2(280f, 16f), Data.MobBarSize, "E08");
@@ -133,8 +129,6 @@ namespace ProjectEXO.Tests.EditMode
         {
             HudData Data = LoadData();
             Assert.IsNotNull(Data.GaugeSprite, nameof(Data.GaugeSprite));
-            Assert.IsNotNull(Data.GaugeFrameSprite, nameof(Data.GaugeFrameSprite));
-            Assert.Greater(Data.GaugeFrameSprite.border.sqrMagnitude, 0f, "게이지 테두리 9분할");
             Assert.IsNotNull(Data.ToastSprite, nameof(Data.ToastSprite));
             Assert.Greater(Data.ToastSprite.border.x, 0f, "알림 상자는 양 끝 붓 자국을 9분할로 지킨다");
         }

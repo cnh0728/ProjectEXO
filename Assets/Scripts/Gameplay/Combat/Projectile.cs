@@ -26,7 +26,9 @@ namespace ProjectEXO.Gameplay
         // 긴 프레임·앞당기기를 직선 한 번으로 Sweep하면 휘는 경로가 플레이어 쪽으로 모이는 부분을 건너뛰어 빗나간다
         private const float FlyStepSeconds = 1f / 60f;
 
-        [SerializeField] private float StickSeconds = 3f;
+        [Tooltip("벽·몸에 꽂힌 뒤 남아 있는 시간(초). 0 = 벽에 닿으면 바로 사라진다.")]
+        [SerializeField] private float StickSeconds = 5f;
+        [SerializeField] private FBodyStickConfig BodyStickConfig;
         [Tooltip("날아가는 동안 그리는 트레일. 적중으로 화살이 사라지면 떼어 내 남은 꼬리가 자연스럽게 사라지게 한다.")]
         [SerializeField] private TrailRenderer[] Trails = Array.Empty<TrailRenderer>();
         [Tooltip("투사체가 끝날 때 떼어 낼 자식(파티클·소리). 방출만 멈추고 남은 입자·소리가 끝까지 재생된 뒤 지워진다.")]
@@ -144,6 +146,39 @@ namespace ProjectEXO.Gameplay
             }
         }
 
+        // 맞은 사람 화면이 아닌 곳에서는 몸을 지나쳐 날고 있으므로, 맞았다는 소식을 받은 뒤 지금 날아가는 선 기준으로 꽂는다
+        public void StickTo(Transform Body)
+        {
+            if (!bDone && !TryStickToBody(Body, transform.position, transform.forward))
+            {
+                Finish();
+            }
+        }
+
+        private bool TryStickToBody(Transform Body, Vector3 Origin, Vector3 Direction)
+        {
+            if (!BodyStickConfig.bEnabled || StickSeconds <= 0f || !BodyStick.TryResolve(Body, Origin, Direction, BodyStickConfig, out Transform Bone, out Vector3 Tip))
+            {
+                return false;
+            }
+
+            Settle(Tip, Direction);
+            transform.SetParent(Bone, true);
+            return true;
+        }
+
+        private void Settle(Vector3 Tip, Vector3 Direction)
+        {
+            bDone = true;
+            Hit = null;
+            Stuck = null;
+            transform.SetPositionAndRotation(Tip, Quaternion.LookRotation(Direction, Vector3.up));
+            StopTrails();
+            ReleaseLingering();
+            RaiseEnded();
+            Destroy(gameObject, StickSeconds);
+        }
+
         private void Update()
         {
             if (bDone)
@@ -246,7 +281,8 @@ namespace ProjectEXO.Gameplay
             {
                 Vector3 Point = HitBuffer[BestIndex].point;
                 transform.position = Previous + Direction * Mathf.Max(0f, BestDistance);
-                if (bBestIsHurtbox && bJudgeHits && HitBuffer[BestIndex].collider.TryGetComponent(out Hurtbox Struck))
+                Hurtbox Struck = bBestIsHurtbox ? HitBuffer[BestIndex].collider.GetComponent<Hurtbox>() : null;
+                if (Struck != null && bJudgeHits)
                 {
                     FProjectileHit Result = new FProjectileHit(InstanceId, ChargePercent, Struck, Point);
                     Hit?.Invoke(this, Result);
@@ -259,15 +295,15 @@ namespace ProjectEXO.Gameplay
 
                 if (!bBestIsHurtbox && StickSeconds > 0f)
                 {
-                    bDone = true;
-                    Hit = null;
                     Stuck?.Invoke(Point);
-                    Stuck = null;
-                    transform.rotation = Quaternion.LookRotation(Direction, Vector3.up);
-                    StopTrails();
-                    ReleaseLingering();
-                    RaiseEnded();
-                    Destroy(gameObject, StickSeconds);
+                    Settle(transform.position + Direction * (Radius + BodyStickConfig.HeadDepth), Direction);
+                    return true;
+                }
+
+                // 패링·회피·가드로 막은 화살은 꽂히지 않는다
+                bool bBlocked = bStrikesHurtbox && Struck != null && Struck.Owner.TryGetComponent(out PlayerCombatController Victim) && !Victim.WasHitBy(InstanceId);
+                if (Struck != null && !bBlocked && TryStickToBody(Struck.Owner, Previous, Direction))
+                {
                     return true;
                 }
 

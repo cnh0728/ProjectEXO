@@ -50,6 +50,14 @@ namespace ProjectEXO.Combat.Data
         public EFeedbackCue Hit;
         [Tooltip("강공격·패링 강화 공격이 적중. None이면 Hit.")]
         public EFeedbackCue HeavyHit;
+        [Tooltip("패링 성공 뒤 강화된 공격이 적중. None이면 HeavyHit.")]
+        public EFeedbackCue EmpoweredHit;
+        [Tooltip("정밀 회피 뒤 회피공격이 적중. None이면 Hit.")]
+        public EFeedbackCue DodgeAttackHit;
+        [Tooltip("일반공격 콤보 마지막 타가 적중. None이면 Hit.")]
+        public EFeedbackCue ComboFinisherHit;
+        [Tooltip("원거리 공격이 켜져 있는 약점에 적중. None이면 Hit.")]
+        public EFeedbackCue WeakPointHit;
         [Tooltip("투사체 발사.")]
         public EFeedbackCue Release;
 
@@ -111,10 +119,18 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("재생 위치 기준 오프셋. bAlignToPlayerForward면 플레이어 방향 기준.")]
         public Vector3 LocalOffset;
         public bool bAlignToPlayerForward;
+        [Tooltip("켜면 파티클 시작 색을 플레이어의 오행 색으로 칠한다. 프리팹의 색·텍스처는 흰색이어야 한다.")]
+        public bool bTintByElement;
 
         [Header("제한")]
         [Tooltip("같은 큐가 이 간격(초) 안에 다시 오면 무시한다 (애니메이션 이벤트 + 코드 훅 중복 방지).")]
         public float MinInterval = 0.03f;
+
+        [Header("타격 슬로우")]
+        [Tooltip("이 큐로 적중했을 때 때린 사람 화면이 느려지는 실제 시간(초). 0이면 쓰지 않는다.")]
+        [Min(0f)] public float SlowSeconds;
+        [Tooltip("느려지는 동안의 배속. 끝나면 밀린 시간만큼 건너뛴다.")]
+        [Range(0.01f, 1f)] public float SlowScale = 0.1f;
 
         public bool bHasSound
         {
@@ -167,6 +183,10 @@ namespace ProjectEXO.Combat.Data
     public sealed class FeedbackCueData : ScriptableObject
     {
         [SerializeField] private FFeedbackCueEntry[] Entries = Array.Empty<FFeedbackCueEntry>();
+        [Tooltip("타격 슬로우가 다시 나오기까지의 최소 간격(실제 초).")]
+        [SerializeField, Min(0f)] private float SlowMotionMinInterval = 0.5f;
+
+        public float SlowMinInterval => SlowMotionMinInterval;
 
         private FFeedbackCueEntry[] Lookup;
 

@@ -171,6 +171,10 @@ namespace ProjectEXO.Combat.Data
         public float MoveTargetGap = 1f;
         [Tooltip("켜면 타겟 반대쪽으로 이동한다 (물러나기). 몸은 타겟을 본다.")]
         public bool bMoveAway = false;
+        [Tooltip("행동 시작 뒤 이 시각(초)까지 타겟을 계속 겨눈다 (bMoveToTarget 전용, 최종보스 돌진). 이후 방향·거리가 고정된다. 0 = 시작 순간에 고정.")]
+        public float MoveAimUntil = 0f;
+        [Tooltip("켜면 판정 창 동안 플레이어 몸을 통과하고, 매 틱 지나온 길 전체를 판정한다 (Box 전용). 빠르게 지나가며 베는 공격용.")]
+        public bool bSweepsPath = false;
         float IBossAttackOption.Cooldown => Cooldown;
         float IBossAttackOption.Chance => Chance;
 

@@ -41,6 +41,8 @@ namespace ProjectEXO.Gameplay
         private bool bEnraged;
         private bool bHasPlayerHitCue;
         private bool bHasCoopHitCue;
+        private Color? EffectTint;
+        private readonly List<ParticleSystem> TintScratch = new List<ParticleSystem>(4);
 
         public EnemyFeedbackData FeedbackData => Data;
         public EEnemyState PresentedState => CurrentState;
@@ -166,9 +168,11 @@ namespace ProjectEXO.Gameplay
             Play(Cue, -1, HumanBodyBones.LastBone, true, WorldPosition);
         }
 
-        public void NotifyMarkHit(Vector3 WorldPosition)
+        public void NotifyMarkHit(Vector3 WorldPosition, Color Tint)
         {
+            EffectTint = Tint;
             Play(EEnemyCue.MarkHit, -1, HumanBodyBones.LastBone, true, WorldPosition);
+            EffectTint = null;
         }
 
         public void NotifyReset()
@@ -363,6 +367,16 @@ namespace ProjectEXO.Gameplay
             Instance.transform.SetParent(Parent != null ? Parent : GetEffectsRoot(), true);
             Instance.transform.SetPositionAndRotation(Position, Rotation);
             Instance.SetActive(true);
+            if (EffectTint.HasValue)
+            {
+                Instance.GetComponentsInChildren(true, TintScratch);
+                for (int I = 0; I < TintScratch.Count; I++)
+                {
+                    ParticleSystem.MainModule Main = TintScratch[I].main;
+                    Main.startColor = EffectTint.Value;
+                }
+            }
+
             if (Instance.TryGetComponent(out ParticleSystem Particles))
             {
                 Particles.Clear(true);

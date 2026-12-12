@@ -192,6 +192,7 @@ namespace ProjectEXO.Networking.Hud
 
             if (Cover != null) Cover.SetMarkerVisible(Tracker.CurrentCondition == ETutorialCondition.CoverReached);
             TickPolledConditions(Position);
+            TickVitals();
             TickInventorySteps();
             TickMenuSteps();
             TickCombat();

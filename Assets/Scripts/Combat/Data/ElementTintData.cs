@@ -19,6 +19,18 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("1보다 크면 최저값 근처 오행은 거의 안 섞이고 최고값에 가까운 오행만 섞인다.")]
         [SerializeField, Min(0.1f)] private float SecondaryExponent = 1.5f;
 
+        [Header("빛나는 이펙트 색 (표식·연계 스파크)")]
+        [Tooltip("옷 색은 탁해서 가산(빛) 이펙트에 그대로 쓰면 안 보인다. 색조는 두고 채도를 이 배수로 올린다.")]
+        [SerializeField, Min(1f)] private float GlowSaturationScale = 2.5f;
+        [Tooltip("빛 이펙트 색의 밝기 (HSV 명도). 1 = 가장 밝음.")]
+        [SerializeField, Range(0f, 1f)] private float GlowBrightness = 1f;
+
+        public Color ToGlow(Color Cloth)
+        {
+            Color.RGBToHSV(Cloth, out float Hue, out float Saturation, out _);
+            return Color.HSVToRGB(Hue, Mathf.Clamp01(Saturation * GlowSaturationScale), GlowBrightness);
+        }
+
         public Color Resolve(in FFiveElementValues Values)
         {
             FFiveElementValues W = ElementTintRules.ComputeWeights(Values, SecondaryStrength, SecondaryExponent);

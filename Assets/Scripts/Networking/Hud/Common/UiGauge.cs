@@ -13,8 +13,6 @@ namespace ProjectEXO.Networking.Hud
         private readonly RectTransform LostRect;
         private readonly Image FillImage;
         private readonly Image LostImage;
-        private Image FrameImage;
-        private Color FrameBaseColor;
         private readonly BossGaugeDelayTracker Tracker = new BossGaugeDelayTracker();
         private readonly HudData Data;
 
@@ -22,20 +20,15 @@ namespace ProjectEXO.Networking.Hud
         private float LastRatio = float.NaN;
         private float ShownFill = float.NaN;
         private float ShownLost = float.NaN;
-        private bool bDanger;
-        private bool bFrameTinted;
-        private float FlashStart = float.NegativeInfinity;
-        private bool bFlashTinted;
 
         public float Fill => Tracker.Fill;
         public float Lost => Tracker.Delay;
         public bool bActive => Root.gameObject.activeSelf;
 
-        public UiGauge(Transform Parent, string Name, Vector2 Anchor, Vector2 Pivot, Vector2 Position, Vector2 Size, Color InFillColor, HudData InData, bool bWithFrame)
+        public UiGauge(Transform Parent, string Name, Vector2 Anchor, Vector2 Pivot, Vector2 Position, Vector2 Size, Color InFillColor, HudData InData)
         {
             Data = InData;
             FillColor = InFillColor;
-            FrameBaseColor = Data.FrameColor;
             Tracker.Configure(Data.LostHoldSeconds, Data.LostDrainSeconds);
 
             Root = HudWidgets.CreateRect(Parent, Name, Anchor, Anchor, Pivot, Position, Size);
@@ -45,22 +38,7 @@ namespace ProjectEXO.Networking.Hud
             FillRect = CreateBar(Root, "Fill");
             FillImage = AddSprite(HudWidgets.AddImage(FillRect, FillColor), Data.GaugeSprite);
 
-            if (bWithFrame && Data.GaugeFrameSprite != null)
-            {
-                RectTransform FrameRect = HudWidgets.CreateStretchRect(Root, "Frame");
-                FrameImage = HudWidgets.AddImage(FrameRect, Data.FrameColor);
-                FrameImage.sprite = Data.GaugeFrameSprite;
-                FrameImage.type = Image.Type.Sliced;
-            }
-
             ResetRatio(1f);
-        }
-
-        // The shared player frame sits outside this gauge, so only the danger tint is borrowed.
-        public void UseFrame(Image SharedFrame)
-        {
-            FrameImage = SharedFrame;
-            FrameBaseColor = SharedFrame != null ? SharedFrame.color : Data.FrameColor;
         }
 
         public void SetActive(bool bInActive)
@@ -92,58 +70,12 @@ namespace ProjectEXO.Networking.Hud
             Apply();
         }
 
-        public void SetDanger(bool bInDanger)
-        {
-            bDanger = bInDanger;
-        }
-
-        public void Flash(float Now)
-        {
-            FlashStart = Now;
-        }
-
         public void Tick(float Now)
         {
             if (Tracker.bIsAnimating)
             {
                 Tracker.Tick(Now);
                 Apply();
-            }
-
-            TickFrame(Now);
-            TickFlash(Now);
-        }
-
-        private void TickFrame(float Now)
-        {
-            if (FrameImage == null) return;
-            if (bDanger)
-            {
-                float Wave = 0.5f + 0.5f * Mathf.Sin(Now * (2f * Mathf.PI / Data.DangerBlinkPeriod));
-                FrameImage.color = Color.Lerp(FrameBaseColor, Data.DangerFrameColor, Wave);
-                bFrameTinted = true;
-            }
-            else if (bFrameTinted)
-            {
-                FrameImage.color = FrameBaseColor;
-                bFrameTinted = false;
-            }
-        }
-
-        private void TickFlash(float Now)
-        {
-            float Elapsed = Now - FlashStart;
-            if (Elapsed >= 0f && Elapsed < Data.ShortBlinkSeconds && Data.ShortBlinkSeconds > 0f)
-            {
-                float Phase = Elapsed / Data.ShortBlinkSeconds * Data.ShortBlinkCount;
-                float Wave = Mathf.Sin((Phase - Mathf.Floor(Phase)) * Mathf.PI);
-                FillImage.color = Color.Lerp(FillColor, Data.ShortBlinkColor, Wave);
-                bFlashTinted = true;
-            }
-            else if (bFlashTinted)
-            {
-                FillImage.color = FillColor;
-                bFlashTinted = false;
             }
         }
 

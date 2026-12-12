@@ -45,6 +45,7 @@ namespace ProjectEXO.Networking.Hud
         private void OnStepShown(FTutorialGroup Group, FTutorialStep Step)
         {
             LastLightCombo = 0;
+            ResetVitals();
             NetworkEnemy Mob = MyMob;
             if (BoundCombat != null) BoundCombat.SetJudgementAssist(Group.bCombat && Mob != null ? Mob.transform : null, Data.Assist);
 

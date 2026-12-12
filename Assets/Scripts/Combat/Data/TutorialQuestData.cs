@@ -75,6 +75,16 @@ namespace ProjectEXO.Combat.Data
         public string SkipBinding = "<Keyboard>/f1";
         [Min(0.1f)] public float SkipHoldSeconds = 1f;
 
+        [Header("체력 안내 (TUT00)")]
+        [Tooltip("체력 안내를 보여 주는 시간 (초). 지나면 다음 안내로 넘어간다.")]
+        [Min(0.5f)] public float HealthReadSeconds = 5f;
+        [Tooltip("안내가 뜬 뒤 주머니 끈 시범을 시작하기까지 (초).")]
+        [Min(0f)] public float HealthDemoDelay = 1.5f;
+        [Tooltip("시범에서 끈을 줄여 두는 시간 (초). 실제 체력은 그대로다.")]
+        [Min(0f)] public float HealthDemoSeconds = 1.5f;
+        [Tooltip("시범에서 보이는 끈 길이 (비율).")]
+        [Range(0f, 1f)] public float HealthDemoRatio = 0.5f;
+
         [Header("판정")]
         [Tooltip("방울 유인 완료: 내 튜토리얼 금군이 방울 친 자리에서 이 거리(m, 수평) 안에 오면.")]
         [Min(0.1f)] public float LureArriveDistance = 2.5f;

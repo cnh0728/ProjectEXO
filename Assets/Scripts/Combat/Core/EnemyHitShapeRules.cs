@@ -19,7 +19,7 @@ namespace ProjectEXO.Combat.Core
     // 적 기준 좌표(정면 +Z, 오른쪽 +X, 수평)로 받은 점이 판정 모양 안인지. Margin은 맞는 쪽 몸 반지름만큼 넓혀 준다.
     public static class EnemyHitShapeRules
     {
-        public static bool Contains(EEnemyHitShape Shape, float Radius, float AngleDegrees, float Length, float Width, float LocalX, float LocalZ, float Margin)
+        public static bool Contains(EEnemyHitShape Shape, float Radius, float AngleDegrees, float Length, float Width, float LocalX, float LocalZ, float Margin, float BackLength = 0f)
         {
             switch (Shape)
             {
@@ -43,7 +43,7 @@ namespace ProjectEXO.Combat.Core
                     return Angle <= AngleDegrees * 0.5f;
                 }
                 case EEnemyHitShape.Box:
-                    return LocalZ >= -Margin && LocalZ <= Length + Margin && Math.Abs(LocalX) <= Width * 0.5f + Margin;
+                    return LocalZ >= -Margin - BackLength && LocalZ <= Length + Margin && Math.Abs(LocalX) <= Width * 0.5f + Margin;
                 default:
                     return false;
             }

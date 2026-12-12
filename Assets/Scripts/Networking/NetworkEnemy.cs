@@ -359,14 +359,14 @@ namespace ProjectEXO.Networking
                 bFirstContactBlock = Attack.bGuardBlocksFirstContact && ServerGuardBlockedGroups.Add(GroupKey);
             }
 
-            if (Attack.bIsRanged && !Attack.bPierce)
-            {
-                ServerEndProjectile(Msg.AttackInstanceId);
-            }
-
             if ((Result == EIncomingAttackResult.Parried && !Attack.IsHitParryable(HitIndex)) || (Result == EIncomingAttackResult.Guarded && !Attack.bGuardable && !bFirstContactBlock))
             {
                 Result = EIncomingAttackResult.Hit;
+            }
+
+            if (Attack.bIsRanged && !Attack.bPierce)
+            {
+                ServerEndProjectile(Msg.AttackInstanceId, Result == EIncomingAttackResult.Hit ? Victim.NetworkObject : default(NetworkObjectReference));
             }
 
             if (bFirstContactBlock)

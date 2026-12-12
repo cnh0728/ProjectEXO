@@ -127,6 +127,12 @@ namespace ProjectEXO.Gameplay
             return WeakPointRules.DistanceToSegment(Point.x, Point.y, Point.z, A.x, A.y, A.z, B.x, B.y, B.z) <= Radius;
         }
 
+        // shortcut: 장신구의 약점 반지름·지속 시간 보너스는 반영하지 않는다, 표시와 피해가 어긋나 보이면 호스트 확정 메시지로 바꾼다
+        public bool IsActivePointHit(Vector3 Point)
+        {
+            return Config != null && IsWithin(ActiveIndex, Point, Config.HitRadius + Config.HostTolerance);
+        }
+
         public void SetActive(int BoneIndex)
         {
             bool bValid = Config != null && BoneIndex >= 0 && BoneIndex < Starts.Length && Starts[BoneIndex] != null;

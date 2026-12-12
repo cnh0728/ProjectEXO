@@ -153,7 +153,7 @@ namespace ProjectEXO.Networking.Hud
             LocalUiFocus.SetDeathScreenOpen(bOpen);
         }
 
-        // 12-5 관전: HUD 게이지는 동료 HP·기력을 보여 준다.
+        // 12-5 관전: 기력 원은 동료 기력을 보여 준다.
         private NetworkPlayer GaugeOwner => ShownScreen == EDeathScreen.Spectate && Partner != null ? Partner : Local;
     }
 }

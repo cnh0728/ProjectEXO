@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace ProjectEXO.Combat.Data
 {
-    /// <summary>
-    /// [2026-11-09 추가] 피격 연출의 표현 수치 (카메라 셰이크 미터·각도·주파수, 비네팅 색·세기, Volume 우선순위). 전부 [임시].
-    /// 규칙(강도 계산·시간)은 <see cref="FHitFeedbackTuning"/>(Core)에 중첩해 한 에셋에서 함께 편집한다.
-    /// </summary>
     [Serializable]
     public sealed class FHitFeedbackConfig
     {
@@ -36,7 +32,6 @@ namespace ProjectEXO.Combat.Data
         public float VolumePriority = 100f;
     }
 
-    /// <summary>[2026-11-09 추가] 피격 연출 수치 ScriptableObject (DA_HitFeedback). 씬 Main Camera의 HitFeedback이 참조한다.</summary>
     [CreateAssetMenu(fileName = "DA_HitFeedback", menuName = "ProjectEXO/Feedback/Hit Feedback Data")]
     public sealed class HitFeedbackData : ScriptableObject
     {

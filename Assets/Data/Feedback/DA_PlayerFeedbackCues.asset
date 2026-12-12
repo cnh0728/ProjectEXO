@@ -33,7 +33,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 2
     Clips:
     - {fileID: 8300000, guid: 40d69c90950f4cb9b274b3812199d1a5, type: 3}
@@ -67,12 +70,15 @@ MonoBehaviour:
       LowPassQ: 0
       HighPassMin: 0
       HighPassMax: 0
-    VfxPrefab: {fileID: 6904715281522605893, guid: 3065586af1a393048bb1e893ae9d28b3, type: 3}
+    VfxPrefab: {fileID: 6341909332068176486, guid: ad15468012bcd81408b3de48adab95f5, type: 3}
     VfxLifetime: 1
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 3
     Clips:
     - {fileID: 8300000, guid: 43e9f6e1ee1b8024395bc259902c5a3d, type: 3}
@@ -88,12 +94,15 @@ MonoBehaviour:
       LowPassQ: 0
       HighPassMin: 0
       HighPassMax: 0
-    VfxPrefab: {fileID: 7160617228067594744, guid: 17aa91ea37f7c264c9fc040c9f5b6b33, type: 3}
-    VfxLifetime: 0.6
+    VfxPrefab: {fileID: 2873544952351896337, guid: 8203a64070919214388e04da7299d8dc, type: 3}
+    VfxLifetime: 0.8
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 1
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 4
     Clips:
     - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
@@ -113,7 +122,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.02
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 5
     Clips:
     - {fileID: 8300000, guid: f3d10984599f50347923817a8f0c3ca1, type: 3}
@@ -134,7 +146,10 @@ MonoBehaviour:
     bAttachToPlayer: 1
     LocalOffset: {x: 0, y: 0.2, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 6
     Clips:
     - {fileID: 8300000, guid: 09fec70c58c747128fc5725d574a22aa, type: 3}
@@ -153,7 +168,10 @@ MonoBehaviour:
     bAttachToPlayer: 1
     LocalOffset: {x: 0, y: 0.2, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 7
     Clips:
     - {fileID: 8300000, guid: dad3482fe7d049bb9d63b709ee1cef04, type: 3}
@@ -175,7 +193,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.1
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 8
     Clips:
     - {fileID: 8300000, guid: 7d42c116394143178453fa7db1fc1d7e, type: 3}
@@ -194,7 +215,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.1
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 9
     Clips: []
     DamageTiers: []
@@ -212,7 +236,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.08
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 10
     Clips: []
     DamageTiers: []
@@ -230,7 +257,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.1
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 11
     Clips:
     - {fileID: 8300000, guid: 109235d764ed4b379177ed922072c324, type: 3}
@@ -269,7 +299,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0.1, z: 0.45}
     bAlignToPlayerForward: 1
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 12
     Clips:
     - {fileID: 8300000, guid: 3096b2bae62a4b00aa1cc1c38e041a8e, type: 3}
@@ -288,7 +321,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 13
     Clips:
     - {fileID: 8300000, guid: 3096b2bae62a4b00aa1cc1c38e041a8e, type: 3}
@@ -307,7 +343,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 14
     Clips:
     - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
@@ -322,12 +361,15 @@ MonoBehaviour:
       LowPassQ: 1.5
       HighPassMin: 0
       HighPassMax: 0
-    VfxPrefab: {fileID: 5086910753976163595, guid: 820c950baf99d474aa1e66d14156d175, type: 3}
+    VfxPrefab: {fileID: 6536870740549707361, guid: 0a9c25da792ba6343af048c9d7f9aea4, type: 3}
     VfxLifetime: 0.7
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.02
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 15
     Clips:
     - {fileID: 8300000, guid: 2c4321a0266a4ea2baeb12e87ab4a307, type: 3}
@@ -346,7 +388,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0.1, z: 0.45}
     bAlignToPlayerForward: 1
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 16
     Clips:
     - {fileID: 8300000, guid: 6efa689874a747e693113a4fe281c49c, type: 3}
@@ -365,7 +410,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 17
     Clips:
     - {fileID: 8300000, guid: eee1edfe00e342f4aab5b6f84b7febee, type: 3}
@@ -384,7 +432,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.02
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 18
     Clips:
     - {fileID: 8300000, guid: d2a7cddb1ba6428387d9e802456e1b8e, type: 3}
@@ -403,7 +454,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.02
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 19
     Clips:
     - {fileID: 8300000, guid: 9c987203e6d9444183e35ee9809f21d6, type: 3}
@@ -422,7 +476,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.2
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 20
     Clips:
     - {fileID: 8300000, guid: 0f2dc81655764cb4aed53dc17377498e, type: 3}
@@ -441,7 +498,10 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 1
+    SlowSeconds: 0
+    SlowScale: 0.1
   - Cue: 21
     Clips:
     - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
@@ -481,4 +541,99 @@ MonoBehaviour:
     bAttachToPlayer: 0
     LocalOffset: {x: 0, y: 0, z: 0}
     bAlignToPlayerForward: 0
+    bTintByElement: 0
     MinInterval: 0.05
+    SlowSeconds: 0
+    SlowScale: 0.1
+  - Cue: 22
+    Clips:
+    - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
+    - {fileID: 8300000, guid: 65f6aebae2474c62bb3ec256ec73cffa, type: 3}
+    DamageTiers: []
+    Volume: 0.9
+    PitchMin: 0.86
+    PitchMax: 0.92
+    Filter:
+      LowPassMin: 4000
+      LowPassMax: 6000
+      LowPassQ: 1.5
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 730459207818823207, guid: 309e488777cb94d488d31a8f3289b39a, type: 3}
+    VfxLifetime: 0.7
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    bTintByElement: 0
+    MinInterval: 0.02
+    SlowSeconds: 0.1
+    SlowScale: 0.1
+  - Cue: 23
+    Clips:
+    - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
+    - {fileID: 8300000, guid: 65f6aebae2474c62bb3ec256ec73cffa, type: 3}
+    DamageTiers: []
+    Volume: 0.85
+    PitchMin: 0.94
+    PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 7406570431608486744, guid: b26ceb22777a07a4bb4ec6d283158f2f, type: 3}
+    VfxLifetime: 0.7
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    bTintByElement: 0
+    MinInterval: 0.02
+    SlowSeconds: 0.1
+    SlowScale: 0.1
+  - Cue: 24
+    Clips:
+    - {fileID: 8300000, guid: 4c4c388965294e77bf79ff8cbe00cd2c, type: 3}
+    - {fileID: 8300000, guid: 65f6aebae2474c62bb3ec256ec73cffa, type: 3}
+    DamageTiers: []
+    Volume: 0.85
+    PitchMin: 0.94
+    PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 6239150505913977789, guid: 6ddcab83ed7682c4098f6a9289f6ad30, type: 3}
+    VfxLifetime: 0.7
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    bTintByElement: 0
+    MinInterval: 0.02
+    SlowSeconds: 0
+    SlowScale: 0.1
+  - Cue: 25
+    Clips:
+    - {fileID: 8300000, guid: eee1edfe00e342f4aab5b6f84b7febee, type: 3}
+    DamageTiers: []
+    Volume: 0.85
+    PitchMin: 0.94
+    PitchMax: 1.06
+    Filter:
+      LowPassMin: 0
+      LowPassMax: 0
+      LowPassQ: 0
+      HighPassMin: 0
+      HighPassMax: 0
+    VfxPrefab: {fileID: 215642421987114217, guid: b4123004fd4d28242be025bd54569ff4, type: 3}
+    VfxLifetime: 0.5
+    bAttachToPlayer: 0
+    LocalOffset: {x: 0, y: 0, z: 0}
+    bAlignToPlayerForward: 0
+    bTintByElement: 0
+    MinInterval: 0.02
+    SlowSeconds: 0.1
+    SlowScale: 0.1
+  SlowMotionMinInterval: 0.5

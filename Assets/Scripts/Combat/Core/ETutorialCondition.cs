@@ -26,6 +26,8 @@ namespace ProjectEXO.Combat.Core
         MenuOpened = 27,
         StatusOpened = 28,
         StatusClosed = 29,
-        DoorOpened = 30
+        DoorOpened = 30,
+        HealthShown = 31,
+        StaminaSpent = 32
     }
 }

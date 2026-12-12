@@ -227,6 +227,19 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void Data_StartsWithHealthThenStamina()
+        {
+            TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
+            FTutorialGroup First = Data.Groups[0];
+            Assert.AreEqual(2, First.Steps.Length);
+            Assert.AreEqual(ETutorialCondition.HealthShown, First.Steps[0].Condition);
+            Assert.AreEqual(ETutorialCondition.StaminaSpent, First.Steps[1].Condition);
+            foreach (FTutorialStep Step in First.Steps) Assert.AreEqual(ETutorialMobAction.Hold, Step.Mob.Action, "금군은 제자리에서 기다린다");
+            Assert.Less(Data.HealthDemoDelay + Data.HealthDemoSeconds, Data.HealthReadSeconds, "끈이 다시 늘어난 뒤에 넘어간다");
+            Assert.Less(Data.HealthDemoRatio, 1f, "시범에서 끈이 줄어든다");
+        }
+
+        [Test]
         public void Data_BossModalAndCoopHintAreFilled()
         {
             TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);

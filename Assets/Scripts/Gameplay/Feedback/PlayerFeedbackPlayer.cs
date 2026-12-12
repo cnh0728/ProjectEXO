@@ -36,6 +36,7 @@ namespace ProjectEXO.Gameplay
         private readonly Dictionary<GameObject, Stack<GameObject>> Pools = new Dictionary<GameObject, Stack<GameObject>>();
         private readonly List<FActiveEffect> ActiveEffects = new List<FActiveEffect>(8);
         private readonly DelayedCueQueue Delayed = new DelayedCueQueue(8);
+        private readonly List<ParticleSystem> TintScratch = new List<ParticleSystem>(4);
         private float[] LastPlayTime = Array.Empty<float>();
 
         private struct FActiveEffect
@@ -48,6 +49,7 @@ namespace ProjectEXO.Gameplay
         public event Action<EFeedbackCue, Vector3> CueTriggered;
 
         public bool bHasData => Data != null;
+        public Color ElementGlowColor { get; set; } = Color.white;
         public Vector3 BodyCenter => transform.position + Vector3.up * BodyCenterHeight;
 
         private void Reset()
@@ -199,7 +201,26 @@ namespace ProjectEXO.Gameplay
 
         private void OnAttackHit(FAttackHitEvent Hit)
         {
-            Play(Combat.WeaponCues.HitFor(Hit.bEmpowered || Hit.Skill == EPlayerSkill.HeavyAttack), Hit.Point);
+            EFeedbackCue Cue = ResolveHitCue(Combat.WeaponCues, in Hit, IsWeakPointHit(in Hit));
+            Play(Cue, Hit.Point);
+            if (Data != null && Data.TryGetEntry(Cue, out FFeedbackCueEntry Entry)) HitSlowMotion.Begin(Entry.SlowScale, Entry.SlowSeconds, Data.SlowMinInterval);
+        }
+
+        public static EFeedbackCue ResolveHitCue(in FWeaponFeedbackCues Cues, in FAttackHitEvent Hit, bool bWeakPoint)
+        {
+            EFeedbackCue Special = Hit.bEmpowered ? Cues.EmpoweredHit
+                : bWeakPoint ? Cues.WeakPointHit
+                : Hit.Skill == EPlayerSkill.DodgeAttack && Hit.bMarkCondition ? Cues.DodgeAttackHit
+                : Hit.bComboFinisher ? Cues.ComboFinisherHit
+                : EFeedbackCue.None;
+            return Special != EFeedbackCue.None ? Special : Cues.HitFor(Hit.bEmpowered || Hit.Skill == EPlayerSkill.HeavyAttack);
+        }
+
+        private static bool IsWeakPointHit(in FAttackHitEvent Hit)
+        {
+            if (Hit.Skill != EPlayerSkill.Ranged || Hit.Target == null) return false;
+            EnemyWeakPoint WeakPoint = Hit.Target.Owner.GetComponentInChildren<EnemyWeakPoint>();
+            return WeakPoint != null && WeakPoint.IsActivePointHit(Hit.Point);
         }
 
         private void OnIncomingAttackJudged(FIncomingAttackJudgement Judgement)
@@ -368,6 +389,16 @@ namespace ProjectEXO.Gameplay
             {
                 Instance.transform.SetParent(GetEffectsRoot(), false);
                 Instance.transform.SetPositionAndRotation(WorldPosition + Offset, Rotation);
+            }
+
+            if (Entry.bTintByElement)
+            {
+                Instance.GetComponentsInChildren(true, TintScratch);
+                for (int I = 0; I < TintScratch.Count; I++)
+                {
+                    ParticleSystem.MainModule Main = TintScratch[I].main;
+                    Main.startColor = ElementGlowColor;
+                }
             }
 
             Instance.SetActive(true);

@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
+using ProjectEXO.Gameplay;
 using UnityEditor;
 using UnityEngine;
 
@@ -120,6 +121,55 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(EFeedbackCue.SwordSwing, Cues.SwingFor(false));
             Assert.AreEqual(EFeedbackCue.HeavyHit, Cues.HitFor(true));
             Assert.AreEqual(EFeedbackCue.AttackHit, Cues.HitFor(false));
+        }
+
+        [Test]
+        public void ResolveHitCue_EachSituation_PicksItsCue()
+        {
+            FWeaponFeedbackCues Cues = new FWeaponFeedbackCues
+            {
+                Hit = EFeedbackCue.AttackHit, HeavyHit = EFeedbackCue.HeavyHit, EmpoweredHit = EFeedbackCue.EmpoweredHit,
+                DodgeAttackHit = EFeedbackCue.DodgeAttackHit, ComboFinisherHit = EFeedbackCue.ComboFinisherHit, WeakPointHit = EFeedbackCue.WeakPointHit
+            };
+
+            Assert.AreEqual(EFeedbackCue.AttackHit, Resolve(Cues, EPlayerSkill.LightAttack));
+            Assert.AreEqual(EFeedbackCue.ComboFinisherHit, Resolve(Cues, EPlayerSkill.LightAttack, bFinisher: true));
+            Assert.AreEqual(EFeedbackCue.HeavyHit, Resolve(Cues, EPlayerSkill.HeavyAttack));
+            Assert.AreEqual(EFeedbackCue.AttackHit, Resolve(Cues, EPlayerSkill.DodgeAttack), "정밀 회피가 아니면 일반 타격");
+            Assert.AreEqual(EFeedbackCue.DodgeAttackHit, Resolve(Cues, EPlayerSkill.DodgeAttack, bMark: true));
+            Assert.AreEqual(EFeedbackCue.WeakPointHit, Resolve(Cues, EPlayerSkill.Ranged, bWeakPoint: true));
+            Assert.AreEqual(EFeedbackCue.EmpoweredHit, Resolve(Cues, EPlayerSkill.HeavyAttack, bEmpowered: true));
+            Assert.AreEqual(EFeedbackCue.EmpoweredHit, Resolve(Cues, EPlayerSkill.Ranged, bEmpowered: true, bWeakPoint: true));
+
+            Cues.EmpoweredHit = EFeedbackCue.None;
+            Assert.AreEqual(EFeedbackCue.HeavyHit, Resolve(Cues, EPlayerSkill.LightAttack, bEmpowered: true));
+        }
+
+        private static EFeedbackCue Resolve(FWeaponFeedbackCues Cues, EPlayerSkill Skill, bool bMark = false, bool bEmpowered = false, bool bFinisher = false, bool bWeakPoint = false)
+        {
+            FAttackHitEvent Hit = new FAttackHitEvent(1, Skill, 0, bMark, 0, null, Vector3.zero, bEmpowered, bFinisher);
+            return PlayerFeedbackPlayer.ResolveHitCue(in Cues, in Hit, bWeakPoint);
+        }
+
+        [Test]
+        public void PlayerFeedbackCuesAsset_TintedVfx_IsWhiteInPrefab()
+        {
+            FeedbackCueData Cues = AssetDatabase.LoadAssetAtPath<FeedbackCueData>("Assets/Data/Feedback/DA_PlayerFeedbackCues.asset");
+            EFeedbackCue[] Tinted = { EFeedbackCue.PerfectDodge };
+            foreach (EFeedbackCue Cue in Tinted)
+            {
+                Assert.IsTrue(Cues.TryGetEntry(Cue, out FFeedbackCueEntry Entry), Cue.ToString());
+                Assert.IsTrue(Entry.bTintByElement && Entry.bHasVfx && Entry.bHasSound, Cue.ToString());
+                foreach (ParticleSystem Particles in Entry.VfxPrefab.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    Assert.IsNotNull(Particles.GetComponent<ParticleSystemRenderer>().sharedMaterial, $"{Cue}/{Particles.name} 머티리얼");
+                    if (!Particles.colorOverLifetime.enabled) continue;
+                    foreach (GradientColorKey Key in Particles.colorOverLifetime.color.gradient.colorKeys)
+                    {
+                        Assert.AreEqual(Color.white, Key.color, $"{Cue}/{Particles.name}: 색이 남아 있으면 오행 색이 섞인다");
+                    }
+                }
+            }
         }
 
         [Test]

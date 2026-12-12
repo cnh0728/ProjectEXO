@@ -9,8 +9,6 @@ namespace ProjectEXO.Combat.Data
         [Header("게이지 공통 (8-4)")]
         [Tooltip("배경·채움·줄어든 구간에 쓰는 흰 단색 스프라이트.")]
         public Sprite GaugeSprite;
-        [Tooltip("테두리 (흰색, 9분할). 비우면 테두리 없음.")]
-        public Sprite GaugeFrameSprite;
         [Tooltip("줄어든 구간을 남기는 시간(초).")]
         [Min(0f)] public float LostHoldSeconds = 0.5f;
         [Tooltip("남긴 구간이 줄어드는 시간(초).")]
@@ -18,31 +16,27 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("줄어든 구간 색 = 채움 색을 흰색 쪽으로 이만큼 섞은 옅은 색.")]
         [Range(0f, 1f)] public float LostLighten = 0.55f;
         public Color EmptyColor = new Color32(0x4A, 0x48, 0x45, 0xC8);
-        public Color FrameColor = new Color32(0x14, 0x12, 0x11, 0xE6);
         public Color HealthColor = new Color32(0xB8, 0x4A, 0x4A, 0xFF);
-        [Tooltip("기력·태세 게이지 색 (파랑).")]
-        public Color StaminaColor = new Color32(0x4B, 0x8D, 0xBD, 0xFF);
+        [Tooltip("기력 원 색 (노랑).")]
+        public Color StaminaColor = new Color32(0xF2, 0xCF, 0x3F, 0xFF);
 
-        [Header("내 HP·기력 (E01·E02)")]
-        public Vector2 HealthPosition = new Vector2(35f, 60f);
-        public Vector2 HealthSize = new Vector2(620f, 36f);
-        public Vector2 StaminaPosition = new Vector2(35f, 120f);
-        public Vector2 StaminaSize = new Vector2(620f, 20f);
-        [Tooltip("HP·기력을 한 판에 담는 테두리 (칸 자리는 투명, 색 그대로). 비우면 막대마다 GaugeFrameSprite를 쓴다.")]
-        public Sprite PlayerFrameSprite;
-        [Tooltip("통합 테두리의 왼쪽 위(px). 칸이 HealthPosition·StaminaPosition에 오도록 맞춘다.")]
-        public Vector2 PlayerFramePosition;
-        public Vector2 PlayerFrameSize;
-        [Tooltip("이 비율 이하면 HP 테두리가 깜빡인다 (위험 상태).")]
-        [Range(0f, 1f)] public float DangerRatio = 0.3f;
-        public Color DangerFrameColor = new Color32(0xE0, 0x3A, 0x2E, 0xFF);
-        [Tooltip("위험 상태 깜빡임 한 주기(초).")]
-        [Min(0.05f)] public float DangerBlinkPeriod = 0.8f;
-        [Tooltip("기력이 모자라 행동이 막혔을 때 기력 막대가 깜빡이는 시간(초).")]
+        [Header("기력 원 (E02) — 캐릭터 왼쪽 위, DEC-209")]
+        [Tooltip("원 지름(px).")]
+        [Min(8f)] public float StaminaRingSize = 64f;
+        [Tooltip("채움 두께(px).")]
+        [Min(1f)] public float StaminaRingThickness = 8f;
+        [Tooltip("채움 바깥·안쪽 어두운 테두리 두께(px).")]
+        [Min(0f)] public float StaminaRingBorder = 2f;
+        [Tooltip("캐릭터 발밑에서 화면 오른쪽(x)·위(y)로 떨어진 거리(m). x가 음수면 왼쪽.")]
+        public Vector2 StaminaRingOffset = new Vector2(-0.5f, 1.8f);
+        [Tooltip("다 찬 뒤 이 시간(초)이 지나면 사라지기 시작한다.")]
+        [Min(0f)] public float StaminaRingHideDelay = 0.6f;
+        [Min(0.01f)] public float StaminaRingFadeSeconds = 0.2f;
+        [Tooltip("기력이 모자라 행동이 막혔을 때 기력 원이 깜빡이는 시간(초).")]
         [Min(0f)] public float ShortBlinkSeconds = 0.3f;
         [Tooltip("그 시간 동안 깜빡이는 횟수.")]
         [Min(1)] public int ShortBlinkCount = 2;
-        public Color ShortBlinkColor = new Color32(0xF2, 0xEC, 0xDC, 0xFF);
+        public Color ShortBlinkColor = new Color32(0xD2, 0x52, 0x4C, 0xFF);
 
         [Header("일반몹 HP (E08)")]
         public Vector2 MobBarSize = new Vector2(280f, 16f);

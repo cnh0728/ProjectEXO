@@ -121,7 +121,7 @@ namespace ProjectEXO.Tests.EditMode
                     FEnemyAttackDefinition A = C.Attacks[I];
                     if (A != null && A.bHasMoveCurve)
                     {
-                        Assert.IsTrue(A.bIsMove, $"{Path} {A.Name}: 판정 공격에 이동 곡선이 생기면 이 보스도 공격 중 이동하게 된다");
+                        Assert.IsTrue(A.bIsMove || A.bSweepsPath, $"{Path} {A.Name}: 판정 공격에 이동 곡선이 생기면 이 보스도 공격 중 이동하게 된다");
                     }
                 }
             }

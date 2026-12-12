@@ -66,14 +66,11 @@ namespace ProjectEXO.Networking.Hud
         private AimCrosshair Crosshair;
         private LockOnMarker LockOnIndicator;
         private CoopMarkIndicator MarkIndicator;
-        private UiGauge HealthGauge;
-        private UiGauge StaminaGauge;
-        private Image PlayerFrame;
+        private StaminaRing StaminaGauge;
         private EnemyHealthBarLayer EnemyLayer;
         private WorldNameplate PartnerNameplate;
         private HudToastStack Toasts;
         private HudPickupPrompt PickupPrompt;
-        private NetworkPlayer LastGaugeOwner;
         private Camera ViewCamera;
 
         private static float Now => Time.unscaledTime;
@@ -152,22 +149,10 @@ namespace ProjectEXO.Networking.Hud
             RootCanvas = HudWidgets.CreateOverlayCanvas(transform, "CombatHudCanvas", ReferenceResolution, 0);
             RectTransform CanvasRect = (RectTransform)RootCanvas.transform;
 
-            Vector2 TopLeft = new Vector2(0f, 1f);
-            bool bSharedFrame = Data.PlayerFrameSprite != null;
-            HealthGauge = new UiGauge(CanvasRect, "HealthGauge", TopLeft, TopLeft, FigmaTopLeft(Data.HealthPosition), Data.HealthSize, Data.HealthColor, Data, !bSharedFrame);
-            StaminaGauge = new UiGauge(CanvasRect, "StaminaGauge", TopLeft, TopLeft, FigmaTopLeft(Data.StaminaPosition), Data.StaminaSize, Data.StaminaColor, Data, !bSharedFrame);
-            PlayerFrame = null;
-            if (bSharedFrame)
-            {
-                RectTransform FrameRect = HudWidgets.CreateRect(CanvasRect, "PlayerFrame", TopLeft, TopLeft, TopLeft, FigmaTopLeft(Data.PlayerFramePosition), Data.PlayerFrameSize);
-                PlayerFrame = HudWidgets.AddImage(FrameRect, Color.white);
-                PlayerFrame.sprite = Data.PlayerFrameSprite;
-                HealthGauge.UseFrame(PlayerFrame);
-            }
-
             RectTransform WorldMarkerRect = HudWidgets.CreateStretchRect(CanvasRect, "WorldMarkers");
             WorldMarkerCanvas = WorldMarkerRect.gameObject.AddComponent<Canvas>();
             EnemyLayer = new EnemyHealthBarLayer(transform, Data);
+            StaminaGauge = new StaminaRing(WorldMarkerRect, Data);
             PartnerNameplate = new WorldNameplate(WorldMarkerRect, NameplateSize, NameplateFontSize, TextColor, NameplateBackgroundColor);
             LockOnIndicator = new LockOnMarker(WorldMarkerRect, AimCrosshair.GetRingSprite(CrosshairRingThickness, CrosshairRingDiameter),
                 LockOnDotSize, LockOnDotColor, LockOnRingDiameter, LockOnRingColor, LockOnPopScale, LockOnPopSeconds);
@@ -179,12 +164,6 @@ namespace ProjectEXO.Networking.Hud
             if (SkipHintSource == null) Debug.LogError($"[{nameof(CombatHud)}] {nameof(SkipHintSource)}(DA_IntroUi)가 비어 보스 컷씬에 스킵 안내가 없다.", this);
             SkipVotes = new SkipVoteIndicator(transform, ReferenceResolution, SkipVoteSortingOrder, SkipHintSource, UiCommon, TextFont);
             BuildDeathScreens();
-        }
-
-        // Figma (left, top) in px -> anchoredPosition for a top-left anchored rect.
-        private static Vector2 FigmaTopLeft(Vector2 Figma)
-        {
-            return new Vector2(Figma.x, -Figma.y);
         }
 
         private void Update()
@@ -216,7 +195,6 @@ namespace ProjectEXO.Networking.Hud
             SetOnline(true);
             BindPlayers(Manager.SpawnManager);
             TickDeathScreens(false);
-            UpdatePlayerGauges();
             UpdatePartnerDeath();
             PlayerCombatController LocalCombat = Local != null ? Local.CombatController : null;
             bool bCharging = LocalCombat != null && LocalCombat.CurrentState == EPlayerActionState.Charging;
@@ -227,6 +205,8 @@ namespace ProjectEXO.Networking.Hud
                 ViewCamera = Camera.main;
             }
 
+            NetworkPlayer StaminaOwner = GaugeOwner;
+            StaminaGauge.Tick(ViewCamera, StaminaOwner != null ? StaminaOwner.transform : null, StaminaOwner != null ? StaminaOwner.StaminaRatio : 1f, Now, Time.unscaledDeltaTime);
             EnemyLayer.Tick(ViewCamera, Now);
             PartnerNameplate.Tick(ViewCamera, Partner != null ? Partner.transform : null, PartnerHeadOffset, NameplateMaxDistance);
             LockOnTarget LockedTarget = LocalCombat != null && LocalCombat.LockOn != null ? LocalCombat.LockOn.Current : null;
@@ -265,46 +245,13 @@ namespace ProjectEXO.Networking.Hud
 
             if (!bOnline)
             {
+                StaminaGauge.Hide();
                 EnemyLayer.HideAll();
                 PartnerNameplate.SetVisible(false);
                 LockOnIndicator.SetVisible(false);
                 MarkIndicator.Hide();
                 PickupPrompt.SetVisible(false);
             }
-        }
-
-        private void UpdatePlayerGauges()
-        {
-            NetworkPlayer Owner = GaugeOwner;
-            bool bHasOwner = Owner != null && Owner.CombatController != null;
-            HealthGauge.SetActive(bHasOwner);
-            StaminaGauge.SetActive(bHasOwner);
-            if (PlayerFrame != null && PlayerFrame.gameObject.activeSelf != bHasOwner) PlayerFrame.gameObject.SetActive(bHasOwner);
-            if (!bHasOwner)
-            {
-                return;
-            }
-
-            if (Owner != LastGaugeOwner)
-            {
-                // 관전으로 바꿀 때 내 HP에서 동료 HP로 줄어드는 구간을 그리지 않는다.
-                LastGaugeOwner = Owner;
-                HealthGauge.ResetRatio(HealthRatioOf(Owner));
-                StaminaGauge.ResetRatio(Owner.StaminaRatio);
-            }
-
-            float HealthRatio = HealthRatioOf(Owner);
-            HealthGauge.SetRatio(HealthRatio, Now);
-            HealthGauge.SetDanger(HealthRatio > 0f && HealthRatio <= Data.DangerRatio);
-            HealthGauge.Tick(Now);
-            StaminaGauge.SetRatio(Owner.StaminaRatio, Now);
-            StaminaGauge.Tick(Now);
-        }
-
-        private static float HealthRatioOf(NetworkPlayer Player)
-        {
-            float Max = Player.CombatController.CombatConfig.MaxHealth;
-            return Max > 0f ? Mathf.Clamp01(Player.Health.Value / Max) : 0f;
         }
     }
 }

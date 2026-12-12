@@ -104,13 +104,14 @@ namespace ProjectEXO.Networking
             CoopCompleted?.Invoke();
         }
 
-        // Separate from HitPointRpc so ranged weak-point marks spark even when ranged hits play no hit point.
+        // Separate from HitPointRpc so ranged marks and completions spark even when ranged hits play no hit point.
         [Rpc(SendTo.ClientsAndHost)]
-        private void MarkSparkRpc(Vector3 Point)
+        private void MarkSparkRpc(Vector3 Point, NetworkObjectReference AttackerRef)
         {
             if (Feedback != null)
             {
-                Feedback.NotifyMarkHit(Point);
+                NetworkPlayer Attacker = AttackerRef.TryGet(out NetworkObject AttackerObject) ? AttackerObject.GetComponent<NetworkPlayer>() : null;
+                Feedback.NotifyMarkHit(Point, Attacker != null ? Attacker.ElementGlowColor : Color.white);
             }
         }
 

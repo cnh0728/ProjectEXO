@@ -116,7 +116,7 @@ namespace ProjectEXO.Networking.Hud
             Rect.localScale = Vector3.one * (Data.MobBarWorldWidth / Mathf.Max(Data.MobBarSize.x, 1f) / ParentScale);
 
             Vector2 Center = new Vector2(0.5f, 0.5f);
-            UiGauge Gauge = new UiGauge(Rect, "Gauge", Center, Center, Vector2.zero, Data.MobBarSize, Data.HealthColor, Data, false);
+            UiGauge Gauge = new UiGauge(Rect, "Gauge", Center, Center, Vector2.zero, Data.MobBarSize, Data.HealthColor, Data);
             FBar Bar = new FBar { Gauge = Gauge, Root = Rect };
             SetVisible(Bar, false);
             return Bar;

@@ -20,6 +20,8 @@ namespace ProjectEXO.Gameplay
         private uint InstanceId;
         private float Knockback;
         private bool bParryable;
+        private Vector3 StartCenter;
+        private Vector3 LastCenter;
 
         public bool bIsOpen { get; private set; }
 
@@ -35,6 +37,7 @@ namespace ProjectEXO.Gameplay
             InstanceId = InInstanceId;
             Knockback = InKnockback;
             HitThisWindow.Clear();
+            StartCenter = LastCenter = Owner.position;
             bIsOpen = true;
         }
 
@@ -53,7 +56,9 @@ namespace ProjectEXO.Gameplay
             }
 
             Vector3 Center = Owner.position;
-            float Bound = EnemyHitShapeRules.BoundingRadius(Attack.HitShape, Attack.ShapeRadius, Attack.ShapeLength, Attack.ShapeWidth, BodyMargin);
+            float BackLength = Attack.bSweepsPath ? Mathf.Max(0f, Vector3.Dot(Center - LastCenter, Owner.forward)) : 0f;
+            LastCenter = Center;
+            float Bound = EnemyHitShapeRules.BoundingRadius(Attack.HitShape, Attack.ShapeRadius, Attack.ShapeLength, Attack.ShapeWidth, BodyMargin) + BackLength;
             int Count = Physics.OverlapSphereNonAlloc(Center, Bound, Buffer, ~0, QueryTriggerInteraction.Collide);
             for (int I = 0; I < Count; I++)
             {
@@ -69,14 +74,14 @@ namespace ProjectEXO.Gameplay
                 }
 
                 Vector3 Local = Owner.InverseTransformDirection(Candidate.bounds.center - Center);
-                if (!EnemyHitShapeRules.Contains(Attack.HitShape, Attack.ShapeRadius, Attack.ShapeAngle, Attack.ShapeLength, Attack.ShapeWidth, Local.x, Local.z, BodyMargin))
+                if (!EnemyHitShapeRules.Contains(Attack.HitShape, Attack.ShapeRadius, Attack.ShapeAngle, Attack.ShapeLength, Attack.ShapeWidth, Local.x, Local.z, BodyMargin, BackLength))
                 {
                     continue;
                 }
 
                 HitThisWindow.Add(Target);
                 FTraceHit Result = new FTraceHit(InstanceId, ECombatTeam.Enemy, Owner, Target, Candidate.ClosestPoint(Center), bParryable, Knockback, Attack.Damage,
-                    Attack.bGuardable, Attack.StaminaDamage);
+                    Attack.bGuardable, Attack.StaminaDamage, InAttackOrigin: Attack.bSweepsPath ? StartCenter : (Vector3?)null);
                 Target.NotifyStruck(Result);
             }
         }

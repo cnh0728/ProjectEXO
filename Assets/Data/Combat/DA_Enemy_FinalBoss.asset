@@ -287,6 +287,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -363,6 +365,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -445,6 +449,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -521,6 +527,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -603,6 +611,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -685,6 +695,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -767,6 +779,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -846,6 +860,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -925,6 +941,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 1
@@ -932,7 +950,7 @@ MonoBehaviour:
       MinRange: 0
       Weight: 0
       Kind: 0
-      bChainsToNext: 1
+      bChainsToNext: 0
       ApproachRange: 0
       ApproachTimeout: 0
       BandWeights:
@@ -942,8 +960,8 @@ MonoBehaviour:
       HitShape: 3
       ShapeRadius: 0
       ShapeAngle: 90
-      ShapeLength: 1.5
-      ShapeWidth: 1.4
+      ShapeLength: 1.2
+      ShapeWidth: 1.2
       bPierce: 0
       bTurnsToTarget: 0
       bIgnoresPhasePower: 0
@@ -955,12 +973,12 @@ MonoBehaviour:
       ChainMotion: {fileID: 0}
       Name: "FB_P08a \uB3CC\uC9C4"
       AnimatorTrigger: FB_Dash
-      Clip: {fileID: 7400000, guid: 1d187c3b93296c64d8246da9a42953ec, type: 2}
-      ClipName: A_FinalBoss_Dash
-      bParryable: 0
-      Windup: 0.6
-      Active: 0.8
-      Recovery: 0.1
+      Clip: {fileID: 7400000, guid: 4f47d6809e6294f47b9f56650bb59bcc, type: 2}
+      ClipName: A_FinalBoss_FlashDash
+      bParryable: 1
+      Windup: 0.95
+      Active: 0.55
+      Recovery: 0.9
       LeadClipSeconds: 0
       LeadSpeed: 0.5
       SlowClipStart: 0
@@ -976,14 +994,14 @@ MonoBehaviour:
       ProjectileGravity: 0
       ProjectileRadius: 0.1
       ProjectileLifetime: 3
-      bGuardable: 0
-      StaminaDamage: 0
+      bGuardable: 1
+      StaminaDamage: 101
       GuardBreakStun: 0
       HitStunOverride: 0
       HitCount: 1
       HitInterval: 0.3
       HitStartTimes: []
-      LungeDistance: 8
+      LungeDistance: 0
       LungeCurve:
         serializedVersion: 2
         m_Curve: []
@@ -996,14 +1014,43 @@ MonoBehaviour:
       Chance: 1
       MoveCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.95
+          value: 0
+          inSlope: 0
+          outSlope: 2.8
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1.33
+          value: 1
+          inSlope: 1.6
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      MoveDistance: 0
-      bMoveToTarget: 0
-      MoveTargetGap: 1
+      MoveDistance: 13
+      bMoveToTarget: 1
+      MoveTargetGap: -3
       bMoveAway: 0
+      MoveAimUntil: 0.8
+      bSweepsPath: 1
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1080,6 +1127,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1162,6 +1211,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1244,6 +1295,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1323,6 +1376,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1399,6 +1454,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1475,6 +1532,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1551,6 +1610,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1627,6 +1688,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1703,6 +1766,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1779,6 +1844,8 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0
     - ComboStage: -1
       bTurnsDuringWindup: 0
       bExcludedFromFirstAttack: 0
@@ -1855,3 +1922,5 @@ MonoBehaviour:
       bMoveToTarget: 0
       MoveTargetGap: 1
       bMoveAway: 0
+      MoveAimUntil: 0
+      bSweepsPath: 0

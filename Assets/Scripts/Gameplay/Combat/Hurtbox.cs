@@ -20,10 +20,13 @@ namespace ProjectEXO.Gameplay
         public readonly float HitStunOverride;
         public readonly bool bGuardBlocksFirstContact;
         public readonly uint ContactGroup;
+        // 빠르게 지나가는 공격은 판정할 때 공격자가 이미 등 뒤에 있을 수 있어, 패링 방향을 이 지점으로 잰다
+        public readonly Vector3? AttackOrigin;
 
         public FTraceHit(uint InAttackInstanceId, ECombatTeam InAttackerTeam, Transform InAttackerRoot, Hurtbox InTarget, Vector3 InPoint, bool bInParryable, float InKnockback, float InDamage, bool bInGuardable, float InStaminaDamage, float InGuardBreakStun = 0f, float InHitStunOverride = 0f,
-            bool bInGuardBlocksFirstContact = false, uint InContactGroup = 0)
+            bool bInGuardBlocksFirstContact = false, uint InContactGroup = 0, Vector3? InAttackOrigin = null)
         {
+            AttackOrigin = InAttackOrigin;
             bGuardBlocksFirstContact = bInGuardBlocksFirstContact;
             ContactGroup = InContactGroup;
             GuardBreakStun = InGuardBreakStun;

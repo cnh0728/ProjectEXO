@@ -17,13 +17,14 @@ namespace ProjectEXO.Gameplay
             bool bEmpowered = EmpoweredInstanceId != 0 && Hit.AttackInstanceId == EmpoweredInstanceId;
 
             bool bMarkCondition = CurrentAction.bMarkCondition;
+            bool bComboFinisher = CurrentAction.Skill == EPlayerSkill.LightAttack && bMarkCondition;
             if (CurrentAction.Skill == EPlayerSkill.LightAttack && Hit.Target != null)
             {
                 bool bLandedEveryHit = LightComboHits.RegisterHit(Hit.Target.GetInstanceID(), CurrentAction.ComboIndex);
                 bMarkCondition = bMarkCondition && bLandedEveryHit;
             }
 
-            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point, bEmpowered));
+            AttackHit?.Invoke(new FAttackHitEvent(Hit.AttackInstanceId, CurrentAction.Skill, CurrentAction.ComboIndex, bMarkCondition, CurrentAction.ChargePercent, Hit.Target, Hit.Point, bEmpowered, bComboFinisher));
         }
 
         private void OnProjectileHit(Projectile Source, FProjectileHit Hit)

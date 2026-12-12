@@ -160,12 +160,13 @@ namespace ProjectEXO.Networking
                 case EMarkOutcome.MarkRefreshed:
                     MarkExpireServerTime.Value = NetworkManager.ServerTime.TimeAsFloat + Rules.MarkDuration;
                     MarkOwner.Value = (long)AttackerId;
-                    MarkSparkRpc(Msg.Point);
+                    MarkSparkRpc(Msg.Point, Attacker.NetworkObject);
                     break;
                 case EMarkOutcome.CoopCompleted:
                     MarkOwner.Value = NoMarkOwner;
                     Posture.Value = Rules.Posture;
                     CoopCompletedRpc();
+                    MarkSparkRpc(Msg.Point, Attacker.NetworkObject);
                     if (Result.bEnteredGroggy)
                     {
                         ServerEnterGroggy();

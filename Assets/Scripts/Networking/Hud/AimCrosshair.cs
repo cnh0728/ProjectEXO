@@ -76,11 +76,15 @@ namespace ProjectEXO.Networking.Hud
         {
             if (RingSprite == null)
             {
-                float Width = Mathf.Max(1.5f, CircleTextureSize * (Thickness / Mathf.Max(1f, Diameter)));
-                RingSprite = CreateCircleSprite("AimRing", Width);
+                RingSprite = CreateRingSprite("AimRing", Thickness, Diameter);
             }
 
             return RingSprite;
+        }
+
+        internal static Sprite CreateRingSprite(string Name, float Thickness, float Diameter)
+        {
+            return CreateCircleSprite(Name, Mathf.Max(1.5f, CircleTextureSize * (Thickness / Mathf.Max(1f, Diameter))));
         }
 
         internal static Sprite GetDiscSprite()

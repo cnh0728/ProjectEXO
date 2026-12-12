@@ -14,6 +14,9 @@ namespace ProjectEXO.Networking
         [SerializeField] private ElementTintData ElementTint;
         private MaterialPropertyBlock TintBlock;
 
+        public Color ElementColor { get; private set; } = Color.white;
+        public Color ElementGlowColor { get; private set; } = Color.white;
+
         // 명식만으로 계산해 모든 피어가 같은 색을 본다 (장신구 기운은 원격 피어에 없을 수 있어 넣지 않음).
         private void ApplyElementTint()
         {
@@ -22,8 +25,11 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            ElementColor = ElementTint.Resolve(Values);
+            ElementGlowColor = ElementTint.ToGlow(ElementColor);
+            if (Feedback != null) Feedback.ElementGlowColor = ElementGlowColor;
             TintBlock ??= new MaterialPropertyBlock();
-            TintBlock.SetColor(TintColorId, ElementTint.Resolve(Values));
+            TintBlock.SetColor(TintColorId, ElementColor);
             foreach (Renderer TargetRenderer in TintRenderers)
             {
                 if (TargetRenderer != null)
@@ -31,6 +37,8 @@ namespace ProjectEXO.Networking
                     TargetRenderer.SetPropertyBlock(TintBlock);
                 }
             }
+
+            if (Pouch != null) Pouch.SetColor(ElementColor);
         }
     }
 }
