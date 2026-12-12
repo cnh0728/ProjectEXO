@@ -2755,6 +2755,7 @@ MonoBehaviour:
   EndingText: {fileID: 1822339079}
   EndingCinematic: {fileID: 1658497250}
   ReturnButton: {fileID: 670766287}
+  EndingCuts: {fileID: 11400000, guid: cc02a412ef097f4409f0a4f5c4cf7dbc, type: 2}
 --- !u!114 &205229858
 MonoBehaviour:
   m_ObjectHideFlags: 0

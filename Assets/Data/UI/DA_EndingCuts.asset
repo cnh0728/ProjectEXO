@@ -1,0 +1,269 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aeb4baa73a52f8a4e9eb99259918faef, type: 3}
+  m_Name: DA_EndingCuts
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.EndingCutData
+  Dialogue: {fileID: 11400000, guid: a6d06b409405cef4da0aa48cbfb6f8fb, type: 2}
+  Screen:
+    LetterboxAspect: 1
+    LetterboxInSeconds: 0
+    LetterboxOutSeconds: 0
+  StagePrefab: {fileID: 1301119625482169217, guid: fe423564a3b5b3e4aa417b6275431710, type: 3}
+  StagePosition: {x: 10.47, y: 5.05, z: 241.38}
+  StageYaw: 90
+  SceneA:
+  - Camera:
+      Id: C01
+      Position: {x: 0, y: -0.49, z: -13.5}
+      LookAt: {x: 0, y: 0.6, z: 0}
+      FieldOfView: 50
+      PushDistance: 1
+      TurnDegrees: 0
+      Seconds: 4
+      bPlayAfterSkip: 0
+      bCandlesOut: 0
+    bFollow: 0
+    Pose: 0
+    ElderFrom: {x: -0.6, y: -1.49, z: -9.5}
+    ElderTo: {x: -0.6, y: -1.49, z: -9.5}
+    ElderYaw: -0
+    YoungerFrom: {x: 0.6, y: -1.49, z: -9.5}
+    YoungerTo: {x: 0.6, y: -1.49, z: -9.5}
+    YoungerYaw: 0
+    Sound: {fileID: 8300000, guid: 940b1b270bb1b9c48aba70e550cccb9b, type: 3}
+    SoundDelay: 0
+    SoundVolume: 0.8
+  - Camera:
+      Id: C02
+      Position: {x: 0, y: -0.09000003, z: -11}
+      LookAt: {x: 0, y: 0.3, z: 0}
+      FieldOfView: 45
+      PushDistance: 0
+      TurnDegrees: 0
+      Seconds: 5
+      bPlayAfterSkip: 0
+      bCandlesOut: 0
+    bFollow: 1
+    Pose: 1
+    ElderFrom: {x: -0.6, y: -1.49, z: -9.5}
+    ElderTo: {x: -0.6, y: -1.49, z: -4}
+    ElderYaw: -0
+    YoungerFrom: {x: 0.6, y: -1.49, z: -9.5}
+    YoungerTo: {x: 0.6, y: -1.49, z: -4}
+    YoungerYaw: 0
+    Sound: {fileID: 0}
+    SoundDelay: 0
+    SoundVolume: 0
+  - Camera:
+      Id: C03
+      Position: {x: 0, y: 0.45, z: -1.7}
+      LookAt: {x: 0, y: 1, z: 0}
+      FieldOfView: 38
+      PushDistance: 0
+      TurnDegrees: 0
+      Seconds: 4
+      bPlayAfterSkip: 0
+      bCandlesOut: 0
+    bFollow: 0
+    Pose: 0
+    ElderFrom: {x: -0.6, y: -1.49, z: -4}
+    ElderTo: {x: -0.6, y: -1.49, z: -4}
+    ElderYaw: -0
+    YoungerFrom: {x: 0.6, y: -1.49, z: -4}
+    YoungerTo: {x: 0.6, y: -1.49, z: -4}
+    YoungerYaw: 0
+    Sound: {fileID: 0}
+    SoundDelay: 0
+    SoundVolume: 0
+  - Camera:
+      Id: C04
+      Position: {x: -0.15, y: 1.45, z: -3}
+      LookAt: {x: 0, y: 0.85, z: -0.2}
+      FieldOfView: 40
+      PushDistance: 0
+      TurnDegrees: 0
+      Seconds: 4
+      bPlayAfterSkip: 0
+      bCandlesOut: 0
+    bFollow: 0
+    Pose: 2
+    ElderFrom: {x: -0.44, y: 0.02, z: -0.34}
+    ElderTo: {x: -0.44, y: 0.02, z: -0.34}
+    ElderYaw: 56
+    YoungerFrom: {x: 0.44, y: 0.02, z: -0.34}
+    YoungerTo: {x: 0.44, y: 0.02, z: -0.34}
+    YoungerYaw: -56
+    Sound: {fileID: 8300000, guid: 5bc751972d117b2438625c3200cb3a8e, type: 3}
+    SoundDelay: 0.3
+    SoundVolume: 0.6
+  - Camera:
+      Id: C05
+      Position: {x: 0, y: 1.28, z: -0.95}
+      LookAt: {x: 0, y: 0.99, z: -0.05}
+      FieldOfView: 27
+      PushDistance: 0.15
+      TurnDegrees: 0
+      Seconds: 3
+      bPlayAfterSkip: 0
+      bCandlesOut: 0
+    bFollow: 0
+    Pose: 2
+    ElderFrom: {x: -0.44, y: 0.02, z: -0.34}
+    ElderTo: {x: -0.44, y: 0.02, z: -0.34}
+    ElderYaw: 56
+    YoungerFrom: {x: 0.44, y: 0.02, z: -0.34}
+    YoungerTo: {x: 0.44, y: 0.02, z: -0.34}
+    YoungerYaw: -56
+    Sound: {fileID: 8300000, guid: ec1b0377fe5b887479c3f622256b75a0, type: 3}
+    SoundDelay: 0.3
+    SoundVolume: 0.7
+  Walk:
+    StrideMeters: 1.6
+    PaceMeters: 0.16
+    PaceFrequency: 0.55
+    SwayMeters: 0.06
+    SwayDegrees: 3
+    SwayFrequency: 0.6
+    ElderSeed: 8.72
+    YoungerSeed: 18.15
+    ElderPhase: 0.1
+    YoungerPhase: 0.35
+    FootContacts:
+    - 0.28
+    - 0.78
+    Footsteps:
+    - {fileID: 8300000, guid: dad3482fe7d049bb9d63b709ee1cef04, type: 3}
+    - {fileID: 8300000, guid: 3cc3b900c8fc422892b13bbf8130ec8b, type: 3}
+    - {fileID: 8300000, guid: b72f84569aa040718d349f2fd8b5b98a, type: 3}
+    - {fileID: 8300000, guid: 5b7ce90007e64ec08c842e7bc0110cb4, type: 3}
+    FootstepVolume: 0.35
+  Brighten:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.3
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  WhiteColor: {r: 1, g: 1, b: 1, a: 1}
+  WhiteInSeconds: 1.5
+  WhiteHoldSeconds: 1
+  WhiteOutSeconds: 1.5
+  ReturnSound: {fileID: 8300000, guid: 701ea9b6c39a0ba47b2c13e3d53d5a15, type: 3}
+  ReturnVolume: 0.8
+  Images:
+  - Id: C06
+    Image: {fileID: 21300000, guid: 0f6435aa158e29348b9caab371ad3137, type: 3}
+    Focus: {x: 0.75, y: 0.29}
+    EndScale: 1.05
+    ZoomSeconds: 10
+    bPanRight: 0
+    Transition: 0
+    TransitionSeconds: 0
+    Ambience: {fileID: 8300000, guid: b15fe7cda7acec14ab61c4c37e60e5bc, type: 3}
+    AmbienceVolume: 0.6
+    MusicVolume: 0.45
+    LastLineSound: {fileID: 0}
+    LastLineVolume: 0
+  - Id: C07
+    Image: {fileID: 21300000, guid: 9247741b12f22954b86007d2740a8f19, type: 3}
+    Focus: {x: 0.5, y: 0.4}
+    EndScale: 1.05
+    ZoomSeconds: 6
+    bPanRight: 0
+    Transition: 0
+    TransitionSeconds: 0.8
+    Ambience: {fileID: 8300000, guid: b15fe7cda7acec14ab61c4c37e60e5bc, type: 3}
+    AmbienceVolume: 0.6
+    MusicVolume: 0.45
+    LastLineSound: {fileID: 0}
+    LastLineVolume: 0
+  - Id: C08
+    Image: {fileID: 21300000, guid: 00f380e80a179fa44ab97547246c7471, type: 3}
+    Focus: {x: 0.5, y: 0.52}
+    EndScale: 1.05
+    ZoomSeconds: 10
+    bPanRight: 0
+    Transition: 1
+    TransitionSeconds: 1
+    Ambience: {fileID: 8300000, guid: f0cfe08f3c2cc9d4681d2e47b0ea9398, type: 3}
+    AmbienceVolume: 0.3
+    MusicVolume: 0.5
+    LastLineSound: {fileID: 0}
+    LastLineVolume: 0
+  - Id: C09
+    Image: {fileID: 21300000, guid: 0005e42c2bbbf5a428e06de2d69ab3d8, type: 3}
+    Focus: {x: 0.5, y: 0.62}
+    EndScale: 1.05
+    ZoomSeconds: 12
+    bPanRight: 0
+    Transition: 0
+    TransitionSeconds: 0.8
+    Ambience: {fileID: 0}
+    AmbienceVolume: 0
+    MusicVolume: 0.45
+    LastLineSound: {fileID: 8300000, guid: 6f81d3cdbb506fb45bd37177923aea9e, type: 3}
+    LastLineVolume: 0.35
+  - Id: C10
+    Image: {fileID: 21300000, guid: 5602665f5e6298949a8966d8eea3d1fb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    EndScale: 1.05
+    ZoomSeconds: 11
+    bPanRight: 1
+    Transition: 1
+    TransitionSeconds: 1
+    Ambience: {fileID: 8300000, guid: 9548f17e71b6fac4e8d1174b9c908c46, type: 3}
+    AmbienceVolume: 0.3
+    MusicVolume: 0.7
+    LastLineSound: {fileID: 0}
+    LastLineVolume: 0
+  - Id: C11
+    Image: {fileID: 21300000, guid: 98266e00fdeffe543a8cde910193cab4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    EndScale: 1
+    ZoomSeconds: 0
+    bPanRight: 0
+    Transition: 0
+    TransitionSeconds: 0.8
+    Ambience: {fileID: 8300000, guid: d61e0868839658b4db22c0dabe10cdad, type: 3}
+    AmbienceVolume: 0.4
+    MusicVolume: 0.4
+    LastLineSound: {fileID: 0}
+    LastLineVolume: 0
+  TextShade: {fileID: 21300000, guid: f34e9893287b3b84c96384d5a5efb61c, type: 3}
+  TextShadeColor: {r: 0.055, g: 0.051, b: 0.051, a: 1}
+  FadeColor: {r: 0, g: 0, b: 0, a: 1}
+  Music: {fileID: 8300000, guid: 22bdf60896a405f46905d42ed0d8bbdd, type: 3}
+  AudioBlendSeconds: 1.5
+  BoxFadeOutSeconds: 0.3
+  LastImageSeconds: 2
+  EndFadeSeconds: 2
+  SkipFadeSeconds: 0.8
+  TitleClearSeconds: 1
+  HallAmbience: {fileID: 8300000, guid: a3babd51ef6dbd048a22ed2d42ae4a63, type: 3}
+  HallVolume: 0.4

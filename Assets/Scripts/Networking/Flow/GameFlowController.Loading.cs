@@ -75,7 +75,13 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            if (LevelReadyAt < 0f) LevelReadyAt = Now;
+            if (LevelReadyAt < 0f)
+            {
+                // 씬 마무리(1초 이상)가 이 프레임 안에서 끝나 Now가 그만큼 옛 시각이다. 바로 시작하면 인트로 첫 컷이 그만큼 잘린다
+                LevelReadyAt = Now;
+                return;
+            }
+
             float MinSeconds = D != null ? D.MinLoadingSeconds : MinLoadingSeconds;
             bool bSpawnDone = D == null || PlayerPrefab == null || bSpawned || Now - LevelReadyAt >= D.SpawnWaitSeconds;
             if (Now - LoadingShownAt >= MinSeconds && bSpawnDone)

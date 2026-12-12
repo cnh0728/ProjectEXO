@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc782b6ec51f2934eb83355ab67bd505, type: 3}
+  m_Name: DA_StageMood_IntroMind
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.StageMoodData
+  LightRadius: 40
+  LightIntensityScale: 0
+  AmbientScale: 0.9
+  AmbientTint: {r: 0.6, g: 0.82, b: 1, a: 1}
+  bOverrideFog: 1
+  FogStartDistance: 3
+  FogEndDistance: 60
+  FogColor: {r: 0.12, g: 0.17, b: 0.2, a: 1}
+  bUseExponentialFog: 0
+  FogDensity: 0.0075
+  FadeStartDistance: 60
+  FadeFullDistance: 45
+  bUseHoldArea: 0
+  HoldAreaOffset: {x: 0, y: 0, z: 0}
+  HoldAreaSize: {x: 40, y: 0, z: 40}
+  HoldAreaStrength: 0.5
+  HoldAreaEdge: 4
+  FadeInSeconds: 0
+  FadeOutSeconds: 0

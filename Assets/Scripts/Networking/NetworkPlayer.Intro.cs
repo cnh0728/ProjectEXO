@@ -24,6 +24,12 @@ namespace ProjectEXO.Networking
             if (IsSpawned && IsOwner && Line > IntroLineValue.Value) IntroLineValue.Value = Line;
         }
 
+        // 엔딩도 같은 값을 쓰므로 인트로에서 남은 대사 번호를 지운다 (DEC-205)
+        public void ResetIntroLine()
+        {
+            if (IsSpawned && IsOwner) IntroLineValue.Value = 0;
+        }
+
         public void SetIntroSkip(byte Scene)
         {
             if (IsSpawned && IsOwner && IntroSkipValue.Value != Scene) IntroSkipValue.Value = Scene;
@@ -38,7 +44,7 @@ namespace ProjectEXO.Networking
         private void ReportIntroProgressRpc(byte Step, RpcParams Params = default)
         {
             if (Params.Receive.SenderClientId != OwnerClientId) return;
-            if (Step > (byte)EIntroProgress.Ready || Step <= IntroProgressValue.Value) return;
+            if (Step > (byte)EIntroProgress.Finished || Step <= IntroProgressValue.Value) return;
             IntroProgressValue.Value = Step;
         }
     }

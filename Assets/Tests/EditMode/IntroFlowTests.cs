@@ -4,6 +4,7 @@ using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Networking.Flow;
+using ProjectEXO.Networking.Hud;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
@@ -77,16 +78,21 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void Next_WaitsForPartner_ThenMovesOn()
         {
-            Assert.AreEqual(EIntroPhase.Dialogue, IntroFlowRules.Next(EIntroPhase.Dialogue, false, false, false));
-            Assert.AreEqual(EIntroPhase.DialogueWaiting, IntroFlowRules.Next(EIntroPhase.Dialogue, true, false, false));
-            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.Dialogue, true, true, false));
-            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.DialogueWaiting, false, true, false));
-            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.SajuCheck, false, true, true), "ready needs my own press");
-            Assert.AreEqual(EIntroPhase.ReadyWaiting, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, false));
-            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.ReadyWaiting, true, true, true));
-            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, true));
-            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.Outro, false, true, true), "outro plays to its end");
-            Assert.AreEqual(EIntroPhase.Done, IntroFlowRules.Next(EIntroPhase.Outro, true, true, true));
+            Assert.AreEqual(EIntroPhase.Dialogue, IntroFlowRules.Next(EIntroPhase.Dialogue, false, false, false, false, false));
+            Assert.AreEqual(EIntroPhase.DialogueWaiting, IntroFlowRules.Next(EIntroPhase.Dialogue, true, false, false, false, false));
+            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.Dialogue, true, true, false, false, false));
+            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.DialogueWaiting, false, true, false, false, false));
+            Assert.AreEqual(EIntroPhase.SajuCheck, IntroFlowRules.Next(EIntroPhase.SajuCheck, false, true, true, false, false), "ready needs my own press");
+            Assert.AreEqual(EIntroPhase.ReadyWaiting, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, false, false, false));
+            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.ReadyWaiting, true, true, true, false, false));
+            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.SajuCheck, true, true, true, false, false));
+            Assert.AreEqual(EIntroPhase.Outro, IntroFlowRules.Next(EIntroPhase.Outro, false, true, true, false, false), "outro plays to its end");
+            Assert.AreEqual(EIntroPhase.OutroWaiting, IntroFlowRules.Next(EIntroPhase.Outro, true, true, true, false, false));
+            Assert.AreEqual(EIntroPhase.MindScene, IntroFlowRules.Next(EIntroPhase.OutroWaiting, false, true, true, true, false));
+            Assert.AreEqual(EIntroPhase.MindScene, IntroFlowRules.Next(EIntroPhase.MindScene, false, true, true, true, false));
+            Assert.AreEqual(EIntroPhase.MindWaiting, IntroFlowRules.Next(EIntroPhase.MindScene, true, true, true, true, false), "the first to finish waits on black");
+            Assert.AreEqual(EIntroPhase.Done, IntroFlowRules.Next(EIntroPhase.MindWaiting, false, true, true, true, true));
+            Assert.AreEqual(EIntroPhase.Done, IntroFlowRules.Next(EIntroPhase.MindScene, true, true, true, true, true));
         }
 
         [Test]
@@ -148,10 +154,10 @@ namespace ProjectEXO.Tests.EditMode
             Assert.Greater(Data.CellSprite.border.x, 0f, "cell frame must be 9-sliced");
 
             Assert.AreEqual(new Rect(0f, 617f, 1920f, 463f), Data.BackgroundRect);
-            Assert.AreEqual(Data.SpeakerRect.center.x, 915f + 89f * 0.5f, 1f, "speaker stays centred where the spec puts it");
+            Assert.AreEqual(520f, Data.SpeakerRect.x, "speaker, divider and line share one left margin");
             Assert.AreEqual(728f, Data.SpeakerRect.y);
-            Assert.AreEqual(new Rect(720f, 779f, 480f, Data.DividerRect.height), Data.DividerRect);
-            Assert.AreEqual(new Rect(375f, 803f, 1170f, 140f), Data.TextRect);
+            Assert.AreEqual(new Rect(520f, 779f, 480f, Data.DividerRect.height), Data.DividerRect);
+            Assert.AreEqual(new Rect(520f, 803f, 1100f, 140f), Data.TextRect);
             Assert.AreEqual(new Rect(1669f, 982f, 194f, 64f), Data.SkipHintRect);
             Assert.AreEqual(0.3f, Data.FadeInSeconds, 1e-4f);
             Assert.AreEqual(0.3f, Data.EndInputGuardSeconds, 1e-4f);
@@ -226,6 +232,73 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             Assert.That(Missing.ToString(), Is.Empty, "본명조에 없는 글자");
+        }
+
+        // Canvas sizes the 1920×1080 scaler (match 0.5) gives on 16:9, 2.39:1 and 4:3 screens.
+        [TestCase(1920f, 1080f)]
+        [TestCase(2225f, 932f)]
+        [TestCase(1663f, 1247f)]
+        public void SkipHint_StaysInBottomRightCorner(float Width, float Height)
+        {
+            IntroUiData Data = AssetDatabase.LoadAssetAtPath<IntroUiData>(DataPath);
+            GameObject Go = new GameObject("Root", typeof(RectTransform));
+            try
+            {
+                RectTransform Root = (RectTransform)Go.transform;
+                Root.sizeDelta = new Vector2(Width, Height);
+                // The test assembly does not reference TextMeshPro, which the constructor signature needs.
+                ((SkipHintWidget)System.Activator.CreateInstance(typeof(SkipHintWidget), Root, Data, null, null)).Show(false);
+
+                Vector3[] Corners = new Vector3[4];
+                ((RectTransform)Root.GetChild(0)).GetWorldCorners(Corners);
+                Assert.AreEqual(1920f - Data.SkipHintRect.xMax, Root.rect.xMax - Corners[2].x, 0.1f, "오른쪽 여백");
+                Assert.AreEqual(1080f - Data.SkipHintRect.yMax, Corners[0].y - Root.rect.yMin, 0.1f, "아래 여백");
+            }
+            finally
+            {
+                Object.DestroyImmediate(Go);
+            }
+        }
+
+        [TestCase(1920f, 1080f)]
+        [TestCase(2225f, 932f)]
+        [TestCase(1663f, 1247f)]
+        public void Dialogue_KeepsLeftPosition_AndStaysOnScreen(float Width, float Height)
+        {
+            IntroUiData Data = AssetDatabase.LoadAssetAtPath<IntroUiData>(DataPath);
+            GameObject Go = new GameObject("Root", typeof(RectTransform));
+            DialogueScreenView View = null;
+            try
+            {
+                RectTransform Root = (RectTransform)Go.transform;
+                Root.sizeDelta = new Vector2(Width, Height);
+                View = (DialogueScreenView)System.Activator.CreateInstance(typeof(DialogueScreenView), Root, Data, null, null);
+
+                Transform Box = Root.GetChild(0);
+                AssertSpec(Root, Box.Find("Speaker"), Data.SpeakerRect);
+                AssertSpec(Root, Box.Find("Divider"), Data.DividerRect);
+                AssertSpec(Root, Box.Find("Line"), Data.TextRect);
+
+                Vector3[] Corners = new Vector3[4];
+                ((RectTransform)Box.Find("Background")).GetWorldCorners(Corners);
+                Assert.AreEqual(Root.rect.xMin, Corners[0].x, 0.1f, "배경 왼쪽 끝");
+                Assert.AreEqual(Root.rect.xMax, Corners[2].x, 0.1f, "배경 오른쪽 끝");
+                Assert.AreEqual(Root.rect.yMin, Corners[0].y, 0.1f, "배경 바닥");
+            }
+            finally
+            {
+                View?.Dispose();
+                Object.DestroyImmediate(Go);
+            }
+        }
+
+        private static void AssertSpec(RectTransform Root, Transform Target, Rect Spec)
+        {
+            Vector3[] Corners = new Vector3[4];
+            ((RectTransform)Target).GetWorldCorners(Corners);
+            Assert.AreEqual(Spec.x, Corners[0].x - Root.rect.xMin, 0.1f, $"{Target.name} 왼쪽 위치");
+            Assert.AreEqual(1080f - Spec.yMax, Corners[0].y - Root.rect.yMin, 0.1f, $"{Target.name} 아래 여백");
+            Assert.LessOrEqual(Corners[2].x, Root.rect.xMax, $"{Target.name} 오른쪽 잘림");
         }
     }
 }

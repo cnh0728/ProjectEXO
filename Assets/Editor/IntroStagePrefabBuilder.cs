@@ -18,6 +18,7 @@ namespace ProjectEXO.EditorTools
         private const string MoodPath = "Assets/Data/Feedback/DA_StageMood_IntroChimjeon.asset";
         private const string SetRootName = "IntroSet";
         private static readonly Vector3 RoomCenter = new Vector3(-10.6f, 2.73f, -4.87f);
+        private static readonly Vector3 KingFace = new Vector3(-11.65f, 3.05f, -4.88f);
         private static readonly string[] FireLights = { "LT_Intro_Candle_L", "LT_Intro_Candle_R", "LT_Intro_Lamp", "LT_Intro_Fill" };
 
         [MenuItem(MenuPath)]
@@ -61,6 +62,7 @@ namespace ProjectEXO.EditorTools
                 So.FindProperty("AmbienceSource").objectReferenceValue = AddSource(Root, "Audio_Ambience");
                 So.FindProperty("SfxSource").objectReferenceValue = AddSource(Root, "Audio_Sfx");
                 So.ApplyModifiedPropertiesWithoutUndo();
+                AddGaze(Root, Set);
 
                 EnsureFolder("Assets/Prefabs/Intro");
                 PrefabUtility.SaveAsPrefabAsset(Root, PrefabPath, out bool bSaved);
@@ -99,6 +101,30 @@ namespace ProjectEXO.EditorTools
             if (Head == null) Debug.LogError($"{Body.name}: 머리 뼈를 못 찾았다. 얼굴 컷이 고정 높이로 잡힌다.");
             So.FindProperty(Prefix + "Body").objectReferenceValue = Body;
             So.FindProperty(Prefix + "Head").objectReferenceValue = Head;
+        }
+
+        public static void AddGaze(GameObject Root, Transform Set)
+        {
+            GameObject Rest = new GameObject("Gaze_KingFace");
+            Rest.transform.SetParent(Root.transform, false);
+            Rest.transform.localPosition = KingFace;
+
+            SerializedObject So = new SerializedObject(Root.AddComponent<IntroGaze>());
+            SerializedProperty Listeners = So.FindProperty("Listeners");
+            string[] Names = { "PC_Hyeong", "PC_Au" };
+            Listeners.arraySize = Names.Length;
+            for (int I = 0; I < Names.Length; I++)
+            {
+                Transform Body = Set.Find(Names[I]);
+                SerializedProperty Listener = Listeners.GetArrayElementAtIndex(I);
+                Listener.FindPropertyRelative("Body").objectReferenceValue = Body;
+                Listener.FindPropertyRelative("Neck").objectReferenceValue = FindChild(Body, "Neck");
+                Listener.FindPropertyRelative("Head").objectReferenceValue = FindChild(Body, "Head");
+            }
+
+            So.FindProperty("SpeakerHead").objectReferenceValue = FindChild(Set.Find("NPC_Sanggung"), "Head");
+            So.FindProperty("RestTarget").objectReferenceValue = Rest.transform;
+            So.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Transform FindChild(Transform Parent, string Name)

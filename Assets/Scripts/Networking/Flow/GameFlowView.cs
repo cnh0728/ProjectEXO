@@ -66,6 +66,8 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private TMP_Text EndingText;
         [SerializeField] private PlayableDirector EndingCinematic;
         [SerializeField] private Button ReturnButton;
+        [Tooltip("DA_EndingCuts. 비우면 엔딩 컷씬 없이 예전 엔딩 패널을 띄운다.")]
+        [SerializeField] private EndingCutData EndingCuts;
 
         public TMP_InputField Nickname => NicknameInput;
         public Slider Volume => VolumeSlider;
@@ -96,6 +98,9 @@ namespace ProjectEXO.Networking.Flow
         public DialogueScreenView DialogueScreen { get; private set; }
         public SajuCheckView SajuCheckScreen { get; private set; }
         public IntroFadeView IntroFade { get; private set; }
+        // Null without the intro UI or ending data; the old ending panel shows then.
+        public EndingImageView EndingImages { get; private set; }
+        public EndingCutData Ending => EndingCuts;
 
         private TitleScreenView TitleScreen;
         private LoadingScreenView LoadingScreen;
@@ -154,6 +159,7 @@ namespace ProjectEXO.Networking.Flow
             if (SajuSetup != null) SajuSetup.UseSkipHint(IntroUi, UiCommon, ButtonFont);
             SajuCheckScreen = new SajuCheckView(transform, IntroUi, SajuUi, UiCommon, ButtonFont);
             IntroFade = new IntroFadeView(transform, IntroUi.SortingOrder + 1);
+            if (EndingCuts != null) EndingImages = new EndingImageView(transform, IntroUi.SortingOrder - 1);
         }
 
         private void OnDestroy()
@@ -224,7 +230,7 @@ namespace ProjectEXO.Networking.Flow
             }
 
             // DEC-064: the host-lost notice reuses the ending panel; the ending cinematic plays only for a real ending.
-            bool bEnding = State == EGameFlowState.Ending || State == EGameFlowState.Disconnected;
+            bool bEnding = (State == EGameFlowState.Ending && EndingImages == null) || State == EGameFlowState.Disconnected;
             if (EndingPanel.activeSelf != bEnding)
             {
                 EndingPanel.SetActive(bEnding);

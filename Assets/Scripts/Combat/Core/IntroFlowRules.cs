@@ -6,6 +6,8 @@ namespace ProjectEXO.Combat.Core
         None = 0,
         DialogueDone = 1,
         Ready = 2,
+        OutroDone = 3,
+        Finished = 4,
     }
 
     public enum EIntroPhase : byte
@@ -16,6 +18,9 @@ namespace ProjectEXO.Combat.Core
         SajuCheck,
         ReadyWaiting,
         Outro,
+        OutroWaiting,
+        MindScene,
+        MindWaiting,
         Done,
     }
 
@@ -66,7 +71,7 @@ namespace ProjectEXO.Combat.Core
             return ActiveCheckpointIndex <= MaxIntroCheckpointIndex;
         }
 
-        public static EIntroPhase Next(EIntroPhase Phase, bool bLocalStepDone, bool bEveryoneDialogueDone, bool bEveryoneReady)
+        public static EIntroPhase Next(EIntroPhase Phase, bool bLocalStepDone, bool bEveryoneDialogueDone, bool bEveryoneReady, bool bEveryoneOutroDone, bool bEveryoneFinished)
         {
             switch (Phase)
             {
@@ -81,7 +86,15 @@ namespace ProjectEXO.Combat.Core
                 case EIntroPhase.ReadyWaiting:
                     return bEveryoneReady ? EIntroPhase.Outro : Phase;
                 case EIntroPhase.Outro:
-                    return bLocalStepDone ? EIntroPhase.Done : Phase;
+                    if (!bLocalStepDone) return Phase;
+                    return bEveryoneOutroDone ? EIntroPhase.MindScene : EIntroPhase.OutroWaiting;
+                case EIntroPhase.OutroWaiting:
+                    return bEveryoneOutroDone ? EIntroPhase.MindScene : Phase;
+                case EIntroPhase.MindScene:
+                    if (!bLocalStepDone) return Phase;
+                    return bEveryoneFinished ? EIntroPhase.Done : EIntroPhase.MindWaiting;
+                case EIntroPhase.MindWaiting:
+                    return bEveryoneFinished ? EIntroPhase.Done : Phase;
                 default:
                     return Phase;
             }

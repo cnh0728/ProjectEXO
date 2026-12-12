@@ -29,33 +29,33 @@ MonoBehaviour:
     y: 617
     width: 1920
     height: 463
-  BackgroundSprite: {fileID: 21300000, guid: 1edeaa2938e4fd34d81e21ce3dcb2b04, type: 3}
-  BackgroundColor: {r: 0.05490196, g: 0.05098039, b: 0.05098039, a: 0.92}
+  BackgroundSprite: {fileID: 21300000, guid: f34e9893287b3b84c96384d5a5efb61c, type: 3}
+  BackgroundColor: {r: 0.05490196, g: 0.050980393, b: 0.050980393, a: 1}
   FadeInSeconds: 0.3
   SpeakerRect:
     serializedVersion: 2
-    x: 660
+    x: 520
     y: 728
     width: 600
     height: 39
   SpeakerFontSize: 30
-  SpeakerColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
+  SpeakerColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
   DividerRect:
     serializedVersion: 2
-    x: 720
+    x: 520
     y: 779
     width: 480
     height: 2
-  DividerSprite: {fileID: 21300000, guid: 51fb8c51cb460884fbf765af91601037, type: 3}
-  DividerColor: {r: 0.35294118, g: 0.33333333, b: 0.32156863, a: 0.9}
+  DividerSprite: {fileID: 21300000, guid: b75f7849ad95c5c40936499cd315c13b, type: 3}
+  DividerColor: {r: 0.3529412, g: 0.33333334, b: 0.32156864, a: 0.9}
   TextRect:
     serializedVersion: 2
-    x: 375
+    x: 520
     y: 803
-    width: 1170
+    width: 1100
     height: 140
   TextFontSize: 30
-  TextColor: {r: 0.78823529, g: 0.77254902, b: 0.74509804, a: 1}
+  TextColor: {r: 0.7882353, g: 0.77254903, b: 0.74509805, a: 1}
   SkipHintRect:
     serializedVersion: 2
     x: 1669
@@ -84,7 +84,7 @@ MonoBehaviour:
     width: 370
     height: 67
   TitleFontSize: 52
-  TitleColor: {r: 0.84705882, g: 0.83137255, b: 0.8, a: 1}
+  TitleColor: {r: 0.84705883, g: 0.83137256, b: 0.8, a: 1}
   MyTitle: "\uB0B4 \uC0AC\uC8FC"
   PartnerTitle: "\uC0C1\uB300 \uC0AC\uC8FC"
   ElementRect:
@@ -102,12 +102,12 @@ MonoBehaviour:
     height: 43
   SkillLabel: "\uC8FC\uC2A4\uD0AC"
   InfoFontSize: 30
-  InfoLabelColor: {r: 0.52156863, g: 0.50196078, b: 0.47843137, a: 1}
+  InfoLabelColor: {r: 0.52156866, g: 0.50196075, b: 0.47843137, a: 1}
   CellOrigin: {x: 0, y: 158}
   CellSize: {x: 120, y: 112}
   CellGap: {x: 36, y: 36}
   CellSprite: {fileID: 21300000, guid: 97c59319c5bf96a4299811a7b6f11c96, type: 3}
-  CellFrameColor: {r: 0.35294118, g: 0.33333333, b: 0.32156863, a: 0.8}
+  CellFrameColor: {r: 0.3529412, g: 0.33333334, b: 0.32156864, a: 0.8}
   CellFillColor: {r: 0.08235294, g: 0.0745098, b: 0.0745098, a: 0.9}
   DayStemFrameScale: 0.4
   DayStemFrameOutset: 12

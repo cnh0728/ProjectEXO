@@ -54,14 +54,14 @@ namespace ProjectEXO.Combat.Data
         public Sprite BackgroundSprite;
         public Color BackgroundColor = new Color32(0x0B, 0x0A, 0x09, 0xE6);
         [Min(0f)] public float FadeInSeconds = 0.3f;
-        [Tooltip("명세 89×39(가운데 정렬)는 세 글자만 들어가 같은 가운데에서 폭만 넓혔다.")]
-        public Rect SpeakerRect = new Rect(660f, 728f, 600f, 39f);
+        [Tooltip("이름·구분선·대사는 같은 왼쪽 여백(x)에서 시작한다. 인트로와 엔딩이 함께 쓴다.")]
+        public Rect SpeakerRect = new Rect(520f, 728f, 600f, 39f);
         [Min(1f)] public float SpeakerFontSize = 30f;
         public Color SpeakerColor = new Color32(0xE8, 0xDF, 0xCC, 0xFF);
-        public Rect DividerRect = new Rect(720f, 779f, 480f, 2f);
+        public Rect DividerRect = new Rect(520f, 779f, 480f, 2f);
         public Sprite DividerSprite;
         public Color DividerColor = new Color32(0xE8, 0xDF, 0xCC, 0x8C);
-        public Rect TextRect = new Rect(375f, 803f, 1170f, 140f);
+        public Rect TextRect = new Rect(520f, 803f, 1100f, 140f);
         [Min(1f)] public float TextFontSize = 30f;
         public Color TextColor = new Color32(0xE8, 0xDF, 0xCC, 0xFF);
         public Rect SkipHintRect = new Rect(1669f, 982f, 194f, 64f);

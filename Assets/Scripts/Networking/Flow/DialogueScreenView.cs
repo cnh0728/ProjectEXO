@@ -17,16 +17,22 @@ namespace ProjectEXO.Networking.Flow
     // UI 명세서 5장 다이얼로그 (DEC-166). 게임 장면 위 아래쪽 그라데이션에 발화자·대사·스킵 안내.
     public sealed class DialogueScreenView
     {
+        private static readonly Vector2 SpecSize = new Vector2(1920f, 1080f);
+
         private readonly IntroUiData Data;
         private readonly GameObject Root;
         private readonly CanvasGroup Group;
         private readonly TextMeshProUGUI Speaker;
         private readonly TextMeshProUGUI Line;
+        private readonly GameObject Background;
+        private readonly Image BackgroundImage;
         private readonly GameObject Divider;
         private readonly SkipHintWidget SkipHint;
         private readonly InputAction AdvanceAction;
         private readonly InputAction SkipAction;
         private float ShownAt;
+        private float FadeOutAt = -1f;
+        private float FadeOutSeconds;
         private bool bVisible;
         private bool bWaiting;
 
@@ -45,20 +51,20 @@ namespace ProjectEXO.Networking.Flow
             Image Blocker = HudWidgets.AddImage(HudWidgets.CreateStretchRect(RootRect, "Blocker"), Color.clear);
             Blocker.raycastTarget = true;
 
-            Image Back = HudWidgets.AddImage(TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(RootRect, "Background"), Data.BackgroundRect), Data.BackgroundColor);
+            Image Back = HudWidgets.AddImage(PlaceFromBottom(HudWidgets.CreateStretchRect(RootRect, "Background"), Data.BackgroundRect), Data.BackgroundColor);
             Back.sprite = Data.BackgroundSprite;
+            Back.rectTransform.anchorMax = new Vector2(1f, 0f);
+            Back.rectTransform.sizeDelta = new Vector2(Data.BackgroundRect.width - SpecSize.x, Data.BackgroundRect.height);
+            BackgroundImage = Back;
+            Background = Back.gameObject;
 
             Speaker = AddText(RootRect, "Speaker", Data.SpeakerRect, Data.SpeakerFontSize, Data.SpeakerColor, Font);
-            RectTransform DividerRect = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(RootRect, "Divider"), Data.DividerRect);
+            RectTransform DividerRect = PlaceFromBottom(HudWidgets.CreateStretchRect(RootRect, "Divider"), Data.DividerRect);
             Image DividerImage = HudWidgets.AddImage(DividerRect, Data.DividerColor);
             DividerImage.sprite = Data.DividerSprite;
             Divider = DividerRect.gameObject;
             Line = AddText(RootRect, "Line", Data.TextRect, Data.TextFontSize, Data.TextColor, Font);
-            if (Line != null)
-            {
-                Line.textWrappingMode = TextWrappingModes.Normal;
-                Line.alignment = TextAlignmentOptions.Top;
-            }
+            if (Line != null) Line.textWrappingMode = TextWrappingModes.Normal;
 
             SkipHint = new SkipHintWidget(RootRect, Data, Common, Font);
 
@@ -72,10 +78,19 @@ namespace ProjectEXO.Networking.Flow
         {
             bVisible = true;
             bWaiting = false;
+            FadeOutAt = -1f;
+            OverrideBackground(Data.BackgroundSprite, Data.BackgroundColor);
             Root.SetActive(false);
             SetSkipWaiting(false);
             AdvanceAction.Enable();
             SkipAction.Enable();
+        }
+
+        // 밝은 그림 위에서는 기본 그라데이션이 옅어 글자가 묻힌다. 다음 Begin이 기본으로 되돌린다
+        public void OverrideBackground(Sprite Shade, Color Tint)
+        {
+            BackgroundImage.sprite = Shade;
+            BackgroundImage.color = Tint;
         }
 
         public void SetLine(in FDialogueLine Value, float Now)
@@ -88,14 +103,33 @@ namespace ProjectEXO.Networking.Flow
 
             bWaiting = false;
             Root.SetActive(true);
-            Divider.SetActive(true);
+            Background.SetActive(true);
+            // 나레이션은 발화자가 없어 이름 칸을 숨긴다 (엔딩 기획안 7-3)
+            Divider.SetActive(!string.IsNullOrEmpty(Value.Speaker));
             if (Speaker != null) Speaker.text = Value.Speaker;
             if (Line != null) Line.text = Value.Text;
+        }
+
+        // 대사 없는 장면에서 스킵 안내만 남긴다 (인트로 장면 E).
+        public void ShowSkipHintOnly()
+        {
+            Root.SetActive(true);
+            Group.alpha = 1f;
+            Background.SetActive(false);
+            Divider.SetActive(false);
+            if (Speaker != null) Speaker.text = string.Empty;
+            if (Line != null) Line.text = string.Empty;
         }
 
         public void HideBox()
         {
             Root.SetActive(false);
+        }
+
+        public void FadeOutBox(float Seconds, float Now)
+        {
+            FadeOutAt = Now;
+            FadeOutSeconds = Seconds;
         }
 
         public void SetSkipWaiting(bool bWaitingForPartner)
@@ -139,14 +173,31 @@ namespace ProjectEXO.Networking.Flow
 
         public void Tick(float Now)
         {
-            if (!bVisible || Group.alpha >= 1f) return;
+            if (!bVisible) return;
+            if (FadeOutAt >= 0f)
+            {
+                Group.alpha = FadeOutSeconds > 0f ? 1f - Mathf.Clamp01((Now - FadeOutAt) / FadeOutSeconds) : 0f;
+                return;
+            }
+
+            if (Group.alpha >= 1f) return;
             Group.alpha = Data.FadeInSeconds > 0f ? Mathf.Clamp01((Now - ShownAt) / Data.FadeInSeconds) : 1f;
+        }
+
+        // The spec is in 1920×1080 top-left coordinates; measuring the height from the bottom keeps the box on screen at other aspect ratios.
+        private static RectTransform PlaceFromBottom(RectTransform Rect, Rect Spec)
+        {
+            Rect.anchorMin = Rect.anchorMax = Vector2.zero;
+            Rect.pivot = new Vector2(0f, 1f);
+            Rect.anchoredPosition = new Vector2(Spec.x, SpecSize.y - Spec.y);
+            Rect.sizeDelta = Spec.size;
+            return Rect;
         }
 
         private static TextMeshProUGUI AddText(RectTransform Parent, string Name, Rect Spec, float Size, Color Color, TMP_FontAsset Font)
         {
-            RectTransform Rect = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(Parent, Name), Spec);
-            TextMeshProUGUI Text = HudWidgets.AddText(Rect, Size, Color, TextAlignmentOptions.Center, 0f);
+            RectTransform Rect = PlaceFromBottom(HudWidgets.CreateStretchRect(Parent, Name), Spec);
+            TextMeshProUGUI Text = HudWidgets.AddText(Rect, Size, Color, TextAlignmentOptions.TopLeft, 0f);
             if (Text != null && Font != null) Text.font = Font;
             return Text;
         }

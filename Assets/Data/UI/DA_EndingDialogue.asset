@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 736537023b9795b448440cb3690d7480, type: 3}
+  m_Name: DA_EndingDialogue
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.IntroDialogueData
+  Lines:
+  - Speaker: 
+    Text: "\uAD7F \uC18C\uB9AC\uAC00 \uADF8\uCE5C \uCE68\uC804\uC5D0, \uCC3D\uD638\uC9C0
+      \uB108\uBA38\uB85C \uC0C8\uBCBD\uBE5B\uC774 \uC2A4\uBA70\uB4E4\uC5C8\uB2E4."
+    Cut: C06
+  - Speaker: 
+    Text: "\uC624\uB798 \uAC10\uACA8 \uC788\uB358 \uC784\uAE08\uC758 \uB208\uC774,
+      \uADF8 \uBE5B \uC544\uB798\uC11C \uCC9C\uCC9C\uD788 \uC5F4\uB838\uB2E4."
+    Cut: C06
+  - Speaker: 
+    Text: "\uACC1\uC744 \uC9C0\uD0A4\uB358 \uB299\uC740 \uC0C1\uAD81\uC740 \uC18C\uB9AC
+      \uB0B4\uC5B4 \uC6B8\uC5C8\uACE0, \uB450 \uBB34\uB2F9\uC740 \uADF8\uC81C\uC57C
+      \uC11C\uB85C\uB97C \uBCF4\uBA70 \uC228\uC744 \uB3CC\uB838\uB2E4."
+    Cut: C07
+  - Speaker: 
+    Text: "\uC784\uAE08\uC740 \uBAB8\uC744 \uCD94\uC2A4\uB978 \uB4A4 \uADFC\uC815\uC804\uC5D0
+      \uC2E0\uD558\uB4E4\uC744 \uBAA8\uC73C\uACE0, \uAD81 \uBC16\uC758 \uB450 \uBB34\uB2F9\uC744
+      \uBD88\uB7EC\uB4E4\uC600\uB2E4."
+    Cut: C08
+  - Speaker: 
+    Text: "\uBB34\uB2F9\uC744 \uB2E4\uC2DC\uB294 \uAD81\uC5D0 \uB4E4\uC774\uC9C0
+      \uC54A\uACA0\uB2E4\uB358 \uC870\uC815\uC758 \uB9D0\uC740, \uADF8\uB0A0\uB85C
+      \uAC70\uB450\uC5B4\uC84C\uB2E4."
+    Cut: C08
+  - Speaker: 
+    Text: "\uC784\uAE08\uC740 \uB450 \uC0AC\uB78C\uC5D0\uAC8C \uBE44\uB2E8\uACFC
+      \uC300\uC744 \uB0B4\uB9AC\uACE0, \uAFC8\uC18D \uC815\uC804\uC5D0\uC11C \uBCF8
+      \uAC83\uC744 \uB4E4\uB824\uC8FC\uC5C8\uB2E4."
+    Cut: C09
+  - Speaker: 
+    Text: "\uC5B4\uC88C \uC55E\uC5D0\uC11C \uC26C\uC9C0 \uC54A\uACE0 \uAD7F\uC744
+      \uC62C\uB9AC\uB358 \uC774\uB294, \uB098\uB77C\uAD7F\uC744 \uC62C\uB9B0 \uADF8\uB0A0
+      \uBC24 \uC228\uC744 \uAC70\uB454 \uAD6D\uBB34\uC600\uB2E4\uACE0."
+    Cut: C09
+  - Speaker: 
+    Text: "\uADF8 \uB4A4\uB85C \uB098\uB77C\uC5D0\uB294 \uD070 \uBCD1\uB3C4 \uD070
+      \uD749\uB144\uB3C4 \uB4E4\uC9C0 \uC54A\uC558\uB2E4."
+    Cut: C10
+  - Speaker: 
+    Text: "\uAD90 \uC548\uC5D0\uC11C \uB2E4\uC2DC \uAD7F \uC18C\uB9AC\uAC00 \uB098\uB294
+      \uC77C\uC740 \uC5C6\uC5C8\uC73C\uB098, \uD574\uB9C8\uB2E4 \uB9C8\uC744\uB9C8\uB2E4
+      \uD48D\uB144\uC744 \uBE44\uB294 \uAD7F\uD310\uC774 \uD765\uACB9\uAC8C \uBC8C\uC5B4\uC84C\uB2E4."
+    Cut: C10
+  - Speaker: 
+    Text: "\uD0C0\uACE0\uB09C \uAE30\uC6B4\uC774 \uC11C\uB85C \uB2E4\uB978 \uB450
+      \uBB34\uB2F9\uC758 \uC774\uC57C\uAE30\uB294, \uADF8\uB807\uAC8C \uC624\uB798\uB3C4\uB85D
+      \uC804\uD574\uC84C\uB2E4."
+    Cut: C11

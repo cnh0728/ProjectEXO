@@ -127,6 +127,10 @@ namespace ProjectEXO.Networking.Flow
             {
                 TickIntro();
             }
+            else if (StateValue == EGameFlowState.Ending)
+            {
+                TickEnding();
+            }
         }
 
         private void BindView()
@@ -174,6 +178,7 @@ namespace ProjectEXO.Networking.Flow
         private void SetState(EGameFlowState NewState)
         {
             if (StateValue == EGameFlowState.Intro && NewState != EGameFlowState.Intro) FinishIntro();
+            if (StateValue == EGameFlowState.Ending && NewState != EGameFlowState.Ending) FinishEnding();
             if (NewState == EGameFlowState.Lobby && StateValue != EGameFlowState.Lobby)
             {
                 ClearNickname();
@@ -377,12 +382,14 @@ namespace ProjectEXO.Networking.Flow
                 HideLoading();
                 View.SetEnding(false);
                 SetState(EGameFlowState.Ending);
+                BeginEnding();
             }
         }
 
         public void LeaveToMainMenu() => ReturnToMainMenu(null);
 
-        private async void ReturnToMainMenu(string Message)
+        // bKeepCover: the ending is already black, so the title comes up without the loading screen.
+        private async void ReturnToMainMenu(string Message, bool bKeepCover = false)
         {
             if (bReturning)
             {
@@ -397,7 +404,7 @@ namespace ProjectEXO.Networking.Flow
                 bool bNeedSceneLoad = SceneManager.GetActiveScene().path != MainMenuScene.ScenePath;
                 if (bNeedSceneLoad)
                 {
-                    ShowLoading();
+                    if (!bKeepCover) ShowLoading();
                     SetState(EGameFlowState.Loading);
                 }
 
@@ -428,6 +435,7 @@ namespace ProjectEXO.Networking.Flow
                 if (this != null)
                 {
                     EnterMainMenu(Message);
+                    if (bKeepCover) ClearEndingCover();
                 }
             }
         }

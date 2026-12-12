@@ -204,6 +204,13 @@ namespace ProjectEXO.Gameplay
         {
             if (Target == null)
             {
+                // 엔딩 중 동료가 나가 내 캐릭터가 사라져도 컷은 이어진다 (DEC-205)
+                if (bCinematicHeld)
+                {
+                    transform.SetPositionAndRotation(CinematicPosition, CinematicRotation);
+                    if (ViewCamera != null) ViewCamera.fieldOfView = CinematicFieldOfView;
+                }
+
                 return;
             }
 

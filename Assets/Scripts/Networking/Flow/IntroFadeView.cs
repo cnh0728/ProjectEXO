@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace ProjectEXO.Networking.Flow
 {
-    // 인트로 C09 끝의 하얀 번짐 (인트로 기획안 7-4). 다이얼로그보다 위에 화면 전체를 덮는다.
+    // 인트로의 검은 페이드 (인트로 기획안 7-4·8-4). 다이얼로그보다 위에 화면 전체를 덮는다.
     public sealed class IntroFadeView
     {
         private readonly GameObject Root;

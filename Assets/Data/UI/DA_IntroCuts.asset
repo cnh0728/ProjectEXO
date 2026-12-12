@@ -16,10 +16,11 @@ MonoBehaviour:
   StagePosition: {x: 0, y: -400, z: 0}
   SceneA:
   - Id: C01
-    Position: {x: -8.45, y: 3.4, z: -4.87}
-    LookAt: {x: -11.6, y: 3.05, z: -4.87}
+    Position: {x: -7.7, y: 3.4, z: -4.87}
+    LookAt: {x: -11.6, y: 3.1, z: -4.87}
     FieldOfView: 50
     PushDistance: 0.6
+    TurnDegrees: 0
     Seconds: 3
     bPlayAfterSkip: 0
     bCandlesOut: 0
@@ -28,6 +29,7 @@ MonoBehaviour:
     LookAt: {x: -11.25, y: 2.8, z: -4.87}
     FieldOfView: 42
     PushDistance: 0
+    TurnDegrees: 0
     Seconds: 12
     bPlayAfterSkip: 0
     bCandlesOut: 0
@@ -36,6 +38,7 @@ MonoBehaviour:
     LookAt: {x: -10.95, y: 3.2, z: -6}
     FieldOfView: 40
     PushDistance: 0
+    TurnDegrees: 0
     Seconds: 13
     bPlayAfterSkip: 0
     bCandlesOut: 0
@@ -44,6 +47,7 @@ MonoBehaviour:
     LookAt: {x: -10.62, y: 3.2, z: -3.85}
     FieldOfView: 38
     PushDistance: 0
+    TurnDegrees: 0
     Seconds: 13
     bPlayAfterSkip: 0
     bCandlesOut: 0
@@ -52,6 +56,7 @@ MonoBehaviour:
     LookAt: {x: -11, y: 3, z: -4.87}
     FieldOfView: 50
     PushDistance: 0
+    TurnDegrees: 0
     Seconds: 3
     bPlayAfterSkip: 0
     bCandlesOut: 0
@@ -61,6 +66,7 @@ MonoBehaviour:
     LookAt: {x: -10.9, y: 3.15, z: -6}
     FieldOfView: 42
     PushDistance: 0
+    TurnDegrees: 0
     Seconds: 6
     bPlayAfterSkip: 0
     bCandlesOut: 0
@@ -69,13 +75,55 @@ MonoBehaviour:
     LookAt: {x: -11, y: 3, z: -4.87}
     FieldOfView: 50
     PushDistance: 0.35
+    TurnDegrees: 0
     Seconds: 3
     bPlayAfterSkip: 1
     bCandlesOut: 1
   OutroLinkSeconds: 1
+  SceneE:
+  - Id: C10
+    Position: {x: -13.8, y: 7, z: 241.38}
+    LookAt: {x: 10.4, y: 6.2, z: 241.38}
+    FieldOfView: 34
+    PushDistance: 0.8
+    TurnDegrees: 0
+    Seconds: 3
+    bPlayAfterSkip: 0
+    bCandlesOut: 0
+  - Id: C11
+    Position: {x: -6, y: 11.6, z: 252}
+    LookAt: {x: 6, y: 4.6, z: 250.3}
+    FieldOfView: 50
+    PushDistance: 0
+    TurnDegrees: 5
+    Seconds: 3
+    bPlayAfterSkip: 0
+    bCandlesOut: 0
+  - Id: C12
+    Position: {x: -4.6, y: 4.6, z: 241.38}
+    LookAt: {x: 10.4, y: 6, z: 241.38}
+    FieldOfView: 27
+    PushDistance: -0.8
+    TurnDegrees: 0
+    Seconds: 3
+    bPlayAfterSkip: 0
+    bCandlesOut: 0
+  Gaze:
+    TurnSeconds: 0.7
+    LeadSeconds: 1.2
+    NeckShare: 0.4
+    NodDegrees: 18
+    NodSeconds: 0.6
+    NodCount: 2
+    NodDelaySeconds: 0.9
+    NodStaggerSeconds: 0.25
   WhiteFadeSeconds: 1
-  WhiteClearSeconds: 0.6
+  WhiteClearSeconds: 1
   FadeColor: {r: 0, g: 0, b: 0, a: 1}
+  MindFadeInSeconds: 1
+  MindCutFadeSeconds: 0.5
+  MindFadeOutSeconds: 1
+  MindBlackSeconds: 0.5
   FlickerAmount: 0.12
   FlickerSpeed: 6
   CandleOutCurve:
@@ -184,3 +232,8 @@ MonoBehaviour:
   AmbienceVolume: 0.6
   EnterMindSound: {fileID: 8300000, guid: 384848c565699e348865f76300794d4d, type: 3}
   EnterMindVolume: 0.8
+  GutSound: {fileID: 8300000, guid: fb9f260dc2ce09c498ff78ee0868ee17, type: 3}
+  GutVolume: 0.5
+  GutEndScale: 0.3
+  BellSound: {fileID: 8300000, guid: d52a401d3de970543b2285be71dd3582, type: 3}
+  BellVolume: 0.8
