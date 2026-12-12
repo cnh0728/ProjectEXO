@@ -14,6 +14,7 @@ namespace ProjectEXO.Tests.EditMode
         private const string DataPath = "Assets/Data/Combat/DA_Enemy_MiniBoss02.asset";
         private const string PrefabPath = "Assets/Prefabs/PF_Enemy_MiniBoss02.prefab";
         private const string FeedbackPath = "Assets/Data/Feedback/DA_EnemyFeedback_MiniBoss02.asset";
+        private const string IntroPath = "Assets/Data/Combat/DA_BossIntro_MiniBoss02.asset";
         private const string ModelPath = "Assets/Art/Characters/MiniBoss_02/Models/SK_MB2_Yeonhui.fbx";
         private const int P01 = 0, P02 = 1, P03 = 2, P04 = 3, P07 = 6;
 
@@ -164,6 +165,19 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             Assert.Greater(C.WeakPoint.Bones.Length, 1, "약점은 전 보스 공통 무작위 본 (목 고정 폐지)");
+        }
+
+        [Test]
+        public void PhaseTwoCut_CanBeSkipped_LikeTheIntroCutscene()
+        {
+            FBossPhaseConfig Phase = Config.Boss.Phases[0];
+            Assert.IsTrue(BossPhaseStageRules.Validate(Phase, out string Error), Error);
+            Assert.IsTrue(BossPhaseStageRules.IsSkippable(Phase), "페이즈 2 컷도 다른 보스 컷씬처럼 건너뛸 수 있다 (DEC-196)");
+            Assert.Less(Phase.SkipAllowedAfter, Phase.TransitionDuration);
+            BossIntroData Intro = AssetDatabase.LoadAssetAtPath<BossIntroData>(IntroPath);
+            Assert.IsNotNull(Intro, IntroPath);
+            Assert.AreEqual(Intro.Config.SkipAllowedAfter, Phase.SkipAllowedAfter, 1e-4f, "등장 컷씬과 같은 시각부터 건너뛸 수 있어야 통일된다");
+            Assert.Less(Phase.RelocateSeconds, 0f, "전장을 옮기지 않으므로 건너뛰어도 자리 이동이 없다");
         }
 
         [Test]

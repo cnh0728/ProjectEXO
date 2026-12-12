@@ -85,7 +85,7 @@ namespace ProjectEXO.Tests.EditMode
             FBossPhaseConfig Phase = OnePhase(8f, 3.6f, 0.5f, 0.5f).Phases[0];
             Assert.IsFalse(BossPhaseStageRules.CanSkip(Phase, 0.4f));
             Assert.IsTrue(BossPhaseStageRules.CanSkip(Phase, 0.5f));
-            Assert.IsFalse(BossPhaseStageRules.CanSkip(OnePhase(4f, -1f, -1f, -1f).Phases[0], 3f), "미니보스 2처럼 건너뛰기 없는 전환");
+            Assert.IsFalse(BossPhaseStageRules.CanSkip(OnePhase(4f, -1f, -1f, -1f).Phases[0], 3f), "최종보스처럼 건너뛰기 없는 전환");
         }
 
         [Test]
@@ -145,7 +145,8 @@ namespace ProjectEXO.Tests.EditMode
                 foreach (FBossPhaseConfig Phase in Data.Config.Boss.Phases)
                 {
                     Assert.Less(Phase.RelocateSeconds, 0f, Path);
-                    Assert.IsFalse(BossPhaseStageRules.IsSkippable(Phase), Path);
+                    // 미니보스 2는 페이즈 2 컷을 건너뛸 수 있다 (DEC-196, MiniBoss02DataTests가 검사)
+                    if (Path.Contains("FinalBoss")) Assert.IsFalse(BossPhaseStageRules.IsSkippable(Phase), Path);
                     // 최종보스는 재도전 전환을 짧게 줄인다 (DEC-184, FinalBossPhaseAwakenTests가 검사)
                     if (!Path.Contains("FinalBoss")) Assert.Less(Phase.RetryTransitionDuration, 0f, Path);
                 }

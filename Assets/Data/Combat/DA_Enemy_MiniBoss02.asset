@@ -111,7 +111,7 @@ MonoBehaviour:
         AttackIntervalMin: 0.4
         AttackIntervalMax: 0.8
         RelocateSeconds: -1
-        SkipAllowedAfter: -1
+        SkipAllowedAfter: 0.5
         RetryTransitionDuration: -1
         PlayerRunOutSeconds: -1
         PlayerRunArriveRadius: 0.5
