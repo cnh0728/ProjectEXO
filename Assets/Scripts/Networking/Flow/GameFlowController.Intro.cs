@@ -181,7 +181,7 @@ namespace ProjectEXO.Networking.Flow
                 return;
             }
 
-            Stage.Begin(Cuts.Ambience, Cuts.AmbienceVolume, Cuts.FlickerAmount, Cuts.FlickerSpeed);
+            Stage.Begin(Cuts);
             Gaze = Instance.GetComponent<IntroGaze>();
             if (Gaze != null) Gaze.Begin(Cuts.Gaze);
         }
@@ -380,6 +380,7 @@ namespace ProjectEXO.Networking.Flow
             {
                 bBlackOut = true;
                 View.IntroFade?.FadeTo(Cuts.FadeColor, 1f, Cuts.WhiteFadeSeconds, Now);
+                Stage.FadeSound(0f, Cuts.WhiteFadeSeconds);
                 Stage.PlayOneShot(Cuts.EnterMindSound, Cuts.EnterMindVolume);
             }
         }
@@ -545,6 +546,8 @@ namespace ProjectEXO.Networking.Flow
         private void DestroyStage()
         {
             if (Stage == null) return;
+            IntroCutData Cuts = View.Intro != null ? View.Intro.Cuts : null;
+            Stage.ReleaseSound(Cuts != null ? Cuts.AbortFadeSeconds : 0f);
             // Destroy waits for the end of the frame; switching off now restores ambient and fog before the next mood captures them.
             Stage.gameObject.SetActive(false);
             Destroy(Stage.gameObject);

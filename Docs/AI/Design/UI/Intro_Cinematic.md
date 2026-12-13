@@ -20,7 +20,7 @@
 | 흐름 | `Dialogue`(장면 A) → `DialogueWaiting` → `SajuCheck`(1.0초 연결 무빙으로 내 얼굴) → `ReadyWaiting` → `Outro`(1.0초 연결 무빙 → C08 → C09) → `OutroWaiting` → `MindScene`(장면 E) → `MindWaiting` → `Done`. 연결 무빙 중 입력은 받지 않는다 |
 | 얼굴 | 호스트 = 형(머리 쪽), 참가자 = 아우(발 쪽). 사주 확인 얼굴 컷은 대역의 머리 뼈 앞 0.95m, 내 얼굴 왼쪽·동료 얼굴 오른쪽(기존 `CloseUp` 데이터) |
 | 끝 | C09 마지막 1.0초에 검은 화면이 덮이고(`IntroFadeView`, 다이얼로그보다 1 위, 색 `DA_IntroCuts.FadeColor`) 전환음. 이어서 장면 E(§3-1)로 간다. 장면 E가 끝나고 모두 도착하면 검은 화면이 1.0초에 걷히며 게임이 시작된다. 2026-12-11 개발자 지시: 어두운 톤이 맞겠다는 피드백으로 하얀색 → 검정 (DEC-183의 "하얀 번짐"을 대체) |
-| 소리 | `AMB_Chimjeon`(반복, 장면 A~D), `SFX_EnterMind`(C09) — VARCO 임시본 |
+| 소리 | 풀벌레 `AMB_Crickets_Distant` 1.0 + 촛불 `AMB_CandleFlame` 0.7(촛불 밝기를 따라 줄어듦), 반복, 장면 A~D. 1.5초 페이드 인, 검은 페이드와 함께 `WhiteFadeSeconds` 동안 0. 세트가 먼저 지워지면 `AudioFadeOut`이 0.3초에 줄인다 (DEC-213, `AMB_Chimjeon`은 연결 해제). `SFX_EnterMind`(C09) — VARCO 임시본 |
 
 데이터가 비면: `Cuts`가 없으면 세트 없이 대사 전체를 넓은 구도 하나로 보이고, 장면 D는 건너뛴다.
 

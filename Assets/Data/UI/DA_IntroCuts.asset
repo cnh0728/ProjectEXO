@@ -228,8 +228,12 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  Ambience: {fileID: 8300000, guid: 6d28aade09aa57442a493a86a8861843, type: 3}
-  AmbienceVolume: 0.6
+  Ambience: {fileID: 8300000, guid: e5b4a52f1160fe044a85c755120bf2fa, type: 3}
+  AmbienceVolume: 1
+  CandleSound: {fileID: 8300000, guid: b0a9f037d3626f84c9bd31bf8e652318, type: 3}
+  CandleVolume: 0.7
+  AmbienceFadeInSeconds: 1.5
+  AbortFadeSeconds: 0.3
   EnterMindSound: {fileID: 8300000, guid: 384848c565699e348865f76300794d4d, type: 3}
   EnterMindVolume: 0.8
   GutSound: {fileID: 8300000, guid: fb9f260dc2ce09c498ff78ee0868ee17, type: 3}

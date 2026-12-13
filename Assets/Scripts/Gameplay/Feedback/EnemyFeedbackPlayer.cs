@@ -46,6 +46,7 @@ namespace ProjectEXO.Gameplay
 
         public EnemyFeedbackData FeedbackData => Data;
         public EEnemyState PresentedState => CurrentState;
+        public bool bHasPresentedState => bStateKnown;
 
         private void Reset()
         {

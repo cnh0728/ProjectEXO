@@ -17,6 +17,7 @@ namespace ProjectEXO.Networking.Flow
     {
         public static GameFlowController Instance { get; private set; }
         public ISessionService SessionService => Service;
+        public EGameFlowState CurrentState => StateValue;
 
         [SerializeField] private NetworkManager Manager;
         [SerializeField] private GameFlowView View;

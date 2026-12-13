@@ -85,6 +85,7 @@
 | 5.43 | [43_CharacterReadLights.md](MiniBoss01/43_CharacterReadLights.md) | 피아식별 캐릭터 조명 — 전투 중 보스·플레이어의 카메라 쪽만 (렌더링 레이어 Characters·Boss 분리, 12-06 전신 비추기) |
 | 5.44 | [44_Phase2_CutLookAndTone.md](MiniBoss01/44_Phase2_CutLookAndTone.md) | 페이즈 전환 컷 — 진입 컷씬 얼굴 조명·얼굴 구도·색보정 톤 |
 | 5.45 | [45_LungeCameraShake.md](MiniBoss01/45_LungeCameraShake.md) | 센 공격 카메라 흔들림 — 돌진 P03·P04·P07, 내려찍기 P05·P06·P08, 도약 착지 M02 |
+| 5.46 | [46_Music_BoneSounds.md](MiniBoss01/46_Music_BoneSounds.md) | 전투곡·뼈 소리, 준비 칸 바닥 고리 연결 비움 (DEC-213) |
 | 6 | [90_Verification.md](MiniBoss01/90_Verification.md) | 검증 |
 | 6.9 (전투·배치·모델 (1~21번)) | [91_TempValues_Combat.md](MiniBoss01/91_TempValues_Combat.md) | 임시값 — 전투·배치·모델 (1~21번) |
 | 6.9 (연출·컷씬 (22~56번)) | [92_TempValues_Presentation.md](MiniBoss01/92_TempValues_Presentation.md) | 임시값 — 연출·컷씬 (22~56번) |

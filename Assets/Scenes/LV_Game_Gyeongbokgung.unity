@@ -222,11 +222,11 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -1504981713932161579, guid: 0d2c41cee4649b54794896526f5bc51d, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 88c1e289500756048bfdbc617a36924f, type: 2}
     - target: {fileID: -1504981713932161579, guid: 0d2c41cee4649b54794896526f5bc51d, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 427b229667f4a37478c67194de9d79fd, type: 2}
     - target: {fileID: -927199367670048503, guid: 0d2c41cee4649b54794896526f5bc51d, type: 3}
@@ -2063,11 +2063,11 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 819964741810435043, guid: 6064aa573d9559648a7125c706bbae7c, type: 3}
-      propertyPath: HideRoots.Array.data[0]
+      propertyPath: 'HideRoots.Array.data[0]'
       value: 
       objectReference: {fileID: 1533066623}
     - target: {fileID: 819964741810435043, guid: 6064aa573d9559648a7125c706bbae7c, type: 3}
-      propertyPath: HideRoots.Array.data[1]
+      propertyPath: 'HideRoots.Array.data[1]'
       value: 
       objectReference: {fileID: 1300410591}
     - target: {fileID: 2330627861577868491, guid: 6064aa573d9559648a7125c706bbae7c, type: 3}
@@ -3264,6 +3264,70 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1980665974811968299, guid: 640f3fb7e8a80f643afcf31c2b4cb514, type: 3}
   m_PrefabInstance: {fileID: 487881902}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &173127085
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 173127088}
+  - component: {fileID: 173127087}
+  - component: {fileID: 173127086}
+  m_Layer: 0
+  m_Name: ZoneAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &173127086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173127085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d136626ca82a3d74298da615ad341d87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Networking::ProjectEXO.Networking.ZoneAudioDriver
+--- !u!114 &173127087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173127085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17cb3e0c29574004e9c281f5fab9234e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioPlayer
+--- !u!4 &173127088
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173127085}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 999551985}
+  - {fileID: 620542066}
+  - {fileID: 215385223}
+  - {fileID: 1966508185}
+  - {fileID: 1917695906}
+  - {fileID: 1836625747}
+  - {fileID: 2105574180}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &208219498
 GameObject:
   m_ObjectHideFlags: 0
@@ -3417,6 +3481,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &215385222
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 215385223}
+  - component: {fileID: 215385224}
+  m_Layer: 0
+  m_Name: Area_Z03
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &215385223
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215385222}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -121.7, y: 10, z: 81.9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &215385224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215385222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: 10101acd607124e4e93a6020aa15a3ce, type: 2}
+  Size: {x: 116.6, y: 60, z: 133.8}
+  Door: {fileID: 0}
+  Boss: {fileID: 280220742}
 --- !u!4 &223395688
 Transform:
   m_ObjectHideFlags: 0
@@ -3751,7 +3863,7 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7048432420589589498, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
-      propertyPath: PhaseArenas.Array.data[0]
+      propertyPath: 'PhaseArenas.Array.data[0]'
       value: 
       objectReference: {fileID: 986770197}
     - target: {fileID: 7392561918313209335, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
@@ -4011,6 +4123,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+--- !u!114 &280220742 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4443928235006069402, guid: 735f9da3da92de6488ef22518262cf30, type: 3}
+  m_PrefabInstance: {fileID: 280220741}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 936b99cee2c321d49a6b6003ffc0d2d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyFeedbackPlayer
 --- !u!4 &351689207 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2346920314643424438, guid: 1753144eaf1d60f45b3fb39ccd151cee, type: 3}
@@ -4355,11 +4478,11 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -1504981713932161579, guid: 0d2c41cee4649b54794896526f5bc51d, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 88c1e289500756048bfdbc617a36924f, type: 2}
     - target: {fileID: -1504981713932161579, guid: 0d2c41cee4649b54794896526f5bc51d, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 427b229667f4a37478c67194de9d79fd, type: 2}
     - target: {fileID: -927199367670048503, guid: 0d2c41cee4649b54794896526f5bc51d, type: 3}
@@ -7612,6 +7735,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3867613595974984098, guid: fce9c0e222cddb740877eb3448250092, type: 3}
   m_PrefabInstance: {fileID: 1251493407}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &620542065
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 620542066}
+  - component: {fileID: 620542067}
+  m_Layer: 0
+  m_Name: Area_Z02
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &620542066
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 620542065}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.9000015, y: 10, z: 108.15}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &620542067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 620542065}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: efbfbd68c8656f04f9c5843d5a7c21ae, type: 2}
+  Size: {x: 134.2, y: 60, z: 103.7}
+  Door: {fileID: 0}
+  Boss: {fileID: 0}
 --- !u!1 &664801679
 GameObject:
   m_ObjectHideFlags: 0
@@ -11062,11 +11233,11 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -1504981713932161579, guid: c3df6e2bc50560b4ba99d1903827b15d, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 88c1e289500756048bfdbc617a36924f, type: 2}
     - target: {fileID: -1504981713932161579, guid: c3df6e2bc50560b4ba99d1903827b15d, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 427b229667f4a37478c67194de9d79fd, type: 2}
     - target: {fileID: -927199367670048503, guid: c3df6e2bc50560b4ba99d1903827b15d, type: 3}
@@ -11806,6 +11977,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bf92dbe237d1241b3dd6d6a561e26a, type: 3}
+--- !u!1 &999551984
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 999551985}
+  - component: {fileID: 999551986}
+  m_Layer: 0
+  m_Name: Area_Z01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &999551985
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999551984}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 10, z: -1.4500008}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &999551986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999551984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: e4300f4777dbe884eae85514c3866cad, type: 2}
+  Size: {x: 140, y: 60, z: 117.1}
+  Door: {fileID: 0}
+  Boss: {fileID: 0}
 --- !u!1 &1005093180
 GameObject:
   m_ObjectHideFlags: 0
@@ -19761,19 +19980,19 @@ PrefabInstance:
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3442251402968288888, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: ShotAnchors.Array.data[1]
+      propertyPath: 'ShotAnchors.Array.data[1]'
       value: 
       objectReference: {fileID: 1633131411}
     - target: {fileID: 3442251402968288888, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: ShotAnchors.Array.data[2]
+      propertyPath: 'ShotAnchors.Array.data[2]'
       value: 
       objectReference: {fileID: 428305624}
     - target: {fileID: 3442251402968288888, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: ShotAnchors.Array.data[3]
+      propertyPath: 'ShotAnchors.Array.data[3]'
       value: 
       objectReference: {fileID: 140683007}
     - target: {fileID: 3442251402968288888, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: ShotAnchors.Array.data[4]
+      propertyPath: 'ShotAnchors.Array.data[4]'
       value: 
       objectReference: {fileID: 64023241}
     - target: {fileID: 5802890135028061900, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -20253,23 +20472,23 @@ PrefabInstance:
       value: -59.99996
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]'
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -20413,19 +20632,19 @@ PrefabInstance:
       value: 241.2
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]'
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]'
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]'
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]'
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6903351451998865851, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -20989,23 +21208,23 @@ PrefabInstance:
       value: -59.99996
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[0]'
       value: 
       objectReference: {fileID: 1269422372}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[1]'
       value: 
       objectReference: {fileID: 1115581545}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[2]'
       value: 
       objectReference: {fileID: 593292758}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[3]'
       value: 
       objectReference: {fileID: 1382154605}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].transformArray.Array.data[4]'
       value: 
       objectReference: {fileID: 572153573}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -21149,19 +21368,19 @@ PrefabInstance:
       value: 241.2
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[1]'
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[2]'
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[3]'
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
-      propertyPath: serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]
+      propertyPath: 'serializeData2.initData.clothSetupDataList.Array.data[0].useTransformIndexArray.Array.data[4]'
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8561858784740388714, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
@@ -21347,6 +21566,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4f0597e5f7df84f84b4f12dc56b438, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.BossIntroPlayer
+--- !u!114 &1520087049 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7806342060022830083, guid: 4ab3c7ecb984d4b4a82348b8881c4d9b, type: 3}
+  m_PrefabInstance: {fileID: 1520087046}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 936b99cee2c321d49a6b6003ffc0d2d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.EnemyFeedbackPlayer
 --- !u!4 &1520492595 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1993020730546886654, guid: 76e9d275615cafc4fbdb33fef8832abc, type: 3}
@@ -27581,6 +27811,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1830950903}
   m_Mesh: {fileID: 4300000, guid: d130875f86a4076419d386b0c53d2200, type: 2}
+--- !u!1 &1836625746
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1836625747}
+  - component: {fileID: 1836625748}
+  m_Layer: 0
+  m_Name: Area_Z05
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1836625747
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1836625746}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -53.6, y: 10, z: 245}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1836625748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1836625746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: 4c9932746d7518c44bb713980b9572c7, type: 2}
+  Size: {x: 76.8, y: 60, z: 110}
+  Door: {fileID: 0}
+  Boss: {fileID: 1520087049}
 --- !u!1001 &1853377596
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30801,6 +31079,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3867613595974984098, guid: fce9c0e222cddb740877eb3448250092, type: 3}
   m_PrefabInstance: {fileID: 524907822}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1917695905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1917695906}
+  - component: {fileID: 1917695907}
+  m_Layer: 0
+  m_Name: Area_Z04_Courtyard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1917695906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917695905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -120.6, y: 10, z: 240.35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1917695907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917695905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: c7ffec1d8b518834bbd73db77b2b8bff, type: 2}
+  Size: {x: 58.800003, y: 60, z: 59.300003}
+  Door: {fileID: 1086364214}
+  Boss: {fileID: 1520087049}
 --- !u!1001 &1918322821
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33239,6 +33565,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1966508184
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1966508185}
+  - component: {fileID: 1966508186}
+  m_Layer: 0
+  m_Name: Area_Z04_Forest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1966508185
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1966508184}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -120, y: 10, z: 179.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1966508186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1966508184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: a02844b7e25b5064b9e0a68133d56538, type: 2}
+  Size: {x: 60, y: 60, z: 63.5}
+  Door: {fileID: 0}
+  Boss: {fileID: 0}
 --- !u!1001 &1968037610
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34137,6 +34511,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2086981188}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2105574179
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2105574180}
+  - component: {fileID: 2105574181}
+  m_Layer: 0
+  m_Name: Area_Z06
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2105574180
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2105574179}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.9000001, y: 10, z: 244}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 173127088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2105574181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2105574179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7bd6da8de78d9489d603ff8f82aa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectEXO.Gameplay::ProjectEXO.Gameplay.ZoneAudioArea
+  Data: {fileID: 11400000, guid: f57d50fea524a8f4ca137235c409c561, type: 2}
+  Size: {x: 27.8, y: 60, z: 38}
+  Door: {fileID: 0}
+  Boss: {fileID: 0}
 --- !u!1001 &2125397914
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34256,3 +34678,4 @@ SceneRoots:
   - {fileID: 1610821693}
   - {fileID: 229288558}
   - {fileID: 71224361}
+  - {fileID: 173127088}

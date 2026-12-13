@@ -50,6 +50,8 @@ namespace ProjectEXO.Gameplay
                 case EEnemySustain.Intro: return State == EEnemyState.Intro;
                 case EEnemySustain.PreFightOnly: return State == EEnemyState.PreFight;
                 case EEnemySustain.Engaged: return IsEngaged(State);
+                // 컷씬에서 전투로 넘어갈 때 음악이 끊기지 않게 한 줄로 묶는다
+                case EEnemySustain.IntroAndEngaged: return State == EEnemyState.Intro || IsEngaged(State);
                 case EEnemySustain.Groggy: return State == EEnemyState.Groggy;
                 case EEnemySustain.PhaseChange: return State == EEnemyState.PhaseChange;
                 case EEnemySustain.Enraged: return bEnraged && IsEngaged(State);

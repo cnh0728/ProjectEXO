@@ -121,6 +121,7 @@
 - [DEC-206](Decisions/Feedback/DEC-206.md) 2026-12-13 패링 후·정밀 회피 후 공격, 약점 명중 때 화면 슬로우 (시험 적용, 제거 순서 포함)
 - [DEC-211](Decisions/Feedback/DEC-211.md) 2026-12-12 표식·연계 스파크를 때린 사람의 오행 색으로
 - [DEC-212](Decisions/Feedback/DEC-212.md) 2026-12-12 타격·패링·퍼펙트 회피 스탑모션 (철회)
+- [DEC-213](Decisions/Feedback/DEC-213.md) 2026-12-13 구역 배경 사운드·Z03 BGM·인트로 환경음·미니보스 1 전투곡과 뼈 소리
 - 관련: [DEC-034](Decisions/Inventory/DEC-034.md) 줍기 아이템 테두리 강조 [임시], [DEC-036](Decisions/Project/DEC-036.md) VARCO Sound 플러그인 (로컬 전용·제거됨), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-078](Decisions/EnemyMiniBoss01/DEC-078.md) 적 연출 큐 구조 + 미니보스 1 임시 연출
 
 ### 일반몹 금군 — `Decisions/EnemyMob01/`

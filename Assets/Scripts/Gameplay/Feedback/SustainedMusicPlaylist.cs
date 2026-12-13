@@ -22,6 +22,7 @@ namespace ProjectEXO.Gameplay
         private int TrackIndex = -1;
         private float MasterGain;
         private bool bEnding;
+        private float EndSeconds;
 
         public AudioClip[] TrackList => Tracks;
         public bool bLoops => bLoop;
@@ -52,7 +53,20 @@ namespace ProjectEXO.Gameplay
 
         public void EndSustain()
         {
+            EndSustain(FadeOutSeconds);
+        }
+
+        public void EndSustain(float Seconds)
+        {
+            EndSeconds = Seconds;
             bEnding = true;
+        }
+
+        // 아직 꺼지는 중이면 듣던 자리에서 다시 키운다. 보스전은 재도전 때 처음부터 틀어야 해서 BeginSustain을 쓴다.
+        public void ResumeSustain()
+        {
+            if (TrackIndex >= 0 && Sources[CurrentSource].isPlaying) bEnding = false;
+            else BeginSustain();
         }
 
         public static bool ShouldStartNext(float PlayTime, float ClipLength, float Crossfade, bool bHasNext)
@@ -75,7 +89,7 @@ namespace ProjectEXO.Gameplay
         private void Update()
         {
             float DeltaTime = Time.unscaledDeltaTime;
-            MasterGain = bEnding ? StepGain(MasterGain, 0f, FadeOutSeconds, DeltaTime) : StepGain(MasterGain, 1f, FadeInSeconds, DeltaTime);
+            MasterGain = bEnding ? StepGain(MasterGain, 0f, EndSeconds, DeltaTime) : StepGain(MasterGain, 1f, FadeInSeconds, DeltaTime);
             if (bEnding && MasterGain <= 0f)
             {
                 StopAll();

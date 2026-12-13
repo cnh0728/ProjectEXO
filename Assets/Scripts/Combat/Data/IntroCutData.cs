@@ -95,9 +95,16 @@ namespace ProjectEXO.Combat.Data
         public AnimationCurve CandleOutFlicker = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.4f, 4f), new Keyframe(0.85f, 4f), new Keyframe(1f, 0f));
 
         [Header("소리")]
-        [Tooltip("침전 환경음 (먼 바람, 촛불). 장면 A~D 동안 반복.")]
+        [Tooltip("침전 환경음 (멀리서 우는 풀벌레). 장면 A~D 동안 반복.")]
         public AudioClip Ambience;
-        [Range(0f, 1f)] public float AmbienceVolume = 0.6f;
+        [Range(0f, 1f)] public float AmbienceVolume = 1f;
+        [Tooltip("촛불 타는 소리. 촛불 밝기 배율(CandleOutCurve)을 따라 함께 줄어든다.")]
+        public AudioClip CandleSound;
+        [Range(0f, 1f)] public float CandleVolume = 0.7f;
+        [Tooltip("인트로가 시작될 때 두 소리가 0에서 커지는 시간(초). 끝날 때는 WhiteFadeSeconds를 따른다.")]
+        [Min(0f)] public float AmbienceFadeInSeconds = 1.5f;
+        [Tooltip("연결 끊김 등으로 세트가 먼저 지워질 때 두 소리가 줄어드는 시간(초).")]
+        [Min(0f)] public float AbortFadeSeconds = 0.3f;
         [Tooltip("정신세계로 들어가는 전환음. C09 검은 페이드와 함께.")]
         public AudioClip EnterMindSound;
         [Range(0f, 1f)] public float EnterMindVolume = 0.8f;

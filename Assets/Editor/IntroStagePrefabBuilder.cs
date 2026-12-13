@@ -60,6 +60,7 @@ namespace ProjectEXO.EditorTools
                 AssignArray(So.FindProperty("Flames"), FindFlames(Set));
                 So.FindProperty("Mood").objectReferenceValue = BuildMood(Root, Set);
                 So.FindProperty("AmbienceSource").objectReferenceValue = AddSource(Root, "Audio_Ambience");
+                So.FindProperty("CandleSource").objectReferenceValue = AddSource(Root, "Audio_Candle");
                 So.FindProperty("SfxSource").objectReferenceValue = AddSource(Root, "Audio_Sfx");
                 So.ApplyModifiedPropertiesWithoutUndo();
                 AddGaze(Root, Set);

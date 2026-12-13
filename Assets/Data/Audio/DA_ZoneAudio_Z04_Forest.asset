@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efd42b37306b5aa49a7a14e5256aea6b, type: 3}
+  m_Name: DA_ZoneAudio_Z04_Forest
+  m_EditorClassIdentifier: ProjectEXO.Combat.Data::ProjectEXO.Combat.Data.ZoneAudioData
+  Layers:
+  - Clip: {fileID: 8300000, guid: f4c2108664a83174d9a2bf6fd6b9e082, type: 3}
+    Volume: 1
+    StartOffset: 0
+    FadeSeconds: 2
+    Reaction:
+      bLouderAfterDoorOpens: 0
+      DoorOpenVolume: 0
+      DoorFadeSeconds: 0
+      bSilentInBossFight: 0
+      BossFightFadeSeconds: 0
+      bEndsWithBoss: 0
+      BossEndFadeSeconds: 0
+  - Clip: {fileID: 8300000, guid: d2aac41fa2591ec418c1b7ea79aac720, type: 3}
+    Volume: 1
+    StartOffset: 0
+    FadeSeconds: 2
+    Reaction:
+      bLouderAfterDoorOpens: 0
+      DoorOpenVolume: 0
+      DoorFadeSeconds: 0
+      bSilentInBossFight: 0
+      BossFightFadeSeconds: 0
+      bEndsWithBoss: 0
+      BossEndFadeSeconds: 0
+  - Clip: {fileID: 8300000, guid: d2aac41fa2591ec418c1b7ea79aac720, type: 3}
+    Volume: 1
+    StartOffset: 6.2
+    FadeSeconds: 2
+    Reaction:
+      bLouderAfterDoorOpens: 0
+      DoorOpenVolume: 0
+      DoorFadeSeconds: 0
+      bSilentInBossFight: 0
+      BossFightFadeSeconds: 0
+      bEndsWithBoss: 0
+      BossEndFadeSeconds: 0
+  - Clip: {fileID: 8300000, guid: 8c1715c893cffcb4b97d565fe64e1448, type: 3}
+    Volume: 0.1
+    StartOffset: 0
+    FadeSeconds: 2
+    Reaction:
+      bLouderAfterDoorOpens: 0
+      DoorOpenVolume: 0
+      DoorFadeSeconds: 0
+      bSilentInBossFight: 0
+      BossFightFadeSeconds: 0
+      bEndsWithBoss: 0
+      BossEndFadeSeconds: 0
+  EmitterFadeSeconds: 2
+  MusicPrefab: {fileID: 0}
+  MusicBossFadeSeconds: 2
+  MusicResumeDelay: 2.5
+  SilenceFadeSeconds: 0.5

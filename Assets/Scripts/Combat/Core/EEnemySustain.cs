@@ -11,6 +11,7 @@ namespace ProjectEXO.Combat.Core
         Enraged = 5,
         Intro = 6,
         PreFightOnly = 7,
-        PhaseTwoLook = 8
+        PhaseTwoLook = 8,
+        IntroAndEngaged = 9
     }
 }

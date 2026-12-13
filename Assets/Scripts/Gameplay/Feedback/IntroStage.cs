@@ -1,3 +1,4 @@
+using ProjectEXO.Combat.Data;
 using UnityEngine;
 
 namespace ProjectEXO.Gameplay
@@ -18,6 +19,7 @@ namespace ProjectEXO.Gameplay
         [Tooltip("밤 앰비언트·후처리. 처음엔 꺼 두고 Begin에서 켠다.")]
         [SerializeField] private StageMoodOverride Mood;
         [SerializeField] private AudioSource AmbienceSource;
+        [SerializeField] private AudioSource CandleSource;
         [SerializeField] private AudioSource SfxSource;
 
         private float[] BaseIntensity;
@@ -25,14 +27,19 @@ namespace ProjectEXO.Gameplay
         private float FlickerSpeed;
         private float CandleScale = 1f;
         private float FlickerScale = 1f;
+        private float AmbienceVolume;
+        private float CandleVolume;
+        private float SoundGain;
+        private float SoundTarget;
+        private float SoundSeconds;
 
         public Transform GetBody(bool bElder) => bElder ? ElderBody : YoungerBody;
         public Transform GetHead(bool bElder) => bElder ? ElderHead : YoungerHead;
 
-        public void Begin(AudioClip Ambience, float AmbienceVolume, float InFlickerAmount, float InFlickerSpeed)
+        public void Begin(IntroCutData Cuts)
         {
-            FlickerAmount = InFlickerAmount;
-            FlickerSpeed = InFlickerSpeed;
+            FlickerAmount = Cuts.FlickerAmount;
+            FlickerSpeed = Cuts.FlickerSpeed;
             CaptureCandles();
             if (Mood != null)
             {
@@ -40,13 +47,44 @@ namespace ProjectEXO.Gameplay
                 Mood.BeginSustain();
             }
 
-            if (AmbienceSource != null && Ambience != null)
-            {
-                AmbienceSource.clip = Ambience;
-                AmbienceSource.volume = AmbienceVolume;
-                AmbienceSource.loop = true;
-                AmbienceSource.Play();
-            }
+            AmbienceVolume = Cuts.AmbienceVolume;
+            CandleVolume = Cuts.CandleVolume;
+            SoundGain = 0f;
+            StartLoop(AmbienceSource, Cuts.Ambience);
+            StartLoop(CandleSource, Cuts.CandleSound);
+            FadeSound(1f, Cuts.AmbienceFadeInSeconds);
+        }
+
+        public void FadeSound(float Target, float Seconds)
+        {
+            SoundTarget = Target;
+            SoundSeconds = Seconds;
+        }
+
+        // 세트가 지워지면 소리도 끊기므로 먼저 떼어 낸다.
+        public void ReleaseSound(float Seconds)
+        {
+            AudioFadeOut.Detach(AmbienceSource, Seconds);
+            AudioFadeOut.Detach(CandleSource, Seconds);
+        }
+
+        private static void StartLoop(AudioSource Source, AudioClip Clip)
+        {
+            if (Source == null || Clip == null) return;
+            Source.clip = Clip;
+            Source.volume = 0f;
+            Source.loop = true;
+            Source.Play();
+        }
+
+        private void TickSound()
+        {
+            SoundGain = SustainedMusicPlaylist.StepGain(SoundGain, SoundTarget, SoundSeconds, Time.unscaledDeltaTime);
+            if (AmbienceSource != null) AmbienceSource.volume = AmbienceVolume * SoundGain;
+            if (CandleSource != null) CandleSource.volume = Mathf.Clamp01(CandleVolume * CandleScale) * SoundGain;
+            if (SoundGain > 0f || SoundTarget > 0f) return;
+            if (AmbienceSource != null) AmbienceSource.Stop();
+            if (CandleSource != null) CandleSource.Stop();
         }
 
         public void SetCandles(float Scale, float Flicker)
@@ -75,6 +113,7 @@ namespace ProjectEXO.Gameplay
         private void Update()
         {
             if (BaseIntensity == null) return;
+            TickSound();
             float T = Time.time * FlickerSpeed;
             for (int I = 0; I < Candles.Length; I++)
             {

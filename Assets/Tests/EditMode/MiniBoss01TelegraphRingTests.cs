@@ -34,22 +34,20 @@ namespace ProjectEXO.Tests.EditMode
             return Attack.bDealsDamage && !Attack.IsHitParryable(0);
         }
 
+        // DEC-213: 피해를 주는 기술은 준비 칸(M01은 공격 칸)에서 뼈 소리를 내고 바닥 고리는 연결을 비운다. 고리 프리팹은 다시 쓸 수 있게 남겨 둔다.
         [Test]
-        public void MiniBoss01Feedback_UnparryableAttacks_WindupPlaysGroundRing()
+        public void MiniBoss01Feedback_DamagingAttacks_PlayBoneCrackWithoutRing()
         {
             FEnemyAttackDefinition[] Attacks = LoadAttacks();
             EnemyFeedbackData Feedback = LoadFeedback();
-            GameObject Ring = AssetDatabase.LoadAssetAtPath<GameObject>(RingPath);
-            Assert.IsNotNull(Ring, RingPath);
-
             int LungeCount = 0;
             for (int I = 0; I < Attacks.Length; I++)
             {
-                if (!IsLunge(Attacks[I])) continue;
-                LungeCount++;
-                Assert.Less(I, Feedback.AttackCues.Length, Attacks[I].Name);
-                Assert.AreSame(Ring, Feedback.AttackCues[I].Windup.VfxPrefab, Attacks[I].Name);
-                Assert.IsFalse(Feedback.AttackCues[I].Windup.Anchor.bFollow, Attacks[I].Name);
+                if (!Attacks[I].bDealsDamage) continue;
+                if (IsLunge(Attacks[I])) LungeCount++;
+                Assert.IsNull(Feedback.AttackCues[I].Windup.VfxPrefab, Attacks[I].Name);
+                FEnemyCueEntry Sounding = Attacks[I].Name == "MB1_M01" ? Feedback.AttackCues[I].Active : Feedback.AttackCues[I].Windup;
+                Assert.IsTrue(Sounding.bHasSound && !Sounding.bMuted, Attacks[I].Name);
             }
 
             Assert.AreEqual(3, LungeCount);
@@ -70,10 +68,9 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void MiniBoss01Feedback_ComboAttacks_WindupPlaysAshRingBeforeFirstHit()
+        public void AshRing_SignalLayers_EndBeforeFirstComboHit()
         {
             FEnemyAttackDefinition[] Attacks = LoadAttacks();
-            EnemyFeedbackData Feedback = LoadFeedback();
             GameObject Ash = AssetDatabase.LoadAssetAtPath<GameObject>(AshRingPath);
             Assert.IsNotNull(Ash, AshRingPath);
             float SignalEnd = LongestEnd(Ash, false);
@@ -82,8 +79,6 @@ namespace ProjectEXO.Tests.EditMode
             {
                 int Index = System.Array.FindIndex(Attacks, A => A.Name == Name);
                 Assert.GreaterOrEqual(Index, 0, Name);
-                Assert.AreSame(Ash, Feedback.AttackCues[Index].Windup.VfxPrefab, Name);
-                Assert.IsFalse(Feedback.AttackCues[Index].Windup.Anchor.bFollow, Name);
                 Assert.LessOrEqual(SignalEnd, Attacks[Index].GetHitStart(0) + 0.0001f, Name);
             }
         }

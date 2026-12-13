@@ -56,7 +56,8 @@ namespace ProjectEXO.Tests.EditMode
             foreach (FIntroCut Cut in Cuts.SceneA) Assert.Greater((Cut.LookAt - Cut.Position).sqrMagnitude, 0.01f, Cut.Id);
             foreach (FIntroCut Cut in Cuts.SceneD) Assert.Greater((Cut.LookAt - Cut.Position).sqrMagnitude, 0.01f, Cut.Id);
             Assert.AreEqual(Color.black, Cuts.FadeColor, "페이드는 모두 검은색");
-            Assert.IsNotNull(Cuts.Ambience, "AMB_Chimjeon");
+            Assert.IsNotNull(Cuts.Ambience, "AMB_Crickets_Distant");
+            Assert.IsNotNull(Cuts.CandleSound, "AMB_CandleFlame");
             Assert.IsNotNull(Cuts.EnterMindSound, "SFX_EnterMind");
         }
 
@@ -76,6 +77,8 @@ namespace ProjectEXO.Tests.EditMode
             SerializedObject So = new SerializedObject(Stage);
             Assert.Greater(So.FindProperty("Candles").arraySize, 0, "촛불 조명");
             Assert.IsNotNull(So.FindProperty("Mood").objectReferenceValue, "밤 분위기");
+            Assert.IsNotNull(So.FindProperty("AmbienceSource").objectReferenceValue, "풀벌레");
+            Assert.IsNotNull(So.FindProperty("CandleSource").objectReferenceValue, "촛불");
             Assert.AreEqual(0, Cuts.StagePrefab.GetComponentsInChildren<Camera>(true).Length, "세트 카메라가 화면을 가로채면 안 된다");
             Assert.AreEqual(0, Cuts.StagePrefab.GetComponentsInChildren<AudioListener>(true).Length);
             foreach (Light L in Cuts.StagePrefab.GetComponentsInChildren<Light>(true)) Assert.AreNotEqual(LightType.Directional, L.type, $"{L.name}: 레벨 해와 겹친다");
