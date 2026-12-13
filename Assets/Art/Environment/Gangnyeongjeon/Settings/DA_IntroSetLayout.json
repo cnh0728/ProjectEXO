@@ -542,6 +542,30 @@
       "near": 0.05,
       "width": 1280,
       "height": 720
+    },
+    {
+      "id": "king_neck",
+      "pos": {
+        "x": -11.05,
+        "y": 3.22,
+        "z": -4.35
+      },
+      "lookAt": {
+        "x": -11.5,
+        "y": 2.97,
+        "z": -4.87
+      },
+      "up": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 30,
+      "ortho": false,
+      "orthoSize": 0,
+      "near": 0.05,
+      "width": 1280,
+      "height": 720
     }
   ],
   "heroes": {
