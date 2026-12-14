@@ -143,6 +143,29 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void SettleScripted_ReleasesGuardAndFinishedStun()
+        {
+            MobRuleState S = new MobRuleState();
+            S.State = EEnemyState.Guard;
+            MobRules.SettleScripted(S, 0f);
+            Assert.AreEqual(EEnemyState.Patrol, S.State, "가드에 갇히지 않는다");
+
+            S.State = EEnemyState.Stunned;
+            S.StateUntil = 1f;
+            MobRules.SettleScripted(S, 0.5f);
+            Assert.AreEqual(EEnemyState.Stunned, S.State, "경직은 시간만큼 유지");
+            Assert.IsFalse(MobRules.HearSound(S, new FMobRuleConfig(), 0.5f), "경직 중에는 못 듣는다");
+            MobRules.SettleScripted(S, 1f);
+            Assert.AreEqual(EEnemyState.Patrol, S.State);
+            Assert.IsTrue(MobRules.HearSound(S, new FMobRuleConfig(), 1f), "풀리면 방울을 듣는다");
+            S.Reset();
+
+            S.State = EEnemyState.Investigate;
+            MobRules.SettleScripted(S, 9f);
+            Assert.AreEqual(EEnemyState.Investigate, S.State, "방울 확인은 끊지 않는다");
+        }
+
+        [Test]
         public void OnHit_WhileAttacking_FlinchesWithoutStateChange()
         {
             FMobRuleConfig Cfg = new FMobRuleConfig();

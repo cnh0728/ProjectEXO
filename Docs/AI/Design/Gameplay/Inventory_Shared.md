@@ -60,7 +60,7 @@ read_when:
 2. 회복량 기본값이 두 군데다: 물약 프리팹은 40, 한 번도 줍지 않은 상태의 리필 기본값은 `DA_RespawnRules`의 50. 요청대로 40으로 통일하면 50 규칙은 폐기된다.
 3. ~~새 게임 시작 시 물약 개수는 0이다(주워야 생김).~~ → 2026-12-10 DEC-177: 새 게임도 5개(최대)로 시작한다(`LV_Game` `PartyInventory.StartingItems`에 `DA_Item_Potion`, `StartingItemCount` 5 — MaxStack으로 잘려 쌍검·활은 1). 가득 찬 동안 Z01 바닥 물약은 주워지지 않는다. 리필은 부활·재시작 때만. 이어하기는 재시작 경로를 타므로 5개로 시작한다.
 4. 장착은 **소유자 권한**이고 호스트 검증이 없다(`.claude/rules/networking.md`, `Combat_Spike.md` 승인 구조). 요청 §6.2의 "장착 요청 호스트 검증"은 권한 변경에 해당한다(§10 충돌 2).
-5. HP 최대치에서도 물약이 소비된다. 요청 §5.2 "기존 규칙 확인 후 유지" → 그대로 둔다.
+5. ~~HP 최대치에서도 물약이 소비된다.~~ → 2026-12-13 DEC-217: 최대 체력이면 쓰지 않는다.
 6. 씬에 **EventSystem이 없다**(uGUI 버튼 클릭에 필수). `CombatHud`는 읽기 전용이라 필요 없었다.
 7. TMP 폰트는 `LiberationSans SDF`뿐이라 **한글이 그려지지 않는다**(DEC-021 ③에서 보류). 요청 UI의 한글 라벨(전체/소모품/장비 등)은 폰트 결정이 필요하다.
 8. 커서: `NetworkSpikeBootstrap`이 세션 중 Esc로 커서를 풀고, 패널 밖 클릭이면 다시 잠근다(`:127`, `:144`). 인벤토리가 열린 동안 UI 클릭이 커서를 다시 잠그고, Esc 의미가 겹친다.
@@ -101,6 +101,7 @@ read_when:
 
 - **저장 형식**: `NetworkList<FInventoryEntry>`(`struct FInventoryEntry : INetworkSerializable, IEquatable` = ItemId ushort + Count int). ID 기반이라 아이템이 늘어도 필드가 늘지 않고, 개인 인벤토리(B/C)는 같은 리스트 타입을 `NetworkPlayer`에 두면 된다. 대안으로 고정 8칸 struct NetworkVariable이 있으나(NetworkList 이슈 대비), 항목 추가 시 구조 변경이 필요해 2순위.
 - **InventoryAccess**가 "접근 계층"(요청 §2.1)이다. 인터페이스·추상 클래스 없이 클래스 하나. B/C 전환 시 이 클래스가 읽는 출처(공유 리스트 → 플레이어 리스트, 또는 둘의 합)만 바꾸고 UI는 그대로 둔다.
+- **보스 처치 리필 (DEC-219)**: 보스가 죽으면 `ServerOnEnemyKilled`가 회복약을 최대로 채운다. Play 2인(2026-12-14) PASS: 보스 3종 모두 1개·0개 → 5개·5개, 참가자 화면도 같음(미니보스 2종 확인).
 - **리필**: `PartyRespawnManager`가 부활·전멸 재시작 때 `PartyInventory.ServerRefillConsumables(Config)`를 **한 번** 호출한다(플레이어별 호출 제거). 리필은 "최대로 설정"이지 "더하기"가 아니므로 두 번 불려도 수량이 늘지 않는다(이어하기 경로에서 플레이어마다 재시작이 불리는 기존 흐름에 안전).
 - **동시 사용**: `UseItemRpc`는 호스트가 받은 순서대로 처리한다. 수량 1에 둘이 동시에 누르면 첫 요청만 성공, 둘째는 수량 0으로 거부. 수량은 0 미만으로 내려가지 않는다(`InventoryRules`로 EditMode 검증).
 - **RPC 검증(요청 §6.2)**: `UseItemRpc`는 `SendTo.Server` + 기본 `RequireOwnership=true` → 그 플레이어 오브젝트의 소유자만 보낼 수 있다(요청자 = 조작 대상). 호스트는 생존·카탈로그 존재·bUsable·수량·HP 적용 가능 여부를 확인한다. 클라이언트가 보내는 값은 ItemId뿐이고 수량은 보내지 않는다.

@@ -115,7 +115,7 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 |---|---|---|---|---|
 | 0 | Checkpoint_0_Start | 그대로 | — | 시작(진입 영역 없음) |
 | 1 | Checkpoint_1_Z02 | (0.6, 1.25, 61) | 0 | G01 안쪽 |
-| 2 | Checkpoint_2_Z03 | (-68, 0.16, 108) | 270 | G02 안쪽 |
+| 2 | Checkpoint_2_Z03 | (-68, 0.16, 108), 부활 자리는 따로(§11) | 270 | G02 안쪽 |
 | 3 | Checkpoint_3_Z04 | (-120.3, 0.08, 153) | 0 | G03 안쪽 |
 | 4 | Checkpoint_4_Z05 | (-89, 0.14, 241) | 90 | G04 안쪽, 미니보스2 구역(-82부터) 밖 |
 | 5 | Checkpoint_5_Z06 | (-20, 3.16, 241) | 90 | 최종보스 문(-15.4) 앞, 구역 밖 |
@@ -141,6 +141,20 @@ Combat.Core (순수 C#)        Combat.Data              Gameplay              Ne
 | 보스 처치로 체크포인트 안 바뀜 | 데이터만 PASS | 보스 3종 `CheckpointIndexOnDeath` -1(씬 값). 실제 보스 처치는 NOT RUN |
 
   콘솔 게임 Error 0(테스트 주입 스크립트 자체 NullReference 1건 — 게임 코드 아님), Play 종료 뒤 씬 3개 더티 없음, Player 2 비활성화.
+
+## 11. 경회루 부활 자리·연못 경사 (DEC-215, 2026-12-13)
+- `Checkpoint_2_Z03.SpawnPoints` = (-110.5, 0.1, 141.5)·(-110.5, 0.1, 144). 켜지는 영역은 그대로 (-68, 108).
+- `Z03_PondRamps`: 연못 네 변 × (바닥→턱 0.4m, 턱→둑 0.6m) 경사 `BoxCollider` 8개(약 31~34°, 이동 한계 45°).
+- `Z03_PathLanterns`: 유화문 → 다리 길 등롱 4개.
+
+| 항목 (편집 모드, 임시 `CharacterController`: 걸음 높이 0.3·경사 45°) | 결과 |
+|---|---|
+| 넣기 전: 동·북쪽 물가에서 걸어 나오기 | 못 나옴 (y −0.92에서 멈춤) |
+| 넣은 뒤: 동·북·서·남·북동 모서리 | PASS (모두 둑 y 0.08) |
+| 부활 자리에서 다리로 걸어 오르기 | PASS |
+| 1인 Play: 동·북쪽 물에서 W만 눌러 나오기 | PASS (둑 y 0.08) |
+| 1인 Play: 전멸 → 부활하기 | PASS (-110.5, 0.08, 141.5), 보스 12.5m 앞까지 5.1초 (전에는 누각까지 약 26초) |
+| 2인 | NOT RUN |
 
 ## 변경 이력
 - 2026-12-10: 부활 범위 원(URP 데칼 — `PC_Renderer`에 Decal 기능 Screen Space 추가)과 부활 중·완료 연출 (DEC-186). Gameplay `ReviveZoneVisual` + Networking `ReviveZoneDriver`, 데이터 `DA_ReviveVisual`. 컴파일 Error 0, `ReviveVisualDataTests` 3·`ReviveRulesTests` PASS, Play·2인 NOT RUN.

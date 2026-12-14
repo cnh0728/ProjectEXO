@@ -115,8 +115,16 @@ namespace ProjectEXO.Tests.EditMode
         {
             Assert.That(InventoryRules.ApplyHeal(30f, 100f, 40f), Is.EqualTo(70f), "회복약은 40 HP");
             Assert.That(InventoryRules.ApplyHeal(80f, 100f, 40f), Is.EqualTo(100f), "최대 HP 클램프");
-            Assert.That(InventoryRules.ApplyHeal(100f, 100f, 40f), Is.EqualTo(100f), "가득이어도 값은 그대로 (소비 여부는 호출자 규칙)");
+            Assert.That(InventoryRules.ApplyHeal(100f, 100f, 40f), Is.EqualTo(100f), "가득이어도 값은 그대로 (소비 여부는 IsHealWasted)");
             Assert.That(InventoryRules.ApplyHeal(30f, 100f, -10f), Is.EqualTo(30f), "음수 회복량은 0 취급");
+        }
+
+        [Test]
+        public void IsHealWasted_OnlyHealingItemAtFullHealth()
+        {
+            Assert.IsTrue(InventoryRules.IsHealWasted(100f, 100f, 40f), "가득 차 있으면 쓰지 않는다");
+            Assert.IsFalse(InventoryRules.IsHealWasted(99f, 100f, 40f), "조금이라도 깎였으면 쓴다");
+            Assert.IsFalse(InventoryRules.IsHealWasted(100f, 100f, 0f), "회복이 없는 소모품은 막지 않는다");
         }
 
         [Test]

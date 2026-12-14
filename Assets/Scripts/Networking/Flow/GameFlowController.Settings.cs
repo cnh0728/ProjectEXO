@@ -11,11 +11,15 @@ namespace ProjectEXO.Networking.Flow
         // Names used to persist across runs; the key is cleared so an old name never comes back (DEC-190).
         private const string PrefLegacyNickname = "Settings.Nickname";
         private const string PrefVolume = "Settings.Volume";
+        private const string PrefBrightness = "Settings.Brightness";
         private const string PrefFullscreen = "Settings.Fullscreen";
         private const string PrefResolutionWidth = "Settings.ResolutionWidth";
         private const string PrefResolutionHeight = "Settings.ResolutionHeight";
         private const string PrefWaterTessellation = "Settings.WaterTessellation";
         private const string PrefPushToTalk = "Settings.PushToTalk";
+
+        [Tooltip("설정의 밝기 슬라이더를 화면에 적용하는 컴포넌트 (같은 오브젝트, DA_ScreenBrightness).")]
+        [SerializeField] private ScreenBrightness Brightness;
 
         private Resolution[] Resolutions = System.Array.Empty<Resolution>();
         private bool bInGameSettingsOpen;
@@ -47,6 +51,7 @@ namespace ProjectEXO.Networking.Flow
             PlayerPrefs.DeleteKey(PrefLegacyNickname);
             View.Nickname.SetTextWithoutNotify(string.Empty);
             View.Volume.SetValueWithoutNotify(PlayerPrefs.GetFloat(PrefVolume, 1f));
+            View.Brightness.SetValueWithoutNotify(PlayerPrefs.GetFloat(PrefBrightness, Brightness.DefaultValue));
             View.Fullscreen.SetIsOnWithoutNotify(PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1);
             BuildResolutionOptions(PlayerPrefs.GetInt(PrefResolutionWidth, Screen.width), PlayerPrefs.GetInt(PrefResolutionHeight, Screen.height));
             bool bTessSupported = SystemInfo.supportsTessellationShaders;
@@ -94,6 +99,7 @@ namespace ProjectEXO.Networking.Flow
         private void SaveSettings()
         {
             PlayerPrefs.SetFloat(PrefVolume, View.Volume.value);
+            PlayerPrefs.SetFloat(PrefBrightness, View.Brightness.value);
             PlayerPrefs.SetInt(PrefFullscreen, View.Fullscreen.isOn ? 1 : 0);
             if (View.WaterTessellation.interactable) PlayerPrefs.SetInt(PrefWaterTessellation, View.WaterTessellation.isOn ? 1 : 0);
             if (View.PushToTalk != null) PlayerPrefs.SetInt(PrefPushToTalk, View.PushToTalk.isOn ? 1 : 0);
@@ -117,6 +123,7 @@ namespace ProjectEXO.Networking.Flow
         {
             LocalPlayerProfile.RequestedNickname = View.Nickname.text;
             AudioListener.volume = View.Volume.value;
+            Brightness.Apply(View.Brightness.value);
             WaterRippleSystem.TessellationEnabled = View.WaterTessellation.isOn;
             VoiceChatController.bPushToTalk = View.PushToTalk != null && View.PushToTalk.isOn;
 

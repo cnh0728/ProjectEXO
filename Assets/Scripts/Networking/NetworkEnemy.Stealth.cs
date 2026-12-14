@@ -52,8 +52,9 @@ namespace ProjectEXO.Networking
         }
 
         // 방울 소리 (기획안 3-1). 반응한 몹끼리는 소리 위치를 둘러싸고 Spacing만큼 떨어져 선다.
-        public static void ServerHearBell(Vector3 Position, float Now)
+        public static void ServerHearBell(Transform Ringer, float Now)
         {
+            Vector3 Position = Ringer.position;
             HearingBuffer.Clear();
             for (int I = 0; I < Registry.Count; I++)
             {
@@ -63,8 +64,14 @@ namespace ProjectEXO.Networking
                     continue;
                 }
 
+                if (Enemy.bTutorialActive)
+                {
+                    Enemy.ServerRememberTutorialBell(Ringer, Now);
+                    continue;
+                }
+
                 EEnemyState MobState = Enemy.Brain.Mob.State;
-                if ((MobState != EEnemyState.Patrol && MobState != EEnemyState.Investigate) || !Enemy.bTutorialHearsBell)
+                if (MobState != EEnemyState.Patrol && MobState != EEnemyState.Investigate)
                 {
                     continue;
                 }

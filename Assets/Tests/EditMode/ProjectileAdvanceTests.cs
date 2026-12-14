@@ -78,6 +78,27 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void Advance_ArrowIntoPartner_StaysOnBodyWithoutDamage()
+        {
+            GameObject Partner = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PF_Player.prefab"), Origin + Vector3.forward * 3f, Quaternion.identity);
+            Spawned.Add(Partner);
+            GameObject Arrow = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Weapons/PF_Projectile_Arrow.prefab"));
+            Spawned.Add(Arrow);
+            Physics.SyncTransforms();
+            int StruckCount = 0;
+            foreach (Hurtbox Box in Partner.GetComponentsInChildren<Hurtbox>()) Box.Struck += _ => StruckCount++;
+            LogAssert.ignoreFailingMessages = true;
+
+            Projectile Shot = Arrow.GetComponent<Projectile>();
+            Shot.Launch(Origin + Vector3.up * 1.1f, Vector3.forward * 20f, 0f, 0.05f, 5f, ECombatTeam.Player, null, 1, 100, true);
+            Shot.Advance(0.5f);
+
+            Assert.IsTrue(Shot.bIsDone);
+            Assert.IsTrue(Arrow.transform.IsChildOf(Partner.transform), "화살은 동료 몸의 뼈에 붙어 함께 움직인다");
+            Assert.AreEqual(0, StruckCount, "동료에게 피해를 주지 않는다");
+        }
+
+        [Test]
         public void Advance_Butterfly_OneJumpMatchesSmallSteps()
         {
             GameObject Prefab = FindFinalBossButterflyPrefab();

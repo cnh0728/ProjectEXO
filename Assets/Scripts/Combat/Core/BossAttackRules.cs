@@ -226,6 +226,7 @@ namespace ProjectEXO.Combat.Core
             if (Attacks[Index].Kind == EBossActionKind.Attack)
             {
                 S.bFirstAttackDone = true;
+                BossRules.CountAttackOnTarget(S);
             }
 
             BossRules.StartCooldown(S, Attacks, Index, Now);

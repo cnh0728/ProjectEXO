@@ -26,10 +26,10 @@ namespace ProjectEXO.Networking
         private bool bTutorialLured;
 
         public bool bServerTutorialActive => bTutorialActive;
+        public EEnemyAttackPhase AttackPhase => Playback.Phase;
         public int ServerForcedDropCount { get; private set; } = NoForcedDrop;
 
         private float TutorialDamageScale => bTutorialActive && TutorialData != null ? TutorialData.MobDamageScale : 1f;
-        private bool bTutorialHearsBell => !bTutorialActive || TutorialCue.Action == ETutorialMobAction.Lure;
         private bool bTutorialGone => bTutorialOnly && (bTutorialSpent || bTutorialHidden);
 
         public void ServerSetTutorial(FTutorialMobCue Cue, Transform Player, Vector3 CoverPosition, TutorialQuestData Data)
@@ -61,6 +61,8 @@ namespace ProjectEXO.Networking
                 bTutorialHasHold = false;
                 if (Cue.Action == ETutorialMobAction.Hold) bTutorialLured = false;
                 TutorialNextAttackTime = Time.time + Cue.Interval * 0.5f;
+                TutorialStuckSince = Time.time;
+                TutorialCueSince = Time.time;
             }
 
             bTutorialActive = true;
@@ -133,6 +135,9 @@ namespace ProjectEXO.Networking
             }
 
             Brain.bMobTargetDetected = false;
+            MobRules.SettleScripted(Brain.Mob, Now);
+            if (TutorialCue.Action == ETutorialMobAction.Attack) ServerRescueStuckTutorialMob(Now);
+            if (TutorialCue.Action == ETutorialMobAction.Lure) ServerAnswerTutorialBell(Now);
             Vector3 Me = transform.position;
             Vector3 ToPlayer = TutorialPlayer.position - Me;
             ToPlayer.y = 0f;
@@ -186,12 +191,11 @@ namespace ProjectEXO.Networking
                         Order.MoveGoal = TutorialPlayer.position;
                         Order.MoveSpeed = Config.MoveSpeed;
                         Order.ArriveDistance = TutorialCue.Distance;
-                        bTutorialHasHold = false;
                         break;
                     }
 
-                    // A lunge ends far from where it started; stay there instead of walking back before the next try.
-                    if (Playback.bIsPlaying) bTutorialHasHold = false;
+                    // Hold wherever it is now: walking back after a lunge or knockback can be blocked by the player, and it never turns to attack.
+                    bTutorialHasHold = false;
                     HoldHere(ref Order, Me, ToPlayer);
                     ServerTryTutorialAttack(Now, ToPlayer);
                     break;
@@ -243,6 +247,7 @@ namespace ProjectEXO.Networking
             }
 
             TutorialNextAttackTime = Now + TutorialCue.Interval;
+            if (Mathf.Abs(TutorialPlayer.position.y - transform.position.y) <= TutorialCue.Distance) TutorialStuckSince = Now;
             OnAttackRequested(TutorialCue.AttackIndex);
         }
 

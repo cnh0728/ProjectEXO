@@ -97,7 +97,7 @@ namespace ProjectEXO.Networking
 
             LastDamageApplied = Damage;
             ServerLastAttacker = Attacker;
-            ServerApplyHpDamage(Damage);
+            ServerApplyHpDamage(Damage, AttackerId);
             if (State == EEnemyState.Dead)
             {
                 ServerSendHitPoint(in Msg, false);
@@ -285,11 +285,16 @@ namespace ProjectEXO.Networking
             }
         }
 
-        private void ServerApplyHpDamage(float Damage)
+        private void ServerApplyHpDamage(float Damage, ulong? AttackerId = null)
         {
             if (Damage <= 0f || State == EEnemyState.Dead || bBossInvulnerable)
             {
                 return;
+            }
+
+            if (Config.bUsesBossRules && AttackerId.HasValue)
+            {
+                BossRules.AddDamage(Brain.Boss, AttackerId.Value, Damage);
             }
 
             Health.Value = ApplyTutorialHealthFloor(Health.Value, Damage);

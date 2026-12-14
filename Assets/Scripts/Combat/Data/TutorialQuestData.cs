@@ -10,7 +10,7 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("키 상자에 적을 글자. 여러 개면 한 줄에 나란히 놓고 설명은 그 아래 줄로 내린다.")]
         public string[] Keys = Array.Empty<string>();
         [TextArea(2, 4)] public string Description = "";
-        [Tooltip("조건이 반만 맞을 때 대신 보여줄 문구 (예: 엄폐물 뒤에 섰지만 앉지 않음). 비우면 안 바꾼다.")]
+        [Tooltip("조건이 반만 맞거나 시도가 실패했을 때 대신 보여줄 문구 (예: 엄폐물 뒤에 섰지만 앉지 않음, 너무 일찍 피함). 비우면 안 바꾼다.")]
         [TextArea(1, 3)] public string PartialDescription = "";
         public ETutorialCondition Condition = ETutorialCondition.None;
         [Tooltip("몇 번 채워야 완료인지.")]
@@ -25,6 +25,8 @@ namespace ProjectEXO.Combat.Data
         [Min(0)] public int EquipItemId;
         [Tooltip("진행도 점으로 세지 않는 안내 (동료 대기, 금군 처치 등).")]
         public bool bExtra;
+        [Tooltip("이 요소가 StepTimeoutSeconds 안에 안 끝나면 완료로 치고 넘어간다. 금군이나 동료 때문에 막힐 수 있는 요소에 켠다.")]
+        public bool bAutoPass;
         [Tooltip("이 요소 동안 내 튜토리얼 금군이 하는 일 (호스트가 따른다).")]
         public FTutorialMobCue Mob = new FTutorialMobCue();
     }
@@ -74,6 +76,8 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("Input System 바인딩 경로. 안내가 떠 있을 때 길게 누르면 남은 안내를 모두 건너뛴다.")]
         public string SkipBinding = "<Keyboard>/f1";
         [Min(0.1f)] public float SkipHoldSeconds = 1f;
+        [Tooltip("창 맨 아래 작은 글씨. SkipBinding을 바꾸면 같이 고친다. 비우면 안 보인다.")]
+        public string SkipHintText = "F1 길게: 건너뛰기";
 
         [Header("체력 안내 (TUT00)")]
         [Tooltip("체력 안내를 보여 주는 시간 (초). 지나면 다음 안내로 넘어간다.")]
@@ -96,12 +100,16 @@ namespace ProjectEXO.Combat.Data
         [Min(0.05f)] public float WeakPointHitRadius = 0.6f;
         [Tooltip("특수 공격 실패가 이만큼 쌓이면 이펙트 없이 다음 요소로 넘어간다.")]
         [Min(1)] public int MaxFailures = 5;
+        [Tooltip("bAutoPass 요소를 자동으로 넘기기까지 (초). 안내 창이 보이는 시간만 센다.")]
+        [Min(5f)] public float StepTimeoutSeconds = 60f;
         [Tooltip("성공 이펙트를 다시 재생하기까지 (초).")]
         [Min(0f)] public float SuccessReplayDelay = 0.5f;
 
         [Header("튜토리얼 금군 (호스트)")]
         [Tooltip("TUT01 대기 자리: 엄폐물 영역에서 금군 정찰 A 지점 쪽으로 이 거리 (m, 기획 3-4). 방울 반경 15m 안이어야 한다.")]
         [Min(1f)] public float MobStartDistance = 10f;
+        [Tooltip("방울 요소가 시작되기 이만큼(초) 전에 친 방울도 인정한다. 완료 표시 시간(CompleteHoldSeconds)보다 길어야 한다.")]
+        [Min(0f)] public float BellEarlySeconds = 3f;
         [Tooltip("튜토리얼 금군이 플레이어에게 주는 피해 배율 (기획: 0).")]
         [Min(0f)] public float MobDamageScale = 0f;
         [Tooltip("처치 가능해지기 전 HP 하한 (최대 HP 비율).")]
@@ -112,6 +120,8 @@ namespace ProjectEXO.Combat.Data
         [Min(0.1f)] public float MobArriveDistance = 0.5f;
         [Tooltip("공격 전에 플레이어 쪽으로 이 각도(도) 안까지 돌아야 휘두른다.")]
         [Range(1f, 180f)] public float MobAttackFacingDegrees = 30f;
+        [Tooltip("Attack: 이 시간(초) 동안 공격을 시작하지 못하면 플레이어 앞으로 옮긴다. 공격 간격(Interval)보다 길어야 한다.")]
+        [Min(1f)] public float MobStuckSeconds = 8f;
 
         [Header("주스킬 표시")]
         [Tooltip("전투 단계 이름 아래 줄. {0} = 스킬 이름.")]

@@ -220,7 +220,15 @@ namespace ProjectEXO.Networking
 
         public void ServerRefillConsumables(FReviveRuleConfig Rules)
         {
-            if (!IsServer || !IsSpawned || Catalog == null || Rules == null || NetworkManager == null)
+            if (Rules != null && Rules.bRefillConsumablesOnRevive)
+            {
+                ServerRefillConsumables();
+            }
+        }
+
+        public void ServerRefillConsumables()
+        {
+            if (!IsServer || !IsSpawned || Catalog == null || NetworkManager == null)
             {
                 return;
             }
@@ -239,7 +247,7 @@ namespace ProjectEXO.Networking
                     ItemData Item = Items[I];
                     if (Item != null && Item.Kind == EItemKind.Consumable && Item.Id > 0)
                     {
-                        ServerSetCount(Player.InventorySlot, Item.Id, InventoryRules.ResolveRefill(GetCount(Player.InventorySlot, Item.Id), Item.MaxStack, Rules.bRefillConsumablesOnRevive));
+                        ServerSetCount(Player.InventorySlot, Item.Id, InventoryRules.ResolveRefill(GetCount(Player.InventorySlot, Item.Id), Item.MaxStack, true));
                     }
                 }
             }

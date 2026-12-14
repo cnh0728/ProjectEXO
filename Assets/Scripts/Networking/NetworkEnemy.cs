@@ -279,7 +279,7 @@ namespace ProjectEXO.Networking
             for (int I = 0; I < Ticks && State != EEnemyState.Dead; I++)
             {
                 float TickDamage = Embers.ComputeTickDamage(RuleCfg, CoopMarkRules.GetStateMultiplier(Rules, RuleCfg));
-                ServerApplyHpDamage(TickDamage);
+                ServerApplyHpDamage(TickDamage, Embers.IgniterId);
             }
         }
 

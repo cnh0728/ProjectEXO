@@ -27,6 +27,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 1
         AttackIndex: 0
@@ -46,6 +47,26 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
+      Mob:
+        Action: 1
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
+      - Space
+      Description: "\ub6f0\uc5b4\uc624\ub974\uc138\uc694. \uac78\uc5b4\uc11c \ubabb \uc624\ub974\ub294 \ud131\uc740 \ub6f0\uc5b4\uc11c \uc624\ub985\ub2c8\ub2e4"
+      PartialDescription: 
+      Condition: 34
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 0
+      bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 1
         AttackIndex: 0
@@ -68,6 +89,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 1
         AttackIndex: 0
@@ -87,6 +109,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 1
         AttackIndex: 0
@@ -109,6 +132,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 2
         AttackIndex: 0
@@ -127,6 +151,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 2
         AttackIndex: 0
@@ -139,6 +164,25 @@ MonoBehaviour:
     Title: "\uC804\uD22C \uC2A4\uD0AC\uACFC \uD2B9\uC218 \uACF5\uACA9"
     Steps:
     - Keys:
+      - T
+      Description: "\uae08\uad70\uc744 \ubc14\ub77c\ubcf4\uace0 \ub204\ub974\uc138\uc694. \ubab8\uc774 \ub298 \uae08\uad70\uc744 \ud5a5\ud574 \ub9c9\uae30 \uc26c\uc6cc\uc9d1\ub2c8\ub2e4"
+      PartialDescription: 
+      Condition: 33
+      Target: 1
+      Skill: 0
+      SuccessText: 
+      SuccessCue: 0
+      EquipItemId: 10
+      bExtra: 0
+      bAutoPass: 1
+      Mob:
+        Action: 3
+        AttackIndex: 0
+        Interval: 3
+        Distance: 2
+        bCoopDone: 0
+        bKillable: 0
+    - Keys:
       - "\uC88C\uD074\uB9AD"
       Description: "\uC138 \uBC88 \uC774\uC5B4\uC11C \uBCA0\uC138\uC694"
       PartialDescription: 
@@ -149,6 +193,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 3
         AttackIndex: 0
@@ -167,6 +212,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 4
         AttackIndex: 0
@@ -185,6 +231,7 @@ MonoBehaviour:
       SuccessCue: 2
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 5
         AttackIndex: 0
@@ -194,9 +241,8 @@ MonoBehaviour:
         bKillable: 0
     - Keys:
       - Shift
-      Description: "\uB3CC\uC9C4\uC740 \uB9C9\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.
-        \uB2FF\uB294 \uC21C\uAC04 \uD53C\uD558\uC138\uC694"
-      PartialDescription: 
+      Description: "\ub3cc\uc9c4\uc740 \uac00\ub4dc\ub85c \ubc84\ud2f8 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \ub2ff\ub294 \uc21c\uac04 \ud53c\ud558\uc138\uc694"
+      PartialDescription: "\ub108\ubb34 \uc77c\ucc0d \ud53c\ud588\uc2b5\ub2c8\ub2e4. \uce7c\uc774 \ub2ff\ub294 \uc21c\uac04 \ud53c\ud558\uc138\uc694"
       Condition: 11
       Target: 1
       Skill: 4
@@ -204,6 +250,7 @@ MonoBehaviour:
       SuccessCue: 3
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 5
         AttackIndex: 3
@@ -224,6 +271,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 11
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 6
         AttackIndex: 0
@@ -241,6 +289,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 1
+      bAutoPass: 0
       Mob:
         Action: 3
         AttackIndex: 0
@@ -258,6 +307,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 1
+      bAutoPass: 0
       Mob:
         Action: 5
         AttackIndex: 0
@@ -280,6 +330,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 0
         AttackIndex: 0
@@ -298,6 +349,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -317,6 +369,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 1
       Mob:
         Action: 0
         AttackIndex: 0
@@ -336,6 +389,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 10
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -358,6 +412,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -376,6 +431,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -394,6 +450,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -412,6 +469,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -433,6 +491,7 @@ MonoBehaviour:
       SuccessCue: 0
       EquipItemId: 0
       bExtra: 0
+      bAutoPass: 0
       Mob:
         Action: 0
         AttackIndex: 0
@@ -446,6 +505,7 @@ MonoBehaviour:
   CancelArea: 2
   SkipBinding: <Keyboard>/f1
   SkipHoldSeconds: 1
+  SkipHintText: "F1 \uae38\uac8c: \uac74\ub108\ub6f0\uae30"
   HealthReadSeconds: 5
   HealthDemoDelay: 1.5
   HealthDemoSeconds: 1.5
@@ -458,13 +518,16 @@ MonoBehaviour:
   BackAttackArcDegrees: 180
   WeakPointHitRadius: 0.6
   MaxFailures: 5
+  StepTimeoutSeconds: 60
   SuccessReplayDelay: 0.5
   MobStartDistance: 10
+  BellEarlySeconds: 3
   MobDamageScale: 0
   MobHealthFloor: 0.1
   MobDropCount: 1
   MobArriveDistance: 0.5
   MobAttackFacingDegrees: 30
+  MobStuckSeconds: 8
   PrimaryLabelFormat: "\uB0B4 \uC8FC\uC2A4\uD0AC: {0}"
   SkillNames:
   - 

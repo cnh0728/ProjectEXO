@@ -29,6 +29,7 @@ namespace ProjectEXO.Networking.Flow
         [Header("설정 패널 (메인 화면 위 오버레이)")]
         [SerializeField] private GameObject SettingsPanel;
         [SerializeField] private Slider VolumeSlider;
+        [SerializeField] private Slider BrightnessSlider;
         [SerializeField] private Toggle FullscreenToggle;
         [SerializeField] private TMP_Dropdown ResolutionDropdown;
         [Tooltip("물결 수면 테셀레이션 켜기 (기본 켬)")]
@@ -68,9 +69,12 @@ namespace ProjectEXO.Networking.Flow
         [SerializeField] private Button ReturnButton;
         [Tooltip("DA_EndingCuts. 비우면 엔딩 컷씬 없이 예전 엔딩 패널을 띄운다.")]
         [SerializeField] private EndingCutData EndingCuts;
+        [Tooltip("엔딩 크레딧 글꼴 (덕온공주체 KR_Deogon SDF). 비면 TMP 기본 글꼴.")]
+        [SerializeField] private TMP_FontAsset CreditFont;
 
         public TMP_InputField Nickname => NicknameInput;
         public Slider Volume => VolumeSlider;
+        public Slider Brightness => BrightnessSlider;
         public Toggle Fullscreen => FullscreenToggle;
         public TMP_Dropdown Resolution => ResolutionDropdown;
         public Toggle WaterTessellation => WaterTessellationToggle;
@@ -100,6 +104,7 @@ namespace ProjectEXO.Networking.Flow
         public IntroFadeView IntroFade { get; private set; }
         // Null without the intro UI or ending data; the old ending panel shows then.
         public EndingImageView EndingImages { get; private set; }
+        public EndingCreditView EndingCredit { get; private set; }
         public EndingCutData Ending => EndingCuts;
 
         private TitleScreenView TitleScreen;
@@ -158,8 +163,11 @@ namespace ProjectEXO.Networking.Flow
             DialogueScreen = new DialogueScreenView(transform, IntroUi, UiCommon, ButtonFont);
             if (SajuSetup != null) SajuSetup.UseSkipHint(IntroUi, UiCommon, ButtonFont);
             SajuCheckScreen = new SajuCheckView(transform, IntroUi, SajuUi, UiCommon, ButtonFont);
-            IntroFade = new IntroFadeView(transform, IntroUi.SortingOrder + 1);
-            if (EndingCuts != null) EndingImages = new EndingImageView(transform, IntroUi.SortingOrder - 1);
+            IntroFade = new IntroFadeView(transform, IntroUi.SortingOrder + 2);
+            if (EndingCuts == null) return;
+            EndingImages = new EndingImageView(transform, IntroUi.SortingOrder - 1);
+            // 나레이션의 어두운 배경보다 위, 흰·검은 덮개보다 아래
+            EndingCredit = new EndingCreditView(transform, EndingCuts.CreditStyle, CreditFont, IntroUi.SortingOrder + 1);
         }
 
         private void OnDestroy()

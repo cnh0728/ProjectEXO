@@ -293,6 +293,12 @@ namespace ProjectEXO.Gameplay
                     }
                 }
 
+                // 동료는 Hurtbox가 걸러져 이동 캡슐에 닿는다. 벽처럼 캡슐 표면에 멈추면 화살이 허공에 뜬다
+                if (HitBuffer[BestIndex].collider is CharacterController && TryStickToBody(HitBuffer[BestIndex].collider.transform, Previous, Direction))
+                {
+                    return true;
+                }
+
                 if (!bBestIsHurtbox && StickSeconds > 0f)
                 {
                     Stuck?.Invoke(Point);

@@ -28,6 +28,7 @@ namespace ProjectEXO.Networking.Hud
 
         private NetworkPlayer BoundPlayer;
         private PlayerCombatController BoundCombat;
+        private PlayerMotor BoundMotor;
 
         private bool bStartDecided;
         private bool bStarted;
@@ -36,6 +37,7 @@ namespace ProjectEXO.Networking.Hud
         private float SkipHeldSince = -1f;
         private bool bBellPlaced;
         private Vector3 BellPosition;
+        private float BellRungAt = float.NegativeInfinity;
         private TutorialArea Cover;
 
         private void Awake()
@@ -182,7 +184,7 @@ namespace ProjectEXO.Networking.Hud
                 {
                     FTutorialGroup Last = Data.Groups[Data.Groups.Length - 1];
                     int LastDots = CountDots(Data.Groups.Length - 1, GroupSizes[Data.Groups.Length - 1]);
-                    Panel.Show(Last.Title, null, LastDots, LastDots, null, Data.FinishText);
+                    Panel.Show(Last.Title, null, LastDots, LastDots, null, Data.FinishText, null);
                     FinishUntil = Now + Data.FinishSeconds;
                     return;
                 }
@@ -196,6 +198,7 @@ namespace ProjectEXO.Networking.Hud
             TickInventorySteps();
             TickMenuSteps();
             TickCombat();
+            TickStepTimeout();
         }
 
         private static bool InArea(ETutorialArea Kind, int Slot, Vector3 Position)
@@ -226,6 +229,10 @@ namespace ProjectEXO.Networking.Hud
             FTutorialStep Step = Steps[Tracker.StepIndex];
             switch (Tracker.CurrentCondition)
             {
+                case ETutorialCondition.BellRung:
+                    // 호스트의 금군이 실제로 들은 뒤에만 넘어간다. 못 들었는데 넘어가면 다음 단계에서 영원히 기다린다
+                    if (bBellPlaced && (MyMob == null || MyMob.State == EEnemyState.Investigate)) Report(ETutorialCondition.BellRung);
+                    break;
                 case ETutorialCondition.CoverReached:
                 {
                     bool bInside = Cover != null && Cover.Contains(Position);
@@ -277,7 +284,7 @@ namespace ProjectEXO.Networking.Hud
             if (!TutorialQuestTracker.TryLocate(GroupSizes, Tracker.StepIndex, out int Group, out int Local)) return;
             FTutorialStep Step = Steps[Tracker.StepIndex];
             FTutorialGroup GroupData = Data.Groups[Group];
-            Panel.Show(GroupData.Title, PrimaryLabel(GroupData), CountDots(Group, GroupSizes[Group]), CountDots(Group, Local), Step.Keys, StepBody(Step));
+            Panel.Show(GroupData.Title, PrimaryLabel(GroupData), CountDots(Group, GroupSizes[Group]), CountDots(Group, Local), Step.Keys, StepBody(Step), Data.SkipHintText);
             if (bNewGroup) PlayClip(Data.AppearClip, Data.AppearVolume);
             OnStepShown(GroupData, Step);
             // A step whose condition already holds completes at once (기획 3-6).
@@ -324,6 +331,7 @@ namespace ProjectEXO.Networking.Hud
                 BoundCombat.CrouchChanged -= OnCrouchChanged;
                 BoundCombat.BellRung -= OnBellRung;
                 BoundCombat.SetJudgementAssist(null, FJudgementAssist.None);
+                BoundMotor.Jumped -= OnJumped;
             }
 
             BoundPlayer = Player;
@@ -337,6 +345,8 @@ namespace ProjectEXO.Networking.Hud
                 BoundCombat.IncomingAttackJudged += OnIncomingJudged;
                 BoundCombat.CrouchChanged += OnCrouchChanged;
                 BoundCombat.BellRung += OnBellRung;
+                BoundMotor = BoundCombat.GetComponent<PlayerMotor>();
+                BoundMotor.Jumped += OnJumped;
             }
         }
 
@@ -345,16 +355,18 @@ namespace ProjectEXO.Networking.Hud
             if (bCrouching) Report(ETutorialCondition.Crouch);
         }
 
+        private void OnJumped() => Report(ETutorialCondition.Jumped);
+
         private void OnBellRung()
         {
-            if (BoundCombat == null || Tracker.CurrentCondition != ETutorialCondition.BellRung) return;
+            if (BoundCombat == null) return;
             Vector3 Position = BoundCombat.transform.position;
             NetworkEnemy Mob = Cover != null ? Cover.Mob : null;
             // Out of hearing range the mob does not react, so the step stays (기획 5-6).
             if (Mob != null && Mob.Config != null && PlanarDistance(Mob.transform.position, Position) > Mob.Config.Mob.BellHearRange) return;
             BellPosition = Position;
+            BellRungAt = Time.time;
             bBellPlaced = true;
-            Report(ETutorialCondition.BellRung);
         }
 
         private void OnItemPickedUp(int ItemId)

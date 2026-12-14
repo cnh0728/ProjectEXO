@@ -303,7 +303,7 @@ namespace ProjectEXO.EditorTools
             B.AttackIntervalMin = 0.7f;
             B.AttackIntervalMax = 1.2f;
             B.RepeatWeightScale = 0.5f;
-            B.BackHitArcDegrees = 120f;
+            B.BackHitArcDegrees = 0f;
             B.WalkWithinRange = 6f;
             B.WalkSpeed = 2f;
             B.EntryLungeChance = 0f;

@@ -55,11 +55,12 @@ namespace ProjectEXO.Networking.Hud
 
             bool bAnyWaiting = false;
             bool bAllReady = Players.Count > 0;
+            int CoopStep = System.Array.FindIndex(Steps, S => S.Mob.bCoopDone);
             for (int I = 0; I < Players.Count; I++)
             {
                 bool bWaiting = IsWaiting(Players[I], Steps);
                 bAnyWaiting |= bWaiting;
-                bAllReady &= bWaiting || Players[I].ServerTutorialStep == NetworkPlayer.TutorialStepFinished;
+                bAllReady &= Players[I].ServerTutorialStep >= CoopStep;
             }
 
             if (!bAnyWaiting || !bAllReady)

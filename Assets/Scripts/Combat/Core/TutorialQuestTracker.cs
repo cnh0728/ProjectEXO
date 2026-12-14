@@ -145,5 +145,11 @@ namespace ProjectEXO.Combat.Core
                     return ETutorialAttempt.None;
             }
         }
+
+        // Dodging clear of the blade never produces a judgement, so without this the step could be repeated forever.
+        public static ETutorialAttempt EvaluateMissedSwing(ETutorialCondition Condition, bool bDodged, bool bJudged)
+        {
+            return Condition == ETutorialCondition.PerfectDodge && bDodged && !bJudged ? ETutorialAttempt.Failure : ETutorialAttempt.None;
+        }
     }
 }

@@ -62,6 +62,34 @@ namespace ProjectEXO.Combat.Data
         [Range(0f, 1f)] public float LastLineVolume;
     }
 
+    [Serializable]
+    public struct FEndingCredit
+    {
+        [Tooltip("컷 ID (C01~C11). 그 컷이 나오는 동안 보인다.")]
+        public string Cut;
+        [Tooltip("맡은 일. 비우면 이름만 보인다.")]
+        public string Role;
+        public string Name;
+    }
+
+    [Serializable]
+    public struct FEndingCreditStyle
+    {
+        [Tooltip("글자 뒤에 번지는 먹 그림. 밝은 그림 위에서도 글자가 읽히게 한다.")]
+        public Sprite Ink;
+        public Color InkColor;
+        [Tooltip("먹이 글자 바깥으로 나오는 크기 (px, 1920×1080 기준).")]
+        public Vector2 InkPadding;
+        public Color TextColor;
+        [Min(1f)] public float FontSize;
+        [Tooltip("이름에 대한 맡은 일 글자 크기 비율.")]
+        [Range(0.3f, 1f)] public float RoleScale;
+        [Tooltip("화면 오른쪽·아래 끝에서 글자까지 거리 (px). 아래는 건너뛰기 안내(64px)보다 위, 나레이션 두 줄보다 아래.")]
+        public Vector2 Margin;
+        [Min(0f)] public float FadeInSeconds;
+        [Min(0f)] public float FadeOutSeconds;
+    }
+
     // 엔딩 기획안 3~7장 컷 구성 (DEC-205). 대사는 줄마다 컷 ID로 여기에 붙는다
     [CreateAssetMenu(fileName = "DA_EndingCuts", menuName = "ProjectEXO/UI/Ending Cuts")]
     public sealed class EndingCutData : ScriptableObject
@@ -111,6 +139,10 @@ namespace ProjectEXO.Combat.Data
         [Tooltip("타이틀이 나타나는 시간(초).")]
         [Min(0f)] public float TitleClearSeconds = 1f;
 
+        [Header("크레딧 (컷마다 하나)")]
+        public FEndingCredit[] Credits = Array.Empty<FEndingCredit>();
+        public FEndingCreditStyle CreditStyle;
+
         [Header("장면 A 배경 소리")]
         public AudioClip HallAmbience;
         [Range(0f, 1f)] public float HallVolume = 0.4f;
@@ -124,6 +156,8 @@ namespace ProjectEXO.Combat.Data
                 return Total;
             }
         }
+
+        public FEndingCredit CreditForCut(string Cut) => Array.Find(Credits, Each => Each.Cut == Cut);
 
         // -1이면 대사가 끝났다는 뜻이다
         public int ImageForLine(int Line)

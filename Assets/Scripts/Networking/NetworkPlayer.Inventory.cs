@@ -151,7 +151,7 @@ namespace ProjectEXO.Networking
                 return;
             }
 
-            if (!Inventory.ServerTryConsume(InventorySlot, ItemId, 1))
+            if (InventoryRules.IsHealWasted(Health.Value, Combat.CombatConfig.MaxHealth, Item.HealAmount) || !Inventory.ServerTryConsume(InventorySlot, ItemId, 1))
             {
                 return;
             }

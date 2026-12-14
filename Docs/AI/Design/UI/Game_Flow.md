@@ -49,6 +49,7 @@ LV_MainMenu (빌드 0, 부팅 씬)                         LV_Game_Gyeongbokgung
 |---|---|---|---|
 | 메인 | 로컬 | 닉네임(`LocalPlayerProfile.RequestedNickname`로 → DEC-022 로비 확장 지점 사용), 게임 시작 → 로비, **설정** 버튼 → 설정 패널, **게임 종료** → 확인 팝업 "게임을 종료하시겠습니까?"(기본 선택 취소, Esc = 닫기) → 확인이면 종료 (DEC-159, 버튼 모양은 Button01 — `UI_Common.md`) | `GameFlowController.BindView`, `GameFlowController.Popup.cs` |
 | 설정 패널 [2026-11-08 변경] | 로컬 | 메인 화면 위 오버레이(`SettingsPanel`, 메인 패널 자식). 소리 크기(`AudioListener.volume`), 전체 화면, 해상도 드롭다운(`Screen.resolutions`를 가로×세로로 중복 제거, 저장은 가로·세로 값 — 모니터가 바뀌면 가장 큰 것). 바꾸는 즉시 PlayerPrefs 저장 + `Screen.SetResolution(w, h, fullscreen)` 적용. 에디터 Game 뷰에서는 해상도·전체 화면 효과 없음. [2026-11-11 추가] "물결 수면 입체 표현 (테셀레이션)" 토글(PlayerPrefs `Settings.WaterTessellation`, 기본 켬) → `WaterRippleSystem.TessellationEnabled`. 테셀레이션 미지원 기기는 꺼진 채 잠김 (`Design/Gameplay/Water_Ripple_Footstep.md` §3.4) | `LoadSettings/BuildResolutionOptions/SaveSettings/ApplySettings` |
+| 설정 패널 밝기 | 로컬 | 2026-12-13 추가: 감마 슬라이더 `ScreenBrightness` + `DA_ScreenBrightness` (DEC-216) |
 | 로비 | 호스트 | "방 만들기" → `ISessionService.CreateAsync` → 참가 코드 표시. 접속 수(`NetworkManager.ConnectedClientsIds.Count`) ≥ `MinPlayersToStart`(기본 2)일 때만 "게임 시작" 활성 | `RefreshLobby`, `CanHostStart` |
 | 로비 | 참가자 | 코드 입력 → `JoinAsync` → "호스트가 시작하길 기다리는 중" | `RunSession` |
 | 시작 | 호스트 | `NetworkSceneManager.LoadScene("LV_Game_Gyeongbokgung", Single)` → 모든 피어가 같이 로드 | `StartGame` |

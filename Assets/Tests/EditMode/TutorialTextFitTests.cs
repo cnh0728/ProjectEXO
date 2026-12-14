@@ -136,7 +136,7 @@ namespace ProjectEXO.Tests.EditMode
         private void CheckPanel(string Title, string Subtitle, int Dots, string[] Keys, string Body, string Check)
         {
             object Panel = Create("TutorialPanel", Data, TitleFont, BodyFont);
-            Panel.GetType().GetMethod("Show", Flags).Invoke(Panel, new object[] { Title, Subtitle, Dots, 0, Keys, Body });
+            Panel.GetType().GetMethod("Show", Flags).Invoke(Panel, new object[] { Title, Subtitle, Dots, 0, Keys, Body, Data.SkipHintText });
             if (Check != null) Panel.GetType().GetMethod("ShowCheck", Flags).Invoke(Panel, new object[] { Check, 0 });
             RectTransform Frame = (RectTransform)Panel.GetType().GetField("Root", Flags).GetValue(Panel);
             foreach (Component Text in TextsIn(Frame))

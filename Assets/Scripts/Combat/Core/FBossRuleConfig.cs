@@ -10,8 +10,10 @@ namespace ProjectEXO.Combat.Core
         public float AttackIntervalMax = 1.2f;
         public float RepeatWeightScale = 0.5f;
 
-        // 0 이하면 기본 타겟을 바꾸지 않는다.
-        public int TargetSwitchActionCount = 3;
+        // 행동을 이만큼 마칠 때마다 누적 피해 비율로 기본 타겟을 다시 뽑는다. 0 이하면 바꾸지 않는다.
+        public int TargetSwitchActionCount = 1;
+        // 같은 사람을 이만큼 연속으로 공격하면 다음 공격은 반드시 다른 사람에게 한다. 0 이하면 제한 없음.
+        public int MaxSameTargetAttacks = 3;
         // 0 이하면 등 뒤 피격으로 타겟을 바꾸지 않는다 (R03).
         public float BackHitArcDegrees = 120f;
 

@@ -82,7 +82,8 @@ MonoBehaviour:
       AttackIntervalMin: 0.6
       AttackIntervalMax: 1
       RepeatWeightScale: 0.5
-      TargetSwitchActionCount: 2
+      TargetSwitchActionCount: 1
+      MaxSameTargetAttacks: 3
       BackHitArcDegrees: 0
       WalkWithinRange: 4
       WalkSpeed: 2

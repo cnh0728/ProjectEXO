@@ -44,7 +44,7 @@ namespace ProjectEXO.Networking
             }
 
             BossTarget = null;
-            if (BossRules.SelectTarget(Brain.Boss, Config.Boss, BossCandidates, out ulong TargetId))
+            if (BossRules.SelectTarget(Brain.Boss, Config.Boss, BossCandidates, Random.value, out ulong TargetId))
             {
                 for (int I = 0; I < PlayerCache.Count; I++)
                 {

@@ -180,9 +180,9 @@ namespace ProjectEXO.Tests.EditMode
             return new[] { new FBossTargetCandidate(P1, Distance1, bStage1), new FBossTargetCandidate(P2, Distance2, bStage2) };
         }
 
-        private static ulong Target(BossRuleState S, FBossTargetCandidate[] Alive)
+        private static ulong Target(BossRuleState S, FBossTargetCandidate[] Alive, float Random01 = 0f)
         {
-            Assert.IsTrue(BossRules.SelectTarget(S, Cfg, Alive, out ulong Id));
+            Assert.IsTrue(BossRules.SelectTarget(S, Cfg, Alive, Random01, out ulong Id));
             return Id;
         }
 
@@ -211,31 +211,61 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void SelectTarget_AfterConfiguredActions_SwitchesToOtherPlayer()
+        public void SelectTarget_AfterAction_RollsByDamageShare()
+        {
+            int P1Count = 0;
+            for (int I = 0; I < 100; I++)
+            {
+                BossRuleState S = new BossRuleState();
+                BossRules.AddDamage(S, P1, 400f);
+                BossRules.AddDamage(S, P1, 200f);
+                BossRules.AddDamage(S, P2, 400f);
+                Target(S, Players(6f, 3f));
+                CompleteAction(S, 1);
+                ulong Picked = Target(S, Players(6f, 3f), (I + 0.5f) / 100f);
+                Assert.AreEqual(Picked, Target(S, Players(6f, 3f), 0.99f), "행동을 마치기 전에는 다시 뽑지 않는다");
+                if (Picked == P1) P1Count++;
+            }
+
+            Assert.AreEqual(60, P1Count);
+        }
+
+        [Test]
+        public void SelectTarget_NoDamageYet_PicksNearestAfterAction()
         {
             BossRuleState S = new BossRuleState();
             Assert.AreEqual(P1, Target(S, Players(3f, 6f)));
-
             CompleteAction(S, 1);
-            CompleteAction(S, 2);
-            Assert.AreEqual(P1, Target(S, Players(3f, 6f)), "2회까지는 유지");
+            Assert.AreEqual(P2, Target(S, Players(8f, 2f)));
+        }
 
-            CompleteAction(S, 3);
-            Assert.AreEqual(Cfg.TargetSwitchActionCount, S.ActionsSinceTargetSwitch);
-            Assert.AreEqual(P2, Target(S, Players(3f, 6f)), "3회 마치면 전환");
-            Assert.AreEqual(0, S.ActionsSinceTargetSwitch);
-            Assert.AreEqual(P2, Target(S, Players(3f, 6f)), "같은 틱에 다시 불러도 같은 결과");
+        [Test]
+        public void SelectTarget_SamePlayerAttackedThreeTimes_ForcesOther()
+        {
+            BossRuleState S = new BossRuleState();
+            BossRules.AddDamage(S, P1, 1000f);
+            for (int I = 1; I <= 3; I++)
+            {
+                Assert.AreEqual(P1, Target(S, Players(3f, 6f)), $"{I}번째");
+                CompleteAction(S, I);
+            }
+
+            Assert.AreEqual(P2, Target(S, Players(3f, 6f)), "피해가 0이어도 4번째는 다른 사람");
+            CompleteAction(S, 4);
+            Assert.AreEqual(P1, Target(S, Players(3f, 6f)), "한 번 바뀌면 다시 피해 비율");
         }
 
         [Test]
         public void SelectTarget_OtherPlayerDown_KeepsTargetThenSwitchesWhenBack()
         {
             BossRuleState S = new BossRuleState();
-            Assert.AreEqual(P1, Target(S, Players(3f, 6f)));
-            for (int I = 1; I <= 3; I++) CompleteAction(S, I);
-
             FBossTargetCandidate[] OnlyP1 = { new FBossTargetCandidate(P1, 3f) };
-            Assert.AreEqual(P1, Target(S, OnlyP1), "다른 플레이어가 쓰러졌으면 바꾸지 않는다");
+            for (int I = 1; I <= 4; I++)
+            {
+                Assert.AreEqual(P1, Target(S, OnlyP1), "혼자면 연속 제한이 없다");
+                CompleteAction(S, I);
+            }
+
             Assert.AreEqual(P2, Target(S, Players(3f, 6f)), "돌아오면 전환");
         }
 
@@ -253,21 +283,21 @@ namespace ProjectEXO.Tests.EditMode
         [Test]
         public void SelectTarget_SwitchCountZero_NeverSwitches()
         {
-            FBossRuleConfig NoSwitch = new FBossRuleConfig { TargetSwitchActionCount = 0 };
+            FBossRuleConfig NoSwitch = new FBossRuleConfig { TargetSwitchActionCount = 0, MaxSameTargetAttacks = 0 };
             BossRuleState S = new BossRuleState();
-            Assert.IsTrue(BossRules.SelectTarget(S, NoSwitch, Players(3f, 6f), out ulong First));
+            BossRules.AddDamage(S, P2, 100f);
+            Assert.IsTrue(BossRules.SelectTarget(S, NoSwitch, Players(3f, 6f), 0f, out ulong First));
             for (int I = 1; I <= 5; I++) CompleteAction(S, I);
-            Assert.IsTrue(BossRules.SelectTarget(S, NoSwitch, Players(3f, 6f), out ulong Later));
-            Assert.AreEqual(P1, First);
-            Assert.AreEqual(P1, Later);
+            Assert.IsTrue(BossRules.SelectTarget(S, NoSwitch, Players(3f, 6f), 0f, out ulong Later));
+            Assert.AreEqual(First, Later);
         }
 
         [Test]
         public void SelectTarget_NoCandidates_ReturnsFalse()
         {
             BossRuleState S = new BossRuleState();
-            Assert.IsFalse(BossRules.SelectTarget(S, Cfg, new FBossTargetCandidate[0], out _));
-            Assert.IsFalse(BossRules.SelectTarget(S, Cfg, null, out _));
+            Assert.IsFalse(BossRules.SelectTarget(S, Cfg, new FBossTargetCandidate[0], 0f, out _));
+            Assert.IsFalse(BossRules.SelectTarget(S, Cfg, null, 0f, out _));
         }
 
         [Test]
@@ -342,7 +372,9 @@ namespace ProjectEXO.Tests.EditMode
             BossRuleState S = new BossRuleState();
             Target(S, Players(3f, 6f));
             BossRules.NotifyHit(S, Cfg, P2, 0f, 1f, 0f, -1f);
+            BossRules.AddDamage(S, P1, 100f);
             S.Reset();
+            Assert.AreEqual(0f, S.GetDamage(P1));
             Assert.IsFalse(S.bHasBaseTarget);
             Assert.IsFalse(S.bBackHitPending);
             Assert.AreEqual(P2, Target(S, Players(6f, 3f)), "다시 가장 가까운 플레이어부터");
@@ -879,7 +911,9 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(0.4f, C.Boss.AttackIntervalMin);
             Assert.AreEqual(1f, C.Boss.AttackIntervalMax);
             Assert.AreEqual(0.5f, C.Boss.RepeatWeightScale);
-            Assert.AreEqual(120f, C.Boss.BackHitArcDegrees);
+            Assert.AreEqual(0f, C.Boss.BackHitArcDegrees, "등 뒤 피격 우선 없음 (DEC-218)");
+            Assert.AreEqual(1, C.Boss.TargetSwitchActionCount);
+            Assert.AreEqual(3, C.Boss.MaxSameTargetAttacks);
             Assert.AreEqual(4f, C.Rules.GroggyDuration);
             Assert.AreEqual(2f, C.Rules.StateMultiplierGroggy);
             Assert.AreEqual(0f, C.ParriedStaggerDuration, "반격에 막혀도 행동은 계속 (11/12 회의)");

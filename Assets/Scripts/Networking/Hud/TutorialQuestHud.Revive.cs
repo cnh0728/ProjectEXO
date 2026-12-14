@@ -21,7 +21,7 @@ namespace ProjectEXO.Networking.Hud
 
             bReviveHintDone = true;
             FinishUntil = -1f;
-            Panel.Show(Data.ReviveHintTitle, null, 0, 0, null, string.Format(Data.ReviveHintFormat, Party.Config.ReviveRadius, Party.Config.ReviveSeconds));
+            Panel.Show(Data.ReviveHintTitle, null, 0, 0, null, string.Format(Data.ReviveHintFormat, Party.Config.ReviveRadius, Party.Config.ReviveSeconds), null);
             ReviveHintUntil = Now + Data.ReviveHintSeconds;
             PlayClip(Data.AppearClip, Data.AppearVolume);
         }

@@ -28,6 +28,8 @@ namespace ProjectEXO.Combat.Core
         StatusClosed = 29,
         DoorOpened = 30,
         HealthShown = 31,
-        StaminaSpent = 32
+        StaminaSpent = 32,
+        LockOn = 33,
+        Jumped = 34
     }
 }

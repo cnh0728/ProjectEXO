@@ -4,6 +4,7 @@ using ProjectEXO.Combat.Data;
 using ProjectEXO.Gameplay;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 
 namespace ProjectEXO.Tests.EditMode
 {
@@ -70,6 +71,34 @@ namespace ProjectEXO.Tests.EditMode
             Assert.IsNotNull(Cuts.Music, "BGM_Ending");
             Assert.IsNotNull(Cuts.ReturnSound, "SFX_Ending_Return");
             Assert.IsNotNull(Cuts.HallAmbience, "AMB_Ending_Hall");
+        }
+
+        [Test]
+        public void Credits_OnePerCut_AndDrawInDeogonFont()
+        {
+            EndingCutData Cuts = Load();
+            List<string> Ids = new List<string>();
+            foreach (FEndingStageCut Cut in Cuts.SceneA) Ids.Add(Cut.Camera.Id);
+            foreach (FEndingImage Each in Cuts.Images) Ids.Add(Each.Id);
+            List<string> CreditIds = new List<string>();
+            foreach (FEndingCredit Credit in Cuts.Credits) CreditIds.Add(Credit.Cut);
+            CollectionAssert.AreEqual(Ids, CreditIds, "컷마다 크레딧 하나, 순서대로");
+
+            const string FontPath = "Assets/Art/UI/Fonts/KR_Deogon SDF.asset";
+            StringAssert.Contains($"CreditFont: {{fileID: 11400000, guid: {AssetDatabase.AssetPathToGUID(FontPath)}", System.IO.File.ReadAllText("Assets/Scenes/LV_MainMenu.unity"), "GameFlowView.CreditFont");
+            Font Source = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(FontPath)).FindProperty("m_SourceFontFile").objectReferenceValue as Font;
+            Assert.AreEqual(FontEngineError.Success, FontEngine.LoadFontFace(Source, 48));
+            foreach (FEndingCredit Credit in Cuts.Credits)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(Credit.Name), Credit.Cut);
+                foreach (char Character in Credit.Role + Credit.Name)
+                {
+                    if (char.IsWhiteSpace(Character)) continue;
+                    Assert.IsTrue(FontEngine.TryGetGlyphIndex(Character, out uint Glyph) && Glyph != 0, $"{Credit.Cut}: 덕온공주체에 '{Character}' 글자가 없다");
+                }
+            }
+
+            Assert.IsNotNull(Cuts.CreditStyle.Ink, "먹 바탕이 없으면 밝은 그림 위에서 글자가 묻힌다");
         }
 
         [Test]

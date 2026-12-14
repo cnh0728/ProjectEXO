@@ -13,6 +13,9 @@ namespace ProjectEXO.Networking.Hud
         private int FirstCombatStep = -1;
         private int LastLightCombo;
         private bool bPartnerReady;
+        private bool bInSwing;
+        private bool bSwingDodged;
+        private bool bSwingJudged;
         private Transform MobChest;
         private NetworkEnemy ChestOwner;
 
@@ -45,7 +48,10 @@ namespace ProjectEXO.Networking.Hud
         private void OnStepShown(FTutorialGroup Group, FTutorialStep Step)
         {
             LastLightCombo = 0;
+            bSwingDodged = false;
             ResetVitals();
+            StepVisibleSeconds = 0f;
+            if (Step.Condition == ETutorialCondition.BellRung) bBellPlaced = StealthRules.bBellCounts(BellRungAt, Time.time, Data.BellEarlySeconds);
             NetworkEnemy Mob = MyMob;
             if (BoundCombat != null) BoundCombat.SetJudgementAssist(Group.bCombat && Mob != null ? Mob.transform : null, Data.Assist);
 
@@ -88,8 +94,12 @@ namespace ProjectEXO.Networking.Hud
                 BoundPlayer.TryEquipItem(Step.EquipItemId);
             }
 
+            TickSwing(Mob);
             switch (Tracker.CurrentCondition)
             {
+                case ETutorialCondition.LockOn:
+                    if (Mob == null || (BoundCombat.LockOn != null && BoundCombat.LockOn.bHasTarget)) Report(ETutorialCondition.LockOn);
+                    break;
                 case ETutorialCondition.PartnerReady:
                     if (bPartnerReady) Report(ETutorialCondition.PartnerReady);
                     break;
@@ -97,6 +107,27 @@ namespace ProjectEXO.Networking.Hud
                     if (Mob == null || Mob.State == EEnemyState.Dead) Report(ETutorialCondition.TutorialMobKilled);
                     break;
             }
+        }
+
+        private void TickSwing(NetworkEnemy Mob)
+        {
+            EEnemyAttackPhase Phase = Mob != null ? Mob.AttackPhase : EEnemyAttackPhase.None;
+            if (Phase == EEnemyAttackPhase.Windup || Phase == EEnemyAttackPhase.Active)
+            {
+                bInSwing = true;
+                bSwingDodged |= BoundCombat.CurrentState == EPlayerActionState.Dodge;
+                return;
+            }
+
+            // A swing cut short (Windup to None) is not the player's miss; only one that ran to its recovery counts.
+            if (bInSwing && Phase == EEnemyAttackPhase.Recovery)
+            {
+                ApplyAttempt(TutorialQuestTracker.EvaluateMissedSwing(Tracker.CurrentCondition, bSwingDodged, bSwingJudged));
+            }
+
+            bInSwing = false;
+            bSwingDodged = false;
+            bSwingJudged = false;
         }
 
         private void EndCombatPresentation()
@@ -163,6 +194,7 @@ namespace ProjectEXO.Networking.Hud
             ETutorialAttempt Attempt = TutorialQuestTracker.EvaluateIncoming(Tracker.CurrentCondition, Judgement.Result, Judgement.bPreciseDodge, bDodging);
             // Only my tutorial mob's swings count as failed tries; a stray hit from elsewhere does not.
             if (Attempt == ETutorialAttempt.Failure && !IsMine(Judgement.AttackerRoot)) Attempt = ETutorialAttempt.None;
+            bSwingJudged |= IsMine(Judgement.AttackerRoot);
             ApplyAttempt(Attempt);
             MarkPreDone(default, Judgement, true);
         }
@@ -170,7 +202,10 @@ namespace ProjectEXO.Networking.Hud
         private void ApplyAttempt(ETutorialAttempt Attempt)
         {
             if (Attempt == ETutorialAttempt.Success) Report(Tracker.CurrentCondition);
-            else if (Attempt == ETutorialAttempt.Failure) ReportFailure(Tracker.CurrentCondition, Data.MaxFailures);
+            if (Attempt != ETutorialAttempt.Failure) return;
+            ReportFailure(Tracker.CurrentCondition, Data.MaxFailures);
+            string FailureText = Steps[Tracker.StepIndex].PartialDescription;
+            if (CompleteUntil < 0f && !string.IsNullOrEmpty(FailureText)) Panel.SetBody(FailureText);
         }
 
         // A later element of the same group done out of order is completed when its turn comes (기획 6-6).

@@ -107,9 +107,16 @@ namespace ProjectEXO.Combat.Core
             return S.bEngaged && Now < S.EngageGraceUntil;
         }
 
-        // 우선순위: ① 우선 영역 위 플레이어가 정확히 1명 ② 등 뒤 피격 예약(R03) ③ 기본 타겟(가장 가까운 플레이어 + 행동 N회마다 전환).
+        // 우선순위: ① 우선 영역 위 플레이어가 정확히 1명 ② 등 뒤 피격 예약(R03) ③ 기본 타겟(행동 N회마다 누적 피해 비율로 다시 추첨).
         // 재생 중에는 부르지 않는다 — 진행 중인 행동은 원래 타겟으로 끝까지 한다.
-        public static bool SelectTarget(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<FBossTargetCandidate> Alive, out ulong TargetId)
+        public static bool SelectTarget(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<FBossTargetCandidate> Alive, float Random01, out ulong TargetId)
+        {
+            bool bFound = ResolveTarget(S, Cfg, Alive, Random01, out TargetId);
+            S.CurrentTargetId = TargetId;
+            return bFound;
+        }
+
+        private static bool ResolveTarget(BossRuleState S, FBossRuleConfig Cfg, IReadOnlyList<FBossTargetCandidate> Alive, float Random01, out ulong TargetId)
         {
             TargetId = 0;
             if (Alive == null || Alive.Count == 0)
@@ -119,19 +126,12 @@ namespace ProjectEXO.Combat.Core
 
             // 우선 영역·등 뒤 타겟이 앞서는 동안에도 주기 전환은 계속 진행한다
             int BaseIndex = S.bHasBaseTarget ? IndexOf(Alive, S.BaseTargetId) : -1;
-            if (BaseIndex < 0)
+            int ExcludedIndex = Alive.Count > 1 && Cfg.MaxSameTargetAttacks > 0 && S.SameTargetAttacks >= Cfg.MaxSameTargetAttacks ? IndexOf(Alive, S.LastAttackedId) : -1;
+            bool bRollDue = Cfg.TargetSwitchActionCount > 0 && S.ActionsSinceTargetSwitch >= Cfg.TargetSwitchActionCount;
+            if (BaseIndex < 0 || bRollDue || BaseIndex == ExcludedIndex)
             {
-                BaseIndex = NearestIndex(Alive, -1);
+                BaseIndex = RollByDamage(S, Alive, ExcludedIndex, Random01);
                 SetBaseTarget(S, Alive[BaseIndex].PlayerId);
-            }
-            else if (Cfg.TargetSwitchActionCount > 0 && S.ActionsSinceTargetSwitch >= Cfg.TargetSwitchActionCount)
-            {
-                int Other = NearestIndex(Alive, BaseIndex);
-                if (Other >= 0)
-                {
-                    BaseIndex = Other;
-                    SetBaseTarget(S, Alive[BaseIndex].PlayerId);
-                }
             }
 
             int StageIndex = -1;
@@ -171,6 +171,58 @@ namespace ProjectEXO.Combat.Core
             S.bBackHitPending = true;
             S.BackHitAttackerId = AttackerId;
             return true;
+        }
+
+        public static void AddDamage(BossRuleState S, ulong AttackerId, float Damage)
+        {
+            S.DamageByPlayer.TryGetValue(AttackerId, out float Total);
+            S.DamageByPlayer[AttackerId] = Total + Damage;
+        }
+
+        // 연속 행동은 처음 한 번만 센다 — 도중에는 타겟을 다시 고르지 않는다.
+        internal static void CountAttackOnTarget(BossRuleState S)
+        {
+            if (S.bComboActive)
+            {
+                return;
+            }
+
+            S.SameTargetAttacks = S.LastAttackedId == S.CurrentTargetId ? S.SameTargetAttacks + 1 : 1;
+            S.LastAttackedId = S.CurrentTargetId;
+        }
+
+        private static int RollByDamage(BossRuleState S, IReadOnlyList<FBossTargetCandidate> Alive, int ExcludedIndex, float Random01)
+        {
+            float Total = 0f;
+            for (int I = 0; I < Alive.Count; I++)
+            {
+                Total += I == ExcludedIndex ? 0f : S.GetDamage(Alive[I].PlayerId);
+            }
+
+            if (Total <= 0f)
+            {
+                return NearestIndex(Alive, ExcludedIndex);
+            }
+
+            float Roll = Clamp01(Random01) * Total;
+            int Picked = -1;
+            for (int I = 0; I < Alive.Count; I++)
+            {
+                float Weight = I == ExcludedIndex ? 0f : S.GetDamage(Alive[I].PlayerId);
+                if (Weight <= 0f)
+                {
+                    continue;
+                }
+
+                Picked = I;
+                Roll -= Weight;
+                if (Roll < 0f)
+                {
+                    break;
+                }
+            }
+
+            return Picked;
         }
 
         private static void SetBaseTarget(BossRuleState S, ulong PlayerId)

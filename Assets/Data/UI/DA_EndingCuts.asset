@@ -265,5 +265,49 @@ MonoBehaviour:
   EndFadeSeconds: 2
   SkipFadeSeconds: 0.8
   TitleClearSeconds: 1
+  Credits:
+  - Cut: C01
+    Role: "\uae30\ud68d"
+    Name: "\uc870\uc724\ube48"
+  - Cut: C02
+    Role: "\uac1c\ubc1c"
+    Name: "\uc870\ub0a8\ud604"
+  - Cut: C03
+    Role: "\uac1c\ubc1c"
+    Name: "\ub0a8\uc724\uc9c4"
+  - Cut: C04
+    Role: "\ubb38\ud654\uc720\uc0b0 3D \uc790\ub8cc"
+    Name: "\uad6d\uac00\uc720\uc0b0\uccad"
+  - Cut: C05
+    Role: "\uac8c\uc784 \uc5d4\uc9c4"
+    Name: "Unity"
+  - Cut: C06
+    Role: "3D \uc5d0\uc14b \uc81c\uc791"
+    Name: "NC AI VARCO 3D"
+  - Cut: C07
+    Role: "\uc74c\uc545\u00b7\ud6a8\uacfc\uc74c"
+    Name: "VARCO Sound"
+  - Cut: C08
+    Role: "\ub098\ubb34 \ubaa8\ub378"
+    Name: "\"Hill Top Tree\" by Kadota, CC BY 4.0 (\uc218\uc815\ud558\uc5ec \uc0ac\uc6a9)"
+  - Cut: C09
+    Role: "\uc774\ubbf8\uc9c0\u00b7\uce90\ub9ad\ud130 \uc81c\uc791 \ub3c4\uad6c"
+    Name: "Higgsfield (Tripo, Meshy \ub4f1)"
+  - Cut: C10
+    Role: "\uae00\uaf34"
+    Name: "\ub355\uc628\uacf5\uc8fc\uccb4 (\uad6d\ub9bd\ud55c\uae00\ubc15\ubb3c\uad00), Noto Serif KR"
+  - Cut: C11
+    Role: ""
+    Name: "\ud50c\ub808\uc774\ud574 \uc8fc\uc154\uc11c \uac10\uc0ac\ud569\ub2c8\ub2e4"
+  CreditStyle:
+    Ink: {fileID: 21300000, guid: dd4a044f8d4444f468fd56270a2a2f41, type: 3}
+    InkColor: {r: 0.07, g: 0.065, b: 0.06, a: 0.95}
+    InkPadding: {x: 56, y: 8}
+    TextColor: {r: 0.96, g: 0.94, b: 0.89, a: 1}
+    FontSize: 40
+    RoleScale: 0.8
+    Margin: {x: 92, y: 116}
+    FadeInSeconds: 0.9
+    FadeOutSeconds: 0.4
   HallAmbience: {fileID: 8300000, guid: a3babd51ef6dbd048a22ed2d42ae4a63, type: 3}
   HallVolume: 0.4

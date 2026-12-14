@@ -15,6 +15,7 @@ namespace ProjectEXO.Networking.Hud
         private const float DotGap = 5f;
         private const float CheckHeight = 28f;
         private const float CheckIconSize = 20f;
+        private const float HintHeight = 22f;
 
         private readonly TutorialQuestData Data;
         private readonly TMP_FontAsset Font;
@@ -25,6 +26,7 @@ namespace ProjectEXO.Networking.Hud
         private readonly TextMeshProUGUI Body;
         private readonly RectTransform CheckRow;
         private readonly TextMeshProUGUI CheckText;
+        private readonly TextMeshProUGUI Hint;
         private readonly List<Image> Dots = new List<Image>();
         private readonly List<RectTransform> KeyBoxes = new List<RectTransform>();
         private readonly List<TextMeshProUGUI> KeyTexts = new List<TextMeshProUGUI>();
@@ -59,6 +61,9 @@ namespace ProjectEXO.Networking.Hud
             CheckTextRect.offsetMin = new Vector2(CheckIconSize + 8f, 0f);
             CheckTextRect.offsetMax = Vector2.zero;
 
+            Hint = AddText(Root, "Hint", Font, Data.BodyFontSize * 0.85f, Data.TitleColor, false);
+            Hint.alignment = TextAlignmentOptions.MidlineRight;
+
             Hide();
         }
 
@@ -77,7 +82,7 @@ namespace ProjectEXO.Networking.Hud
             return Result;
         }
 
-        public void Show(string InTitle, string InSubtitle, int DotCount, int Filled, string[] Keys, string InBody)
+        public void Show(string InTitle, string InSubtitle, int DotCount, int Filled, string[] Keys, string InBody, string InHint)
         {
             Title.text = InTitle;
             Subtitle.text = InSubtitle ?? string.Empty;
@@ -85,6 +90,8 @@ namespace ProjectEXO.Networking.Hud
             SetDots(DotCount, Filled);
             SetKeys(Keys);
             Body.text = InBody;
+            Hint.text = InHint ?? string.Empty;
+            Hint.gameObject.SetActive(!string.IsNullOrEmpty(InHint));
             CheckRow.gameObject.SetActive(false);
             Root.gameObject.SetActive(true);
             Layout();
@@ -194,6 +201,13 @@ namespace ProjectEXO.Networking.Hud
                 Y += RowGap * 0.5f;
                 Place(CheckRow, Data.Padding.x, Y, Inner, CheckHeight);
                 Y += CheckHeight;
+            }
+
+            if (Hint.gameObject.activeSelf)
+            {
+                Y += RowGap * 0.5f;
+                Place(Hint.rectTransform, Data.Padding.x, Y, Inner, HintHeight);
+                Y += HintHeight;
             }
 
             Root.sizeDelta = new Vector2(Width, Y + Data.Padding.y);

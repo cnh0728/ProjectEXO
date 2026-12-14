@@ -149,6 +149,7 @@ namespace ProjectEXO.Networking.Flow
             View.SettingsClose.onClick.AddListener(CloseSettings);
             View.Nickname.onEndEdit.AddListener(_ => SaveSettings());
             View.Volume.onValueChanged.AddListener(_ => SaveSettings());
+            View.Brightness.onValueChanged.AddListener(_ => SaveSettings());
             View.Fullscreen.onValueChanged.AddListener(_ => SaveSettings());
             View.Resolution.onValueChanged.AddListener(_ => SaveSettings());
             View.WaterTessellation.onValueChanged.AddListener(_ => SaveSettings());

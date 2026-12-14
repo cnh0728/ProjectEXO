@@ -346,6 +346,16 @@ namespace ProjectEXO.Combat.Core
             return false;
         }
 
+        // 스크립트로 움직이는 몹은 Tick이 돌지 않아 가드·경직이 스스로 풀리지 않는다
+        public static void SettleScripted(MobRuleState S, float Now)
+        {
+            bool bTimedStateOver = (S.State == EEnemyState.Stunned || S.State == EEnemyState.Alert || S.State == EEnemyState.Bowing) && Now >= S.StateUntil;
+            if (S.State == EEnemyState.Guard || bTimedStateOver)
+            {
+                S.Reset();
+            }
+        }
+
         public static FMobHitResult OnHit(MobRuleState S, FMobRuleConfig Cfg, in FMobHit Hit, float Now)
         {
             bool bLight = Hit.Skill == EPlayerSkill.LightAttack;

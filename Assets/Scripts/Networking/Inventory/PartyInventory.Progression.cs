@@ -121,6 +121,11 @@ namespace ProjectEXO.Networking
                 return;
             }
 
+            if (Enemy.Config.bUsesBossRules)
+            {
+                ServerRefillConsumables();
+            }
+
             ItemProgressionData Rules = Progression;
             if (Rules == null)
             {

@@ -34,6 +34,9 @@ namespace ProjectEXO.Combat.Core
         }
 
         // 여러 마리가 같은 소리 위치로 올 때 서로 Spacing만큼 떨어진 원 위 자리 (기획안 3-1 "여러 마리 조합").
+        // 튜토리얼: 방울 단계가 시작되기 조금 전에 친 방울도 그 단계에서 친 것으로 본다
+        public static bool bBellCounts(float RungAt, float StepStartedAt, float EarlySeconds) => RungAt >= StepStartedAt - EarlySeconds;
+
         public static void ArrivalOffset(int Index, int Count, float Spacing, float StartAngleRadians, out float X, out float Z)
         {
             if (Count <= 1 || Spacing <= 0f)

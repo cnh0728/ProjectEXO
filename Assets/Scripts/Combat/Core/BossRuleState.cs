@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ProjectEXO.Combat.Core
 {
@@ -10,6 +11,10 @@ namespace ProjectEXO.Combat.Core
         public bool bHasBaseTarget { get; internal set; }
         public ulong BaseTargetId { get; internal set; }
         public int ActionsSinceTargetSwitch { get; internal set; }
+        public ulong CurrentTargetId { get; internal set; }
+        public ulong LastAttackedId { get; internal set; }
+        public int SameTargetAttacks { get; internal set; }
+        internal readonly Dictionary<ulong, float> DamageByPlayer = new Dictionary<ulong, float>(2);
         public bool bBackHitPending { get; internal set; }
         public ulong BackHitAttackerId { get; internal set; }
 
@@ -45,6 +50,8 @@ namespace ProjectEXO.Combat.Core
 
         private float[] ReadyTimes = Array.Empty<float>();
 
+        public float GetDamage(ulong PlayerId) => DamageByPlayer.TryGetValue(PlayerId, out float Total) ? Total : 0f;
+
         public float GetReadyTime(int Index)
         {
             return Index >= 0 && Index < ReadyTimes.Length ? ReadyTimes[Index] : 0f;
@@ -74,6 +81,10 @@ namespace ProjectEXO.Combat.Core
             bHasBaseTarget = false;
             BaseTargetId = 0;
             ActionsSinceTargetSwitch = 0;
+            CurrentTargetId = 0;
+            LastAttackedId = 0;
+            SameTargetAttacks = 0;
+            DamageByPlayer.Clear();
             bBackHitPending = false;
             BackHitAttackerId = 0;
             Phase = 0;

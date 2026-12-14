@@ -122,6 +122,7 @@ namespace ProjectEXO.Networking.Flow
             bool bDone = Elapsed >= EndingPhaseSeconds;
             View.DialogueScreen.Tick(Now);
             View.EndingImages.Tick(Now);
+            View.EndingCredit.Tick(Now);
             if (EndingPhase == EEndingPhase.Black)
             {
                 if (bDone)
@@ -168,7 +169,9 @@ namespace ProjectEXO.Networking.Flow
                 case EEndingPhase.WhiteOut:
                 case EEndingPhase.CrossFade:
                 case EEndingPhase.FadeUp:
-                    if (bDone) SetEndingPhase(EEndingPhase.Line, 0f, Now);
+                    if (!bDone) break;
+                    SetEndingPhase(EEndingPhase.Line, 0f, Now);
+                    View.EndingCredit.Show(Cuts.CreditForCut(Cuts.Images[EndingImage].Id), Now);
                     break;
                 case EEndingPhase.Line:
                     TickEndingLine(Cuts, Local, SharedLine, Key, Now);
@@ -186,6 +189,7 @@ namespace ProjectEXO.Networking.Flow
             CutStartedAt = Now;
             bEndingCutSoundPlayed = false;
             PlaceEndingCut(Cuts, Cuts.SceneA[Index], 0f, Now);
+            View.EndingCredit.Show(Cuts.CreditForCut(Cuts.SceneA[Index].Camera.Id), Now);
         }
 
         // 카메라와 형제를 같은 비율로 옮겨 따라 걷는 컷(C02)의 간격이 변하지 않는다
@@ -243,6 +247,7 @@ namespace ProjectEXO.Networking.Flow
         private void BeginWhiteHold(EndingCutData Cuts, float Now)
         {
             View.IntroFade.FadeTo(Cuts.WhiteColor, 1f, 0f, Now);
+            View.EndingCredit.Hide();
             if (EndingSet != null)
             {
                 EndingSet.HideBodies();
@@ -282,6 +287,7 @@ namespace ProjectEXO.Networking.Flow
             {
                 EndingImage = Image;
                 View.DialogueScreen.HideBox();
+                View.EndingCredit.FadeOut(Now);
                 FEndingImage Next = Cuts.Images[Image];
                 if (Next.Transition == EEndingTransition.CrossFade)
                 {
@@ -354,6 +360,7 @@ namespace ProjectEXO.Networking.Flow
             EndingPhase = EEndingPhase.None;
             View.DialogueScreen.Hide();
             View.EndingImages.Hide();
+            View.EndingCredit.Hide();
             EndingCamera = null;
             EndingSet = null;
             LocalLineRequest = 0;

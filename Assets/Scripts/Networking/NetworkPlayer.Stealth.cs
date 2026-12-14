@@ -42,7 +42,7 @@ namespace ProjectEXO.Networking
         [Rpc(SendTo.Server)]
         private void BellRungRpc()
         {
-            NetworkEnemy.ServerHearBell(transform.position, Time.time);
+            NetworkEnemy.ServerHearBell(transform, Time.time);
         }
     }
 }

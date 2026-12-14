@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
+using ProjectEXO.Combat.Data;
+using ProjectEXO.Gameplay;
 using ProjectEXO.Networking;
 using ProjectEXO.Networking.Flow;
 using TMPro;
@@ -28,6 +30,7 @@ namespace ProjectEXO.EditorTools
         private const string GameScenePath = "Assets/Scenes/LV_Game_Gyeongbokgung.unity";
         private const string MenuScenePath = "Assets/Scenes/LV_MainMenu.unity";
         private const string TipsPath = "Assets/Data/UI/DA_LoadingTips.asset";
+        private const string BrightnessPath = "Assets/Data/UI/DA_ScreenBrightness.asset";
         private const string PlayerPrefabPath = "Assets/Prefabs/PF_Player.prefab";
         private const string FontPath = "Assets/Art/UI/Fonts/KR_Sans SDF.asset";
         // [2026-11-11 추가] 명식 입력·결과 창 (DEC-059)
@@ -162,6 +165,11 @@ namespace ProjectEXO.EditorTools
             So.FindProperty("PlayerPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath).GetComponent<NetworkObject>();
             // 씬을 Single로 열고 닫는 동안 미참조 에셋이 언로드되므로(가짜 null) 에셋 참조는 여기서 다시 읽는다
             So.FindProperty("LoadingTips").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LoadingTipsData>(TipsPath);
+            ScreenBrightness Brightness = Root.AddComponent<ScreenBrightness>();
+            var BrightnessSo = new SerializedObject(Brightness);
+            BrightnessSo.FindProperty("Data").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScreenBrightnessData>(BrightnessPath);
+            BrightnessSo.ApplyModifiedPropertiesWithoutUndo();
+            So.FindProperty("Brightness").objectReferenceValue = Brightness;
             SetSceneEntry(So.FindProperty("MainMenuScene"), MenuScenePath);
             SetSceneEntry(So.FindProperty("GameScene"), GameScenePath);
             So.ApplyModifiedPropertiesWithoutUndo();
@@ -241,6 +249,7 @@ namespace ProjectEXO.EditorTools
             RectTransform SettingsColumn = Column(Settings.transform, 520f);
             Text(SettingsColumn, Res, "Title", "설정", 48f, 90f);
             So.FindProperty("VolumeSlider").objectReferenceValue = LabeledSlider(SettingsColumn, Res, UiRes, "VolumeSlider", "소리 크기");
+            So.FindProperty("BrightnessSlider").objectReferenceValue = LabeledSlider(SettingsColumn, Res, UiRes, "BrightnessSlider", "밝기");
             So.FindProperty("FullscreenToggle").objectReferenceValue = Toggle(SettingsColumn, Res, UiRes, "FullscreenToggle", "전체 화면");
             So.FindProperty("ResolutionDropdown").objectReferenceValue = LabeledDropdown(SettingsColumn, Res, "ResolutionDropdown", "해상도");
             // [2026-11-11 추가] 물결 수면 테셀레이션 (기본 켬은 GameFlowController가 PlayerPrefs 기본값으로 정한다)

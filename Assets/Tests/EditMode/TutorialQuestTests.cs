@@ -1,7 +1,12 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
+using ProjectEXO.Networking;
 using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using NavMeshBuilder = UnityEngine.AI.NavMeshBuilder;
 
 namespace ProjectEXO.Tests.EditMode
 {
@@ -127,6 +132,15 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
+        public void EvaluateMissedSwing_CountsOnlyUnjudgedDodgeOnPerfectDodgeStep()
+        {
+            Assert.AreEqual(ETutorialAttempt.Failure, TutorialQuestTracker.EvaluateMissedSwing(ETutorialCondition.PerfectDodge, true, false));
+            Assert.AreEqual(ETutorialAttempt.None, TutorialQuestTracker.EvaluateMissedSwing(ETutorialCondition.PerfectDodge, true, true), "판정이 난 공격은 EvaluateIncoming이 센다");
+            Assert.AreEqual(ETutorialAttempt.None, TutorialQuestTracker.EvaluateMissedSwing(ETutorialCondition.PerfectDodge, false, false), "구르지 않았으면 시도가 아님");
+            Assert.AreEqual(ETutorialAttempt.None, TutorialQuestTracker.EvaluateMissedSwing(ETutorialCondition.Parry, true, false));
+        }
+
+        [Test]
         public void ReportFailure_CompletesAtLimitAndResetsOnAdvance()
         {
             TutorialQuestTracker Tracker = Make();
@@ -227,16 +241,86 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         [Test]
-        public void Data_StartsWithHealthThenStamina()
+        public void Data_MobStepsCannotBlockForever()
+        {
+            TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
+            foreach (FTutorialGroup Group in Data.Groups)
+            {
+                foreach (FTutorialStep Step in Group.Steps)
+                {
+                    ETutorialMobAction Action = Step.Mob.Action;
+                    bool bNeedsMob = Action != ETutorialMobAction.Hold && Action != ETutorialMobAction.Release && !Step.Mob.bCoopDone && !Step.Mob.bKillable;
+                    if (bNeedsMob) Assert.IsTrue(Step.bAutoPass, $"{Group.Id} {Step.Condition}: 금군이 멈추면 막히므로 자동 통과가 필요하다");
+                    if (Step.Mob.bCoopDone) Assert.IsFalse(Step.bAutoPass, "동료 대기는 시간으로 넘기지 않는다");
+                    if (Action == ETutorialMobAction.Attack) Assert.Greater(Data.MobStuckSeconds, Step.Mob.Interval, $"{Group.Id} {Step.Condition}: 정상 간격인데 옮겨진다");
+                }
+            }
+
+            Assert.Greater(Data.StepTimeoutSeconds, Data.MobStuckSeconds * 2f, "옮긴 뒤 다시 해 볼 시간이 있어야 한다");
+        }
+
+        [Test]
+        public void Bell_RungWhileCompleteMessageShows_StillCounts()
+        {
+            TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
+            Assert.IsTrue(StealthRules.bBellCounts(10f - Data.CompleteHoldSeconds, 10f, Data.BellEarlySeconds), "완료 표시 중에 친 방울이 사라지면 안 된다");
+            Assert.IsTrue(StealthRules.bBellCounts(12f, 10f, Data.BellEarlySeconds));
+            Assert.IsFalse(StealthRules.bBellCounts(10f - Data.BellEarlySeconds - 0.1f, 10f, Data.BellEarlySeconds), "한참 전에 친 방울로 넘어가지 않는다");
+        }
+
+        [Test]
+        public void TryFindOpenSpot_AtLedge_PicksWalkableSide()
+        {
+            Vector3 Center = new Vector3(0f, 3000f, 0f);
+            NavMeshBuildSource Floor = new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.Box,
+                size = new Vector3(20f, 1f, 20f),
+                transform = Matrix4x4.Translate(Center + Vector3.down * 0.5f)
+            };
+            NavMeshData Mesh = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByIndex(0), new List<NavMeshBuildSource> { Floor }, new Bounds(Center, new Vector3(30f, 10f, 30f)), Vector3.zero, Quaternion.identity);
+            NavMeshDataInstance Instance = NavMesh.AddNavMeshData(Mesh);
+            try
+            {
+                Vector3 Edge = Center + Vector3.forward * 9f;
+                Assert.IsTrue(NetworkEnemy.TryFindOpenSpot(Edge, Vector3.forward, 4f, out Vector3 Spot));
+                Assert.Less(Mathf.Abs(Spot.x), 10f);
+                Assert.Less(Spot.z, 10f, "바닥 밖으로 내보내지 않는다");
+                Assert.AreEqual(4f, Vector2.Distance(new Vector2(Spot.x, Spot.z), new Vector2(Edge.x, Edge.z)), 0.5f);
+                Assert.IsFalse(NetworkEnemy.TryFindOpenSpot(Center + Vector3.up * 50f, Vector3.forward, 4f, out _), "내비메시가 없으면 옮기지 않는다");
+            }
+            finally
+            {
+                Instance.Remove();
+            }
+        }
+
+        [Test]
+        public void Data_StartsWithHealthStaminaJump()
         {
             TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
             FTutorialGroup First = Data.Groups[0];
-            Assert.AreEqual(2, First.Steps.Length);
+            Assert.AreEqual(3, First.Steps.Length);
             Assert.AreEqual(ETutorialCondition.HealthShown, First.Steps[0].Condition);
             Assert.AreEqual(ETutorialCondition.StaminaSpent, First.Steps[1].Condition);
+            Assert.AreEqual(ETutorialCondition.Jumped, First.Steps[2].Condition, "경회루 턱을 오르려면 점프를 알아야 한다");
             foreach (FTutorialStep Step in First.Steps) Assert.AreEqual(ETutorialMobAction.Hold, Step.Mob.Action, "금군은 제자리에서 기다린다");
             Assert.Less(Data.HealthDemoDelay + Data.HealthDemoSeconds, Data.HealthReadSeconds, "끈이 다시 늘어난 뒤에 넘어간다");
             Assert.Less(Data.HealthDemoRatio, 1f, "시범에서 끈이 줄어든다");
+        }
+
+        [Test]
+        public void Data_CombatTeachesLockOnBeforeParry()
+        {
+            TutorialQuestData Data = AssetDatabase.LoadAssetAtPath<TutorialQuestData>(DataPath);
+            FTutorialGroup Combat = System.Array.Find(Data.Groups, G => G.bCombat);
+            int LockOn = System.Array.FindIndex(Combat.Steps, S => S.Condition == ETutorialCondition.LockOn);
+            int Parry = System.Array.FindIndex(Combat.Steps, S => S.Condition == ETutorialCondition.Parry);
+            Assert.GreaterOrEqual(LockOn, 0, "락온 요소");
+            Assert.Less(LockOn, Parry, "패링은 몸이 적을 향해야 하므로 락온을 먼저 가르친다");
+            FTutorialStep Dodge = System.Array.Find(Combat.Steps, S => S.Condition == ETutorialCondition.PerfectDodge);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(Dodge.PartialDescription), "빗나간 회피를 알려 주는 문구");
+            Assert.IsFalse(string.IsNullOrWhiteSpace(Data.SkipHintText), "건너뛰기 안내");
         }
 
         [Test]

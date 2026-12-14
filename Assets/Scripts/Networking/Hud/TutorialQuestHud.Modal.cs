@@ -157,7 +157,7 @@ namespace ProjectEXO.Networking.Hud
             bCoopHintDone = true;
             bool bMine = Boss.MarkOwner.Value == (long)NetworkManager.Singleton.LocalClientId;
             FinishUntil = -1f;
-            Panel.Show(Data.CoopHintTitle, null, 0, 0, null, bMine ? Data.CoopHintMakerText : Data.CoopHintPartnerText);
+            Panel.Show(Data.CoopHintTitle, null, 0, 0, null, bMine ? Data.CoopHintMakerText : Data.CoopHintPartnerText, null);
             CoopHintUntil = Now + Data.CoopHintSeconds;
             PlayClip(Data.AppearClip, Data.AppearVolume);
         }

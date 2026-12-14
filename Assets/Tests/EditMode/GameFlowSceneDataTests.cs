@@ -2,18 +2,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using ProjectEXO.Combat.Data;
 using ProjectEXO.Networking.Flow;
 using UnityEditor;
 
 namespace ProjectEXO.Tests.EditMode
 {
-    /// <summary>
-    /// [2026-11-08 추가] 정식 게임 흐름 씬·데이터 검증 (DEC-057, DEC-027). 씬 파일(YAML)만 읽으므로 에디터 상태를 바꾸지 않는다.
-    /// - LV_MainMenu가 빌드 0번(부팅 씬)이고, 컨트롤러의 씬 항목(SceneAsset ↔ ScenePath)이 같은 씬을 가리키며 빌드 목록에 있는지
-    /// - LV_Game에 NetworkManager·NetSpikeBootstrap이 없고(메인 씬 것이 살아남는다) LevelEndTrigger가 있는지
-    /// - 다른 이름으로 저장한 LV_Game의 NetworkObject GlobalObjectIdHash가 0이 아니고 겹치지 않는지
-    /// - 로딩 글귀 에셋이 있고 비어 있지 않은지
-    /// </summary>
     public sealed class GameFlowSceneDataTests
     {
         private const string MenuScenePath = "Assets/Scenes/LV_MainMenu.unity";
@@ -64,13 +58,25 @@ namespace ProjectEXO.Tests.EditMode
             }
         }
 
-        // [2026-11-11 추가] 설정 패널 물결 테셀레이션 토글이 연결돼 있어야 한다 (비면 GameFlowController.BindView에서 NullReference)
         [Test]
         public void MainMenuScene_SettingsHasWaterTessellationToggle()
         {
             string Text = ReadScene(MenuScenePath);
             Match M = Regex.Match(Text, @"WaterTessellationToggle: \{fileID: (\d+)\}");
             Assert.That(M.Success && M.Groups[1].Value != "0", Is.True, "GameFlowView.WaterTessellationToggle이 비어 있다.");
+        }
+
+        [Test]
+        public void MainMenuScene_SettingsHasBrightness()
+        {
+            string Text = ReadScene(MenuScenePath);
+            Assert.IsTrue(Regex.IsMatch(Text, @"BrightnessSlider: \{fileID: [1-9]\d*\}"), "GameFlowView.BrightnessSlider가 비어 있다.");
+            Assert.IsTrue(Regex.IsMatch(Text, @"\n  Brightness: \{fileID: [1-9]\d*\}"), "GameFlowController.Brightness가 비어 있다.");
+            ScreenBrightnessData Data = AssetDatabase.LoadAssetAtPath<ScreenBrightnessData>("Assets/Data/UI/DA_ScreenBrightness.asset");
+            Assert.IsNotNull(Data, "DA_ScreenBrightness");
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/Data/UI/DA_ScreenBrightness.asset"), Text, "ScreenBrightness.Data 연결");
+            Assert.Less(Data.ResolveGamma(0f), Data.ResolveGamma(1f), "오른쪽이 더 밝다");
+            Assert.Greater(Data.ResolveGamma(Data.DefaultValue), 0f, "기본값은 원본보다 조금 밝다");
         }
 
         [Test]
