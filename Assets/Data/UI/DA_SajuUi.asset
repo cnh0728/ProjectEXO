@@ -110,6 +110,9 @@ MonoBehaviour:
   MinYear: 1900
   MaxYear: 0
   DefaultYear: 2000
+  PrivacyNotice: "\uC785\uB825\uD55C \uC0DD\uB144\uC6D4\uC77C\uC740 \uC0AC\uC8FC \uACC4\uC0B0\uC5D0\uB9CC \uC4F0\uC774\uBA70, \uC800\uC7A5\uD558\uAC70\uB098 \uC804\uC1A1\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+  PrivacyNoticeSize: 20
+  PrivacyNoticeBottom: 14
   ResultEyebrow: "\u56DB\u67F1\u516B\u5B57"
   PillarSectionTitle: "\uBA85\uC2DD\uD45C"
   ResultTitle: "\uADF8\uB300\uC758 \uBA85(\u547D)"

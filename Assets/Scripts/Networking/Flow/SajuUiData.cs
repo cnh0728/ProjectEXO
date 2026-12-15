@@ -75,6 +75,13 @@ namespace ProjectEXO.Networking.Flow
             return Mathf.Max(MinYear, MaxYear > 0 ? MaxYear : CurrentYear);
         }
 
+        [Header("개인정보 안내 (입력 창·결과 창 맨 아래 가운데)")]
+        [Tooltip("생년월일에 대해서만 말한다. 명식 8글자는 동료에게 보내고 체크포인트에 저장하므로 '개인정보를 수집하지 않는다'로 넓히지 않는다.")]
+        public string PrivacyNotice = "입력한 생년월일은 사주 계산에만 쓰이며, 저장하거나 전송하지 않습니다.";
+        [Min(1f)] public float PrivacyNoticeSize = 20f;
+        [Tooltip("화면 아래 가장자리에서 글자 상자 아래까지 (캔버스 단위).")]
+        [Min(0f)] public float PrivacyNoticeBottom = 14f;
+
         [Header("결과 창")]
         [Tooltip("제목 위의 작은 글자.")] public string ResultEyebrow = "四柱八字";
         public string PillarSectionTitle = "명식표";

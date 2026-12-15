@@ -238,6 +238,8 @@ namespace ProjectEXO.Tests.EditMode
             }
 
             Text.Append(Ui.InputEyebrow).Append(Ui.InputTitle).Append(Ui.ResultEyebrow).Append(Ui.ResultTitle).Append(Ui.DayPillarTag).Append(Ui.BirthDayPillarBadge).Append(Ui.DaySealText).Append(Ui.BirthDaySealText);
+            Assert.That(string.IsNullOrWhiteSpace(Ui.PrivacyNotice), Is.False, "DA_SajuUi.PrivacyNotice");
+            Text.Append(Ui.PrivacyNotice);
             // 차트 문구: 형식 문자열의 자리 표시({0} 등)를 뺀 글자 (× · □ — 등)
             foreach (string Format in new[] { Ui.ChartSectionTitle, Ui.AxisLabelFormat, Ui.MultiplierFormat, Ui.PrimaryMultiplierFormat })
             {

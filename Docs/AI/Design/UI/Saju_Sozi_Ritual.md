@@ -90,3 +90,10 @@
 ## 8. 스킵 안내 (2026-12-11, DEC-194)
 - 종이가 타는 동안 화면 오른쪽 아래에 인트로 대사와 같은 [ESC] 스킵하기를 띄운다(`SkipHintWidget`). 자리·문구는 `DA_IntroUi`, 키 칸 모양은 `DA_UiCommon`이고 `GameFlowView`가 `SajuSetupView.UseSkipHint`로 넘겨준다. 예전 가운데 아래 "Esc  건너뛴다"와 `SajuRitualData`의 스킵 칸 4개는 지웠다.
 - 검증: 컴파일 에러 0, EditMode 1291/1294 PASS(실패 3개는 이전부터 있던 것). Play NOT RUN.
+
+## 9. 생년월일 안내문구 (2026-12-15, 개발자 승인)
+- **문구:** "입력한 생년월일은 사주 계산에만 쓰이며, 저장하거나 전송하지 않습니다." 화면 맨 아래 가운데에 입력·의식·결과 내내 보인다.
+- **문구를 넓히지 않는 이유:** 생년월일은 저장·전송하지 않지만 명식 8글자는 동료에게 보내고(`LobbySajuRelay`, `NetworkPlayer.SajuChartValue`) 체크포인트에 저장한다(`FCheckpointSnapshot.SajuChart`). 온라인 접속·음성 채팅은 Unity 익명 로그인을 쓴다. 그래서 "개인정보를 수집하지 않는다"고 쓰지 않는다. 생년월일을 저장하거나 보내게 바꾸면 이 문구도 같이 고친다.
+- **구조:** `SajuSetupView.BuildPrivacyNotice`가 처음 열 때 창 루트에 글자 하나를 만든다. 문구·크기·아래 여백은 `DA_SajuUi`의 `PrivacyNotice*`. 씬·프리팹 변경 없음.
+- **검증:** 컴파일 에러 0, 관련 EditMode 19/19 PASS(글꼴에 없는 글자 검사 포함), 1920×1080 편집 모드 캡처로 입력·결과 창 확인. Play, 좁은 화면 비율은 NOT RUN.
+- **남은 일:** 스토어 출시 때 온라인 접속·음성 채팅을 포함한 개인정보 처리방침 검토.

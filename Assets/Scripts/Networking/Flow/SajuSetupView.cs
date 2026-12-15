@@ -234,6 +234,19 @@ namespace ProjectEXO.Networking.Flow
             ApplyTalismanStyle();
             BuildDateOptions();
             BuildSozi();
+            BuildPrivacyNotice();
+        }
+
+        // On the panel itself, not a page, so it stays through input, ritual and result.
+        private void BuildPrivacyNotice()
+        {
+            Vector2 Box = new Vector2(1200f, UiData.PrivacyNoticeSize * 1.4f);
+            TMP_Text Notice = FlowUiParts.Text(transform, "PrivacyNotice", UiData.PrivacyNotice, UiData.PrivacyNoticeSize, UiData.BodyText,
+                InputGuideText != null ? InputGuideText.font : null, Box, Vector2.zero);
+            if (Notice == null) return;
+            RectTransform Rect = Notice.rectTransform;
+            Rect.anchorMin = Rect.anchorMax = Rect.pivot = new Vector2(0.5f, 0f);
+            Rect.anchoredPosition = new Vector2(0f, UiData.PrivacyNoticeBottom);
         }
 
         private void BuildDateOptions()
