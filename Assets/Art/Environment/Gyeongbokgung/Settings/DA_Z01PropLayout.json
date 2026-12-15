@@ -1,0 +1,1061 @@
+{
+ "scene": "Assets/Scenes/LV_ART_Gyeongbokgung.unity",
+ "blockoutRoot": "BO_Gyeongbokgung",
+ "zoneObject": "SM_BO_Z01",
+ "newRoot": "LV_Z01_Props",
+ "assets": [
+  {
+   "name": "LV_Z01_Spear_01",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Spear_01.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Spear_01",
+   "mat": "Materials/Z01/M_LV_Z01_Spear_01.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Spear_01.prefab",
+   "maxTex": 1024,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Spear_02",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Spear_02.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Spear_02",
+   "mat": "Materials/Z01/M_LV_Z01_Spear_02.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Spear_02.prefab",
+   "maxTex": 1024,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Spear_03",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Spear_03.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Spear_03",
+   "mat": "Materials/Z01/M_LV_Z01_Spear_03.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Spear_03.prefab",
+   "maxTex": 1024,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Palisade_01",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Palisade_01.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Palisade_01",
+   "mat": "Materials/Z01/M_LV_Z01_Palisade_01.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Palisade_01.prefab",
+   "maxTex": 2048,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Palisade_02",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Palisade_02.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Palisade_02",
+   "mat": "Materials/Z01/M_LV_Z01_Palisade_02.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Palisade_02.prefab",
+   "maxTex": 2048,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Palisade_03",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Palisade_03.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Palisade_03",
+   "mat": "Materials/Z01/M_LV_Z01_Palisade_03.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Palisade_03.prefab",
+   "maxTex": 2048,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Palisade_04",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Palisade_04.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Palisade_04",
+   "mat": "Materials/Z01/M_LV_Z01_Palisade_04.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Palisade_04.prefab",
+   "maxTex": 2048,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_BannerCloth",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_BannerCloth.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_BannerCloth",
+   "mat": "Materials/Z01/M_LV_Z01_BannerCloth.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_BannerCloth.prefab",
+   "maxTex": 1024,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_BannerPole",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_BannerPole.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_BannerPole",
+   "mat": "Materials/Z01/M_LV_Z01_BannerPole.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_BannerPole.prefab",
+   "maxTex": 1024,
+   "multiMesh": false
+  },
+  {
+   "name": "LV_Z01_Scatter",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_Scatter.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_Scatter",
+   "mat": "Materials/Z01/M_LV_Z01_Scatter.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_Scatter.prefab",
+   "maxTex": 2048,
+   "multiMesh": true
+  },
+  {
+   "name": "LV_Z01_ScatterGrass",
+   "fbx": "Models/Props/Z01/SM_LV_Z01_ScatterGrass.fbx",
+   "tex": "Textures/Z01/T_LV_Z01_ScatterGrass",
+   "mat": "Materials/Z01/M_LV_Z01_ScatterGrass.mat",
+   "prefab": "Prefabs/Props/PF_LV_Z01_ScatterGrass.prefab",
+   "maxTex": 1024,
+   "multiMesh": true,
+   "keepMaterial": false,
+   "alphaClip": true
+  }
+ ],
+ "disableRenderers": [
+  "Z01_Banner_1_Cloth",
+  "Z01_Banner_1_Pole",
+  "Z01_Banner_2_Cloth",
+  "Z01_Banner_2_Pole",
+  "Z01_Banner_3_Cloth",
+  "Z01_Banner_3_Pole",
+  "Z01_Banner_4_Cloth",
+  "Z01_Banner_4_Pole",
+  "Z01_Palisade_1",
+  "Z01_Palisade_2",
+  "Z01_Palisade_3",
+  "Z01_Palisade_4",
+  "Z01_Scatter",
+  "Z01_Spears_1",
+  "Z01_Spears_1_Tips",
+  "Z01_Spears_2",
+  "Z01_Spears_2_Tips",
+  "Z01_Spears_3",
+  "Z01_Spears_3_Tips"
+ ],
+ "expect": [
+  {
+   "name": "Z01_Banner_1_Cloth",
+   "center": [
+    -27.476,
+    3.175,
+    -18.127
+   ]
+  },
+  {
+   "name": "Z01_Banner_1_Pole",
+   "center": [
+    -26.737,
+    2.25,
+    -19.0
+   ]
+  },
+  {
+   "name": "Z01_Banner_2_Cloth",
+   "center": [
+    26.4,
+    3.175,
+    20.938
+   ]
+  },
+  {
+   "name": "Z01_Banner_2_Pole",
+   "center": [
+    26.807,
+    2.25,
+    20.702
+   ]
+  },
+  {
+   "name": "Z01_Banner_3_Cloth",
+   "center": [
+    40.964,
+    3.175,
+    -33.93
+   ]
+  },
+  {
+   "name": "Z01_Banner_3_Pole",
+   "center": [
+    41.235,
+    2.25,
+    -33.089
+   ]
+  },
+  {
+   "name": "Z01_Banner_4_Cloth",
+   "center": [
+    -14.514,
+    3.175,
+    29.606
+   ]
+  },
+  {
+   "name": "Z01_Banner_4_Pole",
+   "center": [
+    -13.941,
+    2.25,
+    29.898
+   ]
+  },
+  {
+   "name": "Z01_Palisade_1",
+   "center": [
+    -30.174,
+    1.235,
+    -21.832
+   ]
+  },
+  {
+   "name": "Z01_Palisade_2",
+   "center": [
+    24.164,
+    1.189,
+    18.803
+   ]
+  },
+  {
+   "name": "Z01_Palisade_3",
+   "center": [
+    43.01,
+    1.274,
+    -35.951
+   ]
+  },
+  {
+   "name": "Z01_Palisade_4",
+   "center": [
+    -46.073,
+    1.258,
+    -36.455
+   ]
+  },
+  {
+   "name": "Z01_Scatter",
+   "center": [
+    0.007,
+    0.262,
+    0.017
+   ]
+  },
+  {
+   "name": "Z01_Spears_1",
+   "center": [
+    -22.401,
+    0.754,
+    -7.138
+   ]
+  },
+  {
+   "name": "Z01_Spears_1_Tips",
+   "center": [
+    -22.933,
+    1.691,
+    -7.219
+   ]
+  },
+  {
+   "name": "Z01_Spears_2",
+   "center": [
+    13.616,
+    0.853,
+    27.205
+   ]
+  },
+  {
+   "name": "Z01_Spears_2_Tips",
+   "center": [
+    13.607,
+    1.698,
+    27.529
+   ]
+  },
+  {
+   "name": "Z01_Spears_3",
+   "center": [
+    29.494,
+    0.736,
+    -28.019
+   ]
+  },
+  {
+   "name": "Z01_Spears_3_Tips",
+   "center": [
+    29.405,
+    1.718,
+    -27.656
+   ]
+  }
+ ],
+ "instances": [
+  {
+   "name": "BN_Z01_1_Pole",
+   "prefab": "PF_LV_Z01_BannerPole",
+   "group": "Banners",
+   "pos": [
+    -27.0,
+    0.0,
+    -19.0
+   ],
+   "fwd": [
+    -0.4902,
+    0.0601,
+    0.8695
+   ],
+   "up": [
+    0.1196,
+    0.9928,
+    -0.0011
+   ],
+   "scale": [
+    1.0072,
+    1.0072,
+    1.0072
+   ]
+  },
+  {
+   "name": "BN_Z01_1_Cloth",
+   "prefab": "PF_LV_Z01_BannerCloth",
+   "group": "Banners",
+   "pos": [
+    -26.7247,
+    4.1094,
+    -18.7839
+   ],
+   "fwd": [
+    0.7058,
+    -0.0843,
+    0.7034
+   ],
+   "up": [
+    0.1196,
+    0.9928,
+    -0.0011
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "BN_Z01_2_Pole",
+   "prefab": "PF_LV_Z01_BannerPole",
+   "group": "Banners",
+   "pos": [
+    27.0,
+    -0.0,
+    21.0
+   ],
+   "fwd": [
+    0.5329,
+    0.1572,
+    0.8315
+   ],
+   "up": [
+    -0.0871,
+    0.9876,
+    -0.1309
+   ],
+   "scale": [
+    1.0126,
+    1.0126,
+    1.0126
+   ]
+  },
+  {
+   "name": "BN_Z01_2_Cloth",
+   "prefab": "PF_LV_Z01_BannerCloth",
+   "group": "Banners",
+   "pos": [
+    26.4475,
+    4.1005,
+    20.7018
+   ],
+   "fwd": [
+    0.7806,
+    0.1493,
+    0.6069
+   ],
+   "up": [
+    -0.0871,
+    0.9876,
+    -0.1309
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "BN_Z01_3_Pole",
+   "prefab": "PF_LV_Z01_BannerPole",
+   "group": "Banners",
+   "pos": [
+    41.0,
+    0.0,
+    -33.0
+   ],
+   "fwd": [
+    0.0284,
+    -0.0459,
+    -0.9985
+   ],
+   "up": [
+    0.1056,
+    0.9935,
+    -0.0426
+   ],
+   "scale": [
+    1.0065,
+    1.0065,
+    1.0065
+   ]
+  },
+  {
+   "name": "BN_Z01_3_Cloth",
+   "prefab": "PF_LV_Z01_BannerCloth",
+   "group": "Banners",
+   "pos": [
+    41.2936,
+    4.0858,
+    -33.4522
+   ],
+   "fwd": [
+    -0.8857,
+    0.1135,
+    0.4501
+   ],
+   "up": [
+    0.1056,
+    0.9935,
+    -0.0426
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "BN_Z01_4_Pole",
+   "prefab": "PF_LV_Z01_BannerPole",
+   "group": "Banners",
+   "pos": [
+    -14.0,
+    0.0,
+    30.0
+   ],
+   "fwd": [
+    -0.6449,
+    -0.0166,
+    -0.7641
+   ],
+   "up": [
+    0.0286,
+    0.9985,
+    -0.0459
+   ],
+   "scale": [
+    1.0015,
+    1.0015,
+    1.0015
+   ]
+  },
+  {
+   "name": "BN_Z01_4_Cloth",
+   "prefab": "PF_LV_Z01_BannerCloth",
+   "group": "Banners",
+   "pos": [
+    -14.1683,
+    4.0831,
+    29.6894
+   ],
+   "fwd": [
+    -0.3959,
+    0.0534,
+    0.9168
+   ],
+   "up": [
+    0.0286,
+    0.9985,
+    -0.0459
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "PL_Z01_1",
+   "prefab": "PF_LV_Z01_Palisade_01",
+   "group": "Palisades",
+   "pos": [
+    -30.0319,
+    -0.03,
+    -21.9856
+   ],
+   "fwd": [
+    0.3494,
+    0.1821,
+    -0.9191
+   ],
+   "up": [
+    -0.0647,
+    0.9833,
+    0.1702
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "PL_Z01_2",
+   "prefab": "PF_LV_Z01_Palisade_02",
+   "group": "Palisades",
+   "pos": [
+    23.8701,
+    -0.03,
+    18.3074
+   ],
+   "fwd": [
+    -0.4659,
+    0.0,
+    -0.8849
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "PL_Z01_3",
+   "prefab": "PF_LV_Z01_Palisade_03",
+   "group": "Palisades",
+   "pos": [
+    43.762,
+    -0.03,
+    -36.2463
+   ],
+   "fwd": [
+    0.8697,
+    0.1228,
+    -0.4781
+   ],
+   "up": [
+    -0.1076,
+    0.9924,
+    0.0591
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "PL_Z01_4",
+   "prefab": "PF_LV_Z01_Palisade_04",
+   "group": "Palisades",
+   "pos": [
+    -46.0741,
+    -0.03,
+    -37.928
+   ],
+   "fwd": [
+    0.0152,
+    0.1371,
+    -0.9904
+   ],
+   "up": [
+    -0.0021,
+    0.9906,
+    0.1371
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "SP_Z01_1_01",
+   "prefab": "PF_LV_Z01_Spear_01",
+   "group": "Spears_1",
+   "pos": [
+    -21.0845,
+    -0.2468,
+    -7.538
+   ],
+   "fwd": [
+    0.9157,
+    0.3481,
+    0.2008
+   ],
+   "up": [
+    -0.2818,
+    0.9124,
+    -0.2968
+   ],
+   "scale": [
+    0.9886,
+    0.9886,
+    0.9886
+   ]
+  },
+  {
+   "name": "SP_Z01_1_02",
+   "prefab": "PF_LV_Z01_Spear_01",
+   "group": "Spears_1",
+   "pos": [
+    -22.6146,
+    -0.2373,
+    -7.0939
+   ],
+   "fwd": [
+    -0.0846,
+    -0.3785,
+    -0.9217
+   ],
+   "up": [
+    -0.3814,
+    0.8669,
+    -0.321
+   ],
+   "scale": [
+    0.9995,
+    0.9995,
+    0.9995
+   ]
+  },
+  {
+   "name": "SP_Z01_1_03",
+   "prefab": "PF_LV_Z01_Spear_01",
+   "group": "Spears_1",
+   "pos": [
+    -20.6429,
+    -0.2206,
+    -7.8585
+   ],
+   "fwd": [
+    0.2497,
+    0.4502,
+    0.8573
+   ],
+   "up": [
+    -0.4988,
+    0.8187,
+    -0.2846
+   ],
+   "scale": [
+    0.9853,
+    0.9853,
+    0.9853
+   ]
+  },
+  {
+   "name": "SP_Z01_1_04",
+   "prefab": "PF_LV_Z01_Spear_01",
+   "group": "Spears_1",
+   "pos": [
+    -21.8019,
+    -0.2131,
+    -6.5403
+   ],
+   "fwd": [
+    0.0615,
+    0.0846,
+    0.9945
+   ],
+   "up": [
+    -0.4876,
+    0.8719,
+    -0.044
+   ],
+   "scale": [
+    0.9018,
+    0.9018,
+    0.9018
+   ]
+  },
+  {
+   "name": "SP_Z01_1_05",
+   "prefab": "PF_LV_Z01_Spear_01",
+   "group": "Spears_1",
+   "pos": [
+    -23.3864,
+    -0.266,
+    -5.8323
+   ],
+   "fwd": [
+    -0.5829,
+    -0.1618,
+    0.7962
+   ],
+   "up": [
+    -0.3515,
+    0.9337,
+    -0.0676
+   ],
+   "scale": [
+    1.0365,
+    1.0365,
+    1.0365
+   ]
+  },
+  {
+   "name": "SP_Z01_2_01",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    13.1653,
+    -0.2374,
+    25.5422
+   ],
+   "fwd": [
+    -0.4077,
+    -0.333,
+    0.8502
+   ],
+   "up": [
+    0.1268,
+    0.9015,
+    0.4139
+   ],
+   "scale": [
+    0.9244,
+    0.9244,
+    0.9244
+   ]
+  },
+  {
+   "name": "SP_Z01_2_02",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    12.8611,
+    -0.3009,
+    26.9946
+   ],
+   "fwd": [
+    0.8684,
+    0.3396,
+    0.3613
+   ],
+   "up": [
+    -0.4077,
+    0.9038,
+    0.1304
+   ],
+   "scale": [
+    1.12,
+    1.12,
+    1.12
+   ]
+  },
+  {
+   "name": "SP_Z01_2_03",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    14.4431,
+    -0.266,
+    25.4409
+   ],
+   "fwd": [
+    0.8474,
+    -0.0072,
+    -0.531
+   ],
+   "up": [
+    0.1816,
+    0.9436,
+    0.277
+   ],
+   "scale": [
+    0.9841,
+    0.9841,
+    0.9841
+   ]
+  },
+  {
+   "name": "SP_Z01_2_04",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    12.7257,
+    -0.1776,
+    26.3958
+   ],
+   "fwd": [
+    0.7735,
+    0.6112,
+    -0.168
+   ],
+   "up": [
+    -0.4633,
+    0.726,
+    0.5081
+   ],
+   "scale": [
+    0.88,
+    0.88,
+    0.88
+   ]
+  },
+  {
+   "name": "SP_Z01_2_05",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    14.5888,
+    -0.2449,
+    28.1326
+   ],
+   "fwd": [
+    0.8288,
+    -0.4877,
+    0.2743
+   ],
+   "up": [
+    0.3733,
+    0.8472,
+    0.3781
+   ],
+   "scale": [
+    1.0068,
+    1.0068,
+    1.0068
+   ]
+  },
+  {
+   "name": "SP_Z01_2_06",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    13.7481,
+    -0.2245,
+    27.5103
+   ],
+   "fwd": [
+    0.8601,
+    0.5101,
+    0.0028
+   ],
+   "up": [
+    -0.443,
+    0.7497,
+    -0.4917
+   ],
+   "scale": [
+    1.04,
+    1.04,
+    1.04
+   ]
+  },
+  {
+   "name": "SP_Z01_2_07",
+   "prefab": "PF_LV_Z01_Spear_02",
+   "group": "Spears_2",
+   "pos": [
+    13.8537,
+    -0.2337,
+    26.6709
+   ],
+   "fwd": [
+    -0.7682,
+    0.4276,
+    -0.4765
+   ],
+   "up": [
+    0.3743,
+    0.9038,
+    0.2075
+   ],
+   "scale": [
+    0.9092,
+    0.9092,
+    0.9092
+   ]
+  },
+  {
+   "name": "SP_Z01_3_01",
+   "prefab": "PF_LV_Z01_Spear_03",
+   "group": "Spears_3",
+   "pos": [
+    30.541,
+    -0.2555,
+    -28.4813
+   ],
+   "fwd": [
+    0.1144,
+    -0.5354,
+    0.8368
+   ],
+   "up": [
+    -0.2557,
+    0.7981,
+    0.5455
+   ],
+   "scale": [
+    1.12,
+    1.12,
+    1.12
+   ]
+  },
+  {
+   "name": "SP_Z01_3_02",
+   "prefab": "PF_LV_Z01_Spear_03",
+   "group": "Spears_3",
+   "pos": [
+    29.6696,
+    -0.2443,
+    -29.4771
+   ],
+   "fwd": [
+    0.0717,
+    0.4528,
+    -0.8887
+   ],
+   "up": [
+    0.2896,
+    0.8432,
+    0.4529
+   ],
+   "scale": [
+    1.12,
+    1.12,
+    1.12
+   ]
+  },
+  {
+   "name": "SP_Z01_3_03",
+   "prefab": "PF_LV_Z01_Spear_03",
+   "group": "Spears_3",
+   "pos": [
+    28.4447,
+    -0.2597,
+    -27.2526
+   ],
+   "fwd": [
+    -0.419,
+    0.347,
+    -0.8391
+   ],
+   "up": [
+    0.3831,
+    0.9054,
+    0.1831
+   ],
+   "scale": [
+    1.12,
+    1.12,
+    1.12
+   ]
+  },
+  {
+   "name": "SP_Z01_3_04",
+   "prefab": "PF_LV_Z01_Spear_03",
+   "group": "Spears_3",
+   "pos": [
+    29.7359,
+    -0.2278,
+    -26.5645
+   ],
+   "fwd": [
+    0.9966,
+    0.0732,
+    -0.0388
+   ],
+   "up": [
+    -0.0828,
+    0.8981,
+    -0.4318
+   ],
+   "scale": [
+    1.0722,
+    1.0722,
+    1.0722
+   ]
+  },
+  {
+   "name": "SP_Z01_3_05",
+   "prefab": "PF_LV_Z01_Spear_03",
+   "group": "Spears_3",
+   "pos": [
+    28.816,
+    -0.2351,
+    -27.8565
+   ],
+   "fwd": [
+    0.8472,
+    -0.042,
+    0.5297
+   ],
+   "up": [
+    -0.1742,
+    0.9198,
+    0.3516
+   ],
+   "scale": [
+    1.0798,
+    1.0798,
+    1.0798
+   ]
+  },
+  {
+   "name": "SC_Z01_Scatter",
+   "prefab": "PF_LV_Z01_Scatter",
+   "group": "Scatter",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fwd": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "SC_Z01_Grass",
+   "prefab": "PF_LV_Z01_ScatterGrass",
+   "group": "Scatter",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fwd": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}
