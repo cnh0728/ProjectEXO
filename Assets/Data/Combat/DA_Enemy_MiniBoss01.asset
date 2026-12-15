@@ -28,7 +28,7 @@ MonoBehaviour:
       PostureDamageTwoPrimary: 50
       bSoloHitsBuildGroggy: 0
       GroggyDuration: 4
-      StateMultiplierNormal: 0.7
+      StateMultiplierNormal: 0.49
       StateMultiplierGroggy: 2
       EmberCountToIgnite: 3
       EmberWindow: 6
