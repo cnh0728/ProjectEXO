@@ -86,7 +86,7 @@ namespace ProjectEXO.EditorTools
             }
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[AccessoryItemBuilder] 장신구 {Created.Count}종 생성·갱신 완료 (아이콘·드랍 프리팹·카탈로그·DA_ItemProgression).");
+            Debug.Log($"[AccessoryItemBuilder] 장신구 {Created.Count}종 생성·갱신 완료 (드랍 프리팹·카탈로그·DA_ItemProgression, 아이콘은 없는 것만 생성).");
         }
 
         private static List<FRow> BuildRows()
@@ -375,6 +375,14 @@ namespace ProjectEXO.EditorTools
 
         private static Sprite BuildIcon(FRow Row, Color Tint, SajuUiData SajuUi)
         {
+            string Path = $"{IconFolder}/ICO_{Row.Ident}.png";
+            // 아이콘은 이미지 생성본으로 교체됐으므로 메뉴를 다시 실행해도 덮어쓰지 않는다.
+            Sprite Existing = AssetDatabase.LoadAssetAtPath<Sprite>(Path);
+            if (Existing != null)
+            {
+                return Existing;
+            }
+
             Color[] Pixels = new Color[IconSize * IconSize];
             Color Dark = Color.Lerp(Tint, Color.black, 0.55f);
             Color Light = Color.Lerp(Tint, Color.white, 0.55f);
@@ -411,7 +419,6 @@ namespace ProjectEXO.EditorTools
             Texture2D Tex = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false);
             Tex.SetPixels(Pixels);
             Tex.Apply();
-            string Path = $"{IconFolder}/ICO_{Row.Ident}.png";
             File.WriteAllBytes(Path, Tex.EncodeToPNG());
             Object.DestroyImmediate(Tex);
             AssetDatabase.ImportAsset(Path, ImportAssetOptions.ForceUpdate);

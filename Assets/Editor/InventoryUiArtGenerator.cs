@@ -5,18 +5,11 @@ using UnityEngine;
 
 namespace ProjectEXO.EditorTools
 {
-    /// <summary>
-    /// [2026-11-04 추가] 인벤토리 UI 스프라이트(PNG) 절차 생성기 (한국풍 소울라이크 인벤토리 리디자인).
-    /// AI 이미지 생성 제공자 키가 없어 먹색 목재·한지·황동 테두리·붓터치·창살/꽃 문양·아이콘을 코드로 그려 투명 PNG로 저장한다.
-    /// 결과물은 <c>Assets/Art/UI/Sprites</c>, <c>Assets/Art/UI/Icons</c>의 일반 스프라이트이므로 아트팀이 같은 파일명으로 덮어쓰면
-    /// 프리팹 연결(9-Slice 포함)을 유지한 채 최종 아트로 교체된다. 에디터 전용이며 런타임·어셈블리 의존에 영향이 없다.
-    /// </summary>
     public static class InventoryUiArtGenerator
     {
         private const string SpriteDir = "Assets/Art/UI/Sprites/";
         private const string IconDir = "Assets/Art/UI/Icons/";
 
-        // ---- 팔레트 (시안 기준) ----
         private static readonly Color Brass = Hex("#A88A58");
         private static readonly Color BrassDark = Hex("#5E4E33");
         private static readonly Color Gold = Hex("#D9B36C");
@@ -29,8 +22,6 @@ namespace ProjectEXO.EditorTools
             return C;
         }
 
-        // ================= 저수준 도구 =================
-
         private sealed class Tex
         {
             public readonly int W, H;
@@ -41,7 +32,6 @@ namespace ProjectEXO.EditorTools
                 W = InW; H = InH; P = new Color[W * H];
             }
 
-            /// <summary>연속 좌표 함수(y 위쪽 증가, 알파 0이면 빈 곳)를 ss×ss 슈퍼샘플링해 그린다.</summary>
             public void Render(Func<float, float, Color> F, int Ss)
             {
                 for (int Y = 0; Y < H; Y++)
@@ -132,7 +122,14 @@ namespace ProjectEXO.EditorTools
             return Mathf.Min(Mathf.Min(X, Y), Mathf.Min(W - X, H - Y));
         }
 
-        // ================= 저장·임포트 =================
+        // 이미지 생성본으로 교체된 아이콘이라 메뉴를 다시 실행해도 덮어쓰지 않는다.
+        private static void SaveIfMissing(Func<Tex> Draw, string Path)
+        {
+            if (!File.Exists(Path))
+            {
+                Save(Draw(), Path, Vector4.zero);
+            }
+        }
 
         private static void Save(Tex T, string Path, Vector4 Border, bool bSprite = true)
         {
@@ -151,11 +148,9 @@ namespace ProjectEXO.EditorTools
             Importer.filterMode = FilterMode.Bilinear;
             Importer.textureCompression = TextureImporterCompression.Uncompressed;
             Importer.maxTextureSize = 2048;
-            Importer.spriteBorder = Border; // (left, bottom, right, top) 9-Slice
+            Importer.spriteBorder = Border;
             Importer.SaveAndReimport();
         }
-
-        // ================= 스프라이트 =================
 
         private static Tex PanelMain()
         {
@@ -189,14 +184,13 @@ namespace ProjectEXO.EditorTools
                 float N = Fbm(X * 0.05f, Y * 0.05f, 5, 3);
                 Color C = Color.Lerp(Hex("#201D1A"), Hex("#2A2622"), N);
                 C = Mul(C, 0.96f + 0.08f * Hash((int)X, (int)Y, 4));
-                // 빈 칸 전통 문양: 네 잎 꽃 + 이중 원 (은은하게)
                 float Dx = X - 64f, Dy = Y - 64f, R = Mathf.Sqrt(Dx * Dx + Dy * Dy), A = Mathf.Atan2(Dy, Dx);
                 float Petal = Mathf.Abs(R - 24f * (0.55f + 0.45f * Mathf.Abs(Mathf.Cos(2f * A))));
                 float Motif = Cov(Petal - 0.9f) + Cov(Mathf.Abs(R - 40f) - 0.7f) * 0.7f + Cov(Mathf.Abs(R - 6f) - 0.8f);
                 C = Over(C, WithA(Brass, Mathf.Clamp01(Motif) * 0.11f));
                 float D = EdgeDist(X, Y, 128, 128);
-                C = Over(C, WithA(BrassDark, Cov(D - 2f) * 1f));           // 테두리
-                C = Over(C, WithA(Brass, Cov(Mathf.Abs(D - 3.5f) - 0.5f) * 0.28f)); // 안쪽 광택선
+                C = Over(C, WithA(BrassDark, Cov(D - 2f) * 1f));
+                C = Over(C, WithA(Brass, Cov(Mathf.Abs(D - 3.5f) - 0.5f) * 0.28f));
                 return C;
             }, 1);
             return T;
@@ -226,7 +220,6 @@ namespace ProjectEXO.EditorTools
             Tex T = new Tex(256, 72);
             T.Render((X, Y) =>
             {
-                // 모서리를 살짝 깎은 사각형
                 float Cx = Mathf.Abs(X - 128f) - (128f - 8f), Cy = Mathf.Abs(Y - 36f) - (36f - 8f);
                 float Sd = Mathf.Min(Mathf.Max(Cx, Cy), 0f) + Mathf.Sqrt(Mathf.Max(Cx, 0f) * Mathf.Max(Cx, 0f) + Mathf.Max(Cy, 0f) * Mathf.Max(Cy, 0f)) - 8f;
                 float Inside = Cov(Sd);
@@ -286,7 +279,6 @@ namespace ProjectEXO.EditorTools
                 float R = W - H * 0.12f - Noise(Y * 0.09f, Seed + 9, Seed + 3) * H * 0.55f;
                 float A = Mathf.Clamp01(Top - Y + 0.5f) * Mathf.Clamp01(Y - Bot + 0.5f) * Mathf.Clamp01(X - L + 0.5f) * Mathf.Clamp01(R - X + 0.5f);
                 if (A <= 0f) return new Color(0, 0, 0, 0);
-                // 마른 붓: 끝으로 갈수록 가로 결을 따라 털이 갈라진다
                 float Streak = Noise(X * 0.03f, Y * 1.4f, Seed + 11);
                 float EndDist = Mathf.Min(X - L, R - X);
                 float Dry = Mathf.Clamp01(EndDist / (H * 0.7f));
@@ -311,11 +303,6 @@ namespace ProjectEXO.EditorTools
             return T;
         }
 
-        /// <summary>
-        /// [2026-11-04 추가] 전체 화면 먹색 반투명 오버레이. 알파는 이 PNG에 이미 구워져 있다(중앙 약 0.45, 가장자리 약 0.75, 위·아래 띠 조금 더 진함).
-        /// Image 색은 흰색(알파 1)으로 두고 CanvasGroup 알파도 1일 때만 이 값이 최종 투명도가 된다 — 알파를 중복 적용하지 않는다.
-        /// 게임 월드는 가운데가 가장 잘 보이고 패널이 없는 가장자리는 시선이 UI로 모이도록 살짝 어둡다.
-        /// </summary>
         private static Tex Dimmer()
         {
             Tex T = new Tex(512, 288);
@@ -323,7 +310,7 @@ namespace ProjectEXO.EditorTools
             {
                 float U = X / 512f * 2f - 1f, V = Y / 288f * 2f - 1f;
                 float Edge = Mathf.Clamp01(U * U * 0.55f + V * V * 0.9f);
-                float Band = Mathf.Clamp01((Mathf.Abs(V) - 0.62f) / 0.38f);   // 위·아래 끝 (제목·안내 문구 가독성)
+                float Band = Mathf.Clamp01((Mathf.Abs(V) - 0.62f) / 0.38f);
                 float A = 0.48f + 0.26f * Edge * Edge + 0.10f * Band;
                 Color C = Hex("#0D0B09");
                 C.a = Mathf.Clamp01(A);
@@ -332,12 +319,6 @@ namespace ProjectEXO.EditorTools
             return T;
         }
 
-        /// <summary>
-        /// [2026-11-04 추가] 수묵화 먹 번짐 알파 마스크 (T_UI_InkWash, 2048×1152, 16:9). 게임 화면 위에 합성되는 UI 배경 효과이며 월드를 교체하지 않는다.
-        /// 구성: 둥근 사각형 기본형 → 저주파(큰 번짐 덩어리)·중주파·붓결 방향 노이즈로 경계 왜곡 → 중심 알파 ~0.66~0.78(먹 농담 얼룩),
-        /// 경계에서 부드럽게 0으로(젖은 번짐 헤일로 포함), 가장자리에는 마른 붓 틈(가로·세로 붓결)과 먹 튀김 점. 색은 먹색~흑갈색.
-        /// 이미지 영역은 인벤토리 콘텐츠(1920×1080)의 1.1배로 깔리고, 먹 번짐 경계는 화면 가장자리 여백(약 100px) 안에서 일어난다.
-        /// </summary>
         private static Tex InkWash()
         {
             const int W = 2048, H = 1152;
@@ -346,7 +327,6 @@ namespace ProjectEXO.EditorTools
             {
                 float U = X / W * 2f - 1f, V = Y / H * 2f - 1f;
 
-                // 도메인 워핑: 좌표 자체를 노이즈로 흔들어 경계가 구름처럼 휘어 번지게 한다 (직선·사각형 경계 제거)
                 float Wu = (Fbm(U * 2.0f + 11f, V * 2.0f + 3f, 201, 4) - 0.5f) * 2f;
                 float Wv = (Fbm(U * 2.0f + 5f, V * 2.0f + 9f, 203, 4) - 0.5f) * 2f;
                 float Su = (Fbm(U * 6.5f + 2f, V * 6.5f + 8f, 205, 4) - 0.5f) * 2f;
@@ -354,27 +334,22 @@ namespace ProjectEXO.EditorTools
                 float Uw = U + 0.17f * Wu + 0.045f * Su;
                 float Vw = V + 0.17f * Wv + 0.045f * Sv;
 
-                // 기본형: 거의 사각형에 가까운 둥근 사각형 (UI 영역을 균일하게 덮고 모서리까지 먹이 닿게)
                 const float A = 0.92f, B = 0.92f, P = 8f;
                 float R = Mathf.Pow(Mathf.Pow(Mathf.Abs(Uw) / A, P) + Mathf.Pow(Mathf.Abs(Vw) / B, P), 1f / P);
 
-                // 번짐 농도 D: 0(마른 종이) ~ 1(진한 먹). 경계 폭 0.13 — 가파르게 번지되 부드럽게
                 float D = Mathf.Clamp01((1.04f - R) / 0.13f);
-                float Core = Mathf.Lerp(0.78f, 0.90f, Fbm(U * 2.4f + 9f, V * 2.4f + 2f, 131, 4));   // 먹의 농담
+                float Core = Mathf.Lerp(0.78f, 0.90f, Fbm(U * 2.4f + 9f, V * 2.4f + 2f, 131, 4));
                 float Alpha = Core * Mathf.SmoothStep(0f, 1f, D);
                 Alpha *= 0.86f + 0.26f * Fbm(U * 7f + 4f, V * 7f + 8f, 141, 4);
 
-                // 마른 붓 틈: 번지는 경계대에서만 약하게, 변 방향 붓결로 먹이 갈라진다
                 float Wh = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Abs(V) / B - Mathf.Abs(U) / A) / 0.40f + 0.5f));
                 float Band = Mathf.Clamp01(1f - Mathf.Abs(D - 0.35f) / 0.35f);
                 float Bristle = Mathf.Lerp(Noise(X * 0.30f, Y * 0.04f, 151), Noise(X * 0.04f, Y * 0.30f, 153), Wh);
                 Alpha *= Mathf.Lerp(1f, 0.55f + 0.8f * Bristle, Band * 0.62f);
 
-                // 먹 튀김: 경계 바깥에 흩뿌려진 작은 점
                 float Spatter = Noise(X * 0.30f, Y * 0.30f, 161);
                 if (Spatter > 0.86f && R > 1.03f && R < 1.14f) Alpha = Mathf.Max(Alpha, 0.34f * ((Spatter - 0.86f) / 0.14f));
 
-                // 종이 섬유 같은 미세 변화 + 이미지 가장자리는 부드럽게 0으로 (넓은 화면에서 이미지 경계가 보이지 않게)
                 Alpha *= 0.95f + 0.05f * Hash((int)X, (int)Y, 171);
                 float Border = Mathf.Min(Mathf.Min(X, W - X), Mathf.Min(Y, H - Y));
                 Alpha *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Border / 90f));
@@ -386,7 +361,6 @@ namespace ProjectEXO.EditorTools
             return T;
         }
 
-        // (이전 불투명 배경 — 더 이상 쓰지 않는다)
         private static Tex Backdrop()
         {
             Tex T = new Tex(1024, 576);
@@ -394,21 +368,17 @@ namespace ProjectEXO.EditorTools
             {
                 float V = Y / 576f;
                 Color C = Color.Lerp(Hex("#0D0C0A"), Hex("#1B1816"), V);
-                // 달빛 번짐 + 달 (우상단)
                 float Mx = 640f, My = 505f;
                 float Dm = Mathf.Sqrt((X - Mx) * (X - Mx) + (Y - My) * (Y - My));
                 C = Over(C, WithA(Hex("#CFC6B5"), 0.16f * Mathf.Exp(-Mathf.Max(Dm - 22f, 0f) / 55f)));
-                float Moon = Cov(Dm - 22f) * 0.62f * (0.88f + 0.12f * Fbm(X * 0.25f, Y * 0.25f, 91, 3)); // 달 표면의 옅은 얼룩
+                float Moon = Cov(Dm - 22f) * 0.62f * (0.88f + 0.12f * Fbm(X * 0.25f, Y * 0.25f, 91, 3));
                 C = Over(C, WithA(Hex("#E8DDCB"), Moon));
-                // 구름 띠
                 float Cl = Mathf.SmoothStep(0.55f, 0.85f, Fbm(X * 0.006f, Y * 0.03f, 61, 4));
                 C = Over(C, WithA(Hex("#2A2622"), Cl * 0.35f * Mathf.Clamp01((Y - 250f) / 200f)));
-                // 먼 산 능선 두 겹
                 float R1 = 170f + 70f * Fbm(X * 0.004f, 3f, 71, 4);
                 float R2 = 105f + 50f * Fbm(X * 0.006f, 9f, 73, 4);
                 C = Over(C, WithA(Hex("#14110F"), Cov(Y - R1) * 0.9f));
                 C = Over(C, WithA(Hex("#0B0A09"), Cov(Y - R2) * 0.95f));
-                // 비네팅 + 입자
                 float Vx = (X / 1024f - 0.5f) * 2f, Vy = (Y / 576f - 0.5f) * 2f;
                 float Vig = Mathf.Clamp01(1f - 0.45f * (Vx * Vx * 0.7f + Vy * Vy));
                 C = Mul(C, Vig * (0.97f + 0.06f * Hash((int)X, (int)Y, 81)));
@@ -417,8 +387,6 @@ namespace ProjectEXO.EditorTools
             }, 1);
             return T;
         }
-
-        // ================= 아이콘 =================
 
         private static Tex Coin()
         {
@@ -430,7 +398,7 @@ namespace ProjectEXO.EditorTools
                 if (Body <= 0f) return new Color(0, 0, 0, 0);
                 float Light = Mathf.Clamp01(0.5f + (-Dx + Dy) / 120f);
                 Color C = Color.Lerp(Hex("#8A6A34"), Hex("#E8CB86"), Light);
-                C = Over(C, WithA(Hex("#5E4524"), Cov(Mathf.Abs(R - 54f) - 2.5f)));   // 테두리 홈
+                C = Over(C, WithA(Hex("#5E4524"), Cov(Mathf.Abs(R - 54f) - 2.5f)));
                 C = Over(C, WithA(Hex("#F7E4A8"), Cov(Mathf.Abs(R - 49f) - 1.2f) * 0.55f));
                 float Hole = Mathf.Max(Mathf.Abs(Dx), Mathf.Abs(Dy)) - 14f;
                 C = Over(C, WithA(Hex("#4A3719"), Cov(Mathf.Abs(Hole - 2.5f) - 2f)));
@@ -462,10 +430,8 @@ namespace ProjectEXO.EditorTools
             {
                 float D1 = Mathf.Sqrt((X - 64f) * (X - 64f) + (Y - 40f) * (Y - 40f));
                 float D2 = Mathf.Sqrt((X - 64f) * (X - 64f) + (Y - 86f) * (Y - 86f));
-                // 호리병 = 큰 원 + 작은 원의 합집합 (허리가 잘록하게)
                 float Sd = Mathf.Min(D1 - 33f, D2 - 20f);
                 Color C = new Color(0, 0, 0, 0);
-                // 코르크
                 float Cork = Cov(Mathf.Max(Mathf.Abs(X - 64f) - 7f, Mathf.Abs(Y - 114f) - 6f));
                 C = Over(C, WithA(Hex("#8B6A44"), Cork));
                 if (Sd < 0.5f)
@@ -473,18 +439,15 @@ namespace ProjectEXO.EditorTools
                     float Dx = (X - 60f) / 40f, Dy = (Y - 70f) / 50f;
                     float Light = Mathf.Clamp01(0.55f + (-Dx + Dy) * 0.6f);
                     Color Body = Color.Lerp(Hex("#6E241E"), Hex("#D4503F"), Light);
-                    Body = Color.Lerp(Body, Hex("#3A1310"), Mathf.Clamp01((Sd + 3f) / 3f)); // 윤곽 어둡게
+                    Body = Color.Lerp(Body, Hex("#3A1310"), Mathf.Clamp01((Sd + 3f) / 3f));
                     float Aa = Cov(Sd);
                     C = Over(C, WithA(Body, Aa));
-                    // 하이라이트
                     float Hl = Mathf.Exp(-(((X - 46f) * (X - 46f)) / 30f + ((Y - 54f) * (Y - 54f)) / 90f));
                     C = Over(C, WithA(Hex("#FFD9CC"), Hl * 0.5f * Aa));
-                    // 꽃 문양
                     float Fx = X - 64f, Fy = Y - 36f, Fr = Mathf.Sqrt(Fx * Fx + Fy * Fy), Fa = Mathf.Atan2(Fy, Fx);
                     float Petal = Mathf.Abs(Fr - 9f * (0.5f + 0.5f * Mathf.Abs(Mathf.Cos(2.5f * Fa)))) - 1.5f;
                     C = Over(C, WithA(Hex("#F3D8C6"), Cov(Petal) * 0.9f * Aa));
                     C = Over(C, WithA(Hex("#E0B46A"), Cov(Fr - 3f) * Aa));
-                    // 허리끈
                     float Cord = Cov(Mathf.Abs(Y - 68f) - 2.4f);
                     C = Over(C, WithA(Hex("#C9A468"), Cord * Aa));
                     C = Over(C, WithA(Hex("#C9A468"), Cov(Mathf.Sqrt((X - 64f) * (X - 64f) + (Y - 68f) * (Y - 68f)) - 4.5f) * Aa));
@@ -501,13 +464,11 @@ namespace ProjectEXO.EditorTools
             T.Render((X, Y) =>
             {
                 Color C = new Color(0, 0, 0, 0);
-                // 손잡이 + 감김
                 float Tg;
                 float Dg = SegDist(X, Y, 33f, 33f, 17f, 17f, out Tg);
                 Color Grip = Mathf.FloorToInt(Tg * 7f) % 2 == 0 ? Hex("#5A2A25") : Hex("#7A3A32");
                 C = Over(C, WithA(Grip, Cov(Dg - 4.4f)));
-                C = Over(C, WithA(Hex("#B8975A"), Cov(Mathf.Sqrt((X - 14f) * (X - 14f) + (Y - 14f) * (Y - 14f)) - 6f))); // 둥근 마개
-                // 날 (끝으로 갈수록 가늘어짐)
+                C = Over(C, WithA(Hex("#B8975A"), Cov(Mathf.Sqrt((X - 14f) * (X - 14f) + (Y - 14f) * (Y - 14f)) - 6f)));
                 float Tb;
                 float Db = SegDist(X, Y, 42f, 42f, 112f, 112f, out Tb);
                 float Rb = Mathf.Lerp(6.5f, 0.8f, Mathf.Pow(Tb, 2.4f));
@@ -515,7 +476,6 @@ namespace ProjectEXO.EditorTools
                 Color Steel = Color.Lerp(Hex("#8A939A"), Hex("#E4E8EA"), Mathf.Clamp01(1f - Db / Mathf.Max(Rb, 0.5f) * 0.9f));
                 if (Db < 1.1f) Steel = Hex("#F7F9F9");
                 C = Over(C, WithA(Steel, Blade));
-                // 가드 (황동)
                 float Tv;
                 float Dv = SegDist(X, Y, 28f, 52f, 52f, 28f, out Tv);
                 C = Over(C, WithA(Hex("#7A6038"), Cov(Dv - 4.8f)));
@@ -533,7 +493,7 @@ namespace ProjectEXO.EditorTools
                 Color C = new Color(0, 0, 0, 0);
                 float Dx = X - 100f, Dy = Y - 64f, R = Mathf.Sqrt(Dx * Dx + Dy * Dy);
                 float Ang = Mathf.Atan2(Dy, Dx) * Mathf.Rad2Deg;
-                float Off = Mathf.Abs(Mathf.Abs(Ang) - 180f);      // 180° 기준 편차
+                float Off = Mathf.Abs(Mathf.Abs(Ang) - 180f);
                 if (Off < 52f)
                 {
                     float Th = Mathf.Lerp(5.2f, 2.2f, Off / 52f);
@@ -542,11 +502,9 @@ namespace ProjectEXO.EditorTools
                     C = Over(C, WithA(Wood, Limb));
                 }
 
-                // 시위
                 float Ts;
                 float Ds = SegDist(X, Y, 100f + 62f * Mathf.Cos(128f * Mathf.Deg2Rad), 64f + 62f * Mathf.Sin(128f * Mathf.Deg2Rad), 100f + 62f * Mathf.Cos(-128f * Mathf.Deg2Rad), 64f + 62f * Mathf.Sin(-128f * Mathf.Deg2Rad), out Ts);
                 C = Over(C, WithA(Hex("#D8C8A0"), Cov(Ds - 0.9f) * 0.9f));
-                // 화살
                 float Ta;
                 float Da = SegDist(X, Y, 50f, 64f, 112f, 64f, out Ta);
                 C = Over(C, WithA(Hex("#C9A468"), Cov(Da - 1.7f)));
@@ -602,28 +560,22 @@ namespace ProjectEXO.EditorTools
             return T;
         }
 
-        // ================= [2026-11-08 추가] 섹션 재구성용 추가 스프라이트 =================
-
-        /// <summary>장비 카드 자물쇠 (동료 점유 표시). 황동 몸통 + 고리, 기존 아이콘 팔레트.</summary>
         private static Tex IconLock()
         {
             Tex T = new Tex(64, 64);
             T.Render((X, Y) =>
             {
                 Color C = new Color(0, 0, 0, 0);
-                // 고리: 중심 (32, 40) 반지름 13의 위쪽 반원 (Y가 아래로 갈수록 커지는 좌표계가 아니라 Tex는 Y 위가 큼 → 위쪽 = Y 큰 쪽)
                 float Dx = X - 32f, Dy = Y - 38f, R = Mathf.Sqrt(Dx * Dx + Dy * Dy);
                 float Shackle = Y >= 38f ? Cov(Mathf.Abs(R - 13f) - 3.2f) : Cov(Mathf.Abs(Mathf.Abs(Dx) - 13f) - 3.2f) * Cov(30f - Y);
                 C = Over(C, WithA(Hex("#6E5A36"), Shackle));
                 C = Over(C, WithA(Hex("#CDA865"), Shackle * Cov(Mathf.Abs(R - 13f) - 1.4f) * (Y >= 38f ? 1f : 0f)));
-                // 몸통: 둥근 사각 (10..54) × (8..34)
                 float Bx = Mathf.Abs(X - 32f) - 18f, By = Mathf.Abs(Y - 21f) - 9f;
                 float Sd = Mathf.Min(Mathf.Max(Bx, By), 0f) + Mathf.Sqrt(Mathf.Max(Bx, 0f) * Mathf.Max(Bx, 0f) + Mathf.Max(By, 0f) * Mathf.Max(By, 0f)) - 4f;
                 float Body = Cov(Sd);
                 Color Brassy = Color.Lerp(Hex("#7A6038"), Hex("#D8B873"), Mathf.Clamp01(0.35f + (Y - 8f) / 40f));
                 C = Over(C, WithA(Brassy, Body));
                 C = Over(C, WithA(Hex("#5E4524"), Cov(Mathf.Abs(Sd + 1.5f) - 1f) * Body));
-                // 열쇠 구멍
                 float Hole = Mathf.Min(Mathf.Sqrt(Dx * Dx + (Y - 24f) * (Y - 24f)) - 3.2f, Mathf.Max(Mathf.Abs(Dx) - 1.6f, Mathf.Abs(Y - 17f) - 5f));
                 C = Over(C, WithA(Hex("#2B211A"), Cov(Hole)));
                 return C;
@@ -631,24 +583,22 @@ namespace ProjectEXO.EditorTools
             return T;
         }
 
-        /// <summary>물약 게이지 칸: 흰색 붓 자국(알파만 모양). 채움/빈 칸 색은 InventoryUiTheme가 틴트로 정한다.</summary>
         private static Tex GaugeCell()
         {
             Tex T = new Tex(32, 44);
             T.Render((X, Y) =>
             {
-                float Wob = (Fbm(X * 0.18f, Y * 0.12f, 21, 2) - 0.5f) * 2.2f; // 붓 가장자리 떨림
+                float Wob = (Fbm(X * 0.18f, Y * 0.12f, 21, 2) - 0.5f) * 2.2f;
                 float Bx = Mathf.Abs(X - 16f) - 11f + Wob * 0.5f, By = Mathf.Abs(Y - 22f) - 17f + Wob;
                 float Sd = Mathf.Min(Mathf.Max(Bx, By), 0f) + Mathf.Sqrt(Mathf.Max(Bx, 0f) * Mathf.Max(Bx, 0f) + Mathf.Max(By, 0f) * Mathf.Max(By, 0f)) - 3f;
                 float A = Cov(Sd);
                 if (A <= 0f) return new Color(0, 0, 0, 0);
-                float Grain = 0.86f + 0.14f * Fbm(X * 0.3f, Y * 0.3f, 23, 2); // 먹 농담
+                float Grain = 0.86f + 0.14f * Fbm(X * 0.3f, Y * 0.3f, 23, 2);
                 return new Color(Grain, Grain, Grain, A);
             }, 2);
             return T;
         }
 
-        /// <summary>[2026-11-08 추가] 섹션 재구성에 필요한 스프라이트 2개만 생성한다 (기존 19개는 건드리지 않음).</summary>
         [MenuItem("ProjectEXO/UI/Generate Inventory Art (Lock, Gauge)")]
         public static void GenerateExtras()
         {
@@ -667,8 +617,6 @@ namespace ProjectEXO.EditorTools
             Debug.Log("[InventoryUiArtGenerator] 추가 스프라이트 2개 생성 완료 (T_Icon_Lock, T_UI_GaugeCell)");
         }
 
-        // ================= 실행 =================
-
         [MenuItem("ProjectEXO/UI/Generate Inventory Art")]
         public static void Generate()
         {
@@ -686,13 +634,12 @@ namespace ProjectEXO.EditorTools
                 Save(Brush(512, 128, RedBrush, 7f, 3), SpriteDir + "T_UI_BrushButton.png", new Vector4(110, 40, 110, 40));
                 Save(Brush(256, 64, Hex("#8A3F36"), 3.5f, 11), SpriteDir + "T_UI_BrushTag.png", new Vector4(50, 20, 50, 20));
                 Save(Divider(), SpriteDir + "T_UI_Divider.png", new Vector4(0, 0, 0, 0));
-                // [2026-11-04 변경] 불투명 Backdrop(달·산 그림)이 게임 월드를 전부 가려서 반투명 비네팅 Dimmer로 교체
-                Save(InkWash(), SpriteDir + "T_UI_InkWash.png", new Vector4(0, 0, 0, 0)); // [2026-11-04 변경] 비네팅 Dimmer → 수묵화 먹 번짐 마스크
+                Save(InkWash(), SpriteDir + "T_UI_InkWash.png", new Vector4(0, 0, 0, 0));
                 Save(Coin(), IconDir + "T_Icon_Coin.png", new Vector4(0, 0, 0, 0));
                 Save(Heart(), IconDir + "T_Icon_Heart.png", new Vector4(0, 0, 0, 0));
-                Save(IconPotion(), IconDir + "T_Icon_Potion.png", new Vector4(0, 0, 0, 0));
-                Save(IconSword(), IconDir + "T_Icon_Sword.png", new Vector4(0, 0, 0, 0));
-                Save(IconBow(), IconDir + "T_Icon_Bow.png", new Vector4(0, 0, 0, 0));
+                SaveIfMissing(IconPotion, IconDir + "T_Icon_Potion.png");
+                SaveIfMissing(IconSword, IconDir + "T_Icon_Sword.png");
+                SaveIfMissing(IconBow, IconDir + "T_Icon_Bow.png");
                 Save(TabGrid(), IconDir + "T_Icon_TabAll.png", new Vector4(0, 0, 0, 0));
                 Save(TabFlask(), IconDir + "T_Icon_TabConsumable.png", new Vector4(0, 0, 0, 0));
                 Save(TabSwords(), IconDir + "T_Icon_TabEquipment.png", new Vector4(0, 0, 0, 0));
@@ -702,7 +649,7 @@ namespace ProjectEXO.EditorTools
                 AssetDatabase.Refresh();
             }
 
-            Debug.Log("[InventoryUiArtGenerator] 인벤토리 UI 스프라이트 19개 생성 완료 (Assets/Art/UI)");
+            Debug.Log("[InventoryUiArtGenerator] 인벤토리 UI 스프라이트 생성 완료 (Assets/Art/UI, 회복약·쌍검·활 아이콘은 없을 때만 생성)");
         }
     }
 }

@@ -10,6 +10,10 @@ read_when:
 
 # AI 생성 에셋 출처 기록
 
+아이템 아이콘은 [AI_Asset_Sources_ItemIcons.md](AI_Asset_Sources_ItemIcons.md).
+
+보스 체력바 프레임·방울은 [AI_Asset_Sources_BossBar.md](AI_Asset_Sources_BossBar.md).
+
 엔딩 그림·소리는 [AI_Asset_Sources_Ending.md](AI_Asset_Sources_Ending.md)에 따로 적는다.
 
 에셋 하나당 한 줄. 프롬프트 전문은 아래 "프롬프트" 절에 둔다.

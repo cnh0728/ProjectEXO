@@ -153,7 +153,7 @@ DEC-099: `InventoryView.cs`(780줄)는 호출 연결 몇 줄만, `NetworkEnemy.c
 ### 임시 아트 (DEC-101)
 | 리소스 | 지금 | 정식 |
 |---|---|---|
-| `ICO_*_Superior` 15 | 코드 생성 (일반 아이콘 + 인장 적색 이중 테두리·매듭) | 필요하면 수작업·이미지 생성 (경로·이름 유지) |
+| `ICO_*_Superior` 15 | **이미지 생성으로 교체 (2026-12-15)**. 인장 적색 이중 테두리 → 가시 쇠테 + 붉은 끈. 출처: [AI_Asset_Sources_ItemIcons.md](../Art/AI_Asset_Sources_ItemIcons.md) | — |
 | 상급 줍기 빛 | 외곽 강조 크기·밝기·맥동 강화 | `VFX_ItemGlow_Superior` 파티클 (확장) |
 | 사주 미리보기 레이더 | 런타임 위젯, 기본 흰 텍스처(배치 1개 추가) | 인벤토리 프리팹 디자인 |
 

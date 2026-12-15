@@ -172,7 +172,7 @@ read_when:
 | 리소스 | 지금 | 정식 |
 |---|---|---|
 | 드랍 모델 패·주머니 | **정식 (2026-11-27)**: VARCO 3D `Assets/Art/Items/{Charm,Pouch}/` SM·M·T(_BC/_N/_MASK 512), 무채색 모델에 `TintColor` 틴트. 출처 `Design/Art/AI_Asset_Sources.md` | 게임 판독성 때문에 실제 크기(약 0.18m)보다 크게 0.32m·0.30m로 들여옴 |
-| 아이콘 21종 | 코드 생성 (실루엣·문양·획 한자) | 필요하면 수작업·이미지 생성으로 교체 (경로·이름 유지) |
+| 아이콘 21종 | **이미지 생성으로 교체 (2026-12-15)**. 한자 대신 오행 문양. 출처·덮어쓰기 주의: [AI_Asset_Sources_ItemIcons.md](../Art/AI_Asset_Sources_ItemIcons.md) | — |
 | 줍기 빛 | 기존 외곽 강조에 아이템 색 | VFX_ItemGlow_(색) 파티클 (확장) |
 | 장착 칸 UI | 런타임 생성 단순 칸 | 인벤토리 프리팹 디자인 |
 
