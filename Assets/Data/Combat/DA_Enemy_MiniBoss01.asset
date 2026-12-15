@@ -23,9 +23,9 @@ MonoBehaviour:
       BasePostureDamage: 25
       PrimarySkillPostureBonus: 0.25
       bUsePostureTable: 1
-      PostureDamageNoPrimary: 10
-      PostureDamageOnePrimary: 20
-      PostureDamageTwoPrimary: 50
+      PostureDamageNoPrimary: 15
+      PostureDamageOnePrimary: 30
+      PostureDamageTwoPrimary: 75
       bSoloHitsBuildGroggy: 0
       GroggyDuration: 4
       StateMultiplierNormal: 0.49
