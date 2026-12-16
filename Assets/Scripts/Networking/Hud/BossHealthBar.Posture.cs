@@ -164,6 +164,7 @@ namespace ProjectEXO.Networking.Hud
             if (FrameImage != null) FrameImage.color = Value;
             if (GaugeFrameImage != null) GaugeFrameImage.color = Value;
             if (PostureFrameImage != null) PostureFrameImage.color = Value;
+            if (BellImage != null) BellImage.color = Value;
         }
 
         private static Image CreateStretchImage(RectTransform Parent, string Name)

@@ -16,7 +16,7 @@ MonoBehaviour:
   Subtitle: 
   ViewPrefab: {fileID: 5884201503811677657, guid: 909354cee73da064f8b2108dfc53b182, type: 3}
   Style:
-    Frame: {fileID: 0}
+    Frame: {fileID: 21300000, guid: 511fc01b7d4068f439a8c15f7ca15400, type: 3}
     BarFrame: {fileID: 0}
     BarFramePadding: 3
     Back: {fileID: 21300000, guid: a04ddba5ec8cf2a45ab4e634da06d54e, type: 3}
@@ -25,10 +25,10 @@ MonoBehaviour:
     Ink: {fileID: 21300000, guid: 9261410aaceed6c45a28f33e92e3899a, type: 3}
     GaugeRect:
       serializedVersion: 2
-      x: 0
-      y: 0.5555556
-      width: 1
-      height: 0.44444445
+      x: 0.05882353
+      y: 0.58450704
+      width: 0.88235294
+      height: 0.16901408
     BackColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
     FillColor: {r: 1, g: 1, b: 1, a: 1}
     DelayColor: {r: 0.9098039, g: 0.74666667, b: 0.72627455, a: 1}
@@ -40,10 +40,10 @@ MonoBehaviour:
     PostureBroken: {fileID: 0}
     PostureRect:
       serializedVersion: 2
-      x: 0
-      y: 0
-      width: 1
-      height: 0.25925925
+      x: 0.05882353
+      y: 0.37323944
+      width: 0.88235294
+      height: 0.09859155
     PostureBackColor: {r: 0.2901961, g: 0.28235295, b: 0.27058825, a: 0.78431374}
     PostureFillColor: {r: 0.9098039, g: 0.787451, b: 0.46627453, a: 1}
     PostureDelayColor: {r: 0.95686275, g: 0.9007843, b: 0.75803924, a: 1}
@@ -51,11 +51,11 @@ MonoBehaviour:
     PostureRecoverSeconds: 0.5
     PostureBrokenColor: {r: 0.9490196, g: 0.84450984, b: 0.52588236, a: 1}
   Layout:
-    Width: 1200
-    Height: 54
-    BottomMargin: 55
-    NameGap: 8
-    NameLeftInset: 0
+    Width: 1360
+    Height: 142
+    BottomMargin: 2
+    NameGap: -21
+    NameLeftInset: 0.05882353
     NameFontSize: 26
     NameHeight: 29
     SubtitleFontScale: 0.7
@@ -70,3 +70,15 @@ MonoBehaviour:
     DeathGraceSeconds: 0.2
     DeathFadeSeconds: 1.2
     DeathInkPortion: 0.6
+  Bell:
+    Sprite: {fileID: 21300000, guid: 8c21ca45089e423d9f403245fd0c93a4, type: 3}
+    Anchor: {x: 0.022059, y: 0.8535}
+    Pivot: {x: 0.5, y: 0.9245}
+    Height: 90
+    Swing:
+      SwingsPerSecond: 1.6
+      Damping: 1.5
+      AttackKickDegrees: 13
+      HitKickDegrees: 26
+      MaxDegrees: 35
+      StopDegrees: 0.3

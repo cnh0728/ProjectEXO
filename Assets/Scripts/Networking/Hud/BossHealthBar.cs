@@ -104,6 +104,7 @@ namespace ProjectEXO.Networking.Hud
             PostureTracker.Configure(Timing.DelayHoldSeconds, Timing.DelayDrainSeconds);
             ApplyStyle();
             ApplyLayout(Data.Layout);
+            ApplyBellStyle();
         }
 
         public void Init(string BossName, float MaxHealth)
@@ -153,6 +154,7 @@ namespace ProjectEXO.Networking.Hud
             if (Tracker.SetFill(CurrentHealth / MaxHp, Now))
             {
                 HitTime = Now;
+                RingForHit();
             }
 
             ApplyGauge();
@@ -243,6 +245,7 @@ namespace ProjectEXO.Networking.Hud
 
             bool bAppearing = TickAppear(T);
             bool bShaking = TickHitFeedback(T);
+            bool bBellSwinging = TickBell(T);
             bool bDeathRunning = TickDeath(T, bCinematic);
 
             if (Phase == EPhase.Hidden)
@@ -250,7 +253,7 @@ namespace ProjectEXO.Networking.Hud
                 return;
             }
 
-            if (!bDelayMoving && !bPostureMoving && !bAppearing && !bShaking && !bDeathRunning)
+            if (!bDelayMoving && !bPostureMoving && !bAppearing && !bShaking && !bBellSwinging && !bDeathRunning)
             {
                 enabled = false;
             }
@@ -437,6 +440,7 @@ namespace ProjectEXO.Networking.Hud
         {
             ShakeOffset = Vector2.zero;
             if (Body != null) Body.anchoredPosition = Vector2.zero;
+            ResetBell();
             if (Style == null) return;
             SetFrameColor(Style.FrameColor);
             if (NameLabel != null) NameLabel.color = Style.NameColor;

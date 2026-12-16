@@ -133,7 +133,7 @@ namespace ProjectEXO.Tests.EditMode
             FBossHealthBarLayout L = Data.Layout;
             Rect Hp = Data.Style.GaugeRect;
             Rect P = Data.Style.PostureRect;
-            // UI 명세서 8-4 폭·x는 그대로, 두께·높이는 개발자 조정(DEC-163): HP 1200×24, 태세 1200×14, 테두리 없음, 명세보다 70px 아래.
+            // UI 명세서 8-4 폭·x는 그대로, 두께·높이는 개발자 조정(DEC-163): HP 1200×24, 태세 1200×14, 명세보다 70px 아래. 프레임은 막대 바깥에 붙는다.
             float FrameLeft = 960f - L.Width * 0.5f;
             Assert.AreEqual(1200f, Hp.width * L.Width, 1e-2f, "HP 폭");
             Assert.AreEqual(360f, FrameLeft + Hp.xMin * L.Width, 1e-2f, "HP 왼쪽 x 360");
@@ -143,17 +143,99 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreEqual(14f, P.height * L.Height, 1e-3f, "태세 높이");
             Assert.AreEqual(1080f - 995f, L.BottomMargin + Hp.yMin * L.Height, 1e-3f, "HP 아래 끝 y 995");
             Assert.AreEqual(1080f - 1025f, L.BottomMargin + P.yMin * L.Height, 1e-3f, "태세 아래 끝 y 1025");
-            Assert.IsNull(Data.Style.Frame, "테두리 그림 없음");
+            Assert.IsNotNull(Data.Style.Frame, "프레임 그림");
+            Assert.AreEqual(Data.Style.Frame.rect.width / Data.Style.Frame.rect.height, L.Width / L.Height, 0.02f, "프레임 비율 (찌그러지지 않음)");
+            Assert.GreaterOrEqual(L.BottomMargin, 0f, "장식이 화면 아래로 잘리지 않음");
             Assert.IsNull(Data.Style.BarFrame, "막대 테두리 없음");
             Assert.LessOrEqual(P.yMax, Hp.yMin, "태세는 HP 아래");
             Assert.AreEqual(29f, L.NameHeight, 1e-3f, "이름 높이");
-            Assert.GreaterOrEqual(L.NameGap, 0f, "이름이 HP 막대와 겹치지 않음");
+            Assert.GreaterOrEqual(L.BottomMargin + L.Height + L.NameGap, 1080f - 960f, "이름이 프레임 윗줄(y 960)과 겹치지 않음");
             Assert.AreEqual(360f, FrameLeft + L.NameLeftInset * L.Width, 1e-2f, "이름은 막대 왼쪽 끝 (x 360)");
             Assert.AreEqual(0.5f, Data.Timing.DelayHoldSeconds, 1e-4f, "줄어든 구간 0.5초");
             Assert.AreEqual(0.3f, Data.Timing.DelayDrainSeconds, 1e-4f, "줄어드는 시간 0.3초");
             Assert.IsNotNull(Data.Style.Delay, "줄어든 구간 스프라이트");
             Assert.AreEqual(0.5f, Data.Style.PostureRecoverSeconds, 1e-4f, "그로기 끝 복구 0.5초");
             Assert.AreNotEqual(Data.Style.PostureFillColor, Data.Style.PostureGroggyColor, "그로기 중 색이 바뀐다");
+        }
+
+        [TestCase("MiniBoss01", false)]
+        [TestCase("MiniBoss02", true)]
+        [TestCase("FinalBoss", true)]
+        public void Bell_OnlyFromMiniBoss02_AndStaysOnScreen(string Boss, bool bExpected)
+        {
+            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>($"Assets/Data/UI/DA_BossHealthBar_{Boss}.asset");
+            Assert.AreEqual(bExpected, Data.Bell.Sprite != null, "방울은 미니보스 2부터 (반전 보호 규칙)");
+            if (!bExpected) return;
+            float RingY = Data.Layout.BottomMargin + Data.Bell.Anchor.y * Data.Layout.Height;
+            Assert.GreaterOrEqual(RingY - Data.Bell.Pivot.y * Data.Bell.Height, 0f, "방울이 화면 아래로 잘리지 않음");
+            Assert.Greater(Data.Bell.Swing.HitKickDegrees, Data.Bell.Swing.AttackKickDegrees, "피격이 공격 직전보다 크게 흔들림");
+        }
+
+        [Test]
+        public void BellSwing_StaysUnderMax_ThenStops()
+        {
+            FBellSwingConfig Config = FBellSwingConfig.Default;
+            BellSwing Swing = new BellSwing();
+            Swing.Configure(Config);
+            Assert.IsFalse(Swing.Tick(0.016f), "평소에는 멈춰 있다");
+
+            float Peak = 0f;
+            for (int I = 0; I < 300; I++)
+            {
+                if (I % 5 == 0) Swing.Kick(Config.HitKickDegrees);
+                Swing.Tick(1f / 60f);
+                Peak = Mathf.Max(Peak, Mathf.Abs(Swing.Angle));
+            }
+
+            Assert.LessOrEqual(Peak, Config.MaxDegrees + 1e-3f, "연속 피격에도 최대 각도 안");
+            Assert.Greater(Peak, Config.AttackKickDegrees, "연속 피격에서 흔들림이 상쇄되지 않음");
+
+            float Seconds = 0f;
+            while (Swing.Tick(1f / 60f) && Seconds < 10f) Seconds += 1f / 60f;
+            Assert.Less(Seconds, 5f, "곧 멈춘다");
+            Assert.AreEqual(0f, Swing.Angle, 1e-6f);
+        }
+
+        [Test]
+        public void BellSwing_SameResultAtAnyFrameRate()
+        {
+            BellSwing Slow = new BellSwing();
+            BellSwing Fast = new BellSwing();
+            Slow.Configure(FBellSwingConfig.Default);
+            Fast.Configure(FBellSwingConfig.Default);
+            Slow.Kick(20f);
+            Fast.Kick(20f);
+            for (int I = 0; I < 15; I++) Slow.Tick(1f / 30f);
+            for (int I = 0; I < 60; I++) Fast.Tick(1f / 120f);
+            Assert.AreEqual(Slow.Angle, Fast.Angle, 0.01f);
+        }
+
+        [Test]
+        public void Bell_RingsOnHitAndAttack_OnlyWhileShowing()
+        {
+            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>("Assets/Data/UI/DA_BossHealthBar_MiniBoss02.asset");
+            GameObject Instance = Object.Instantiate(Data.ViewPrefab);
+            try
+            {
+                BossHealthBar Bar = Instance.GetComponent<BossHealthBar>();
+                Bar.Init(Data, 1000f);
+                Assert.IsTrue(Bar.bHasBell);
+                Bar.HideImmediate();
+                Bar.RingForAttack();
+                Assert.IsFalse(Bar.enabled, "숨은 동안에는 흔들지 않음");
+
+                Bar.ShowAppear(1000f);
+                Bar.enabled = false;
+                Bar.RingForAttack();
+                Assert.IsTrue(Bar.enabled, "공격 직전: 갱신을 깨운다");
+
+                Bar.Init(AssetDatabase.LoadAssetAtPath<BossHealthBarData>(DataPath), 1000f);
+                Assert.IsFalse(Bar.bHasBell, "같은 뷰를 방울 없는 보스가 다시 쓰면 숨김");
+            }
+            finally
+            {
+                Object.DestroyImmediate(Instance);
+            }
         }
 
         [Test]

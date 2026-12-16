@@ -3,8 +3,8 @@ id: DESIGN-UI-HUD-SPEC
 area: ui
 type: design-rationale
 status: implemented
-related_decisions: [DEC-160, DEC-159, DEC-091, DEC-094, DEC-083]
-last_verified: 2026-12-06
+related_decisions: [DEC-224, DEC-160, DEC-159, DEC-091, DEC-094, DEC-083]
+last_verified: 2026-12-15
 read_when:
   - "HUD(내 HP·기력, 보스 바, 일반몹 HP, 연계 표식, 알림, 줍기 안내, 퀵슬롯)의 위치·크기·색·문구·시간을 바꿀 때"
   - "게이지 줄어든 구간 규칙이나 알림을 새로 추가할 때"
@@ -129,3 +129,33 @@ read_when:
 - Play 1인(2026-12-12): 주머니·기력 원 표시, 체력 100→50에 끈이 절반으로, 기력이 다 차면 원이 사라짐 PASS. 달릴 때 끈이 수평으로 뜨던 문제는 `PF_HealthPouch` CordCloth 값으로 고쳤다(중력 3→7, 감쇠 0.06→0.08, 월드 관성 1→0.45, 로컬 관성 1→0.6). 같은 입력으로 다시 재 자연스럽게 늘어지는 것을 확인.
 - 2026-12-12 변경: 기력 원을 노란색·왼쪽 위로, 주머니 외곽선 제거. 미리보기 렌더로 주머니 바로 위에 겹치지 않게 놓이는 것 확인. Play 1인 PASS. 단, 기력 원은 화면 왼쪽 기준이고 주머니는 몸 왼쪽 기준이라 캐릭터가 카메라를 보고 서면 주머니가 화면 오른쪽으로 가서 둘이 떨어졌다 → 주머니도 화면 왼쪽 기준으로 바꿈(`HealthPouch.Place`, Play 1인 PASS).
 - 기력 부족 깜빡임·컷씬 숨김·2인은 NOT RUN.
+
+## 12. 보스 바 프레임·방울 (2026-12-15, DEC-224 — §10의 "보스 테두리 없음" 대체)
+막대의 화면 좌표는 §10과 같다. 프레임이 막대 바깥에 붙어 바 전체 크기만 커졌다.
+
+| 항목 | 값 (1920×1080) |
+|---|---|
+| 프레임 전체 | x 280~1640, y 936~1078 (`Layout` 폭 1360·높이 142·아래 여백 2) |
+| 보스 이름 | 아래 끝 y 957 (`NameGap` -21, `NameLeftInset` 80/1360) |
+| 방울 | 고리 x 310, y 약 957 · 높이 90px |
+
+- **데이터:** `DA_BossHealthBar_*`의 `Style.Frame`과 `Bell`(그림·매다는 위치·고리 축·높이·흔들림). `Bell.Sprite`를 비우면 방울이 없다(미니보스 1).
+- **흔들림:** `BellSwing`(순수 C#, 감쇠 진자의 정확한 해)이라 프레임 속도와 관계없이 같은 움직임이다. 초당 1.6회, 감쇠 1.5, 공격 13도, 피격 26도, 최대 35도, 0.3도 아래면 정지.
+- **신호:** 피격은 `SetHealth`에서 체력이 줄 때. 공격 직전은 `EnemyAttackPlayback.PhaseChanged`의 `Windup`이고 `bDealsDamage`인 공격만(물러나기·이동 제외). 새 통신은 없다.
+- **생성:** 방울 Image는 처음 필요할 때 코드가 프레임 바로 위에 만든다. 뷰 프리팹은 고치지 않았다.
+- **그림:** `T_UI_BossBar_Frame.png`는 같은 이름·GUID로 바꿨다. 안 쓰는 옛 그림이 아틀라스에 남지 않게 하려는 것이다.
+
+### 12.1 측정 (`UiBatchingBenchmarkTests`, 에디터, HP 70%·태세 60%, 피격 뒤 정지)
+| 항목 | 전 | 후 (미니보스 1, 프레임만) | 후 (미니보스 2, 방울 포함) |
+|---|---|---|---|
+| batch | 2 | 2 | 2 |
+| verts | 48 | 52 | 56 |
+| 켜진 그림·글자 | 7 | 8 | 9 |
+| 정지 뒤 Update | 꺼짐 | 꺼짐 | 꺼짐 |
+
+방울이 흔들리는 동안에는 Update가 돌고 보스 바 Canvas가 다시 그려진다. 그동안의 CPU 시간은 NOT RUN.
+
+### 12.2 검증
+- 컴파일 Error 0, `BossHealthBarTests` 17/17, 보스 바 그리기 측정 2/2 PASS.
+- EditMode 전체: 1426개 중 1421 PASS, 5 FAIL. 4개는 이전부터 있던 실패(`BossRulesTests` 미니보스 1 체력 수치, `CameraOcclusionFadeTests`, `MiniBoss02DataTests` 체크포인트, `MobRulesTests` NavMesh). 나머지 `ProjectileAdvanceTests.Advance_LongerThanLifetime_StopsAtLifetimeEnd`는 전체 실행에서만 흔들리며 단독 실행은 PASS.
+- Play(실제 공격·피격 타이밍, 2인 동료 화면): NOT RUN.

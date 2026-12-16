@@ -284,6 +284,7 @@
 - [DEC-216](Decisions/UI/DEC-216.md) 2026-12-13 화면 밝기 슬라이더·기본 밝기 조금 올림 (감마)
 - [DEC-222](Decisions/UI/DEC-222.md) 2026-12-14 튜토리얼 금군이 멈춰도 막히지 않게: 원인 수정·재배치·자동 통과
 - [DEC-223](Decisions/UI/DEC-223.md) 2026-12-14 엔딩 컷마다 크레딧 하나 (DEC-205 ⑥ 일부 대체)
+- [DEC-224](Decisions/UI/DEC-224.md) 2026-12-15 보스 체력바 프레임(피 묻은 제단)·공격 직전과 피격 때 소리 없이 흔들리는 방울 (DEC-163 ① 대체)
 - 관련: [DEC-022](Decisions/Network/DEC-022.md) 닉네임·플레이어 슬롯 자동 지정·동기화, [DEC-024](Decisions/Inventory/DEC-024.md) 인벤토리 UI 리디자인 (한국풍), [DEC-032](Decisions/Bow/DEC-032.md) 어깨 너머 조준·조준선, [DEC-035](Decisions/Bow/DEC-035.md) 조준점 단순화 (롤백), [DEC-037](Decisions/Bow/DEC-037.md) 차징 게이지 조준점·활시위 소리, [DEC-052](Decisions/Inventory/DEC-052.md) 인벤토리 UI 섹션 재구성, [DEC-055](Decisions/Inventory/DEC-055.md) 아이템 드롭 (드래그 1개), [DEC-057](Decisions/Network/DEC-057.md) 게임 흐름·씬 구성 (메인→로비→로딩→게임→엔딩), [DEC-059](Decisions/Saju/DEC-059.md) 명식 출처: 본명 일주 + 무작위 운, [DEC-069](Decisions/Network/DEC-069.md) 거리별 볼륨 보이스챗 (Vivox), [DEC-073](Decisions/EnemyMiniBoss01/DEC-073.md) 등장 연출 묶음 2: 시네마틱 카메라·레터박스, [DEC-089](Decisions/EnemyMiniBoss01/DEC-089.md) 보스 처치 승리 배너
 
 ### 카메라 — `Decisions/Camera/`

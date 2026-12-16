@@ -346,14 +346,14 @@ namespace ProjectEXO.Tests.EditMode
         }
 
         private const string BossBarPrefabPath = "Assets/Prefabs/UI/PF_UI_BossHealthBar.prefab";
-        private const string BossBarDataPath = "Assets/Data/UI/DA_BossHealthBar_MiniBoss01.asset";
+        private const string BossBarDataPath = "Assets/Data/UI/DA_BossHealthBar_{0}.asset";
         private const string BossBarProbeName = "__UiBatchProbe_BossBar";
 
         [UnityTest]
-        public IEnumerator BossHealthBar_VisibleAfterHit_ReportsBatchCountAndIdleState()
+        public IEnumerator BossHealthBar_VisibleAfterHit_ReportsBatchCountAndIdleState([Values("MiniBoss01", "MiniBoss02")] string Boss)
         {
             GameObject Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossBarPrefabPath);
-            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(BossBarDataPath);
+            BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>(string.Format(BossBarDataPath, Boss));
             Assert.That(Prefab, Is.Not.Null, BossBarPrefabPath);
             Assert.That(Data, Is.Not.Null, BossBarDataPath);
 
@@ -379,6 +379,7 @@ namespace ProjectEXO.Tests.EditMode
                 typeof(BossHealthBar).GetField("HitTime", Private).SetValue(Bar, float.NegativeInfinity);
                 ((ProjectEXO.Combat.Core.BossGaugeDelayTracker)typeof(BossHealthBar).GetField("Tracker", Private).GetValue(Bar)).Reset(0.7f);
                 ((ProjectEXO.Combat.Core.BossGaugeDelayTracker)typeof(BossHealthBar).GetField("PostureTracker", Private).GetValue(Bar)).Reset(0.6f);
+                typeof(BossHealthBar).GetMethod("ResetBell", Private).Invoke(Bar, null);
 
                 int TickFrames = 0;
                 for (int I = 0; I < SettleFrames; I++)
@@ -402,7 +403,7 @@ namespace ProjectEXO.Tests.EditMode
 
                 yield return null;
                 FBatchReport Report = ReadBatchReport(BossBarProbeName);
-                SavePng(ProbeCamera, "BossBar");
+                SavePng(ProbeCamera, "BossBar_" + Boss);
                 if (!Report.bFound)
                 {
                     Assert.Inconclusive("Profiler UI 데이터에서 보스 체력바 Canvas를 찾지 못했다 (측정 불가)");
@@ -417,7 +418,7 @@ namespace ProjectEXO.Tests.EditMode
                     if (Graphic.color.a <= 0f) TransparentGraphics++;
                 }
 
-                Debug.Log($"[UiBatchingBenchmark] BossHealthBar (HP 70%, posture 60%, idle after hit): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
+                Debug.Log($"[UiBatchingBenchmark] BossHealthBar {Boss} (HP 70%, posture 60%, idle after hit): batches={Report.TotalBatches} canvases={Report.CanvasCount} verts={Report.Vertices} " +
                           $"activeGraphics={ActiveGraphics} transparentGraphics={TransparentGraphics} idleUpdateEnabled={Bar.enabled} tickFrames={TickFrames} fill={Bar.FillRatio:F2} delay={Bar.DelayRatio:F2}\n{Report.Detail}");
                 Assert.That(Report.TotalBatches, Is.GreaterThan(0));
             }

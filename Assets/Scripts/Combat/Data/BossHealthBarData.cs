@@ -65,6 +65,21 @@ namespace ProjectEXO.Combat.Data
         [Min(0f)] public float SubtitleFontScale = 0.7f;
     }
 
+    [Serializable]
+    public sealed class FBossHealthBarBell
+    {
+        [Tooltip("프레임 위에 매다는 방울. 비우면 방울 없음.")]
+        public Sprite Sprite;
+        [Tooltip("프레임 안에서 방울 고리가 걸리는 위치 (0~1, 왼쪽 아래 기준).")]
+        public Vector2 Anchor = new Vector2(0.02206f, 0.8535f);
+        [Tooltip("방울 그림 안에서 고리 중심 (0~1, 왼쪽 아래 기준). 이 점을 축으로 흔들린다.")]
+        public Vector2 Pivot = new Vector2(0.5f, 0.9245f);
+        [Tooltip("1920×1080 기준 방울 높이(px). 폭은 그림 비율을 따른다.")]
+        [Min(1f)] public float Height = 90f;
+        [Tooltip("흔들림: 초당 왕복 수, 잦아드는 빠르기, 공격 직전·피격 때 미는 세기(도), 최대 각도, 멈춘 것으로 볼 각도.")]
+        public FBellSwingConfig Swing = FBellSwingConfig.Default;
+    }
+
     [CreateAssetMenu(fileName = "DA_BossHealthBar_", menuName = "ProjectEXO/UI/Boss Health Bar")]
     public sealed class BossHealthBarData : ScriptableObject
     {
@@ -77,5 +92,7 @@ namespace ProjectEXO.Combat.Data
         public FBossHealthBarStyle Style = new FBossHealthBarStyle();
         public FBossHealthBarLayout Layout = new FBossHealthBarLayout();
         public FBossHealthBarTiming Timing = FBossHealthBarTiming.Default;
+        [Header("방울")]
+        public FBossHealthBarBell Bell = new FBossHealthBarBell();
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
+using ProjectEXO.Gameplay;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace ProjectEXO.Networking.Hud
         [SerializeField] private BossHealthBarData Data;
         [SerializeField] private NetworkEnemy Enemy;
 
+        private EnemyAttackPlayback Playback;
         private BossHealthBar View;
         private bool bPendingSync;
 
@@ -33,6 +35,7 @@ namespace ProjectEXO.Networking.Hud
                 Enemy = GetComponent<NetworkEnemy>();
             }
 
+            Playback = GetComponent<EnemyAttackPlayback>();
             enabled = false;
         }
 
@@ -47,6 +50,7 @@ namespace ProjectEXO.Networking.Hud
             Enemy.Health.OnValueChanged += OnHealthChanged;
             Enemy.StateValue.OnValueChanged += OnStateChanged;
             Enemy.Posture.OnValueChanged += OnPostureChanged;
+            if (Playback != null) Playback.PhaseChanged += OnAttackPhaseChanged;
             bPendingSync = true;
             enabled = true;
         }
@@ -83,6 +87,21 @@ namespace ProjectEXO.Networking.Hud
             else if (!bPendingSync && IsCombatState(Enemy.State))
             {
                 ShowBar();
+            }
+        }
+
+        // PlayAttackRpc가 모든 피어에서 재생을 시작하므로 방울용 통신을 따로 보내지 않는다
+        private void OnAttackPhaseChanged(EEnemyAttackPhase Phase)
+        {
+            if (Phase != EEnemyAttackPhase.Windup || !Playback.CurrentAttack.bDealsDamage)
+            {
+                return;
+            }
+
+            BossHealthBar Bar = ActiveView;
+            if (Bar != null)
+            {
+                Bar.RingForAttack();
             }
         }
 
@@ -172,6 +191,8 @@ namespace ProjectEXO.Networking.Hud
                 Enemy.StateValue.OnValueChanged -= OnStateChanged;
                 Enemy.Posture.OnValueChanged -= OnPostureChanged;
             }
+
+            if (Playback != null) Playback.PhaseChanged -= OnAttackPhaseChanged;
 
             bPendingSync = false;
             if (View != null)
