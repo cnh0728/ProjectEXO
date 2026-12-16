@@ -158,14 +158,13 @@ namespace ProjectEXO.Tests.EditMode
             Assert.AreNotEqual(Data.Style.PostureFillColor, Data.Style.PostureGroggyColor, "그로기 중 색이 바뀐다");
         }
 
-        [TestCase("MiniBoss01", false)]
-        [TestCase("MiniBoss02", true)]
-        [TestCase("FinalBoss", true)]
-        public void Bell_OnlyFromMiniBoss02_AndStaysOnScreen(string Boss, bool bExpected)
+        [TestCase("MiniBoss01")]
+        [TestCase("MiniBoss02")]
+        [TestCase("FinalBoss")]
+        public void Bell_OnEveryBoss_AndStaysOnScreen(string Boss)
         {
             BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>($"Assets/Data/UI/DA_BossHealthBar_{Boss}.asset");
-            Assert.AreEqual(bExpected, Data.Bell.Sprite != null, "방울은 미니보스 2부터 (반전 보호 규칙)");
-            if (!bExpected) return;
+            Assert.IsTrue(Data.Bell.Sprite != null, "보스 3종 모두 방울이 있다");
             float RingY = Data.Layout.BottomMargin + Data.Bell.Anchor.y * Data.Layout.Height;
             Assert.GreaterOrEqual(RingY - Data.Bell.Pivot.y * Data.Bell.Height, 0f, "방울이 화면 아래로 잘리지 않음");
             Assert.Greater(Data.Bell.Swing.HitKickDegrees, Data.Bell.Swing.AttackKickDegrees, "피격이 공격 직전보다 크게 흔들림");
@@ -214,6 +213,8 @@ namespace ProjectEXO.Tests.EditMode
         public void Bell_RingsOnHitAndAttack_OnlyWhileShowing()
         {
             BossHealthBarData Data = AssetDatabase.LoadAssetAtPath<BossHealthBarData>("Assets/Data/UI/DA_BossHealthBar_MiniBoss02.asset");
+            BossHealthBarData NoBell = Object.Instantiate(Data);
+            NoBell.Bell.Sprite = null;
             GameObject Instance = Object.Instantiate(Data.ViewPrefab);
             try
             {
@@ -229,11 +230,12 @@ namespace ProjectEXO.Tests.EditMode
                 Bar.RingForAttack();
                 Assert.IsTrue(Bar.enabled, "공격 직전: 갱신을 깨운다");
 
-                Bar.Init(AssetDatabase.LoadAssetAtPath<BossHealthBarData>(DataPath), 1000f);
+                Bar.Init(NoBell, 1000f);
                 Assert.IsFalse(Bar.bHasBell, "같은 뷰를 방울 없는 보스가 다시 쓰면 숨김");
             }
             finally
             {
+                Object.DestroyImmediate(NoBell);
                 Object.DestroyImmediate(Instance);
             }
         }

@@ -71,7 +71,7 @@ MonoBehaviour:
     DeathFadeSeconds: 1.2
     DeathInkPortion: 0.6
   Bell:
-    Sprite: {fileID: 0}
+    Sprite: {fileID: 21300000, guid: 8c21ca45089e423d9f403245fd0c93a4, type: 3}
     Anchor: {x: 0.022059, y: 0.8535}
     Pivot: {x: 0.5, y: 0.9245}
     Height: 90

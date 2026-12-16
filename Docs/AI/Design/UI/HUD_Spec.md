@@ -3,8 +3,8 @@ id: DESIGN-UI-HUD-SPEC
 area: ui
 type: design-rationale
 status: implemented
-related_decisions: [DEC-224, DEC-160, DEC-159, DEC-091, DEC-094, DEC-083]
-last_verified: 2026-12-15
+related_decisions: [DEC-225, DEC-224, DEC-160, DEC-159, DEC-091, DEC-094, DEC-083]
+last_verified: 2026-12-17
 read_when:
   - "HUD(내 HP·기력, 보스 바, 일반몹 HP, 연계 표식, 알림, 줍기 안내, 퀵슬롯)의 위치·크기·색·문구·시간을 바꿀 때"
   - "게이지 줄어든 구간 규칙이나 알림을 새로 추가할 때"
@@ -139,7 +139,7 @@ read_when:
 | 보스 이름 | 아래 끝 y 957 (`NameGap` -21, `NameLeftInset` 80/1360) |
 | 방울 | 고리 x 310, y 약 957 · 높이 90px |
 
-- **데이터:** `DA_BossHealthBar_*`의 `Style.Frame`과 `Bell`(그림·매다는 위치·고리 축·높이·흔들림). `Bell.Sprite`를 비우면 방울이 없다(미니보스 1).
+- **데이터:** `DA_BossHealthBar_*`의 `Style.Frame`과 `Bell`(그림·매다는 위치·고리 축·높이·흔들림). `Bell.Sprite`를 비우면 방울이 없다. 지금은 보스 3종 모두 있다(미니보스 1은 2026-12-17 추가, DEC-225).
 - **흔들림:** `BellSwing`(순수 C#, 감쇠 진자의 정확한 해)이라 프레임 속도와 관계없이 같은 움직임이다. 초당 1.6회, 감쇠 1.5, 공격 13도, 피격 26도, 최대 35도, 0.3도 아래면 정지.
 - **신호:** 피격은 `SetHealth`에서 체력이 줄 때. 공격 직전은 `EnemyAttackPlayback.PhaseChanged`의 `Windup`이고 `bDealsDamage`인 공격만(물러나기·이동 제외). 새 통신은 없다.
 - **생성:** 방울 Image는 처음 필요할 때 코드가 프레임 바로 위에 만든다. 뷰 프리팹은 고치지 않았다.
@@ -155,7 +155,15 @@ read_when:
 
 방울이 흔들리는 동안에는 Update가 돌고 보스 바 Canvas가 다시 그려진다. 그동안의 CPU 시간은 NOT RUN.
 
+2026-12-17 미니보스 1에 방울을 단 뒤 같은 측정: batch 2, verts 56, 켜진 그림·글자 9, 정지 뒤 Update 꺼짐 (미니보스 2와 같음).
+
 ### 12.2 검증
 - 컴파일 Error 0, `BossHealthBarTests` 17/17, 보스 바 그리기 측정 2/2 PASS.
 - EditMode 전체: 1426개 중 1421 PASS, 5 FAIL. 4개는 이전부터 있던 실패(`BossRulesTests` 미니보스 1 체력 수치, `CameraOcclusionFadeTests`, `MiniBoss02DataTests` 체크포인트, `MobRulesTests` NavMesh). 나머지 `ProjectileAdvanceTests.Advance_LongerThanLifetime_StopsAtLifetimeEnd`는 전체 실행에서만 흔들리며 단독 실행은 PASS.
-- Play(실제 공격·피격 타이밍, 2인 동료 화면): NOT RUN.
+- 2026-12-17 미니보스 1 방울 추가(DEC-225): 보스 바 관련 EditMode 20/20 PASS.
+- Play 1인 호스트, 미니보스 1 (2026-12-17, AI 실행, `LV_DEV`): PASS. 콘솔 Error 0. 피격은 호스트 피격 함수(`ServerApplyMeleeHit`)로 넣었다.
+  - 공격 준비: 피해 공격의 준비 동작마다 흔들림. 실제 최대 각도 약 10.4도, 약 2.5초 뒤 정지.
+  - 피격: 1회 21.2도, 0.15초 간격 8회 연속 31.6도(한도 35도 안). 설정값 13·26도는 감쇠 전 세기라 실제 각도는 이보다 작다.
+  - 소리: 체력바에 `AudioSource` 없음(직접 들어 본 것은 아님).
+  - `LV_DEV`의 개발용 접속 창(왼쪽 아래)이 방울과 겹쳐 보인다.
+- Play(플레이어가 직접 때린 피격, 미니보스 2·최종보스, 2인 동료 화면): NOT RUN.
