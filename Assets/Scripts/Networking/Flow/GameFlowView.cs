@@ -186,19 +186,22 @@ namespace ProjectEXO.Networking.Flow
             float Now = Time.unscaledTime;
             Transform OldColumn = PlayButton.transform.parent;
             Transform OldTitle = OldColumn != null ? OldColumn.Find("Title") : null;
-            // 명세 4장 시작 화면에는 닉네임 칸이 없어 방을 만들기 전 로비로 옮긴다.
-            Transform LobbyColumn = HostButton.transform.parent;
-            if (NicknameInput != null && LobbyColumn != null)
-            {
-                NicknameInput.transform.SetParent(LobbyColumn, false);
-                NicknameInput.transform.SetSiblingIndex(1);
-            }
+            MoveNicknameToLobby(NicknameInput, HostButton);
 
             TitleScreen = new TitleScreenView((RectTransform)MainMenuPanel.transform, StartFlowUi, UiCommon,
                 new[] { PlayButton, SettingsButton, QuitButton }, (RectTransform)MainStatusText.transform,
                 OldTitle != null ? OldTitle.gameObject : null, Now);
             LoadingScreen = new LoadingScreenView(transform, StartFlowUi, ButtonFont);
             if (LoadingPanel != null) LoadingPanel.SetActive(false);
+        }
+
+        // 명세 4장 시작 화면에는 닉네임 칸이 없어 방을 만들기 전 로비로 옮긴다.
+        public static void MoveNicknameToLobby(TMP_InputField Nickname, Button Host)
+        {
+            Transform LobbyColumn = Host != null ? Host.transform.parent : null;
+            if (Nickname == null || LobbyColumn == null) return;
+            Nickname.transform.SetParent(LobbyColumn, false);
+            Nickname.transform.SetSiblingIndex(1);
         }
 
         private void Update()

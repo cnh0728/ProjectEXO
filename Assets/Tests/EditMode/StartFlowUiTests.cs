@@ -4,7 +4,9 @@ using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
 using ProjectEXO.Networking.Flow;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace ProjectEXO.Tests.EditMode
@@ -95,6 +97,67 @@ namespace ProjectEXO.Tests.EditMode
             {
                 Object.DestroyImmediate(Root);
             }
+        }
+
+        // 어긋나면 ProjectEXO/Flow/Apply Title Layout To Main Menu를 다시 실행한다.
+        [Test]
+        public void MainMenuScene_TitlePreview_MatchesRuntimeLayout()
+        {
+            Scene Menu = EditorSceneManager.OpenPreviewScene(MainMenuPath);
+            try
+            {
+                GameFlowView View = null;
+                foreach (GameObject Root in Menu.GetRootGameObjects())
+                {
+                    View = Root.GetComponentInChildren<GameFlowView>(true);
+                    if (View != null) break;
+                }
+                Assert.IsNotNull(View);
+
+                SerializedObject So = new SerializedObject(View);
+                RectTransform Panel = (RectTransform)((GameObject)So.FindProperty("MainMenuPanel").objectReferenceValue).transform;
+                UiCommonData Common = (UiCommonData)So.FindProperty("UiCommon").objectReferenceValue;
+                Button[] Buttons =
+                {
+                    (Button)So.FindProperty("PlayButton").objectReferenceValue,
+                    (Button)So.FindProperty("SettingsButton").objectReferenceValue,
+                    (Button)So.FindProperty("QuitButton").objectReferenceValue
+                };
+                RectTransform Status = (RectTransform)((Component)So.FindProperty("MainStatusText").objectReferenceValue).transform;
+                Component Nickname = (Component)So.FindProperty("NicknameInput").objectReferenceValue;
+                Component Host = (Component)So.FindProperty("HostButton").objectReferenceValue;
+
+                Assert.IsNull(Panel.Find("Column"), "옛 세로 배치가 씬에 남아 있다");
+                Assert.AreEqual(Host.transform.parent, Nickname.transform.parent, "닉네임 칸은 로비에 있어야 한다");
+                foreach (Button Target in Buttons)
+                {
+                    Assert.AreEqual(Common.ButtonSprite, ((Image)Target.targetGraphic).sprite, Target.name);
+                    Assert.AreEqual(Common.ButtonNormalColor, Target.colors.normalColor, Target.name);
+                }
+
+                string Saved = Describe(Panel);
+                new TitleScreenView(Panel, LoadData(), Common, Buttons, Status, null, 1000f);
+                Assert.AreEqual(Saved, Describe(Panel), "씬에 저장된 시작 화면이 실행 때 배치와 다르다");
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(Menu);
+            }
+        }
+
+        private static string Describe(RectTransform Panel)
+        {
+            System.Text.StringBuilder Text = new System.Text.StringBuilder();
+            foreach (Transform Child in Panel)
+            {
+                RectTransform Rect = (RectTransform)Child;
+                Image Img = Rect.GetComponent<Image>();
+                Text.Append(Rect.name).Append(Rect.anchorMin).Append(Rect.anchorMax).Append(Rect.pivot);
+                // 배경 크기는 AspectRatioFitter가 창 크기에 맞춰 정하므로 비교하지 않는다.
+                if (Rect.GetComponent<AspectRatioFitter>() == null) Text.Append(Rect.anchoredPosition).Append(Rect.sizeDelta);
+                Text.Append(Img != null && Img.sprite != null ? Img.sprite.name : "-").Append('\n');
+            }
+            return Text.ToString();
         }
 
         private static Vector2 CenterIn(RectTransform Panel, RectTransform Rect)

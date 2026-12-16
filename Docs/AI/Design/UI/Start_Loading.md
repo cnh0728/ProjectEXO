@@ -12,7 +12,7 @@ UI 명세서 4장(시작 화면)·7장(로딩 화면)을 적용한다. 게임 �
 | 항목 | 내용 |
 |---|---|
 | 데이터 | `StartFlowUiData`(`Assets/Scripts/Combat/Data/StartFlowUiData.cs`) → `Assets/Data/UI/DA_StartFlowUi.asset`. 배경·로고 스프라이트, 로고 칸, 버튼 위치, 시간, 로딩 문구·칸·색, 진행률 가중치, 정렬 순서 |
-| 시작 화면 | `TitleScreenView`(일반 클래스, 실행 중에만 배치). 배경을 패널 첫 자식으로 꽉 채움(넘치는 쪽 자름), 로고 1초 페이드인, 버튼 3개를 Column 밖으로 꺼내 명세 위치 (821,639)/(821,725)/(821,811)에 `Button01` 크기로, 옛 제목 글자 숨김, 상태 문구는 버튼 아래 `StatusRect` |
+| 시작 화면 | `TitleScreenView`(일반 클래스). 같은 배치가 `LV_MainMenu` 씬에도 저장돼 있고, 실행 때 `ApplyLayout`이 씬의 배경·로고를 다시 써서 한 번 더 맞춘다. 배경을 패널 첫 자식으로 꽉 채움(넘치는 쪽 자름), 로고 1초 페이드인, 버튼 3개를 Column 밖으로 꺼내 명세 위치 (821,639)/(821,725)/(821,811)에 `Button01` 크기로, 옛 제목 글자 숨김, 상태 문구는 버튼 아래 `StatusRect` |
 | 게임 시작 | 누르면 시작 화면이 0.3초 사라진 뒤 명식 창을 연다(`GameFlowController.ProceedFromTitle`). 명식 창을 취소하면 시작 화면이 다시 보이고 로고가 다시 페이드인 |
 | 닉네임 | 명세 4장 시작 화면에 없어 로비 Column 둘째 칸으로 옮겼다(실행 중). 방에 들어가면 숨김 |
 | 로딩 화면 | `LoadingScreenView`. GameFlowCanvas 안의 별도 Canvas(`overrideSorting`, 160 — 사망 화면 150 위). 배경, "불러오는 중" + 점 0→3 반복(0.4초 간격), 진행 막대(800×11) |
@@ -55,10 +55,12 @@ UI 명세서 4장(시작 화면)·7장(로딩 화면)을 적용한다. 게임 �
 - 점 간격 0.4초: 명세에 값이 없어 정한 값 — 개발자 승인(2026-12-06).
 - 내 캐릭터 생성을 기다리는 조건이 새로 생겼다. 생성이 안 되면 5초 뒤 닫는다.
 - 16:9가 아닌 모니터에서 전체 화면 창 모드일 때 레터박스가 생기는지는 확인 안 함.
-- 시작 화면 정리는 실행 중 재배치라 씬 뷰에서는 예전 세로 배치로 보인다.
+- `DA_StartFlowUi`·`DA_UiCommon`의 시작 화면 값을 바꾸면 Play에는 바로 반영되지만 Play 전 미리보기는 메뉴 `ProjectEXO/Flow/Apply Title Layout To Main Menu`를 다시 실행해야 바뀐다. `Build Game Flow Scenes`로 씬을 다시 만든 뒤에도 같다. 위치·크기·그림이 어긋나면 `MainMenuScene_TitlePreview_MatchesRuntimeLayout`이 실패한다.
 
 - 2026-12-11 DEC-188 확장: 로딩 글자 #ECE3CF → #D8D4CC, 진행 막대 → #C9C5BE. 배경 그림은 그대로.
 
 - 2026-12-11 (DEC-189): `DA_StartFlowUi`에 `Lobby`(`DA_LobbyUi`) 필드를 추가했다. 로비·끝 화면 덧입히기는 `Design/UI/Lobby_Ending.md`.
 
 - 2026-12-16 가운데 맞춤 수정: 배치가 왼쪽 위 기준이라 넓은 창에서 시작·로딩 화면 UI가 왼쪽으로 밀렸고, 로고는 비율 유지로 남는 폭(약 121)이 왼쪽 위 피벗 때문에 오른쪽에 몰려 16:9에서도 약 60 왼쪽에 있었다. 둘 다 중앙 기준·중앙 피벗으로 고쳤다. 명식 확인 화면(`SajuCheckView`)은 예전 `PlaceTopLeft`를 그대로 쓴다(넓은 창에서 밀리는지 확인 안 함). 컴파일 PASS, EditMode 관련 121/121 PASS(`TitleAndLoading_AnyAspect_StayCentered` 화면 비율 3종 포함). 개발자가 직접 Play로 실행해 확인(2026-12-16).
+
+- 2026-12-16 Play 전 미리보기 정리(개발자 승인): 씬에 남아 있던 옛 세로 배치("화수목토" 제목·갈색 버튼) 때문에 Play 전에 옛 화면이 보였다. `TitleScreenSceneBaker`(에디터 메뉴)가 런타임과 같은 `TitleScreenView.ApplyLayout`으로 새 배치를 씬에 저장하고 옛 `Column`·`Title`을 지운다. 닉네임 칸은 씬에서도 로비에 있다. `GameFlowView` 참조 누락 0, 컴파일 PASS, EditMode 관련 164/164 PASS. Play NOT RUN.
