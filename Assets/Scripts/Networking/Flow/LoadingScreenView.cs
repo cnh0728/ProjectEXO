@@ -47,18 +47,18 @@ namespace ProjectEXO.Networking.Flow
             }
 
             TextGroup = HudWidgets.CreateStretchRect(RootRect, "Progress").gameObject;
-            RectTransform LabelRect = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(TextGroup.transform, "Label"), Data.LoadingTextRect);
+            RectTransform LabelRect = TitleScreenView.PlaceCentered(HudWidgets.CreateStretchRect(TextGroup.transform, "Label"), Data.LoadingTextRect);
             Label = HudWidgets.AddText(LabelRect, Data.LoadingFontSize, Data.LoadingTextColor, TextAlignmentOptions.MidlineLeft, 0f);
             if (Label != null && Font != null) Label.font = Font;
 
             if (Data.bShowTips)
             {
-                RectTransform TipRect = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(TextGroup.transform, "Tip"), Data.TipRect);
+                RectTransform TipRect = TitleScreenView.PlaceCentered(HudWidgets.CreateStretchRect(TextGroup.transform, "Tip"), Data.TipRect);
                 Tip = HudWidgets.AddText(TipRect, Data.LoadingFontSize, Data.LoadingTextColor, TextAlignmentOptions.Center, 0f);
                 if (Tip != null && Font != null) Tip.font = Font;
             }
 
-            RectTransform Track = TitleScreenView.PlaceTopLeft(HudWidgets.CreateStretchRect(TextGroup.transform, "Track"), Data.ProgressRect);
+            RectTransform Track = TitleScreenView.PlaceCentered(HudWidgets.CreateStretchRect(TextGroup.transform, "Track"), Data.ProgressRect);
             HudWidgets.AddImage(Track, Data.ProgressTrackColor);
             Fill = HudWidgets.CreateRect(Track, "Fill", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
             HudWidgets.AddImage(Fill, Data.ProgressFillColor);

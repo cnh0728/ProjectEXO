@@ -9,6 +9,8 @@ namespace ProjectEXO.Networking.Flow
     // UI 명세서 4장 시작 화면. 씬의 메인 패널을 실행 중에만 다시 배치해 LV_MainMenu 구조와 참조를 그대로 둔다.
     public sealed class TitleScreenView
     {
+        private static readonly Vector2 SpecScreenSize = new Vector2(1920f, 1080f);
+
         private readonly StartFlowUiData Data;
         private readonly CanvasGroup Group;
         private readonly Image Logo;
@@ -32,7 +34,7 @@ namespace ProjectEXO.Networking.Flow
 
             if (Data.Logo != null)
             {
-                RectTransform LogoRect = PlaceTopLeft(HudWidgets.CreateRect(Panel, "TitleLogo", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Data.LogoRect);
+                RectTransform LogoRect = PlaceCentered(HudWidgets.CreateRect(Panel, "TitleLogo", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Data.LogoRect);
                 Logo = HudWidgets.AddImage(LogoRect, Color.white);
                 Logo.sprite = Data.Logo;
                 Logo.preserveAspect = true;
@@ -44,13 +46,13 @@ namespace ProjectEXO.Networking.Flow
                 RectTransform Rect = (RectTransform)Buttons[I].transform;
                 Rect.SetParent(Panel, false);
                 Vector2 Size = Common != null ? Common.ButtonSize : Rect.sizeDelta;
-                PlaceTopLeft(Rect, new Rect(Data.ButtonPositions[I], Size));
+                PlaceCentered(Rect, new Rect(Data.ButtonPositions[I], Size));
             }
 
             if (Status != null)
             {
                 Status.SetParent(Panel, false);
-                PlaceTopLeft(Status, Data.StatusRect);
+                PlaceCentered(Status, Data.StatusRect);
             }
 
             if (OldTitle != null) OldTitle.SetActive(false);
@@ -112,6 +114,15 @@ namespace ProjectEXO.Networking.Flow
             AspectRatioFitter Fit = Rect.gameObject.AddComponent<AspectRatioFitter>();
             Fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             Fit.aspectRatio = Art.rect.width / Mathf.Max(1f, Art.rect.height);
+        }
+
+        // 명세 좌표는 1920×1080 왼쪽 위 기준이라, 16:9가 아닌 창에서도 가운데가 맞도록 화면 중앙 기준으로 옮긴다.
+        internal static RectTransform PlaceCentered(RectTransform Rect, Rect Spec)
+        {
+            Rect.anchorMin = Rect.anchorMax = Rect.pivot = new Vector2(0.5f, 0.5f);
+            Rect.anchoredPosition = new Vector2(Spec.center.x - SpecScreenSize.x * 0.5f, SpecScreenSize.y * 0.5f - Spec.center.y);
+            Rect.sizeDelta = Spec.size;
+            return Rect;
         }
 
         internal static RectTransform PlaceTopLeft(RectTransform Rect, Rect Spec)

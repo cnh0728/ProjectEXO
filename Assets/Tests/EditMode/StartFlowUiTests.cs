@@ -2,8 +2,10 @@ using System.IO;
 using NUnit.Framework;
 using ProjectEXO.Combat.Core;
 using ProjectEXO.Combat.Data;
+using ProjectEXO.Networking.Flow;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace ProjectEXO.Tests.EditMode
 {
@@ -46,6 +48,64 @@ namespace ProjectEXO.Tests.EditMode
 
             Assert.Greater(Data.LoadingSortingOrder, 150, "must draw above the death/restart canvas");
             Assert.Greater(Data.LevelWeight + Data.ArtWeight + Data.SpawnWeight, 0f);
+        }
+
+        [TestCase(1920f, 1080f)]
+        [TestCase(2280f, 912f)]
+        [TestCase(1663f, 1247f)]
+        public void TitleAndLoading_AnyAspect_StayCentered(float Width, float Height)
+        {
+            GameObject Root = new GameObject("Root", typeof(RectTransform));
+            try
+            {
+                RectTransform Panel = (RectTransform)Root.transform;
+                Panel.sizeDelta = new Vector2(Width, Height);
+                StartFlowUiData Data = LoadData();
+                UiCommonData Common = AssetDatabase.LoadAssetAtPath<UiCommonData>("Assets/Data/UI/DA_UiCommon.asset");
+                Assert.IsNotNull(Common);
+
+                Button[] Buttons = new Button[3];
+                for (int I = 0; I < Buttons.Length; I++)
+                {
+                    GameObject Go = new GameObject("Button" + I, typeof(RectTransform), typeof(Image), typeof(Button));
+                    Go.transform.SetParent(Panel, false);
+                    Buttons[I] = Go.GetComponent<Button>();
+                }
+                RectTransform Status = (RectTransform)new GameObject("Status", typeof(RectTransform)).transform;
+
+                new TitleScreenView(Panel, Data, Common, Buttons, Status, null, 0f);
+                // 테스트 어셈블리가 TextMeshPro를 참조하지 않아 생성자를 직접 부를 수 없다.
+                System.Activator.CreateInstance(typeof(LoadingScreenView), Panel, Data, null);
+
+                RectTransform Logo = (RectTransform)Panel.Find("TitleLogo");
+                AssertCentered(Panel, Logo);
+                Assert.AreEqual(0.5f, Logo.pivot.x, "preserveAspect는 남는 폭을 피벗 쪽으로 몰아 그린다");
+                AssertCentered(Panel, Status);
+                AssertCentered(Panel, (RectTransform)Panel.Find("StartFlowLoading/Progress/Label"));
+                AssertCentered(Panel, (RectTransform)Panel.Find("StartFlowLoading/Progress/Track"));
+                for (int I = 0; I < Buttons.Length; I++)
+                {
+                    RectTransform Rect = (RectTransform)Buttons[I].transform;
+                    AssertCentered(Panel, Rect);
+                    float SpecCenterY = Data.ButtonPositions[I].y + Common.ButtonSize.y * 0.5f;
+                    Assert.AreEqual(540f - SpecCenterY, CenterIn(Panel, Rect).y, 0.01f, Rect.name);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(Root);
+            }
+        }
+
+        private static Vector2 CenterIn(RectTransform Panel, RectTransform Rect)
+        {
+            return Panel.InverseTransformPoint(Rect.TransformPoint(Rect.rect.center));
+        }
+
+        private static void AssertCentered(RectTransform Panel, RectTransform Rect)
+        {
+            Assert.IsNotNull(Rect);
+            Assert.AreEqual(0f, CenterIn(Panel, Rect).x, 0.01f, Rect.name);
         }
 
         [Test]

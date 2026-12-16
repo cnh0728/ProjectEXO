@@ -17,6 +17,7 @@ UI 명세서 4장(시작 화면)·7장(로딩 화면)을 적용한다. 게임 �
 | 닉네임 | 명세 4장 시작 화면에 없어 로비 Column 둘째 칸으로 옮겼다(실행 중). 방에 들어가면 숨김 |
 | 로딩 화면 | `LoadingScreenView`. GameFlowCanvas 안의 별도 Canvas(`overrideSorting`, 160 — 사망 화면 150 위). 배경, "불러오는 중" + 점 0→3 반복(0.4초 간격), 진행 막대(800×11) |
 | 진행률 | `GameFlowController.Loading.cs`: 레벨 씬 `SceneEvent.AsyncOperation`(0.5) + 아트 씬 `LevelSceneLoader.AllProgress`(0.4) + 내 캐릭터 생성(0.1). `LoadingProgressRules`: 줄지 않음, 늘 때 0.2초에 걸쳐 채움 |
+| 배치 기준 | 명세 좌표(1920×1080 왼쪽 위)를 `TitleScreenView.PlaceCentered`가 화면 중앙 기준으로 바꿔 놓는다. 16:9보다 넓거나 좁은 창에서도 로고·버튼·상태 문구·로딩 문구·막대가 가운데에 남는다 |
 | 닫는 조건 | 레벨·아트 씬 준비 + 최소 0.5초 + 내 캐릭터 생성(최대 5초 기다림). 데이터가 없으면 예전 조건(최소 1.5초, 생성 안 기다림) |
 | 전멸 재시작 | `CombatHud.Death`가 덮개 알파를 `GameFlowController.SetRestartCover`로 넘긴다. 같은 로딩 배경이 막대 없이 덮인다(`// shortcut:` — 재시작에는 진행률이 없음). 메인 메뉴를 거치지 않은 개발 씬(`LV_DEV_*`)은 예전 검은 덮개 |
 | 해상도 | 설정의 해상도 목록을 16:9만 보이게 거른다(`DisplayRules.IsSixteenByNine`, 1% 오차 허용). 16:9가 하나도 없으면 전부 보인다 |
@@ -59,3 +60,5 @@ UI 명세서 4장(시작 화면)·7장(로딩 화면)을 적용한다. 게임 �
 - 2026-12-11 DEC-188 확장: 로딩 글자 #ECE3CF → #D8D4CC, 진행 막대 → #C9C5BE. 배경 그림은 그대로.
 
 - 2026-12-11 (DEC-189): `DA_StartFlowUi`에 `Lobby`(`DA_LobbyUi`) 필드를 추가했다. 로비·끝 화면 덧입히기는 `Design/UI/Lobby_Ending.md`.
+
+- 2026-12-16 가운데 맞춤 수정: 배치가 왼쪽 위 기준이라 넓은 창에서 시작·로딩 화면 UI가 왼쪽으로 밀렸고, 로고는 비율 유지로 남는 폭(약 121)이 왼쪽 위 피벗 때문에 오른쪽에 몰려 16:9에서도 약 60 왼쪽에 있었다. 둘 다 중앙 기준·중앙 피벗으로 고쳤다. 명식 확인 화면(`SajuCheckView`)은 예전 `PlaceTopLeft`를 그대로 쓴다(넓은 창에서 밀리는지 확인 안 함). 컴파일 PASS, EditMode 관련 121/121 PASS(`TitleAndLoading_AnyAspect_StayCentered` 화면 비율 3종 포함). 개발자가 직접 Play로 실행해 확인(2026-12-16).
