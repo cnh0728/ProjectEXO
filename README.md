@@ -47,4 +47,4 @@ git clone https://github.com/cnh0728/ProjectEXO.git
 
 ## 이력
 
-원래 Unity Version Control(UVCS)로 관리하던 저장소를 Git으로 옮긴 사본입니다. 커밋 메시지의 `Changeset: N`이 UVCS 체인지셋 번호입니다. 작성자 이메일은 가렸습니다.
+원래 Unity Version Control(UVCS)로 관리하던 저장소를 Git으로 옮긴 사본입니다. 커밋 메시지의 `Changeset: N`이 UVCS 체인지셋 번호입니다.
